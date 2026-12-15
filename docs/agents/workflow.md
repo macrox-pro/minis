@@ -93,6 +93,28 @@ files in the same follow-up commit. Durable history lives in git, `PROGRESS.md`,
 Done sections, and ADRs — not in finished task files. Do not leave `State: done` stubs in
 the tree.
 
+## Decisions
+
+Accepted architecture choices live in `docs/decisions/NNNN-slug.md`. The file shape matches
+unibridge `docs/decisions/`:
+
+- `Status: accepted` (or a later status when a decision is superseded).
+- `Context:`, `Decision:`, and `Consequences:` as labeled sections. Use `##` headings only
+  when the body is too long for those labels.
+- Optional `Alternatives rejected:`.
+- A dated `## Update (YYYY-MM-DD)` when the decision changes without a new number.
+
+Write an ADR before adding a runtime dependency, changing a public export, or locking a
+toolchain fork. One decision per file. State the Minis decision. When the choice comes from
+unibridge, name that ADR by number and link. Do not copy an unibridge ADR that does not
+apply here (compile-time platform flags, storage features, signed-payload verification);
+record the boundary instead, as in ADR 0005. Do not renumber an existing file. Extend the
+next number. List the set in `docs/llms.txt`.
+
+Unibridge `docs/agents/workflow.md` and `docs/agents/harness.md` are the source for this
+graph, the roles, and the verify loop. Minis keeps the UI component path and the plan-todo
+rules in this file because unibridge has no component catalog.
+
 ## Handoff
 
 Each session ends by updating `PROGRESS.md`: what changed, what is verified, what is next,

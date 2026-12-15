@@ -13,7 +13,7 @@ describe('cn and tv (cn + tailwind-variants/lite)', () => {
   it('resolves variants, slots, and call-site className conflicts via tv', () => {
     const recipe = defineVariants({
       slots: {
-        base: 'rounded-lg px-3 py-2 bg-surface text-foreground',
+        base: 'rounded-lg bg-surface px-3 py-2 text-foreground',
         label: 'text-sm font-medium',
       },
       variants: {

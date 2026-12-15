@@ -1,18 +1,24 @@
-# ADR 0004: Router-Agnostic Navigation Core with First-Party TanStack Router Adapter
+# ADR 0004: Router-agnostic navigation with a TanStack Router adapter
 
 Status: accepted
 
-## Context
+Context: `@macrox-pro/minis` targets mobile Mini Apps (host back button, directional
+push/pop, constrained webview history) and desktop/PWA apps (URLs, deep links, nested
+layouts). Host back is the headless `useBackButton` from `@unibridge/react`
+([unibridge ADR 0007](https://github.com/macrox-pro/unibridge/blob/main/docs/decisions/0007-host-chrome-and-fallback-providers.md)),
+not a Minis chrome widget. Locking UI to one router would limit the SDK.
 
-`@macrox-pro/minis` targets both mobile Mini Apps (back button integration with `@unibridge/react`, directional push/pop transitions, constrained webview histories) and desktop/PWA apps (first-class URLs, deep links, nested layouts). Hard-locking UI components to a single router would limit SDK adoption.
+Decision:
 
-## Decision
+- Core primitives and UI components stay router-agnostic.
+- `@macrox-pro/minis` exposes `NavigationAdapter` and `<MinisBackButtonBridge>`, wired to
+  `@unibridge/react`'s LIFO `useBackButton`.
+- `@tanstack/react-router` is the first-party optional adapter at
+  `@macrox-pro/minis/router-tanstack` (optional peer dependency): `createMinisViewTransition()`,
+  `createMinisHistory()`, and `<TanStackBackButtonBridge />`.
 
-1. Keep core primitives and future UI components completely router-agnostic.
-2. Expose a small `NavigationAdapter` contract and `<MinisBackButtonBridge>` in `@macrox-pro/minis` wired to `@unibridge/react`'s LIFO `useBackButton`.
-3. Ship **`@tanstack/react-router`** as the first-party optional adapter at `@macrox-pro/minis/router-tanstack` (optional `peerDependency`), providing `createMinisViewTransition()`, `createMinisHistory()`, and `<TanStackBackButtonBridge />`.
+Alternatives rejected: importing a router from primitives or from `components/ui`.
 
-## Consequences
-
-- End-to-end TypeScript safety, pluggable `browser`/`hash`/`memory` history, and direction-aware View Transitions that animate on both forward navigation and Back/`popstate`.
-- Consumers using React Router or custom routers can implement `NavigationAdapter` directly without pulling `@tanstack/react-router`.
+Consequences: Direction-aware View Transitions run on forward navigation and on
+Back/`popstate`. An app on React Router or a custom history implements `NavigationAdapter`
+and does not install `@tanstack/react-router`.

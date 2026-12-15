@@ -4,7 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Task template.** Branch `cursor/task-template-c59b`, PR https://github.com/macrox-pro/minis/pull/3. Adds `docs/plans/task-template.md` and `docs/plans/tasks/` (Unibridge-style). Plan files stay out of git.
+- **Decisions and Prettier.** Branch `cursor/decisions-and-prettier-b56d`. Unibridge ADR shape, Minis ADRs 0005–0007, `prettier-plugin-tailwindcss`.
 - **Adaptive split.** Project plan: Agent Store `plans/split-navigation.plan.md` (not `artifacts/plans/`). Waiting on human approval to build. No code yet.
 
 ## Not started
@@ -13,5 +13,6 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Done
 
+- **Task template.** Merged in https://github.com/macrox-pro/minis/pull/3. `docs/plans/task-template.md` and `docs/plans/tasks/`. Plan files stay out of git.
 - **Planning rules.** Merged in https://github.com/macrox-pro/minis/pull/2. Segmented plan todos, short names, Loop/Graph. Plan files are not committed.
 - **Foundation.** Merged in https://github.com/macrox-pro/minis/pull/1. `yarn verify` was green: format, lint, package build, typecheck, 13 tests, Storybook build, playground build.

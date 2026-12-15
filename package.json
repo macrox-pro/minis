@@ -46,6 +46,7 @@
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "react": "^19.3.1",
     "react-docgen": "^8.0.5",
     "react-dom": "^19.3.1",

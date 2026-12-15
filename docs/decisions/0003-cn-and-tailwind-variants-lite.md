@@ -1,18 +1,23 @@
-# ADR 0003: Single Tailwind v4 Merge Engine via `cn` + `tailwind-variants/lite`
+# ADR 0003: Single Tailwind v4 merge engine via cn and tailwind-variants/lite
 
 Status: accepted
 
-## Context
+Context: `@macrox-pro/minis` uses `cn` (`shadcn-ui/cn`) to merge classes and
+`tailwind-variants` for typed multi-slot recipes. The default `tailwind-variants` entry
+bundles its own merge table, which would ship a second Tailwind merge engine next to `cn`.
+`shadcn-ui/cn` warns against `cn build` inside a published library because consumer
+utilities are unknown at library build time. Unibridge does not make this choice; it
+ships no UI kit.
 
-`@macrox-pro/minis` uses `cn` (`shadcn-ui/cn`, v0.5.x) for class concatenation/merging and `tailwind-variants` (v4.1.x) for typed multi-slot component recipes. The default `tailwind-variants` entry bundles its own merge table, which would ship two separate Tailwind merge engines if imported alongside `cn`. Separately, `shadcn-ui/cn` explicitly warns against running `cn build` inside published component libraries because consumer utility classes are unknown at library build time.
+Decision:
 
-## Decision
+- Import runtime `{ cn, twMerge }` from `'cn'`. Never run `cn build` in `packages/minis`.
+- Import `{ createTV, defineVariants, type VariantProps }` only from
+  `'tailwind-variants/lite'` in `packages/minis/src/lib/cn.ts`, and export
+  `tv = createTV({ twMerge })`.
+- Library code imports `cn`, `tv`, `defineVariants`, and `VariantProps` only from
+  `src/lib/cn.ts`.
 
-1. Import runtime `{ cn, twMerge }` from `'cn'` (never run `cn build` in `packages/minis`).
-2. Import `{ createTV, defineVariants, type VariantProps }` exclusively from `'tailwind-variants/lite'` in `packages/minis/src/lib/cn.ts` and bind `export const tv = createTV({ twMerge })`.
-3. All library code imports `cn`, `tv`, `defineVariants`, and `VariantProps` solely from `src/lib/cn.ts`.
-
-## Consequences
-
-- Single compiled Tailwind v4 merge engine (30× faster than `clsx` + `tailwind-merge`) with zero duplicate merge tables.
-- Full consumer class compatibility when published to npm.
+Consequences: One compiled Tailwind v4 merge engine. Published classes stay compatible
+with consumer utilities. Source class order is
+[ADR 0007](0007-prettier-tailwind.md).

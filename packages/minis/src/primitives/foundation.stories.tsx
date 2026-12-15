@@ -21,7 +21,7 @@ function FoundationPreview() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header className="space-y-1 border-b border-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-section-header">
+        <p className="text-xs font-semibold tracking-wide text-section-header uppercase">
           @macrox-pro/minis — Foundation Probe
         </p>
         <h1 className="text-xl font-semibold text-foreground">Semantic Tokens, Accents & Portal Root</h1>
@@ -47,7 +47,7 @@ function FoundationPreview() {
         <button
           type="button"
           onClick={() => setShowPortal((open) => !open)}
-          className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           {showPortal ? 'Hide MinisPortal Probe' : 'Mount MinisPortal Probe'}
         </button>
@@ -56,7 +56,7 @@ function FoundationPreview() {
           <MinisPortal>
             <div
               role="status"
-              className="fixed bottom-4 right-4 z-50 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground shadow-lg"
+              className="fixed right-4 bottom-4 z-50 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground shadow-lg"
             >
               Portaled into <code className="text-accent">[data-minis-portal-root]</code> with inherited theme and
               accent tokens.

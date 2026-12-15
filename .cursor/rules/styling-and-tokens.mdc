@@ -16,4 +16,5 @@ alwaysApply: false
   3. Minis light/dark fallback defaults (`--minis-default-*` under `:root` and `.dark` / `[data-minis-theme="dark"]`)
 - **Theme & accent propagation:** Any theme/accent CSS variables set by `MinisProvider` must apply to both the app root and the portal container (`[data-minis-portal-root]`) so portaled overlays inherit identical colors and accents.
 - **Single merge engine:** Keep `cn` (runtime, never `cn build`) + `tailwind-variants/lite` (`createTV({ twMerge })`) in `packages/minis/src/lib/cn.ts`. Never import `tailwind-merge`, `clsx`, or default `tailwind-variants`.
+- **Class order:** Prettier with `prettier-plugin-tailwindcss` sorts `className`, `cn`, `tv`, and `defineVariants` (ADR 0007). Do not sort classes by hand.
 - **Accessibility:** Always gate View Transitions and motion utilities with `@media (prefers-reduced-motion: reduce)`.
