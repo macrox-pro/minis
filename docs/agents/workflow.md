@@ -27,6 +27,18 @@ Done (delete task file) ◀── Verification (`yarn verify`) ◀── Docs & 
 | **Blocked / Escalated**      | 2 failed attempts on same cause, missing spec detail, or `AGENT_STOP` | Human decision recorded in task file                                                                    |
 | **Done**                     | Verification green and evaluator passes                               | Merged/accepted; delete `docs/plans/tasks/<id>-*.md`                                                    |
 
+## Plan todos
+
+A plan's todo list is the build order. Each todo is one outcome.
+
+- One behavior, then the next todo is the test for that behavior.
+- One doc file, or one section when the file would otherwise mix two facts.
+- One route or one story.
+- `yarn format` is its own todo. `yarn verify` is the last todo.
+- Do not put implementation and its test in the same todo. Do not put docs in the same todo as code.
+
+The builder runs the graph above one todo at a time. The loop in `docs/agents/harness.md` applies inside the implementation todos. A todo with no named evidence stays open.
+
 ## Roles & Model Tiers
 
 Model names change rapidly; map roles to capability tiers:
