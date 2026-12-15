@@ -51,7 +51,7 @@ The package import is the namespace. New public names stay short: one noun for a
 
 ## Plans
 
-Create a plan only in planning mode. Never commit a plan file to the repository. The plan card is the contract.
+Create a plan only in planning mode. Never commit a plan file to the repository. The plan card is the contract. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git. A plan does not.
 
 A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number, so a missing card counter cannot hide it.
 
