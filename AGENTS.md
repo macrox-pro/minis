@@ -51,7 +51,9 @@ The package import is the namespace. New public names stay short: one noun for a
 
 ## Plans
 
-A plan is a contract. It is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior.
+Create a plan only in planning mode. Never commit a plan file to the repository. The plan card is the contract.
+
+A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number, so a missing card counter cannot hide it.
 
 Todos are segmented. One todo is one behavior, one doc edit, or one demo surface. The test for that behavior is the next todo. A sentence with two behaviors is two todos. `yarn format` and `yarn verify` are separate and last.
 
