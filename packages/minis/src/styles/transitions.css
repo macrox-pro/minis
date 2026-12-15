@@ -1,0 +1,98 @@
+/*
+ * Directional CSS View Transition presets for Mini App & desktop navigation.
+ * Activated via ViewTransition types: `minis-push`, `minis-pop`, `minis-tab`.
+ */
+
+@keyframes minis-slide-in-from-right {
+  from {
+    transform: translateX(18%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes minis-slide-out-to-left {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-10%);
+    opacity: 0.4;
+  }
+}
+
+@keyframes minis-slide-in-from-left {
+  from {
+    transform: translateX(-10%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes minis-slide-out-to-right {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(18%);
+    opacity: 0;
+  }
+}
+
+@keyframes minis-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes minis-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+html:active-view-transition-type(minis-push)::view-transition-old(root) {
+  animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-left;
+}
+
+html:active-view-transition-type(minis-push)::view-transition-new(root) {
+  animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-right;
+}
+
+html:active-view-transition-type(minis-pop)::view-transition-old(root) {
+  animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-right;
+}
+
+html:active-view-transition-type(minis-pop)::view-transition-new(root) {
+  animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-left;
+}
+
+html:active-view-transition-type(minis-tab)::view-transition-old(root) {
+  animation: 150ms ease-out both minis-fade-out;
+}
+
+html:active-view-transition-type(minis-tab)::view-transition-new(root) {
+  animation: 150ms ease-out both minis-fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

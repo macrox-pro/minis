@@ -1,0 +1,102 @@
+# ARCHITECTURE
+
+## Monorepo Layout
+
+```text
+packages/
+  minis/                         @macrox-pro/minis (published ESM library)
+    src/
+      styles/                    Layer 0: Tailwind v4 @theme inline tokens & View Transition CSS
+      lib/                       Layer 1: cn + tailwind-variants/lite (tv), shared types
+      primitives/                Layer 2: MinisProvider, MinisPortal, Floating UI root wiring
+      navigation/                Layer 3: NavigationAdapter, BackButton bridge, router-tanstack
+      hooks/                     Shared hooks (grows on demand)
+      components/ui/             Layer 4: Future UI components (intentionally empty at foundation)
+      index.ts                   Root barrel
+apps/
+  playground/                    @macrox-pro/minis-playground (Vite 8 + vite-plugin-pwa sandbox)
+.storybook/                      Storybook 11 (@storybook/react-vite) workbench
+docs/                            AI workflow, anti-hallucination, ADRs, component spec template, llms.txt
+.cursor/rules/                   Glob-scoped rules for progressive disclosure
+```
+
+## Layer Dependency DAG (Strictly Acyclic)
+
+Imports may only point **downward** (higher layer → lower layer). Peer imports within Layer 4 (`components/ui/*`) are allowed only when declared in the component spec and never form cycles.
+
+```text
+Layer 4: components/ui/*          (future UI components — added per explicit task spec)
+            │
+Layer 3: navigation/*             (NavigationAdapter, MinisBackButtonBridge, router-tanstack)
+            │
+Layer 2: primitives/*             (MinisProvider, MinisPortal, FloatingPortal root)
+            │
+Layer 1: lib/*                    (cn, tv via tailwind-variants/lite, shared types)
+            │
+Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
+```
+
+## Layer 0 — Styling & Token Bridge (`src/styles/`)
+
+- **`tokens.css`:** Defines semantic CSS custom properties covering all 15 host palette slots (1:1 with Telegram WebApps `ThemeParams` and `@unibridge/core`'s `--ub-theme-*` slots) plus focus ring and safe-area insets:
+  - Surfaces: `--minis-background`, `--minis-secondary-background`, `--minis-surface`, `--minis-header-background`, `--minis-bottom-bar`
+  - Text & borders: `--minis-foreground`, `--minis-muted-foreground`, `--minis-subtitle`, `--minis-section-header`, `--minis-border`
+  - Interactive & accents: `--minis-primary`, `--minis-primary-foreground`, `--minis-accent`, `--minis-accent-foreground`, `--minis-link`, `--minis-destructive`, `--minis-destructive-foreground`, `--minis-ring`
+  - Safe areas: `--minis-safe-top`, `--minis-safe-right`, `--minis-safe-bottom`, `--minis-safe-left` (bridged to `--ub-safe-*` → `env(safe-area-inset-*, 0px)`)
+  - **Strict 3-tier precedence per color token:**
+    1. Explicit Minis override (`--minis-override-*`, written by `<MinisProvider theme={...} accent={...} />`, where `theme` keys take priority over `accent` shorthand)
+    2. Host dynamic palette (`--ub-theme-*` synced by `@unibridge/react`)
+    3. Minis light/dark fallback defaults (`--minis-default-*` under `:root` and `.dark, [data-minis-theme='dark']`)
+  - `@theme inline { ... }` maps these variables directly into Tailwind v4 utility namespaces (`bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`, `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`, `bg-primary`, `text-primary-foreground`, `text-accent`, `text-link`, `bg-destructive`, `border-border`, `ring-ring`, safe-area spacing utilities).
+- **`transitions.css`:** Directional CSS View Transition animations keyed by `html:active-view-transition-type(minis-push | minis-pop | minis-tab)`, automatically disabled under `@media (prefers-reduced-motion: reduce)`.
+- **`minis.css` (exported as `@macrox-pro/minis/styles.css`):** Consumer entry combining `@source` (scanning published library JS), `tokens.css`, and `transitions.css`. Consumer Tailwind v4 apps only need:
+  ```css
+  @import 'tailwindcss';
+  @import '@macrox-pro/minis/styles.css';
+  ```
+
+## Layer 1 — Class Merging & Variant Engine (`src/lib/cn.ts`)
+
+- Runtime `cn` and `twMerge` come from `cn` (`shadcn-ui/cn`, v0.5.x).
+- `tv` is created via `createTV({ twMerge })` from `tailwind-variants/lite` (ADR 0003).
+- Result: one single compiled Tailwind v4 merge engine shared by `cn(...)` and `tv(...)`, with full support for `slots`, `compoundSlots`, `extend`, `defineVariants`, and `VariantProps`.
+- `cn build` is **never** run inside `packages/minis` because consumer utility classes are unknown at library build time.
+
+## Layer 2 — Provider, Theming & Portal Primitives (`src/primitives/`)
+
+- **`theme.ts`:** Typed theming helpers:
+  - `MinisThemeOverrides` (semantic Minis color overrides), `MinisAccent` (`string` shorthand or structured `{ primary?, foreground?, text?, link?, ring? }`), `TelegramThemeParamsInput` (all 15 Telegram WebApps `ThemeParams` fields), `fromTelegramThemeParams()`, `fromUnibridgeThemeColors()`, and `resolveMinisThemeCssVars()` producing `--minis-override-*` CSS variables.
+- **`MinisProvider`:**
+  - Works seamlessly either wrapping its own `<UnibridgeProvider>` (with `safeArea={{ cssVars: true }}` and `theme={{ cssVars: true }}` enabled by default) OR nesting inside an existing app-owned `<UnibridgeProvider>` (detected via `BridgeContext`, avoiding double providers).
+  - Resolves color scheme (`'light' | 'dark' | 'auto'`): explicit override → `@unibridge/react`'s `useColorScheme()` → `window.matchMedia('(prefers-color-scheme: dark)')` → `'light'`.
+  - Applies `data-minis-theme`, optional `.dark` class (for `document.documentElement` when syncing document theme), and scoped `--minis-override-*` variables to **both** the Minis root container AND the portal container (`[data-minis-portal-root]`) so portaled dialogs, sheets, popovers, and tooltips inherit the exact same theme, color scheme, and accent overrides.
+- **`MinisPortal` & `usePortalContainer`:**
+  - Uses React DOM `createPortal` (and integrates cleanly with `@floating-ui/react`'s `<FloatingPortal root={container}>`) so future dialogs, sheets, popovers, and tooltips escape route transition containers (`overflow: hidden` / `transform`) while inheriting theme tokens and React context.
+
+## Layer 3 — Navigation & `@unibridge/react` Integration (`src/navigation/`)
+
+- **Router-agnostic core (`@macrox-pro/minis`):**
+  - `NavigationAdapter`: `{ canGoBack: boolean; back(): void; pathname: string; direction: NavigationDirection }`.
+  - `<MinisBackButtonBridge adapter={adapter} enabled={...} />`: binds `adapter.canGoBack` and `adapter.back()` to `@unibridge/react`'s LIFO `useBackButton`. Because `useBackButton` is LIFO, overlays/modals mounted deeper in the tree naturally intercept back presses first before popping a route.
+- **First-party TanStack Router adapter (`@macrox-pro/minis/router-tanstack`):**
+  - `@tanstack/react-router` is an optional `peerDependency` so apps using another router pay zero cost.
+  - `createMinisViewTransition()`: returns a `ViewTransitionOptions` object for TanStack Router's `defaultViewTransition`, dynamically computing `['minis-push']` vs `['minis-pop']` from history index / route depth across links, programmatic `navigate()`, and `history.back()` / `popstate`.
+  - `createMinisHistory(options)`: selects `browser`, `hash`, or `memory` history cleanly for desktop/PWA vs constrained Mini App hosts, with optional `startParam` deep-link mapping.
+  - `<TanStackBackButtonBridge />`: zero-boilerplate bridge reading `useCanGoBack()` and `router.history.back()` into `<MinisBackButtonBridge />`.
+
+## Layer 4 — UI Components (`src/components/ui/`)
+
+- Intentionally empty in the foundation (`.gitkeep` only).
+- Every future component follows `shadcn/ui` v4 conventions:
+  - Kebab-case file (`src/components/ui/<name>.tsx`) + colocated tests (`<name>.test.tsx`) + Storybook story (`<name>.stories.tsx`).
+  - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).
+  - `data-slot="<part>"` on every rendered slot.
+  - `tv(...)` recipes from `../../lib/cn` and `@floating-ui/react` + `<MinisPortal>` for floating/overlay parts.
+
+## Packaging & Build
+
+- **ESM-only** (`"type": "module"`, `"sideEffects": ["*.css"]`), Node `>=22.12.0`.
+- **JS build:** Vite 8 library mode (`packages/minis/vite.config.ts`) with multiple entries (`index`, `router-tanstack`) and Rolldown externals (`build.rolldownOptions.external`). Static CSS files in `src/styles/` are copied to `dist/styles/` and exposed via `"./styles.css": "./dist/styles/minis.css"` (with `@source "../";` pointing at `dist/`).
+- **Type declarations:** `tsc -p tsconfig.build.json` (`--emitDeclarationOnly` into `dist/types`) because `vite-plugin-dts` does not support TypeScript 7 (ADR 0002).
+- **Storybook 11:** `@storybook/react-vite` with Tailwind v4, `@storybook/addon-docs`, `@storybook/addon-a11y`, and `react-docgen` fallback (`features: { docgenServer: false }`) while on TypeScript `7.0.2` (switch back to default `docgenServer: true` once TypeScript `7.1` reaches `latest`).
+- **Playground (`apps/playground`):** Vite 8 + React 19 + `@tailwindcss/vite` + `@unibridge/core/vite` + `vite-plugin-pwa` (autoUpdate) + `@tanstack/react-router` consuming `@macrox-pro/minis`.

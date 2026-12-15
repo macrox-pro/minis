@@ -1,0 +1,60 @@
+{
+  "name": "minis-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "TypeScript + React UI Kit and SDK for Mini Apps built on @unibridge/react.",
+  "packageManager": "yarn@4.19.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "yarn build:packages && yarn build:apps",
+    "build:packages": "yarn workspace @macrox-pro/minis run build",
+    "build:apps": "yarn workspace @macrox-pro/minis-playground run build",
+    "build:storybook": "storybook build --output-dir storybook-static",
+    "storybook": "storybook dev -p 6006",
+    "typecheck": "yarn workspaces foreach --all --topological --exclude minis-monorepo run typecheck",
+    "lint": "oxlint --deny-warnings .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "yarn format:check && yarn lint && yarn build:packages && yarn typecheck && yarn test && yarn build:storybook && yarn build:apps"
+  },
+  "devDependencies": {
+    "@floating-ui/react": "^0.27.20",
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/react-vite": "^11.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-router": "^1.171.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@unibridge/core": "^0.3.0",
+    "@unibridge/react": "^0.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cn": "^0.5.2",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-docgen": "^8.0.5",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.5",
+    "tailwind-variants": "^4.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "@macrox-pro/minis",
+  "version": "0.0.1",
+  "description": "TypeScript + React UI Kit and SDK for Mini Apps built on @unibridge/react.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/macrox-pro/minis#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/macrox-pro/minis.git",
+    "directory": "packages/minis"
+  },
+  "bugs": {
+    "url": "https://github.com/macrox-pro/minis/issues"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./router-tanstack": {
+      "types": "./dist/types/navigation/tanstack.d.ts",
+      "import": "./dist/router-tanstack.js"
+    },
+    "./styles.css": "./dist/styles/minis.css",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@floating-ui/react": "^0.27.20",
+    "cn": "^0.5.2",
+    "tailwind-variants": "^4.1.0"
+  },
+  "devDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "peerDependencies": {
+    "@tanstack/react-router": "^1.0.0",
+    "@unibridge/core": "^0.3.0",
+    "@unibridge/react": "^0.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-router": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "yarn run -T vite build && node scripts/copy-styles.mjs && yarn run -T tsc -p tsconfig.build.json",
+    "typecheck": "yarn run -T tsc -p tsconfig.json --noEmit"
+  }
+}

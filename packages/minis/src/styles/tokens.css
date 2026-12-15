@@ -1,0 +1,147 @@
+/*
+ * @macrox-pro/minis semantic design tokens (Tailwind CSS v4 CSS-first).
+ *
+ * Precedence for every color token (highest to lowest):
+ *   1. Explicit Minis override (`--minis-override-*`, set by <MinisProvider theme={...} accent={...} />)
+ *   2. Host dynamic palette (`--ub-theme-*`, synced by @unibridge/react e.g. Telegram ThemeParams)
+ *   3. Minis light/dark fallback defaults (`--minis-default-*`)
+ *
+ * Safe-area insets read @unibridge/react `--ub-safe-*` first and fall back to CSS `env(safe-area-inset-*, 0px)`.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Light fallback defaults */
+  --minis-default-background: #ffffff;
+  --minis-default-secondary-background: #f4f4f5;
+  --minis-default-surface: #ffffff;
+  --minis-default-header-background: #ffffff;
+  --minis-default-bottom-bar: #ffffff;
+
+  --minis-default-foreground: #09090b;
+  --minis-default-muted-foreground: #71717a;
+  --minis-default-subtitle: #52525b;
+  --minis-default-section-header: #52525b;
+
+  --minis-default-primary: #2563eb;
+  --minis-default-primary-foreground: #ffffff;
+  --minis-default-accent: #2563eb;
+  --minis-default-accent-foreground: #ffffff;
+  --minis-default-link: #2563eb;
+  --minis-default-destructive: #dc2626;
+  --minis-default-destructive-foreground: #ffffff;
+  --minis-default-border: #e4e4e7;
+}
+
+.dark,
+[data-minis-theme='dark'] {
+  color-scheme: dark;
+
+  /* Dark fallback defaults */
+  --minis-default-background: #09090b;
+  --minis-default-secondary-background: #18181b;
+  --minis-default-surface: #18181b;
+  --minis-default-header-background: #09090b;
+  --minis-default-bottom-bar: #09090b;
+
+  --minis-default-foreground: #fafafa;
+  --minis-default-muted-foreground: #a1a1aa;
+  --minis-default-subtitle: #a1a1aa;
+  --minis-default-section-header: #a1a1aa;
+
+  --minis-default-primary: #3b82f6;
+  --minis-default-primary-foreground: #ffffff;
+  --minis-default-accent: #60a5fa;
+  --minis-default-accent-foreground: #09090b;
+  --minis-default-link: #60a5fa;
+  --minis-default-destructive: #ef4444;
+  --minis-default-destructive-foreground: #ffffff;
+  --minis-default-border: #27272a;
+}
+
+/*
+ * Resolved semantic tokens re-evaluated on :root AND any scoped Minis root / portal container,
+ * ensuring nested <MinisProvider> theme or accent overrides resolve cleanly at their scope boundary.
+ */
+:root,
+[data-minis-root],
+[data-minis-portal-root],
+.dark,
+[data-minis-theme] {
+  /* Surfaces (aligned 1:1 with Telegram ThemeParams & @unibridge/core --ub-theme-*) */
+  --minis-background: var(--minis-override-background, var(--ub-theme-background, var(--minis-default-background)));
+  --minis-secondary-background: var(
+    --minis-override-secondary-background,
+    var(--ub-theme-secondary-background, var(--minis-default-secondary-background))
+  );
+  --minis-surface: var(--minis-override-surface, var(--ub-theme-section-background, var(--minis-default-surface)));
+  --minis-header-background: var(
+    --minis-override-header-background,
+    var(--ub-theme-header-background, var(--minis-default-header-background))
+  );
+  --minis-bottom-bar: var(--minis-override-bottom-bar, var(--ub-theme-bottom-bar, var(--minis-default-bottom-bar)));
+
+  /* Text & hierarchy */
+  --minis-foreground: var(--minis-override-foreground, var(--ub-theme-text, var(--minis-default-foreground)));
+  --minis-muted-foreground: var(
+    --minis-override-muted-foreground,
+    var(--ub-theme-hint, var(--minis-default-muted-foreground))
+  );
+  --minis-subtitle: var(--minis-override-subtitle, var(--ub-theme-subtitle, var(--minis-default-subtitle)));
+  --minis-section-header: var(
+    --minis-override-section-header,
+    var(--ub-theme-section-header-text, var(--minis-default-section-header))
+  );
+
+  /* Primary, accents, links, destructive & borders */
+  --minis-primary: var(--minis-override-primary, var(--ub-theme-button, var(--minis-default-primary)));
+  --minis-primary-foreground: var(
+    --minis-override-primary-foreground,
+    var(--ub-theme-button-text, var(--minis-default-primary-foreground))
+  );
+  --minis-accent: var(--minis-override-accent, var(--ub-theme-accent-text, var(--minis-default-accent)));
+  --minis-accent-foreground: var(--minis-override-accent-foreground, var(--minis-default-accent-foreground));
+  --minis-link: var(--minis-override-link, var(--ub-theme-link, var(--minis-default-link)));
+  --minis-destructive: var(--minis-override-destructive, var(--ub-theme-destructive, var(--minis-default-destructive)));
+  --minis-destructive-foreground: var(
+    --minis-override-destructive-foreground,
+    var(--minis-default-destructive-foreground)
+  );
+  --minis-border: var(--minis-override-border, var(--ub-theme-separator, var(--minis-default-border)));
+  --minis-ring: var(--minis-override-ring, var(--minis-accent));
+
+  /* Safe-area insets */
+  --minis-safe-top: var(--ub-safe-top, env(safe-area-inset-top, 0px));
+  --minis-safe-right: var(--ub-safe-right, env(safe-area-inset-right, 0px));
+  --minis-safe-bottom: var(--ub-safe-bottom, env(safe-area-inset-bottom, 0px));
+  --minis-safe-left: var(--ub-safe-left, env(safe-area-inset-left, 0px));
+}
+
+@theme inline {
+  --color-background: var(--minis-background);
+  --color-secondary: var(--minis-secondary-background);
+  --color-surface: var(--minis-surface);
+  --color-header: var(--minis-header-background);
+  --color-bottom-bar: var(--minis-bottom-bar);
+
+  --color-foreground: var(--minis-foreground);
+  --color-muted-foreground: var(--minis-muted-foreground);
+  --color-subtitle: var(--minis-subtitle);
+  --color-section-header: var(--minis-section-header);
+
+  --color-primary: var(--minis-primary);
+  --color-primary-foreground: var(--minis-primary-foreground);
+  --color-accent: var(--minis-accent);
+  --color-accent-foreground: var(--minis-accent-foreground);
+  --color-link: var(--minis-link);
+  --color-destructive: var(--minis-destructive);
+  --color-destructive-foreground: var(--minis-destructive-foreground);
+  --color-border: var(--minis-border);
+  --color-ring: var(--minis-ring);
+
+  --spacing-safe-top: var(--minis-safe-top);
+  --spacing-safe-right: var(--minis-safe-right);
+  --spacing-safe-bottom: var(--minis-safe-bottom);
+  --spacing-safe-left: var(--minis-safe-left);
+}
