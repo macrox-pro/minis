@@ -1,4 +1,4 @@
 /* @macrox-pro/minis — Tailwind CSS v4 source stylesheet (dev / workspace) */
-@source "../";
+@source '../';
 @import './tokens.css';
 @import './transitions.css';

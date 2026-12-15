@@ -57,4 +57,11 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
 - `docs/plans/component-spec-template.md` — Extended planning spec template
-- `docs/decisions/` — ADRs 0001–0004
+- `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).
+  - `0001-yarn4-node-modules.md` — Yarn 4 `nodeLinker: node-modules` (unibridge ADR 0001)
+  - `0002-declarations-via-tsc.md` — `.d.ts` via `tsc --emitDeclarationOnly` (unibridge ADR 0003)
+  - `0003-cn-and-tailwind-variants-lite.md` — one Tailwind merge engine: `cn` + `tailwind-variants/lite`
+  - `0004-routing-adapter-and-tanstack.md` — router-agnostic navigation, TanStack adapter
+  - `0005-bridge-capabilities-stay-in-unibridge.md` — no Minis `FeatureMap`, platform flags, storage, or signed-payload verification
+  - `0006-headless-host-controls.md` — headless host controls and token precedence (unibridge ADR 0007)
+  - `0007-prettier-tailwind.md` — Prettier + `prettier-plugin-tailwindcss`

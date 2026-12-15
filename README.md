@@ -31,3 +31,4 @@ yarn verify                                      # Full verification gate
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Layer architecture, styling/tokens, portal & navigation design.
 - [`AGENTS.md`](./AGENTS.md) — AI-agent entrypoint and rules.
 - [`docs/llms.txt`](./docs/llms.txt) — Compact machine-readable SDK index.
+- [`docs/decisions/`](./docs/decisions) — Architecture decision records.

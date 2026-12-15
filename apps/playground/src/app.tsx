@@ -40,7 +40,7 @@ function ShellLayout() {
   const safeArea = useSafeArea()
 
   return (
-    <div className="min-h-dvh bg-background text-foreground pt-safe-top pb-safe-bottom pl-safe-left pr-safe-right">
+    <div className="min-h-dvh bg-background pt-safe-top pr-safe-right pb-safe-bottom pl-safe-left text-foreground">
       <TanStackBackButtonBridge />
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-header px-4 py-3">
         <div className="flex items-center gap-3">
@@ -97,7 +97,7 @@ function HomePage() {
 
       {portalOpen ? (
         <MinisPortal>
-          <div className="fixed bottom-4 left-4 right-4 mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg">
+          <div className="fixed right-4 bottom-4 left-4 mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg">
             <div className="flex items-center justify-between gap-4">
               <span>
                 Mounted in <code className="text-accent">[data-minis-portal-root]</code> with active theme tokens.

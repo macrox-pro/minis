@@ -1,16 +1,19 @@
-# ADR 0001: Yarn 4 with `nodeLinker: node-modules`
+# ADR 0001: Yarn 4 with the node-modules linker
 
 Status: accepted
 
-## Context
+Context: `@macrox-pro/minis` uses Yarn and the same toolchain family as
+[unibridge](https://github.com/macrox-pro/unibridge)
+([ADR 0001](https://github.com/macrox-pro/unibridge/blob/main/docs/decisions/0001-yarn-node-modules.md)).
+Yarn 4 defaults to Plug'n'Play, which has no `node_modules/`. Vite 8, Tailwind CSS v4
+`@source` scanning, Storybook 11, TypeScript 7 `tsc`, Oxlint, and inspection of installed
+packages all expect a real `node_modules/` directory.
 
-`@macrox-pro/minis` uses Yarn as its package manager and shares conventions with `macrox-pro/unibridge`. Yarn Plug'n'Play (PnP) breaks or complicates Vite 8 resolution, Tailwind CSS v4 `@source` scanning, Storybook 11, TypeScript 7 native `tsc`, Oxlint, and AI agent file inspection of `node_modules`.
+Decision: Pin `yarn@4.19.0` through Corepack (`packageManager`). In `.yarnrc.yml` set
+`nodeLinker: node-modules`, `enableGlobalCache: false`, `enableTelemetry: false`, and
+`npmMinimalAgeGate: 1440`. Preapprove `@unibridge/*` so a coordinated first-party release
+is not held by the 24-hour quarantine.
 
-## Decision
-
-Pin `yarn@4.19.0` via Corepack (`packageManager`) and set `nodeLinker: node-modules`, `enableGlobalCache: false`, `enableTelemetry: false`, and `npmMinimalAgeGate: 1440` in `.yarnrc.yml`.
-
-## Consequences
-
-- Deterministic Yarn 4 lockfile, workspace `workspace:^` protocol, and 24-hour npm supply-chain quarantine.
-- Standard `node_modules/` directory compatible with every tool in the stack and identical to `macrox-pro/unibridge`.
+Consequences: The lockfile is Yarn 4 with the `workspace:^` protocol. Installs are larger
+than PnP. A package version younger than 24 hours is quarantined; pin the newest version
+older than a day.

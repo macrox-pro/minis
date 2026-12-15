@@ -79,7 +79,7 @@ const preview: Preview = {
           accent={preset.accent}
           theme={preset.theme}
           unibridge={{ bridge, controls: { eagerFallback: true } }}
-          className="min-h-screen bg-background text-foreground p-6"
+          className="min-h-screen bg-background p-6 text-foreground"
         >
           <Story />
         </MinisProvider>

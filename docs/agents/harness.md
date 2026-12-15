@@ -10,15 +10,15 @@ Plan (Spec) -> Implement -> Format -> Lint -> Build Packages -> Typecheck -> Tes
 
 `yarn verify` is the single authoritative done-gate. Run `yarn format` first, then `yarn verify`.
 
-| Gate (in order)        | Command                    | Catches                                                                                      |
-| ---------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
-| Format                 | `prettier --check .`       | Style drift (fix with `yarn format`, never manually)                                         |
-| Lint                   | `oxlint --deny-warnings .` | Correctness bugs, `consistent-type-imports`, stray `console` or `any`                        |
-| Build Packages         | `yarn build:packages`      | Vite 8 Rolldown library bundling, CSS copy, `tsc --emitDeclarationOnly` `.d.ts` output       |
-| Typecheck              | `yarn typecheck`           | Cross-workspace type errors against built `dist/types`                                       |
-| Unit & Component Tests | `vitest run`               | Runtime logic, theme/token propagation, portal mounting, navigation & Unibridge integration  |
-| Storybook Build        | `storybook build`          | Broken stories, invalid docgen metadata, Tailwind v4 CSS integration in Storybook            |
-| Playground Build       | `yarn build:apps`          | Real consumer Tailwind v4 `@source` resolution, Vite 8 + PWA + `@unibridge/core/vite` builds |
+| Gate (in order)        | Command                    | Catches                                                                                                                           |
+| ---------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Format                 | `prettier --check .`       | Style drift and Tailwind class order ([ADR 0007](../decisions/0007-prettier-tailwind.md); fix with `yarn format`, never manually) |
+| Lint                   | `oxlint --deny-warnings .` | Correctness bugs, `consistent-type-imports`, stray `console` or `any`                                                             |
+| Build Packages         | `yarn build:packages`      | Vite 8 Rolldown library bundling, CSS copy, `tsc --emitDeclarationOnly` `.d.ts` output                                            |
+| Typecheck              | `yarn typecheck`           | Cross-workspace type errors against built `dist/types`                                                                            |
+| Unit & Component Tests | `vitest run`               | Runtime logic, theme/token propagation, portal mounting, navigation & Unibridge integration                                       |
+| Storybook Build        | `storybook build`          | Broken stories, invalid docgen metadata, Tailwind v4 CSS integration in Storybook                                                 |
+| Playground Build       | `yarn build:apps`          | Real consumer Tailwind v4 `@source` resolution, Vite 8 + PWA + `@unibridge/core/vite` builds                                      |
 
 Add a new gate only when a real defect slips through; document the corresponding rule in `AGENTS.md`.
 
