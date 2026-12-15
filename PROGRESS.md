@@ -4,8 +4,8 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Task files.** Branch `cursor/task-template-c59b`, PR https://github.com/macrox-pro/minis/pull/3. `docs/plans/task-template.md` + `docs/plans/tasks/`. Cursor artifacts are not the plan home; contracts live in `docs/plans/tasks/`.
-- **Adaptive split.** Task file: [`docs/plans/tasks/0001-adaptive-split.md`](docs/plans/tasks/0001-adaptive-split.md) (`State: planned`). Waiting on human approval to build. No code yet.
+- **Task template.** Branch `cursor/task-template-c59b`, PR https://github.com/macrox-pro/minis/pull/3. Adds `docs/plans/task-template.md` and `docs/plans/tasks/` (Unibridge-style). Plan files stay out of git.
+- **Adaptive split.** Project plan: Agent Store `plans/split-navigation.plan.md` (not `artifacts/plans/`). Waiting on human approval to build. No code yet.
 
 ## Not started
 
@@ -13,5 +13,5 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Done
 
-- **Planning rules.** Merged in https://github.com/macrox-pro/minis/pull/2. Segmented plan todos, short names, Loop/Graph. Cursor plan artifacts are not committed.
+- **Planning rules.** Merged in https://github.com/macrox-pro/minis/pull/2. Segmented plan todos, short names, Loop/Graph. Plan files are not committed.
 - **Foundation.** Merged in https://github.com/macrox-pro/minis/pull/1. `yarn verify` was green: format, lint, package build, typecheck, 13 tests, Storybook build, playground build.

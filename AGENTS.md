@@ -51,25 +51,19 @@ The package import is the namespace. New public names stay short: one noun for a
 
 ## Plans
 
-Durable plans live in git under `docs/plans/`:
+Do not commit plan files to git. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git.
 
-| Path                              | Role                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `docs/plans/ROADMAP.md`           | Goal list                                                                |
-| `docs/plans/tasks/<id>-<slug>.md` | Build contract (from `task-template.md` or `component-spec-template.md`) |
-| `PROGRESS.md`                     | In-flight status                                                         |
+Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/` or `/opt/cursor/artifacts/plans/`.
 
-Cursor plan cards (for example under `/opt/cursor/artifacts/plans/`) are ephemeral UI for planning mode only. Do not treat them as the project home for a plan. Never commit Cursor plan artifacts. After the design is clear, write or update the task file in `docs/plans/tasks/` — that file is the contract the builder and evaluator follow.
+A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number. Todos are segmented: one todo is one behavior, one doc edit, or one demo surface; the test for that behavior is the next todo. `yarn format` and `yarn verify` are separate and last.
 
-A task is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. Segment the work as one behavior per acceptance criterion; the matching test is named in the test list. `yarn format` and `yarn verify` stay last.
+When a build needs a committed task file (Unibridge-style), create it from `docs/plans/task-template.md` into `docs/plans/tasks/<id>-<slug>.md` (UI components: `component-spec-template.md`). Delete that task file after merge/acceptance.
 
-Criteria are segmented. One criterion is one behavior, one doc edit, or one demo surface. Name the test for that behavior in the test list. A sentence with two behaviors is two criteria. `yarn format` and `yarn verify` are separate and last.
-
-Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a criterion done without the evidence it names.
+Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a todo done without the evidence that todo names.
 
 ## Working Loop (Summary)
 
-1. Read `PROGRESS.md` and the active task file under `docs/plans/tasks/` (from `docs/plans/task-template.md`, or `docs/plans/component-spec-template.md` for UI components).
+1. Read `PROGRESS.md` and the active Project plan under the Agent Store `plans/` (and any `docs/plans/tasks/` file if one exists).
 2. Complete the Research & Contract Plan before coding; wait for human approval on ambiguous specs.
 3. Implement strictly within scope, adding unit/a11y tests and Storybook stories.
 4. Update `docs/llms.txt` when public exports or tokens change.

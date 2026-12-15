@@ -1,9 +1,8 @@
 # ROADMAP
 
-Goals only. What is in flight lives in `PROGRESS.md`. Active work contracts live in
-`docs/plans/tasks/` (from `task-template.md`, or `component-spec-template.md` for UI).
-Cursor plan cards under `/opt/cursor/artifacts/plans/` are ephemeral UI only — not the
-repository home for a plan.
+Goals only. What is in flight lives in `PROGRESS.md`. Detailed plans live in this Cursor
+Project Agent Store under `plans/` (not in git). Optional build task files use
+`docs/plans/task-template.md` → `docs/plans/tasks/` (UI: `component-spec-template.md`).
 
 ## Direction
 
