@@ -51,13 +51,21 @@ The package import is the namespace. New public names stay short: one noun for a
 
 ## Plans
 
-Create a Cursor plan only in planning mode. Never commit a Cursor plan file to the repository. After approval, the planner materializes a task file under `docs/plans/tasks/` — that file is the build contract. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git. A Cursor plan does not.
+Durable plans live in git under `docs/plans/`:
 
-A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number, so a missing card counter cannot hide it. Those todos become acceptance criteria and the test list in the task file.
+| Path                              | Role                                                                     |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `docs/plans/ROADMAP.md`           | Goal list                                                                |
+| `docs/plans/tasks/<id>-<slug>.md` | Build contract (from `task-template.md` or `component-spec-template.md`) |
+| `PROGRESS.md`                     | In-flight status                                                         |
 
-Todos are segmented. One todo is one behavior, one doc edit, or one demo surface. The test for that behavior is the next todo. A sentence with two behaviors is two todos. `yarn format` and `yarn verify` are separate and last.
+Cursor plan cards (for example under `/opt/cursor/artifacts/plans/`) are ephemeral UI for planning mode only. Do not treat them as the project home for a plan. Never commit Cursor plan artifacts. After the design is clear, write or update the task file in `docs/plans/tasks/` — that file is the contract the builder and evaluator follow.
 
-Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a todo done without the evidence that todo names.
+A task is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. Segment the work as one behavior per acceptance criterion; the matching test is named in the test list. `yarn format` and `yarn verify` stay last.
+
+Criteria are segmented. One criterion is one behavior, one doc edit, or one demo surface. Name the test for that behavior in the test list. A sentence with two behaviors is two criteria. `yarn format` and `yarn verify` are separate and last.
+
+Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a criterion done without the evidence it names.
 
 ## Working Loop (Summary)
 

@@ -1,8 +1,9 @@
 # ROADMAP
 
-Goals only. What is in flight lives in `PROGRESS.md`. A Cursor plan is created in planning mode
-and is not committed. After approval, the planner writes `docs/plans/tasks/<id>-<slug>.md`
-from `docs/plans/task-template.md` (or `docs/plans/component-spec-template.md` for UI).
+Goals only. What is in flight lives in `PROGRESS.md`. Active work contracts live in
+`docs/plans/tasks/` (from `task-template.md`, or `component-spec-template.md` for UI).
+Cursor plan cards under `/opt/cursor/artifacts/plans/` are ephemeral UI only — not the
+repository home for a plan.
 
 ## Direction
 

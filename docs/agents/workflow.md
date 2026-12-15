@@ -6,8 +6,9 @@ file in `docs/plans/tasks/<id>-<slug>.md`:
 - Non-UI work: copy `docs/plans/task-template.md`.
 - UI components: copy `docs/plans/component-spec-template.md`.
 
-A Cursor plan card is only for planning mode. After approval, the planner writes the task
-file. The builder and evaluator read that file, not the chat history.
+A Cursor plan card (for example under `/opt/cursor/artifacts/plans/`) is ephemeral UI for
+planning mode only. The repository home for a plan is `docs/plans/tasks/<id>-<slug>.md`.
+The builder and evaluator read that file, not the chat history and not the Cursor artifact.
 
 ## Task state graph
 
@@ -59,10 +60,10 @@ A plan's todo list is the build order. Each todo is one outcome.
 - `yarn format` is its own todo. `yarn verify` is the last todo.
 - Do not put implementation and its test in the same todo. Do not put docs in the same todo as code.
 
-Write the numbered todo list in the Cursor plan body. After approval, copy those outcomes into
-the task file as acceptance criteria and the test list. The builder runs the graph above one
-todo at a time. The loop in `docs/agents/harness.md` applies inside the implementation todos.
-A todo with no named evidence stays open.
+Write outcomes as acceptance criteria and the test list in the task file. Optionally mirror them
+in a Cursor plan card while drafting; the task file wins if they disagree. The builder runs the
+graph above one criterion at a time. The loop in `docs/agents/harness.md` applies inside
+implementation work. A criterion with no named evidence stays open.
 
 ## Roles and model tiers
 
