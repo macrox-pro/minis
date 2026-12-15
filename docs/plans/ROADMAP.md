@@ -1,6 +1,8 @@
 # ROADMAP
 
-Goals only. What is in flight lives in `PROGRESS.md`. A detailed plan is created in planning mode and is not committed.
+Goals only. What is in flight lives in `PROGRESS.md`. A Cursor plan is created in planning mode
+and is not committed. After approval, the planner writes `docs/plans/tasks/<id>-<slug>.md`
+from `docs/plans/task-template.md` (or `docs/plans/component-spec-template.md` for UI).
 
 ## Direction
 
