@@ -45,6 +45,18 @@ A task is done only when `yarn verify` exits `0` with zero warnings and every ac
 - `vite-plugin-dts` does not work with TypeScript 7; emit `.d.ts` via `tsc --emitDeclarationOnly -p tsconfig.build.json`.
 - Keep Yarn `npmMinimalAgeGate` enabled (24h supply-chain quarantine).
 
+## Naming
+
+The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
+
+## Plans
+
+A plan is a contract. It is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior.
+
+Todos are segmented. One todo is one behavior, one doc edit, or one demo surface. The test for that behavior is the next todo. A sentence with two behaviors is two todos. `yarn format` and `yarn verify` are separate and last.
+
+Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a todo done without the evidence that todo names.
+
 ## Working Loop (Summary)
 
 1. Read `PROGRESS.md` and the active task spec (for any new component, start from `docs/plans/component-spec-template.md`).
