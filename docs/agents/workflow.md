@@ -6,10 +6,10 @@ file in `docs/plans/tasks/<id>-<slug>.md`:
 - Non-UI work: copy `docs/plans/task-template.md`.
 - UI components: copy `docs/plans/component-spec-template.md`.
 
-The Project plan lives in the Cursor Project Agent Store under `plans/` (not
-`artifacts/plans/`). Optional committed task files use `docs/plans/tasks/<id>-<slug>.md`.
-The builder and evaluator read the Project plan and any active task file, not the chat
-history.
+The plan lives in the user personal Agent Store under `plans/` (not the Project store,
+not `artifacts/plans/`). Optional committed task files use
+`docs/plans/tasks/<id>-<slug>.md`. The builder and evaluator read the user-store plan
+and any active task file, not the chat history.
 
 ## Task state graph
 
@@ -61,11 +61,11 @@ A plan's todo list is the build order. Each todo is one outcome.
 - `yarn format` is its own todo. `yarn verify` is the last todo.
 - Do not put implementation and its test in the same todo. Do not put docs in the same todo as code.
 
-Write the numbered todo list in the Project plan under Agent Store `plans/`. If a
-`docs/plans/tasks/` file exists for the same work, keep them aligned; the Project plan is
-the drafting home. The builder runs the graph above one todo at a time. The loop in
-`docs/agents/harness.md` applies inside the implementation todos. A todo with no named
-evidence stays open.
+Write the numbered todo list in the user-store plan under `plans/`. If a
+`docs/plans/tasks/` file exists for the same work, keep them aligned; the user-store
+plan is the drafting home. The builder runs the graph above one todo at a time. The
+loop in `docs/agents/harness.md` applies inside the implementation todos. A todo with
+no named evidence stays open.
 
 ## Roles and model tiers
 

@@ -53,7 +53,7 @@ The package import is the namespace. New public names stay short: one noun for a
 
 Do not commit plan files to git. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git.
 
-Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/` or `/opt/cursor/artifacts/plans/`.
+Plans live in the user personal Agent Store under `plans/` (`/cursor/stores/user/plans/`). Do not leave the active plan only under the Project store, `artifacts/plans/`, or `/opt/cursor/artifacts/plans/`.
 
 A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number. Todos are segmented: one todo is one behavior, one doc edit, or one demo surface; the test for that behavior is the next todo. `yarn format` and `yarn verify` are separate and last.
 
@@ -63,7 +63,7 @@ Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/a
 
 ## Working Loop (Summary)
 
-1. Read `PROGRESS.md` and the active Project plan under the Agent Store `plans/` (and any `docs/plans/tasks/` file if one exists).
+1. Read `PROGRESS.md` and the active plan under the user store `plans/` (and any `docs/plans/tasks/` file if one exists).
 2. Complete the Research & Contract Plan before coding; wait for human approval on ambiguous specs.
 3. Implement strictly within scope, adding unit/a11y tests and Storybook stories.
 4. Update `docs/llms.txt` when public exports or tokens change.
