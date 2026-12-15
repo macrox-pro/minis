@@ -1,6 +1,8 @@
 # ROADMAP
 
-Goals only. What is in flight lives in `PROGRESS.md`. A detailed plan is created in planning mode and is not committed.
+Goals only. What is in flight lives in `PROGRESS.md`. Detailed plans live in this Cursor
+Project Agent Store under `plans/` (not in git). Optional build task files use
+`docs/plans/task-template.md` → `docs/plans/tasks/` (UI: `component-spec-template.md`).
 
 ## Direction
 

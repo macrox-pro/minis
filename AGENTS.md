@@ -51,17 +51,19 @@ The package import is the namespace. New public names stay short: one noun for a
 
 ## Plans
 
-Create a plan only in planning mode. Never commit a plan file to the repository. The plan card is the contract. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git. A plan does not.
+Do not commit plan files to git. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git.
 
-A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number, so a missing card counter cannot hide it.
+Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/` or `/opt/cursor/artifacts/plans/`.
 
-Todos are segmented. One todo is one behavior, one doc edit, or one demo surface. The test for that behavior is the next todo. A sentence with two behaviors is two todos. `yarn format` and `yarn verify` are separate and last.
+A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number. Todos are segmented: one todo is one behavior, one doc edit, or one demo surface; the test for that behavior is the next todo. `yarn format` and `yarn verify` are separate and last.
+
+When a build needs a committed task file (Unibridge-style), create it from `docs/plans/task-template.md` into `docs/plans/tasks/<id>-<slug>.md` (UI components: `component-spec-template.md`). Delete that task file after merge/acceptance.
 
 Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a todo done without the evidence that todo names.
 
 ## Working Loop (Summary)
 
-1. Read `PROGRESS.md` and the active task spec (for any new component, start from `docs/plans/component-spec-template.md`).
+1. Read `PROGRESS.md` and the active Project plan under the Agent Store `plans/` (and any `docs/plans/tasks/` file if one exists).
 2. Complete the Research & Contract Plan before coding; wait for human approval on ambiguous specs.
 3. Implement strictly within scope, adding unit/a11y tests and Storybook stories.
 4. Update `docs/llms.txt` when public exports or tokens change.
@@ -76,8 +78,9 @@ Load only the document relevant to your current phase:
 - `CONCEPTION.md` — Product vision, principles, non-goals, relationship to `@unibridge/react`.
 - `ARCHITECTURE.md` — Layer DAG, Tailwind v4 tokens, `cn` + `tailwind-variants/lite`, portals, navigation, build/packaging.
 - `docs/llms.txt` — Compact machine-readable index of all SDK exports, tokens, and docs.
-- `docs/agents/workflow.md` — Task/component state DAG, roles, model tiers, cleanup rules.
+- `docs/agents/workflow.md` — Task state DAG, roles, model tiers, cleanup rules.
 - `docs/agents/harness.md` — Verification loop, gates, retry caps, escalation.
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask triggers, source-of-truth hierarchy, `llms.txt` lookup rules.
+- `docs/plans/task-template.md` — Default task file template (non-UI work).
 - `docs/plans/component-spec-template.md` — Mandatory spec template before building any UI component.
 - `docs/plans/ROADMAP.md` & `docs/decisions/` — Backlog and ADRs.
