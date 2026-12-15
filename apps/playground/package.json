@@ -1,0 +1,27 @@
+{
+  "name": "@macrox-pro/minis-playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "yarn run -T tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@macrox-pro/minis": "workspace:^",
+    "@tanstack/react-router": "^1.171.0",
+    "@unibridge/core": "^0.3.0",
+    "@unibridge/react": "^0.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

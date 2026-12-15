@@ -1,0 +1,19 @@
+---
+description: Rules for Tailwind v4 styling, design tokens, theming, and accent overrides
+globs:
+  - "**/*.css"
+  - packages/minis/src/lib/cn.ts
+  - packages/minis/src/primitives/theme.ts
+alwaysApply: false
+---
+
+# Styling, Tokens & Theming Rules
+
+- **Tailwind CSS v4 CSS-first:** Define theme tokens with `@theme inline { ... }` when referencing runtime CSS custom properties (`--minis-*`, `--ub-theme-*`, `--ub-safe-*`).
+- **Token precedence (highest to lowest):**
+  1. Explicit Minis override (`--minis-override-*`, applied by `<MinisProvider theme={...} accent={...} />`)
+  2. Host platform dynamic palette (`--ub-theme-*` synced by `@unibridge/react`, e.g. Telegram `ThemeParams`)
+  3. Minis light/dark fallback defaults (`--minis-default-*` under `:root` and `.dark` / `[data-minis-theme="dark"]`)
+- **Theme & accent propagation:** Any theme/accent CSS variables set by `MinisProvider` must apply to both the app root and the portal container (`[data-minis-portal-root]`) so portaled overlays inherit identical colors and accents.
+- **Single merge engine:** Keep `cn` (runtime, never `cn build`) + `tailwind-variants/lite` (`createTV({ twMerge })`) in `packages/minis/src/lib/cn.ts`. Never import `tailwind-merge`, `clsx`, or default `tailwind-variants`.
+- **Accessibility:** Always gate View Transitions and motion utilities with `@media (prefers-reduced-motion: reduce)`.

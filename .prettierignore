@@ -1,0 +1,6 @@
+dist/
+storybook-static/
+coverage/
+yarn.lock
+.yarn/
+pnpm-lock.yaml

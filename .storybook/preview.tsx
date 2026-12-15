@@ -1,0 +1,100 @@
+import type { Preview } from '@storybook/react-vite'
+import { createMockBridge } from '@unibridge/core/mock'
+import { useMemo } from 'react'
+
+import { MinisProvider, fromTelegramThemeParams } from '../packages/minis/src/index'
+import type { MinisAccent, MinisThemeOverrides } from '../packages/minis/src/index'
+import './storybook.css'
+
+const ACCENT_PRESETS: Record<string, { accent?: MinisAccent; theme?: MinisThemeOverrides }> = {
+  default: {},
+  violet: { accent: '#7c3aed' },
+  emerald: { accent: '#059669' },
+  rose: { accent: '#e11d48' },
+  'telegram-night': {
+    theme: fromTelegramThemeParams({
+      bg_color: '#17212b',
+      secondary_bg_color: '#232e3c',
+      section_bg_color: '#1e2833',
+      header_bg_color: '#17212b',
+      bottom_bar_bg_color: '#101820',
+      text_color: '#f5f5f5',
+      hint_color: '#708499',
+      subtitle_text_color: '#7f91a4',
+      section_header_text_color: '#6ab3f3',
+      link_color: '#6ab3f3',
+      button_color: '#5288c1',
+      button_text_color: '#ffffff',
+      accent_text_color: '#6ab2f2',
+      destructive_text_color: '#ec3942',
+      section_separator_color: '#0d141c',
+    }),
+  },
+}
+
+const preview: Preview = {
+  globalTypes: {
+    colorScheme: {
+      description: 'Minis color scheme',
+      toolbar: {
+        title: 'Theme',
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    accentPreset: {
+      description: 'Minis accent / Telegram ThemeParams preset',
+      toolbar: {
+        title: 'Accent',
+        icon: 'paintbrush',
+        items: [
+          { value: 'default', title: 'Default' },
+          { value: 'violet', title: 'Violet (#7c3aed)' },
+          { value: 'emerald', title: 'Emerald (#059669)' },
+          { value: 'rose', title: 'Rose (#e11d48)' },
+          { value: 'telegram-night', title: 'Telegram Night ThemeParams' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: {
+    colorScheme: 'light',
+    accentPreset: 'default',
+  },
+  decorators: [
+    (Story, context) => {
+      const scheme = context.globals['colorScheme'] === 'dark' ? 'dark' : 'light'
+      const presetKey = String(context.globals['accentPreset'] ?? 'default')
+      const preset = ACCENT_PRESETS[presetKey] ?? {}
+      const bridge = useMemo(() => createMockBridge({ platform: 'telegram', colorScheme: scheme }), [scheme])
+
+      return (
+        <MinisProvider
+          colorScheme={scheme}
+          accent={preset.accent}
+          theme={preset.theme}
+          unibridge={{ bridge, controls: { eagerFallback: true } }}
+          className="min-h-screen bg-background text-foreground p-6"
+        >
+          <Story />
+        </MinisProvider>
+      )
+    },
+  ],
+  parameters: {
+    layout: 'fullscreen',
+    controls: {
+      matchers: {
+        color: /(background|color)$/i,
+        date: /Date$/i,
+      },
+    },
+  },
+}
+
+export default preview

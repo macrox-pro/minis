@@ -1,0 +1,16 @@
+---
+description: Rules for authoring UI components in packages/minis/src/components/ui/
+globs:
+  - packages/minis/src/components/**
+alwaysApply: false
+---
+
+# Component Authoring Rules
+
+- **Spec required:** Never create or modify a UI component without an explicit approved task spec (`docs/plans/component-spec-template.md`).
+- **Naming:** Kebab-case file names (`alert-dialog.tsx`), PascalCase component exports, `<name>Variants` recipe exports.
+- **React 19:** Use direct `ref` via `React.ComponentProps<'...'>`. Do not use `React.forwardRef`.
+- **DOM slots:** Add `data-slot="<part>"` on every rendered structural element.
+- **Styling:** Import `cn`, `tv`, `defineVariants`, and `VariantProps` strictly from `../../lib/cn`. Use static Tailwind v4 utility classes backed by semantic tokens from `src/styles/tokens.css` (never raw hex colors or dynamically concatenated class names).
+- **Overlays & Portals:** Use `@floating-ui/react` + `<MinisPortal>` (or `<FloatingPortal root={portalContainer}>` via `usePortalContainer()`). Wire modal/sheet/drawer dismissal to `@unibridge/react`'s LIFO `useBackButton(onClose, open)` when specified.
+- **Layer DAG:** Never import from `apps/` or create circular imports between components. Never import a router directly inside `src/components/ui/`.

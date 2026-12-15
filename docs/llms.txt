@@ -1,0 +1,60 @@
+# `@macrox-pro/minis` (`llms.txt`)
+
+> Compact machine-readable index of `@macrox-pro/minis` exports, tokens, and workflow docs.
+> Update this file whenever public exports, subpath entries, or semantic tokens change.
+
+## Package Subpaths
+
+- `@macrox-pro/minis` (`packages/minis/src/index.ts`) — Root utilities, provider, theming, portals, router-agnostic navigation contract.
+- `@macrox-pro/minis/styles.css` (`packages/minis/dist/styles/minis.css`) — Tailwind CSS v4 consumer entry (`@source` + `@theme inline` tokens + directional View Transition presets).
+- `@macrox-pro/minis/router-tanstack` (`packages/minis/src/navigation/tanstack.tsx`) — First-party optional TanStack Router adapter.
+
+## Root Exports (`@macrox-pro/minis`)
+
+### Styling & Variants (`src/lib/cn.ts`)
+- `cn(...inputs)` — Runtime Tailwind v4 class merger from `cn` (`shadcn-ui/cn`). Never run `cn build` in the library.
+- `tv(options, config?)` — `createTV({ twMerge })` from `tailwind-variants/lite` bound to `cn`'s `twMerge`.
+- `defineVariants`, `type ClassValue`, `type VariantProps`
+
+### Provider, Theming & Portals (`src/primitives/`)
+- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? unibridge? className?>` — Composes/integrates with `<UnibridgeProvider>`, resolves light/dark, applies scoped `--minis-override-*` vars to both root and portal container.
+- `useMinisTheme()`, `MinisThemeContext`
+- `fromTelegramThemeParams(params)` — Maps all 15 Telegram WebApps `ThemeParams` fields to `MinisThemeOverrides`.
+- `fromUnibridgeThemeColors(colors)` — Maps `@unibridge/core` `ThemeColors` to `MinisThemeOverrides`.
+- `resolveAccentOverrides(accent)`, `resolveMinisThemeCssVars({ accent, theme })`
+- `<MinisPortal container?>`, `<MinisFloatingPortal root?>`, `usePortalContainer()`, `PortalContext`
+
+### Navigation (`src/navigation/`)
+- `type NavigationAdapter`, `type NavigationDirection`, `MINIS_VIEW_TRANSITIONS`
+- `resolveViewTransitionTypes(fromIndex, toIndex, options?)`
+- `<MinisBackButtonBridge adapter enabled?>` — Wires `NavigationAdapter` to `@unibridge/react` `useBackButton`.
+
+## TanStack Router Adapter (`@macrox-pro/minis/router-tanstack`)
+- `createMinisHistory({ mode, initialEntries, startParam, resolveStartParam })`
+- `createMinisViewTransition({ isTabNavigation, pushType, popType, tabType })`
+- `useTanStackNavigationAdapter()`
+- `<TanStackBackButtonBridge enabled?>`
+
+## Semantic Tokens (`src/styles/tokens.css`)
+
+Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
+
+- **Surfaces:** `bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`
+- **Text:** `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`
+- **Interactive / Accents:** `bg-primary`, `text-primary-foreground`, `text-accent`, `text-accent-foreground`, `text-link`, `bg-destructive`, `text-destructive-foreground`, `border-border`, `ring-ring`
+- **Safe areas:** `pt-safe-top`, `pr-safe-right`, `pb-safe-bottom`, `pl-safe-left` (via `--spacing-safe-*` → `--ub-safe-*` → `env(safe-area-inset-*)`)
+
+## UI Components (`src/components/ui/`)
+
+- *(Empty by design — components are added strictly one by one from approved specs using `docs/plans/component-spec-template.md`.)*
+
+## Key Docs
+
+- `AGENTS.md` — Root rules and `yarn verify` gate
+- `CONCEPTION.md` — Vision, principles, non-goals
+- `ARCHITECTURE.md` — Layer DAG and technical architecture
+- `docs/agents/workflow.md` — Task/component state DAG and roles
+- `docs/agents/harness.md` — Verification loop and retry caps
+- `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
+- `docs/plans/component-spec-template.md` — Extended planning spec template
+- `docs/decisions/` — ADRs 0001–0004

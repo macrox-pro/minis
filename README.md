@@ -1,1 +1,33 @@
-# minis
+# `@macrox-pro/minis`
+
+TypeScript + React UI Kit and SDK for building Mini Apps interfaces across Telegram, VK (including OK), MAX, and desktop/PWA browsers on top of [`@unibridge/react`](https://github.com/macrox-pro/unibridge).
+
+## Workspace Layout
+
+- `packages/minis` — Published `@macrox-pro/minis` SDK package (tokens, variant/class utilities, provider & portal primitives, navigation adapter, and future UI components).
+- `apps/playground` — Vite 8 + PWA verification app for desktop and real Mini App hosts.
+- `.storybook` — Storybook 11 (`@storybook/react-vite`) component workbench.
+
+## Quick Start
+
+```bash
+corepack enable
+yarn install
+yarn verify
+```
+
+### Common Commands
+
+```bash
+yarn storybook                                   # Start Storybook dev server
+yarn workspace @macrox-pro/minis-playground dev  # Start PWA playground
+yarn test                                        # Run Vitest unit & component tests
+yarn verify                                      # Full verification gate
+```
+
+## Documentation
+
+- [`CONCEPTION.md`](./CONCEPTION.md) — Product vision, principles, and scope.
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Layer architecture, styling/tokens, portal & navigation design.
+- [`AGENTS.md`](./AGENTS.md) — AI-agent entrypoint and rules.
+- [`docs/llms.txt`](./docs/llms.txt) — Compact machine-readable SDK index.
