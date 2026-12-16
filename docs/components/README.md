@@ -2,13 +2,13 @@
 
 Living **analytics and working inventory** of the planned UI surface for this repository. It collects candidate groups and roles, comparative research, peculiarities, and open questions so the owner can **make decisions** — it is not a locked API contract and not permission to implement.
 
-| Field | Value |
-| --- | --- |
-| Status | Living draft (decision input) |
-| Location | `docs/components/` (this index + one file per group) |
-| Repo reality | `packages/minis/src/components/ui/` stays empty (`.gitkeep` only) until an approved component spec |
-| Language | English |
-| Binding decisions | Approved component specs / task files + owner Approval Gate — **not** this catalog alone |
+| Field             | Value                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| Status            | Living draft (decision input)                                                                      |
+| Location          | `docs/components/` (this index + one file per group)                                               |
+| Repo reality      | `packages/minis/src/components/ui/` stays empty (`.gitkeep` only) until an approved component spec |
+| Language          | English                                                                                            |
+| Binding decisions | Approved component specs / task files + owner Approval Gate — **not** this catalog alone           |
 
 ---
 
@@ -33,11 +33,11 @@ Agents and humans must treat “Adopt / recommend” rows here as **proposals fo
 
 ## How this folder is segmented
 
-| Path | Contents |
-| --- | --- |
-| [`README.md`](./README.md) | General description, posture, naming heuristics, group index |
-| [`typography.md`](./typography.md) | Typography group analytics: candidates, research, recommendations |
-| *(future)* `<group>.md` | One file per owner-named group — add only when the owner lists the set |
+| Path                               | Contents                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| [`README.md`](./README.md)         | General description, posture, naming heuristics, group index           |
+| [`typography.md`](./typography.md) | Typography group analytics: candidates, research, recommendations      |
+| _(future)_ `<group>.md`            | One file per owner-named group — add only when the owner lists the set |
 
 **Rule:** do not invent a new group file until the owner names its components. Prefer extending an existing group over creating parallel names.
 
@@ -45,10 +45,10 @@ Agents and humans must treat “Adopt / recommend” rows here as **proposals fo
 
 ## Group index
 
-| Group | Doc | Status | Candidate exports (short) |
-| --- | --- | --- | --- |
-| Typography | [typography.md](./typography.md) | Analytics draft | `Typography`, `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` |
-| *(other UI groups)* | — | Not started | — |
+| Group               | Doc                              | Status          | Candidate exports (short)                                                         |
+| ------------------- | -------------------------------- | --------------- | --------------------------------------------------------------------------------- |
+| Typography          | [typography.md](./typography.md) | Analytics draft | `Typography`, `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` |
+| _(other UI groups)_ | —                                | Not started     | —                                                                                 |
 
 ---
 
@@ -56,13 +56,13 @@ Agents and humans must treat “Adopt / recommend” rows here as **proposals fo
 
 Aligned with `AGENTS.md` Naming and laconic shadcn / Radix / TanStack-style names. These are **defaults for discussion**, not final export locks until a spec is approved.
 
-| Heuristic | Apply |
-| --- | --- |
-| One noun | `Title`, `Text`, `Caption` — not `TitleText`, `TypographyCaption` |
-| No `Minis` prefix on exports | Package import is the namespace |
-| Props name the slot / axis | `level`, `Component` — not implementation details |
-| Filenames when built | kebab-case under `packages/minis/src/components/ui/` |
-| `data-slot` | Required at build time; exact slot strings decided per approved spec |
+| Heuristic                    | Apply                                                                |
+| ---------------------------- | -------------------------------------------------------------------- |
+| One noun                     | `Title`, `Text`, `Caption` — not `TitleText`, `TypographyCaption`    |
+| No `Minis` prefix on exports | Package import is the namespace                                      |
+| Props name the slot / axis   | `level`, `Component` — not implementation details                    |
+| Filenames when built         | kebab-case under `packages/minis/src/components/ui/`                 |
+| `data-slot`                  | Required at build time; exact slot strings decided per approved spec |
 
 Do not rename a **published** export. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`.
 
@@ -90,7 +90,7 @@ When a group doc cites other libraries:
 3. For each recommendation, write explicitly:
    - **Take because…** (argument for Minis)
    - **Sources** (links)
-   - **Reject / defer because…** (what we are *not* copying from the same research, and why)
+   - **Reject / defer because…** (what we are _not_ copying from the same research, and why)
 4. Never copy external px/pt tables into Minis tokens from the catalog alone.
 
 Primary comparative sources already used for Typography (details in [typography.md](./typography.md)): Telegram UI, Apple HIG, shadcn/ui, Radix Themes, Material 3 / MUI, VKUI (typography only), WeChat Mini Program design guide / WeUI / TDesign, Tailwind Variants + Minis `cn`/`tv`.
