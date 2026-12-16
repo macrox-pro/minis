@@ -3,7 +3,7 @@ import { createMockBridge } from '@unibridge/core/mock'
 import { useMemo } from 'react'
 
 import { MinisProvider, fromTelegramThemeParams } from '../packages/minis/src/index'
-import type { MinisAccent, MinisThemeOverrides } from '../packages/minis/src/index'
+import type { MinisAccent, MinisColorScheme, MinisThemeOverrides } from '../packages/minis/src/index'
 import './storybook.css'
 
 const ACCENT_PRESETS: Record<string, { accent?: MinisAccent; theme?: MinisThemeOverrides }> = {
@@ -40,6 +40,7 @@ const preview: Preview = {
         title: 'Theme',
         icon: 'mirror',
         items: [
+          { value: 'auto', title: 'Auto (Host)' },
           { value: 'light', title: 'Light' },
           { value: 'dark', title: 'Dark' },
         ],
@@ -68,10 +69,15 @@ const preview: Preview = {
   },
   decorators: [
     (Story, context) => {
-      const scheme = context.globals['colorScheme'] === 'dark' ? 'dark' : 'light'
+      const rawScheme = context.globals['colorScheme']
+      const scheme: MinisColorScheme = rawScheme === 'dark' || rawScheme === 'auto' ? rawScheme : 'light'
+      const mockHostScheme = scheme === 'auto' ? 'dark' : scheme
       const presetKey = String(context.globals['accentPreset'] ?? 'default')
       const preset = ACCENT_PRESETS[presetKey] ?? {}
-      const bridge = useMemo(() => createMockBridge({ platform: 'telegram', colorScheme: scheme }), [scheme])
+      const bridge = useMemo(
+        () => createMockBridge({ platform: 'telegram', colorScheme: mockHostScheme }),
+        [mockHostScheme],
+      )
 
       return (
         <MinisProvider

@@ -38,6 +38,7 @@
 ## Semantic Tokens (`src/styles/tokens.css`)
 
 Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
+`accent-foreground`, `destructive-foreground`, and `ring` are outside the 15 host slots (override then Minis default; ring falls back to `--minis-accent`). A forced scheme selects defaults only.
 
 - **Surfaces:** `bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`
 - **Text:** `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`
@@ -47,6 +48,7 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 ## UI Components (`src/components/ui/`)
 
 - *(Empty by design — components are added strictly one by one from approved specs using `docs/plans/component-spec-template.md`.)*
+- Planned UI analytics (docs only, decision input — not a locked API): `docs/components/README.md` (index) + group files such as `docs/components/typography.md`.
 
 ## Key Docs
 
@@ -56,6 +58,8 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 - `docs/agents/workflow.md` — Task/component state DAG and roles
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
+- `docs/components/README.md` — Living component analytics index (decision input by group)
+- `docs/components/typography.md` — Typography group analytics and comparative research
 - `docs/plans/component-spec-template.md` — Extended planning spec template
 - `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).
   - `0001-yarn4-node-modules.md` — Yarn 4 `nodeLinker: node-modules` (unibridge ADR 0001)

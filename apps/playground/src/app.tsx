@@ -7,7 +7,7 @@ import {
   createMinisViewTransition,
 } from '@macrox-pro/minis/router-tanstack'
 import { ControlSlot, useBridgeState, useSafeArea } from '@unibridge/react'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
 const TELEGRAM_PRESETS: Record<string, { label: string; theme?: MinisThemeOverrides; accent?: string }> = {
   host: { label: 'Host / Defaults' },
@@ -69,17 +69,39 @@ function ShellLayout() {
   )
 }
 
+function subscribeDocumentStyle(onChange: () => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => {}
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
+  return () => observer.disconnect()
+}
+
+function getHasHostBgVarSnapshot(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.documentElement.style.getPropertyValue('--ub-theme-background').trim().length > 0
+}
+
+function getHasHostBgVarServerSnapshot(): boolean {
+  return false
+}
+
 function HomePage() {
   const minisTheme = useMinisTheme()
   const [portalOpen, setPortalOpen] = useState(false)
+  const hasHostBgVar = useSyncExternalStore(
+    subscribeDocumentStyle,
+    getHasHostBgVarSnapshot,
+    getHasHostBgVarServerSnapshot,
+  )
 
   return (
     <div className="space-y-6">
       <section className="space-y-2 rounded-xl border border-border bg-surface p-4">
         <h1 className="text-lg font-semibold text-foreground">Foundation Sandbox</h1>
         <p className="text-sm text-muted-foreground">
-          Resolved scheme: <strong className="text-accent">{minisTheme.colorScheme}</strong> (mode: {minisTheme.mode}).
-          Navigate to test directional View Transitions and host back-button wiring.
+          Resolved scheme: <strong className="text-accent">{minisTheme.colorScheme}</strong> (mode: {minisTheme.mode}) ·{' '}
+          <code>--ub-theme-background</code>: {hasHostBgVar ? 'present' : 'absent'}. Navigate to test directional View
+          Transitions and host back-button wiring.
         </p>
         <div className="flex flex-wrap gap-2 pt-2">
           <Link to="/details" className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
@@ -100,7 +122,8 @@ function HomePage() {
           <div className="fixed right-4 bottom-4 left-4 mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg">
             <div className="flex items-center justify-between gap-4">
               <span>
-                Mounted in <code className="text-accent">[data-minis-portal-root]</code> with active theme tokens.
+                Mounted in <code className="text-accent">[data-minis-portal-root]</code> (scheme:{' '}
+                <strong className="text-accent">{minisTheme.colorScheme}</strong>).
               </span>
               <button
                 type="button"
