@@ -1,24 +1,26 @@
-# Typography — Component Catalog
+# Typography — Component Analytics
 
-Group inventory for planned Typography components in `@macrox-pro/minis`. Part of the living catalog under [`docs/components/`](./README.md) (general overview, naming, and group index live there).
+Group-level **analytics** for Typography candidates in `@macrox-pro/minis`. Feeds owner decisions and later specs; it does **not** freeze the public API by itself. Index and posture: [`docs/components/README.md`](./README.md).
 
 | Field | Value |
 | --- | --- |
 | Group | Typography |
-| Status | Draft |
-| Spec template | `docs/plans/component-spec-template.md` |
-| Implementation path (when approved) | `packages/minis/src/components/ui/` |
+| Status | Analytics draft (decision input) |
+| Spec template (after decisions) | `docs/plans/component-spec-template.md` |
+| Implementation path (only after approved spec) | `packages/minis/src/components/ui/` |
 | Last research | 2026-12-16 (Telegram UI, Apple HIG, shadcn, Radix, M3/MUI, VKUI typography-only, WeChat / WeUI / TDesign, Tailwind Variants) |
 
-**Hard rules (from `AGENTS.md`):** no invented components, tokens, or visual sizes; Stop-and-Ask when visual refs / variant values / platform UX are missing; laconic public names. Cross-group rules: [`README.md`](./README.md).
+**Hard rules (from `AGENTS.md`):** no invented components, tokens, or visual sizes; Stop-and-Ask when visual refs / variant values / platform UX are missing; laconic public names. Cross-group posture: [`README.md`](./README.md).
+
+**Reading guide:** sections labeled **Verified** describe other libraries. Sections labeled **Recommend / Deferred** are analyst proposals for Minis — change them after the owner decides.
 
 ---
 
-## Planned members
+## Candidate members (owner-named starting set)
 
-| Export | Role (short) |
+| Export | Role under discussion (short) |
 | --- | --- |
-| `Typography` | Shared base contract (props/role); not a consumer-facing “style” by itself |
+| `Typography` | Shared base (props/role); may stay internal |
 | `LargeTitle` | Major page / screen title |
 | `Title` | Page / section heading with three emphasis levels |
 | `Headline` | Prominent section heading |
@@ -26,13 +28,13 @@ Group inventory for planned Typography components in `@macrox-pro/minis`. Part o
 | `Text` | General-purpose body / paragraph / label text |
 | `Caption` | Small descriptive label / annotation; size via `level` |
 
-**Naming note:** Export nouns match the owner list and Telegram UI (`LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption`) and align with Apple HIG text-style vocabulary. Prefer these over M3/VKUI renames unless the owner asks.
+**Naming note:** These nouns match the owner’s starting list and Telegram UI, and align with Apple HIG text-style vocabulary. That alignment is a **recommendation**, not a lock — M3/VKUI renames stay available if the owner prefers them later.
 
 ---
 
 ## Research notes (verified)
 
-Research informs contracts only. **No px/rem/token values are adopted here.** Anything not confirmed from primary docs or source is marked **UNVERIFIED** / **Open**.
+Research informs **decisions and future specs** only. **No px/rem/token values are chosen for Minis here.** Anything not confirmed from primary docs or source is marked **UNVERIFIED** / **Open**.
 
 ### 1. Telegram UI (`@telegram-apps/telegram-ui`)
 
@@ -68,7 +70,7 @@ Research informs contracts only. **No px/rem/token values are adopted here.** An
 - Text styles combine weight, size, and leading; they scale with Dynamic Type / accessibility sizes.
 - Guidance: maintain relative hierarchy when text size changes; keep truncation minimal at large sizes; prefer readable weights over ultralight/thin for small text.
 
-**Source & why for Minis:** Mini Apps often mirror iOS hierarchy. Naming alignment (Large Title → `LargeTitle`, Title levels → `Title` + `level`, Headline, Subheadline ≈ Subhead, Caption levels) is intentional. Adopt **hierarchy + a11y intent**; do **not** copy Apple point sizes into Minis tokens without an approved visual spec. Full Dynamic Type wiring is **Open** (host/WebView constraints UNVERIFIED).
+**Source & why for Minis:** Mini Apps often mirror iOS hierarchy. Naming alignment (Large Title → `LargeTitle`, Title levels → `Title` + `level`, Headline, Subheadline ≈ Subhead, Caption levels) is a strong fit. Recommend keeping **hierarchy + a11y intent**; do **not** copy Apple point sizes into Minis tokens without an approved visual spec. Full Dynamic Type wiring is **Open** (host/WebView constraints UNVERIFIED).
 
 ### 3. shadcn/ui typography
 
@@ -80,7 +82,7 @@ Research informs contracts only. **No px/rem/token values are adopted here.** An
 
 **Source & why for Minis:**
 
-| Practice | Adopt? | Why |
+| Practice | Lean? | Argument (take / don’t take) |
 | --- | --- | --- |
 | Laconic semantic HTML + utility classes | Partially | Implementation may use Tailwind classes via `tv`; public API stays named components |
 | No Typography *components* | **No** | Minis is a published UI kit with an explicit planned set; shadcn’s non-goal does not apply |
@@ -102,7 +104,7 @@ Research informs contracts only. **No px/rem/token values are adopted here.** An
 
 **Source & why for Minis:**
 
-| Practice | Adopt? | Why |
+| Practice | Lean? | Argument (take / don’t take) |
 | --- | --- | --- |
 | Semantic element independent of visual style | **Yes** | Same problem Telegram solves with `Component` (+ `level` tag map on `Title`). Critical for a11y outlines in Mini Apps |
 | Polymorphic prop | **Yes** as `Component` | Matches owner list + Telegram; Radix’s `as` is equivalent — prefer one name (`Component`) for consistency with the planned Telegram-aligned API |
@@ -126,7 +128,7 @@ Research informs contracts only. **No px/rem/token values are adopted here.** An
 
 **Source & why for Minis:**
 
-| Practice | Adopt? | Why |
+| Practice | Lean? | Argument (take / don’t take) |
 | --- | --- | --- |
 | Visual variant ≠ semantic element | **Yes** | Reinforces `Component` / level-tag mapping |
 | Don’t skip heading levels in the document | **Yes** (guidance) | Specs and stories should demonstrate outline-safe usage |
@@ -195,10 +197,10 @@ Research informs contracts only. **No px/rem/token values are adopted here.** An
 
 **Source & why for Minis (Typography only):**
 
-| Practice | Adopt? | Why |
+| Practice | Lean? | Argument (take / don’t take) |
 | --- | --- | --- |
-| Named role components + shared `Typography` | Already adopted (A1) | Reinforces Telegram-aligned structure; do not rename Minis set to VKUI’s `DisplayTitle` / `Subhead` / `Footnote` without owner ask |
-| Polymorphic `Component` (default often `span`) | Already adopted (A2) | Same pattern; Minis still follows Telegram **semantic defaults** (`h1`/`h5`/…) where the owner listed them — VKUI’s span-default for titles is weaker for outlines unless `Component` is set |
+| Named role components + shared `Typography` | Aligns with R1 (pending owner) | Reinforces Telegram-aligned structure; do not rename Minis set to VKUI’s `DisplayTitle` / `Subhead` / `Footnote` without owner ask |
+| Polymorphic `Component` (default often `span`) | Aligns with R2 (pending owner) | Same pattern; prefer Telegram **semantic defaults** (`h1`/`h5`/…) where the owner listed them — VKUI’s span-default for titles is weaker for outlines unless `Component` is set |
 | `level` on Title / Caption / Headline | Partial | Keep Title 3 + Caption/Subheadline 2 per owner/Telegram; **do not** add Headline levels or Caption level `'3'` / DisplayTitle 4 without approval |
 | `normalize` / `inline` / `align` | **Open** | Useful layout controls; overlaps Telegram `plain`; Stop-and-Ask |
 | `weight` + `useAccentWeight` | **Open** | Same numeric weight idea as Telegram; accent-weight split is VKUI-specific — defer |
@@ -251,7 +253,7 @@ WeUI is **style-oriented** (classes on native structure), closer to shadcn class
 
 **Source & why for Minis:**
 
-| Practice | Adopt? | Why |
+| Practice | Lean? | Argument (take / don’t take) |
 | --- | --- | --- |
 | Prefer **system / host** fonts over shipping a WeChat/PingFang stack | **Yes** (guidance) | Official WeChat guide + Mini App hosts already control fonts; Minis should theme via host/Unibridge, not embed WeChat fonts |
 | Keep a **small** role ladder (few steps, clear hierarchy) | **Yes** (guidance) | Aligns with owner’s six roles; do **not** copy 22/17/15/14/12 into tokens here |
@@ -264,68 +266,155 @@ WeUI is **style-oriented** (classes on native structure), closer to shadcn class
 
 ---
 
-## Adopted practices (summary)
+## Decision matrix (for owner review)
 
-Each item is allowed into later Typography specs unless marked Open.
+Analyst proposals only — **not final** until the owner confirms (then record the decision here and open a spec). Format: what we lean toward, **why it is good for Minis**, citations, and **what we deliberately do not take**.
 
-| # | Practice | Source & why for Minis |
-| --- | --- | --- |
-| A1 | Six named role components + shared `Typography` base | Telegram UI source + owner list — primary Mini App vocabulary |
-| A2 | Polymorphic `Component` (semantics ≠ look) | Telegram `Component`; Radix `as`; MUI `component` — required for valid heading outlines |
-| A3 | `Title.level` `'1'\|'2'\|'3'` with default tag map `h2/h3/h4` (default level `'2'` → `h3`) | Telegram `Title.tsx` — matches owner “three emphasis levels / default h3” |
-| A4 | `Subheadline.level` / `Caption.level` `'1'\|'2'` | Telegram source — owner “size via level” |
-| A5 | Default elements: `LargeTitle→h1`, `Headline→h5`, `Subheadline→h6`, `Text→span`, `Caption→span` | Telegram source — owner defaults |
-| A6 | Separate prose/markdown typesetting from UI role components | shadcn Typeset / `prose` — keep out of this group until explicitly requested |
-| A7 | Prefer rem (or theme tokens) over raw px at implement time; no sizes in this catalog | MUI a11y + M3 web rem guidance; Stop-and-Ask for token values |
-| A8 | Implement with Minis `tv` / `defineVariants` / `cn`; React 19 direct `ref`; `data-slot` | Minis `AGENTS.md` + TV docs |
-| A9 | Document outline guidance: don’t skip heading levels; override with `Component` when visual size must diverge | MUI + Radix + W3-oriented a11y notes |
-| A10 | Prefer system / host fonts; keep a short role ladder | WeChat Mini Program Design Guidelines §5.1 — fits Mini App hosts; no WeChat pt table as tokens |
-| A11 | Treat VKUI as typography-only reference; never port Epic/View/Panel/Root | Owner exclusion — iOS-app navigation copied into a web kit is a non-goal for Minis |
+### R1 — Named role components + shared `Typography` base
+
+| | |
+| --- | --- |
+| **Lean toward** | Discrete exports (`LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption`) over a shared base |
+| **Take because** | Matches the owner starting list; same nouns as Telegram Mini App UI (familiar to Mini App authors); clearer docs/tree-shaking than one mega-`variant` component |
+| **Sources** | Owner list; [TelegramUI Typography sources](https://github.com/Telegram-Mini-Apps/TelegramUI/tree/master/src/components/Typography); Apple text-style names in [HIG Typography](https://developer.apple.com/design/human-interface-guidelines/typography) |
+| **Do not take** | MUI single `<Typography variant>` as the only public API ([MUI Typography](https://mui.com/material-ui/react-typography/)); M3 rename to display/headline/title/body/label ([M3 applying type](https://m3.material.io/styles/typography/applying-type)); VKUI renames (`DisplayTitle`, `Subhead`, `Footnote`) without an owner ask ([VKUI Title](https://vkui.io/components/title/)) |
+| **Reject those because** | Renames break Telegram/Apple vocabulary the owner already chose; a single `variant` enum fights laconic named exports in `AGENTS.md` |
+
+### R2 — Polymorphic `Component` (look ≠ DOM)
+
+| | |
+| --- | --- |
+| **Lean toward** | One prop name `Component` to choose the rendered element without changing visual style |
+| **Take because** | Mini App screens often need “looks like a title, must not be a second `h1`”; industry consensus separates semantics from appearance |
+| **Sources** | Telegram `Component` (e.g. [Title.tsx](https://github.com/Telegram-Mini-Apps/TelegramUI/blob/master/src/components/Typography/Title/Title.tsx)); Radix `as` on [Text](https://www.radix-ui.com/themes/docs/components/text) / [Heading](https://www.radix-ui.com/themes/docs/components/heading); MUI `component` / `variantMapping` ([React Typography](https://mui.com/material-ui/react-typography/)) |
+| **Do not take** | Hard-wiring visual size to a fixed tag with no override; Radix prop name `as` as the Minis public name |
+| **Reject those because** | No-override designs force invalid outlines; renaming to `as` when Telegram/owner already say `Component` adds churn for no gain |
+
+### R3 — `Title.level` `'1'\|'2'\|'3'` with default tags `h2/h3/h4` (default level `'2'` → `h3`)
+
+| | |
+| --- | --- |
+| **Lean toward** | Three emphasis levels; default level `'2'` → `h3`; optional `Component` override |
+| **Take because** | Owner asked for three levels and default `h3`; Telegram already maps level→tag this way — low surprise for Mini App authors |
+| **Sources** | Owner brief; [TelegramUI Title.tsx](https://github.com/Telegram-Mini-Apps/TelegramUI/blob/master/src/components/Typography/Title/Title.tsx); Apple Title 1–3 in [HIG](https://developer.apple.com/design/human-interface-guidelines/typography) |
+| **Do not take (yet)** | TDesign `level="h1"…h6"` as the Minis Title API ([TDesign Typography](https://tdesign.tencent.com/miniprogram/components/typography)); Radix-style “visual size only, tag always separate” as the *only* model |
+| **Defer those because** | Tag-named levels are cleaner for a11y teaching, but they collide with owner/Telegram “level = emphasis”; switching needs an explicit owner decision (Open) |
+
+### R4 — `Subheadline.level` / `Caption.level` `'1'\|'2'`
+
+| | |
+| --- | --- |
+| **Lean toward** | Two size steps on Subheadline and Caption; level does **not** remapping heading tags (unlike Title) |
+| **Take because** | Owner asked for size via `level`; Telegram implements exactly two levels; Apple has Caption 1/2 and Subhead |
+| **Sources** | Owner brief; Telegram `Subheadline.tsx` / `Caption.tsx`; [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/typography) |
+| **Do not take (yet)** | VKUI Caption level `'3'`; VKUI Headline levels; DisplayTitle four levels ([VKUI Caption](https://vkui.io/components/caption/), [DisplayTitle](https://vkui.io/components/display-title/)) |
+| **Defer those because** | Extra axes expand beyond the owner’s starting set and invent visual ranks without Minis design refs |
+
+### R5 — Semantic defaults: `LargeTitle→h1`, `Headline→h5`, `Subheadline→h6`, `Text→span`, `Caption→span`
+
+| | |
+| --- | --- |
+| **Lean toward** | Those defaults (with `Component` escape hatch) |
+| **Take because** | Owner stated several of them; Telegram source matches; headings get real outline value out of the box |
+| **Sources** | Owner brief; Telegram `LargeTitle` / `Headline` / `Subheadline` / `Text` / `Caption` sources |
+| **Do not take** | VKUI’s default `span` for Title/DisplayTitle/Headline as Minis defaults ([VKUI Title](https://vkui.io/components/title/)) |
+| **Reject that default because** | Span-default titles push every a11y-correct outline onto the consumer; fine as an escape hatch, poor as the default for a Mini App kit |
+
+### R6 — UI roles ≠ markdown / prose typeset
+
+| | |
+| --- | --- |
+| **Lean toward** | Keep `Text`/`Title`/… as UI role components; handle CMS/Markdown elsewhere later |
+| **Take because** | Different problem (hand-authored UI vs bulk HTML); mixing them bloated shadcn discussions and Typeset exists as a separate track |
+| **Sources** | [shadcn Typography (v3)](https://v3.shadcn.com/docs/components/typography); [shadcn Typeset](https://ui.shadcn.com/docs/components/typography); [shadcn-ui/ui#315](https://github.com/shadcn-ui/ui/issues/315) |
+| **Do not take** | shadcn’s “no Typography components, classes only” as Minis policy |
+| **Reject that because** | shadcn is a copy-paste kit; Minis is a published UI package with an explicit named set |
+
+### R7 — Prefer rem / theme tokens at implement time; no sizes in this analytics doc
+
+| | |
+| --- | --- |
+| **Lean toward** | Relative units / Minis theme tokens when building; leave concrete sizes out of this file |
+| **Take because** | Browser zoom / user font settings; catalog must not invent tokens (`AGENTS.md`) |
+| **Sources** | [MUI Typography a11y notes](https://mui.com/material-ui/react-typography/); [M3 font size units](https://m3.material.io/styles/typography/type-scale-tokens) |
+| **Do not take** | Apple pt tables, WeChat 22/17/15/14/12 pt, WeUI px rules, Radix 9-step px table as Minis tokens |
+| **Reject those as tokens because** | They are other products’ scales; copying them without Minis visual refs violates Stop-and-Ask and host parity |
+
+### R8 — Implementation path: `tv` / `cn` / React 19 `ref` / `data-slot` (when building)
+
+| | |
+| --- | --- |
+| **Lean toward** | Minis existing styling stack if/when Typography is implemented |
+| **Take because** | Hard architecture invariant — not a Typography product choice |
+| **Sources** | `AGENTS.md`; `packages/minis/src/lib/cn.ts`; [Tailwind Variants + v4](https://www.tailwind-variants.org/docs/tailwind-v4) |
+| **Do not take** | Telegram `forwardRef` + CSS modules; WeUI wxss class recipes as the public API |
+| **Reject those because** | They fight the Minis layer DAG and packaging rules already decided in ADRs |
+
+### R9 — Outline hygiene: don’t skip heading levels; remap with `Component`
+
+| | |
+| --- | --- |
+| **Lean toward** | Specs/stories teach valid outlines; visual size can diverge via `Component` |
+| **Take because** | Accessibility and SEO; same guidance as MUI/Radix |
+| **Sources** | [MUI React Typography — a11y](https://mui.com/material-ui/react-typography/); Radix Heading `as` docs |
+| **Do not take** | “Always emit `h1`–`h6` from visual rank with no override” |
+| **Reject that because** | Visual Large Title on a nested screen would create multiple `h1`s |
+
+### R10 — System / host fonts; short role ladder
+
+| | |
+| --- | --- |
+| **Lean toward** | Host/system fonts; few named roles instead of a huge scale |
+| **Take because** | Official WeChat Mini Program guidance; Mini App hosts already own typefaces; owner’s six roles stay learnable |
+| **Sources** | [WeChat Mini Program Design Guidelines §5.1](https://developers.weixin.qq.com/miniprogram/design/?lang=en); WeUI `font-family: system-ui, …` in [weui-wxss](https://github.com/Tencent/weui-wxss) |
+| **Do not take** | Shipping PingFang / SF Pro / Roboto as Minis package fonts; copying WeChat’s pt ladder into tokens |
+| **Reject those because** | Font embedding and host clash; pt ladder is reference analytics only until Minis design refs exist |
+
+### R11 — VKUI typography yes; VKUI navigation no
+
+| | |
+| --- | --- |
+| **Lean toward** | Cite VKUI text components only |
+| **Take because** | Useful comparator for `level` / `weight` / truncation; owner explicitly forbids their navigation shells |
+| **Sources** | [VKCOM/VKUI Typography](https://github.com/VKCOM/VKUI/tree/master/packages/vkui/src/components/Typography); owner direction 2026-12-16 |
+| **Do not take** | Epic / View / Panel / Root (and similar iOS-copied web navigation) |
+| **Reject those because** | Owner: they poorly copy native iOS app navigation into a web kit; Minis already owns navigation via adapters / Split plans |
 
 ---
 
-## Deferred / not adopted (yet)
+## Still open / deferred (need owner call)
 
-| Practice | Source | Decision |
-| --- | --- | --- |
-| Telegram `weight` `'1'\|'2'\|'3'` as public API | Telegram UI / also VKUI | **Open** — consider named weights (Radix) instead; numeric CSS values UNVERIFIED |
-| Telegram `caps`, `plain` | Telegram UI | **Open** — useful; not in owner brief; VKUI `caps` / `normalize` / `inline` are related |
-| Telegram iOS vs base platform style forks | Telegram UI / DeepWiki secondary | **Open / likely defer** — Minis already maps host theme via Unibridge; platform typography forks need explicit approval |
-| Radix `truncate` / `trim` / `wrap` / `highContrast` | Radix Themes | **Open** — corner cases for later specs |
-| Radix 9-step `size` as primary API | Radix Themes | **Not adopted** as primary (see A1) |
-| M3 role renames / 15+15 scale | M3 | **Not adopted** for public names |
-| shadcn “classes only, no components” | shadcn | **Not adopted** for this library |
-| Apple point tables as Minis token values | Apple HIG | **Not adopted** — sizes UNVERIFIED for Minis until design refs exist |
-| Full Dynamic Type / user font-scale sync in WebView | Apple HIG | **Open** — desire affirmed; mechanism UNVERIFIED |
-| VKUI `DisplayTitle` / `Subhead` / `Footnote` / `Paragraph` renames or extra exports | VKUI | **Deferred** — keep Minis Telegram/owner names; extras only if owner asks |
-| VKUI Headline `level`, Caption level `'3'`, DisplayTitle 4 levels | VKUI | **Deferred** — expands beyond owner/Telegram axes |
-| VKUI density / compact adaptivity for type | VKUI | **Deferred** |
-| VKUI Epic / View / Panel / Root (and similar navigation shells) | VKUI | **Not adopted** — explicit exclusion (A11) |
-| WeChat / WeUI 22·17·15·14·12 pt (or px) as Minis tokens | WeChat design guide / WeUI CSS | **Not adopted** — reference ladder only; Stop-and-Ask for Minis tokens |
-| WeUI class-recipe typography as public API | WeUI / weui-wxss | **Not adopted** — Minis uses named components |
-| TDesign `Paragraph` / `copyable` / `mark` / status `theme` on Text | TDesign Mini Program | **Open / deferred** for v1 Typography roles |
-| TDesign `Title.level` = `h1`…`h6` as Minis Title API | TDesign | **Open** — attractive semantics; conflicts with Telegram visual `level` — Stop-and-Ask |
+| Topic | Lean | Why still open | Sources |
+| --- | --- | --- | --- |
+| Public `weight` API | Telegram/VKUI `'1'\|'2'\|'3'` vs Radix `light…bold` | Numeric CSS weights UNVERIFIED; named weights are clearer but diverge from Telegram | Telegram `Typography.tsx`; [Radix Typography](https://www.radix-ui.com/themes/docs/theme/typography); [VKUI weight notes](https://vkui.io/7.7.1/components/typography/) |
+| `caps` / `plain` / VKUI `normalize`·`inline`·`align` | Useful layout knobs | Not in owner brief — don’t expand v1 without ask | Telegram; [VKUI Title API](https://vkui.io/components/title/) |
+| Telegram iOS vs base type forks | Likely defer | Minis already themes via Unibridge; dual platform type forks need design | Telegram UI platform usage (secondary) |
+| Truncation helpers | Later | Useful (cells), but Apple warns against heavy truncation at large sizes | Radix `truncate`; [VKUI EllipsisText](https://github.com/VKCOM/VKUI/blob/master/packages/vkui/src/components/Typography/EllipsisText/EllipsisText.tsx); WeUI media-box ellipsis; TDesign `ellipsis`; [Apple HIG Dynamic Type](https://developer.apple.com/design/human-interface-guidelines/typography) |
+| Separate `Paragraph` / `Footnote` | Defer | Owner list has `Text` + `Caption` only; margins/`Component="p"` may be enough | VKUI; TDesign |
+| Full Dynamic Type sync in WebView | Desire yes, mechanism UNVERIFIED | Host/WebView font-scale behavior not confirmed for Minis | Apple HIG |
+| TDesign Title `level=h*` | Attractive Open | Cleaner teaching model; conflicts with Telegram visual `level` | [TDesign Typography](https://tdesign.tencent.com/miniprogram/components/typography) |
+| TDesign Text `theme` / copyable / mark | Defer v1 | Overlaps existing Minis text color tokens; not in owner list | TDesign docs; Minis `docs/llms.txt` text tokens |
 
 ---
 
-## Shared base — `Typography`
+## Shared base — `Typography` (candidate)
 
-Contract only. **Not an invitation to implement.**
+Working sketch for discussion. **Not an invitation to implement** and not a frozen contract.
 
 ### Role
 
-Low-level text wrapper that applies shared typographic concerns (weight / capitalization / polymorphic element / optional margin reset) so role components stay thin.
+Low-level text wrapper that would apply shared typographic concerns (weight / capitalization / polymorphic element / optional margin reset) so role components stay thin — *if* the owner keeps a shared base.
 
-### Key props (planned contract)
+### Key props (under discussion)
 
-| Prop | Intent | Status |
+| Prop | Intent | Analyst status |
 | --- | --- | --- |
-| `Component` | Polymorphic element or component type | **Adopt** (A2). Default on base: `'span'` (Telegram). Role components override defaults. |
+| `Component` | Polymorphic element or component type | **Recommend** (R2). Default on base often `'span'` (Telegram). Role components may override. |
 | `weight` | Shared emphasis axis | **Open** — Telegram `'1'\|'2'\|'3'` (default `'3'`) vs Radix named weights |
 | `caps` | Uppercase transform | **Open** (Telegram) |
 | `plain` | Margin reset / “unstyled box” | **Open** (Telegram default `true`); `Text`/`Caption` omit in Telegram |
-| `className` + native element props | Standard React 19 element props + `ref` | **Adopt** per `AGENTS.md` |
-| `children` | Text content | **Adopt** |
+| `className` + native element props | Standard React 19 element props + `ref` | **Recommend** per `AGENTS.md` if/when built |
+| `children` | Text content | **Recommend** |
 
 ### Peculiarities
 
@@ -344,7 +433,7 @@ Low-level text wrapper that applies shared typographic concerns (weight / capita
 
 1. Public vs internal `Typography`?
 2. `weight` enum shape?
-3. Adopt `caps` / `plain`?
+3. Recommend `caps` / `plain`?
 4. Exact `data-slot` value(s)?
 5. Inheritance: do all six re-export the same weight/caps surface?
 
@@ -352,7 +441,9 @@ Low-level text wrapper that applies shared typographic concerns (weight / capita
 
 ---
 
-## Components
+## Candidate components
+
+Per-component sketches for decision-making. Status columns mean analyst stance, not shipped API.
 
 ### `Caption`
 
@@ -368,8 +459,8 @@ Small descriptive labels and annotations.
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `level` | Typographic size axis `'1' \| '2'`; default `'1'` | **Adopt** (owner + Telegram) |
-| `Component` | Override element | **Adopt** |
+| `level` | Typographic size axis `'1' \| '2'`; default `'1'` | **Recommend** (owner + Telegram) |
+| `Component` | Override element | **Recommend** |
 | Shared Typography props | See base | Partial / Open per base |
 
 #### Peculiarities
@@ -406,14 +497,14 @@ Prominent section headings / important titles within a view (below large page ti
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `Component` | Customizable element | **Adopt** (owner “customizable”) |
+| `Component` | Customizable element | **Recommend** (owner “customizable”) |
 | Shared Typography props | See base | Partial / Open |
 | `level` | — | **Not in Telegram Headline**; do not add without approval |
 
 #### Peculiarities
 
 - Single visual style (no `level` in Telegram).
-- Semantically a heading; consumers should keep document outline sensible via `Component` when needed (A9).
+- Semantically a heading; consumers should keep document outline sensible via `Component` when needed (R9).
 
 #### Out of scope
 
@@ -442,7 +533,7 @@ Major headings / primary screen titles.
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `Component` | Override when another `h1` already exists | **Adopt** |
+| `Component` | Override when another `h1` already exists | **Recommend** |
 | Shared Typography props | See base | Partial / Open |
 | `level` | — | **Not adopted** (Telegram has none) |
 
@@ -478,8 +569,8 @@ Secondary heading / subheading under a title or section.
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `level` | Size `'1' \| '2'`; default `'1'` | **Adopt** |
-| `Component` | Override element | **Adopt** (owner) |
+| `level` | Size `'1' \| '2'`; default `'1'` | **Recommend** |
+| `Component` | Override element | **Recommend** (owner) |
 | Shared Typography props | See base | Partial / Open |
 
 #### Peculiarities
@@ -514,7 +605,7 @@ General-purpose text: paragraphs, labels, and other non-heading copy.
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `Component` | e.g. `p`, `label`, `div` | **Adopt** |
+| `Component` | e.g. `p`, `label`, `div` | **Recommend** |
 | Shared Typography props | Extends Typography; Telegram omits `plain` | **Open** mirror |
 | `level` | — | **Not in Telegram Text**; do not add without approval |
 
@@ -552,9 +643,9 @@ Effective default `h3` via `level = '2'` (owner + Telegram verified). Explicit `
 
 | Prop | Notes | Status |
 | --- | --- | --- |
-| `level` | `'1' \| '2' \| '3'` — emphasis **and** default tag map | **Adopt** |
-| Default tag map | `'1'→h2`, `'2'→h3`, `'3'→h4'` | **Adopt** from Telegram unless design overrides |
-| `Component` | Full override of element | **Adopt** (owner) |
+| `level` | `'1' \| '2' \| '3'` — emphasis **and** default tag map | **Recommend** |
+| Default tag map | `'1'→h2`, `'2'→h3`, `'3'→h4'` | **Recommend** from Telegram unless design overrides |
+| `Component` | Full override of element | **Recommend** (owner) |
 | Shared Typography props | See base | Partial / Open |
 
 #### Peculiarities
@@ -581,14 +672,14 @@ Documented for future specs; not implementation recipes.
 
 | Case | Guidance | Source |
 | --- | --- | --- |
-| Two visual “page titles” on one screen | Remap extras with `Component` (e.g. `LargeTitle Component="h2"`) | Radix `as`, MUI `component`, A9 |
+| Two visual “page titles” on one screen | Remap extras with `Component` (e.g. `LargeTitle Component="h2"`) | Radix `as`, MUI `component`, R9 |
 | Visual title that must not be a heading | `Component="div"` / `span` | Same; VKUI titles default to `span` — Minis prefers semantic defaults from Telegram/owner where specified |
 | Heading outline vs visual size conflict | Prefer changing `Component`, not inventing a second size API | Radix Heading docs; TDesign `level` as tag names is an alternative **Open** model |
 | Truncation in dense cells | Prefer avoiding truncation at large text sizes; optional truncate / clamp later | Apple HIG; Radix `truncate`; VKUI `EllipsisText`; WeUI media-box ellipsis; TDesign `ellipsis` — all **Open** for Minis API |
 | Markdown / CMS HTML | Out of this group — typeset/prose path | shadcn Typeset / Typography docs |
 | User font scaling | Desire to respect readability; WebView mechanism **UNVERIFIED** | Apple HIG |
 | Weight on small caption text | Avoid illegible light weights | Apple HIG legibility notes |
-| System font vs custom brand font | Default to host/system stack for Mini Apps | WeChat design guide §5.1 (A10) |
+| System font vs custom brand font | Default to host/system stack for Mini Apps | WeChat design guide §5.1 (R10) |
 | Body vs “set” text margins | Single `Text` + `Component="p"` unless owner adds `Paragraph` | VKUI `Text`/`Paragraph` split; TDesign `t-paragraph` — deferred |
 | Caps on footnotes / captions | Optional `caps` later; not required for v1 | Telegram + VKUI `Caption`/`Footnote` |
 | Cross-host Mini App parity (Telegram vs WeChat sizes) | Do not force one host’s pt table onto another; map roles, not pixels | WeChat ladder vs Apple/Telegram tokens — sizes **Open** |
@@ -604,9 +695,9 @@ Documented for future specs; not implementation recipes.
 
 ---
 
-## Global open questions (block implementation)
+## Open questions (block decisions and implementation)
 
-Answer before the first Typography component spec leaves the Approval Gate:
+Resolve with the owner before the first Typography component spec leaves the Approval Gate:
 
 1. Visual reference (Figma / screenshots / Telegram theme pairing) for each role + level?
 2. Public `weight` / `caps` / `plain` — adopt Telegram literals, VKUI `normalize`/`inline`/`align`, or named weights?
@@ -621,8 +712,9 @@ Answer before the first Typography component spec leaves the Approval Gate:
 
 ## How to extend this group
 
-1. Owner adds or renames Typography members → update **Planned members** and the matching component section.
-2. For each component: role, default element, key props, peculiarities, out of scope, open questions, **Source & why**.
+1. Owner adds, renames, or drops Typography candidates → update **Candidate members** and the matching section; record decisions explicitly.
+2. For each candidate: role, likely default element, key props under discussion, peculiarities, out of scope, open questions, **Source & why**.
 3. Mark unknowns **Open** / **UNVERIFIED** — never invent sizes or tokens.
-4. When a component ships: note the PR / export path here and update `docs/llms.txt` in the same implementation task.
-5. New non-typography groups belong in a new file + the index in [`README.md`](./README.md), not in this document.
+4. After decisions: open `docs/plans/component-spec-template.md` specs; only then implement.
+5. When a component ships: note the PR / export path here and update `docs/llms.txt` in the same implementation task.
+6. New non-typography groups belong in a new file + the index in [`README.md`](./README.md), not in this document.
