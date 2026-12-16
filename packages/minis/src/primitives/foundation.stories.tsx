@@ -78,3 +78,9 @@ export default meta
 type Story = StoryObj<typeof FoundationPreview>
 
 export const Overview: Story = {}
+
+export const Auto: Story = {
+  globals: {
+    colorScheme: 'auto',
+  },
+}

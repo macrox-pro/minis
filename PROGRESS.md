@@ -4,7 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Theme provider gaps.** Branch `cursor/theme-provider-gaps-739d`. Corner-case tests for scheme/auto/portal/cssVars, `tokens.test.ts`, ADR 0006 update for non-host color slots.
+- **Theme provider.** Branch `cursor/theme-provider-gaps-739d`, PR https://github.com/macrox-pro/minis/pull/6. Full theme-provider test suite (`minis-provider.test.tsx`, `theme.test.ts`, `tokens.test.ts`), `MinisProvider` surface-sync refactor, Storybook `Auto` probe, playground status readout, ADR 0006 update.
 - **Decisions and Prettier.** Branch `cursor/decisions-and-prettier-b56d`. Unibridge ADR shape, Minis ADRs 0005–0007, `prettier-plugin-tailwindcss`.
 - **Adaptive split.** Project plan: Agent Store `plans/split-navigation.plan.md` (not `artifacts/plans/`). Waiting on human approval to build. No code yet.
 

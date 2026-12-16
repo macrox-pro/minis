@@ -4,8 +4,82 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const tokensCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'tokens.css'), 'utf8')
+const normalizedCss = tokensCss.replace(/\s+/g, ' ')
+
+function readDeclaration(property: string): string {
+  const escaped = property.replaceAll('-', '\\-')
+  const match = normalizedCss.match(new RegExp(`${escaped}:\\s*([^;]+);`))
+  expect(match, `Missing declaration for ${property}`).not.toBeNull()
+  return match![1]!.trim()
+}
 
 describe('tokens.css contract', () => {
+  it('declares all 15 host-mapped color tokens with override, --ub-theme-*, and default tiers', () => {
+    const mappedTokens: ReadonlyArray<[string, string, string, string]> = [
+      ['--minis-background', '--minis-override-background', '--ub-theme-background', '--minis-default-background'],
+      [
+        '--minis-secondary-background',
+        '--minis-override-secondary-background',
+        '--ub-theme-secondary-background',
+        '--minis-default-secondary-background',
+      ],
+      ['--minis-surface', '--minis-override-surface', '--ub-theme-section-background', '--minis-default-surface'],
+      [
+        '--minis-header-background',
+        '--minis-override-header-background',
+        '--ub-theme-header-background',
+        '--minis-default-header-background',
+      ],
+      ['--minis-bottom-bar', '--minis-override-bottom-bar', '--ub-theme-bottom-bar', '--minis-default-bottom-bar'],
+      ['--minis-foreground', '--minis-override-foreground', '--ub-theme-text', '--minis-default-foreground'],
+      [
+        '--minis-muted-foreground',
+        '--minis-override-muted-foreground',
+        '--ub-theme-hint',
+        '--minis-default-muted-foreground',
+      ],
+      ['--minis-subtitle', '--minis-override-subtitle', '--ub-theme-subtitle', '--minis-default-subtitle'],
+      [
+        '--minis-section-header',
+        '--minis-override-section-header',
+        '--ub-theme-section-header-text',
+        '--minis-default-section-header',
+      ],
+      ['--minis-primary', '--minis-override-primary', '--ub-theme-button', '--minis-default-primary'],
+      [
+        '--minis-primary-foreground',
+        '--minis-override-primary-foreground',
+        '--ub-theme-button-text',
+        '--minis-default-primary-foreground',
+      ],
+      ['--minis-accent', '--minis-override-accent', '--ub-theme-accent-text', '--minis-default-accent'],
+      ['--minis-link', '--minis-override-link', '--ub-theme-link', '--minis-default-link'],
+      ['--minis-destructive', '--minis-override-destructive', '--ub-theme-destructive', '--minis-default-destructive'],
+      ['--minis-border', '--minis-override-border', '--ub-theme-separator', '--minis-default-border'],
+    ]
+
+    for (const [token, overrideVar, hostVar, defaultVar] of mappedTokens) {
+      const value = readDeclaration(token)
+      expect(value).toContain(overrideVar)
+      expect(value).toContain(hostVar)
+      expect(value).toContain(defaultVar)
+    }
+  })
+
+  it('keeps accent-foreground, destructive-foreground, and ring outside --ub-theme-*', () => {
+    const accentFg = readDeclaration('--minis-accent-foreground')
+    expect(accentFg).toContain('--minis-override-accent-foreground')
+    expect(accentFg).toContain('--minis-default-accent-foreground')
+    expect(accentFg).not.toContain('--ub-theme-')
+
+    const destructiveFg = readDeclaration('--minis-destructive-foreground')
+    expect(destructiveFg).toContain('--minis-override-destructive-foreground')
+    expect(destructiveFg).toContain('--minis-default-destructive-foreground')
+    expect(destructiveFg).not.toContain('--ub-theme-')
+
+    expect(readDeclaration('--minis-ring')).toBe('var(--minis-override-ring, var(--minis-accent))')
+  })
+
   it('aliases each --minis-safe-* to --ub-safe-* then env(safe-area-inset-*, 0px)', () => {
     for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
       expect(tokensCss).toContain(`--minis-safe-${edge}: var(--ub-safe-${edge}, env(safe-area-inset-${edge}, 0px));`)

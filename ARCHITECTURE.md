@@ -47,6 +47,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
     1. Explicit Minis override (`--minis-override-*`, written by `<MinisProvider theme={...} accent={...} />`, where `theme` keys take priority over `accent` shorthand)
     2. Host dynamic palette (`--ub-theme-*` synced by `@unibridge/react`)
     3. Minis light/dark fallback defaults (`--minis-default-*` under `:root` and `.dark, [data-minis-theme='dark']`)
+    - Exception: A forced `colorScheme` selects light/dark defaults only and does not clear host `--ub-theme-*` values; `accent-foreground`, `destructive-foreground`, and `ring` are outside the 15 host slots (override then Minis default; `ring` falls back to `--minis-accent`).
   - `@theme inline { ... }` maps these variables directly into Tailwind v4 utility namespaces (`bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`, `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`, `bg-primary`, `text-primary-foreground`, `text-accent`, `text-link`, `bg-destructive`, `border-border`, `ring-ring`, safe-area spacing utilities).
 - **`transitions.css`:** Directional CSS View Transition animations keyed by `html:active-view-transition-type(minis-push | minis-pop | minis-tab)`, automatically disabled under `@media (prefers-reduced-motion: reduce)`.
 - **`minis.css` (exported as `@macrox-pro/minis/styles.css`):** Consumer entry combining `@source` (scanning published library JS), `tokens.css`, and `transitions.css`. Consumer Tailwind v4 apps only need:
