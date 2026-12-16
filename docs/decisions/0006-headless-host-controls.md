@@ -32,3 +32,11 @@ a second safe-area runtime beside `--ub-safe-*`.
 Consequences: Screens share unibridge ownership rules for back, main, and dialog
 controls. Theme and inset utilities follow the host palette and insets. Visual fallbacks
 wait for an explicit component task.
+
+## Update (2026-12-16)
+
+`--minis-accent-foreground`, `--minis-destructive-foreground`, and `--minis-ring` sit
+outside the 15 host palette slots. They resolve `--minis-override-*` then Minis defaults
+(ring falls back to `--minis-accent`). They do not read a middle `--ub-theme-*` layer.
+A forced `colorScheme` selects light/dark defaults only; it does not clear host
+`--ub-theme-*` variables.

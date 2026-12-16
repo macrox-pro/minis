@@ -75,6 +75,84 @@ function useSystemColorScheme(): ResolvedColorScheme {
   return useSyncExternalStore(subscribeSystemColorScheme, getSystemColorSchemeSnapshot, getServerColorSchemeSnapshot)
 }
 
+function resolveScheme(
+  mode: MinisColorScheme,
+  hostScheme: ResolvedColorScheme | undefined,
+  systemScheme: ResolvedColorScheme,
+): ResolvedColorScheme {
+  return mode === 'auto' ? (hostScheme ?? systemScheme) : mode
+}
+
+function writeThemeSurface(element: HTMLElement, scheme: ResolvedColorScheme, cssVars: Record<string, string>) {
+  element.setAttribute('data-minis-theme', scheme)
+  element.classList.toggle('dark', scheme === 'dark')
+  for (const [name, value] of Object.entries(cssVars)) {
+    element.style.setProperty(name, value)
+  }
+}
+
+function clearThemeVars(element: HTMLElement, cssVars: Record<string, string>) {
+  for (const name of Object.keys(cssVars)) {
+    element.style.removeProperty(name)
+  }
+}
+
+function usePortalRoot(): HTMLDivElement | null {
+  const [portalNode] = useState<HTMLDivElement | null>(() => {
+    if (typeof document === 'undefined') return null
+    const element = document.createElement('div')
+    element.setAttribute('data-minis-portal-root', '')
+    return element
+  })
+
+  useEffect(() => {
+    if (!portalNode || typeof document === 'undefined') return undefined
+    document.body.appendChild(portalNode)
+    return () => {
+      portalNode.remove()
+    }
+  }, [portalNode])
+
+  return portalNode
+}
+
+/**
+ * Writes scheme, `.dark`, and `--minis-override-*` onto `element`.
+ * `restorePrevious` puts back the attribute and dark class captured when the effect ran
+ * (documentElement). The portal node is removed separately and only drops its vars.
+ */
+function useThemeSurface(
+  element: HTMLElement | null,
+  scheme: ResolvedColorScheme,
+  cssVars: Record<string, string>,
+  restorePrevious: boolean,
+) {
+  useEffect(() => {
+    if (!element) return undefined
+    const prevAttr = restorePrevious ? element.getAttribute('data-minis-theme') : null
+    const hadDark = restorePrevious ? element.classList.contains('dark') : false
+
+    writeThemeSurface(element, scheme, cssVars)
+
+    return () => {
+      if (restorePrevious) {
+        if (prevAttr === null) element.removeAttribute('data-minis-theme')
+        else element.setAttribute('data-minis-theme', prevAttr)
+        element.classList.toggle('dark', hadDark)
+      }
+      clearThemeVars(element, cssVars)
+    }
+  }, [element, scheme, cssVars, restorePrevious])
+}
+
+function bridgeWithCssVars(unibridge: MinisProviderProps['unibridge']): Omit<UnibridgeProviderProps, 'children'> {
+  return {
+    ...unibridge,
+    safeArea: { cssVars: true, ...unibridge?.safeArea },
+    theme: { cssVars: true, ...unibridge?.theme },
+  }
+}
+
 interface MinisInnerProviderProps {
   colorScheme: MinisColorScheme
   accent?: MinisAccent
@@ -95,67 +173,13 @@ function MinisInnerProvider({
   const hostScheme = useColorScheme()
   const hostColors = useThemeColors()
   const systemScheme = useSystemColorScheme()
-
-  const resolvedScheme: ResolvedColorScheme = colorScheme === 'auto' ? (hostScheme ?? systemScheme) : colorScheme
-
+  const resolvedScheme = resolveScheme(colorScheme, hostScheme, systemScheme)
   const cssVars = useMemo(() => resolveMinisThemeCssVars({ accent, theme }), [accent, theme])
+  const portalNode = usePortalRoot()
+  const documentTarget = syncDocumentTheme && typeof document !== 'undefined' ? document.documentElement : null
 
-  // Dedicated portal node appended to document.body so overlays escape overflow/transform clipping
-  // while inheriting the exact scoped `data-minis-theme` and `--minis-override-*` CSS variables.
-  const [portalNode] = useState<HTMLDivElement | null>(() => {
-    if (typeof document === 'undefined') return null
-    const el = document.createElement('div')
-    el.setAttribute('data-minis-portal-root', '')
-    return el
-  })
-
-  useEffect(() => {
-    if (!portalNode || typeof document === 'undefined') return undefined
-    document.body.appendChild(portalNode)
-    return () => {
-      portalNode.remove()
-    }
-  }, [portalNode])
-
-  useEffect(() => {
-    if (!portalNode) return undefined
-    portalNode.setAttribute('data-minis-theme', resolvedScheme)
-    portalNode.classList.toggle('dark', resolvedScheme === 'dark')
-
-    const entries = Object.entries(cssVars)
-    for (const [name, value] of entries) {
-      portalNode.style.setProperty(name, value)
-    }
-    return () => {
-      for (const [name] of entries) {
-        portalNode.style.removeProperty(name)
-      }
-    }
-  }, [portalNode, resolvedScheme, cssVars])
-
-  useEffect(() => {
-    if (!syncDocumentTheme || typeof document === 'undefined') return undefined
-    const root = document.documentElement
-    const prevAttr = root.getAttribute('data-minis-theme')
-    const hadDark = root.classList.contains('dark')
-
-    root.setAttribute('data-minis-theme', resolvedScheme)
-    root.classList.toggle('dark', resolvedScheme === 'dark')
-
-    const entries = Object.entries(cssVars)
-    for (const [name, value] of entries) {
-      root.style.setProperty(name, value)
-    }
-
-    return () => {
-      if (prevAttr === null) root.removeAttribute('data-minis-theme')
-      else root.setAttribute('data-minis-theme', prevAttr)
-      root.classList.toggle('dark', hadDark)
-      for (const [name] of entries) {
-        root.style.removeProperty(name)
-      }
-    }
-  }, [syncDocumentTheme, resolvedScheme, cssVars])
+  useThemeSurface(portalNode, resolvedScheme, cssVars, false)
+  useThemeSurface(documentTarget, resolvedScheme, cssVars, true)
 
   const contextValue = useMemo<MinisThemeContextValue>(
     () => ({
@@ -217,13 +241,5 @@ export function MinisProvider({
 
   if (existingBridge) return inner
 
-  return (
-    <UnibridgeProvider
-      {...unibridge}
-      safeArea={{ cssVars: true, ...unibridge?.safeArea }}
-      theme={{ cssVars: true, ...unibridge?.theme }}
-    >
-      {inner}
-    </UnibridgeProvider>
-  )
+  return <UnibridgeProvider {...bridgeWithCssVars(unibridge)}>{inner}</UnibridgeProvider>
 }
