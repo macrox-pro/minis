@@ -38,6 +38,7 @@
 ## Semantic Tokens (`src/styles/tokens.css`)
 
 Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
+`accent-foreground`, `destructive-foreground`, and `ring` are outside the 15 host slots (override then Minis default; ring falls back to `--minis-accent`). A forced scheme selects defaults only.
 
 - **Surfaces:** `bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`
 - **Text:** `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`

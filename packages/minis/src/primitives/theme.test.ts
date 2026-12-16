@@ -99,4 +99,8 @@ describe('theme helpers', () => {
       '--minis-override-background': '#0f172a',
     })
   })
+
+  it('omits a non-string Telegram ThemeParams field', () => {
+    expect(fromTelegramThemeParams({ bg_color: 1 as never })).toEqual({})
+  })
 })
