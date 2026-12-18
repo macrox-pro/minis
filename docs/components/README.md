@@ -1,117 +1,158 @@
 # Component Catalog — `@macrox-pro/minis`
 
-Living **analytics and working inventory** of the planned UI surface for this repository. It collects candidate groups and roles, comparative research, peculiarities, and open questions so the owner can **make decisions** — it is not a locked API contract and not permission to implement.
+The **group taxonomy** is locked. Component APIs, visuals, and tokens are not. This folder is not permission to implement.
 
-| Field             | Value                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------- |
-| Status            | Living draft (decision input)                                                                      |
-| Location          | `docs/components/` (this index + one file per group)                                               |
-| Repo reality      | `packages/minis/src/components/ui/` stays empty (`.gitkeep` only) until an approved component spec |
-| Language          | English                                                                                            |
-| Binding decisions | Approved component specs / task files + owner Approval Gate — **not** this catalog alone           |
+| Field                | Value                                                                                                                                                |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                 |
+| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, and the cross-cutting rules                            |
+| What is not locked   | Export names, props, visuals, tokens, and build order. Illustrative roles are not a queue.                                                           |
+| Component code       | `packages/minis/src/components/ui/` stays empty (`.gitkeep` only) until an approved spec in `docs/plans/component-spec-template.md`                  |
+| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md). This lock does not add files. |
+| Language             | English                                                                                                                                              |
+| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy, so there is no catalog ADR.                              |
 
----
-
-## What this is (and is not)
-
-**Is:**
-
-1. Comparative analytics across similar libraries (with citations).
-2. A grouped sketch of candidate components (roles, likely props, defaults under discussion).
-3. A place to record recommendations, deferrals, exclusions, and open questions.
-4. Input for later `ROADMAP` goals and `docs/plans/component-spec-template.md` specs.
-
-**Is not:**
-
-- A frozen public API or “ship this as written.”
-- Authorization to scaffold components, tokens, variants, or stories.
-- A substitute for visual references or the Approval Gate (`AGENTS.md` Stop-and-Ask).
-
-Agents and humans must treat “Adopt / recommend” rows here as **proposals for the owner**, not as completed product decisions. After a decision, update the relevant group file to mark status (e.g. proposed → decided → specified → shipped) so the analytics stay honest.
+Owner confirmation of this taxonomy is the decision. Rows inside a group file stay proposals until that group's spec is approved.
 
 ---
 
-## How this folder is segmented
+## Locked groups
 
-| Path                               | Contents                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| [`README.md`](./README.md)         | General description, posture, naming heuristics, group index           |
-| [`typography.md`](./typography.md) | Typography group analytics: candidates, research, recommendations      |
-| _(future)_ `<group>.md`            | One file per owner-named group — add only when the owner lists the set |
+Group by **primary purpose**. An ambiguous component gets one home. Do not merge Collections with Display or Feedback. Do not revive a "Lists & content" group.
 
-**Rule:** do not invent a new group file until the owner names its components. Prefer extending an existing group over creating parallel names.
+| #   | Group               | Primary purpose       | Illustrative roles (not a build queue)                                                                                                    |
+| --- | ------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Typography          | Text hierarchy        | `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` — analytics in [`typography.md`](./typography.md); exports not locked |
+| 2   | Actions             | Trigger work          | `Button`, `IconButton`, `ButtonGroup`                                                                                                     |
+| 3   | Forms               | Enter / choose values | `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, `Field`. Named candidate: horizontal calendar                     |
+| 4   | Collections         | Browse / pick rows    | `List`, `Cell`, `Section`, `Accordion`. Named candidate: Vertical Timeline                                                                |
+| 5   | Display             | Media / meta          | `Avatar`, `Image`, `Badge`, `Tag`, `AspectRatio`. `Card` and `Banner` sit here **provisionally** (open)                                   |
+| 6   | Feedback            | State                 | `Spinner`, `Progress`, `Skeleton`, `Snackbar`, `Empty`                                                                                    |
+| 7   | Overlays            | Temporary surfaces    | `Modal`, `Sheet`, `ActionSheet`, `Popover`, `Tooltip`                                                                                     |
+| 8   | Navigation (in-app) | Move within the app   | `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`. Not host Header or Back                                                  |
+| 9   | Layout              | Structure space       | Stack, fixed bars, safe-area spacing. Existing `pt-safe-*` utilities stay in styles; this row adds no component                           |
 
----
+**Actions.** In-app triggers only. A primary bottom call to action stays on the host MainButton or SecondaryButton when the host provides it ([ADR 0006](../decisions/0006-headless-host-controls.md)).
 
-## Group index
+**Navigation (in-app).** Moves between places inside the app. Adaptive split (one URL tree, stack when narrow, list and detail side by side at or above 840px) stays that navigation goal ([ROADMAP](../plans/ROADMAP.md), [ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)). It is not a Panels group and not a Layout component created from this lock.
 
-| Group               | Doc                              | Status          | Candidate exports (short)                                                         |
-| ------------------- | -------------------------------- | --------------- | --------------------------------------------------------------------------------- |
-| Typography          | [typography.md](./typography.md) | Analytics draft | `Typography`, `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` |
-| _(other UI groups)_ | —                                | Not started     | —                                                                                 |
-
----
-
-## Naming heuristics (all groups)
-
-Aligned with `AGENTS.md` Naming and laconic shadcn / Radix / TanStack-style names. These are **defaults for discussion**, not final export locks until a spec is approved.
-
-| Heuristic                    | Apply                                                                |
-| ---------------------------- | -------------------------------------------------------------------- |
-| One noun                     | `Title`, `Text`, `Caption` — not `TitleText`, `TypographyCaption`    |
-| No `Minis` prefix on exports | Package import is the namespace                                      |
-| Props name the slot / axis   | `level`, `Component` — not implementation details                    |
-| Filenames when built         | kebab-case under `packages/minis/src/components/ui/`                 |
-| `data-slot`                  | Required at build time; exact slot strings decided per approved spec |
-
-Do not rename a **published** export. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`.
+**Layout.** Structures space. It does not own host Header, Back, or bottom host buttons.
 
 ---
 
-## Cross-cutting constraints (for analysis and later specs)
+## Named candidates
 
-- **No premature code.** Catalog text never authorizes implementation by itself.
-- **No invented tokens or visual sizes.** Mark missing values `Open` / `UNVERIFIED` and Stop-and-Ask.
-- **Semantics ≠ look** is a recurring industry pattern (polymorphic `Component` / `as` / `component`) — recommend only after owner choice.
-- **One group at a time in ROADMAP / specs.** `packages/minis/src/components/ui/` grows only from approved specs.
-- **Host-aware Mini Apps.** Prefer analyzing system / host fonts over assuming a shipped brand typeface.
-- **VKUI navigation excluded.** Epic / View / Panel / Root (and similar iOS-copied web navigation shells) are out of scope for Minis research recommendations; typography-only cites from VKUI are fine.
+Recorded so later specs have a home. Not a build queue. No code, stories, or group files are added for them here.
+
+### Section — Collections
+
+A titled group of content: a heading plus the rows or blocks that belong under it, so a screen can scan several labeled sets. First-class Collections candidate because the title exists to name a set you browse, in the same family as `List` and `Cell`. The owner found Telegram UI's Section convenient for that role. This catalog does not copy Telegram visuals, spacing, or structure.
+
+### Vertical Timeline — Collections
+
+A vertical sequence of events, read in order. Primary purpose is browsing that ordered set, so it sits with `List` and `Cell`. It is not Feedback (it is not a transient status), not Display (it is not one media or meta object), and not Navigation (it does not move to another place in the app).
+
+### Horizontal calendar — Forms
+
+A horizontal **date strip**, not a month grid. In the plan2cook reference, each cell shows a short weekday and the day-of-month. Pressing a day commits the controlled `date` through `onChange`. Swiping only moves the strip; the swipe handler does not change the selected date. It belongs in Forms because the committed result is a chosen date for the screen, while the rows under the strip (diary items, plan day) are a separate collection. Secondary marks in that app (today, in-plan, out of range) are app-specific and are not part of this catalog.
+
+### Card and Banner — Display, open
+
+Provisional home: Display. The owner can move them (Banner toward Feedback when it is a status or promo message; Card if a later discussion gives it another primary purpose). This lock does not wait on that move.
 
 ---
 
-## Research & decision posture
+## Cross-cutting rules
 
-This folder exists so decisions have **arguments and citations**, not vibes.
+These are not a tenth UI group.
+
+### Customization
+
+Callers must be able to customize components. A closed visual that the caller cannot change is out.
+
+Use only the styling surface the architecture already defines. This catalog does not add a new composition API.
+
+| Need                                          | Already decided                                                                                                                                                                                                                                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Caller classes                                | `className` merged with `cn` ([ADR 0003](../decisions/0003-cn-and-tailwind-variants-lite.md), `ARCHITECTURE.md` Layer 1). Specs require forwarding `className` through `cn` / `tv`.                                                                                                      |
+| Variants and parts                            | `tv` from `packages/minis/src/lib/cn.ts`: `slots`, `compoundSlots`, `variants`, `defineVariants` (`ARCHITECTURE.md` Layer 1 and Layer 4).                                                                                                                                                |
+| Addressable structure                         | `data-slot` on each rendered part (`AGENTS.md`, component-authoring rule).                                                                                                                                                                                                               |
+| Replace the element when composition needs it | `asChild`, only in the spec that needs the caller to supply the element. `AGENTS.md` and `ARCHITECTURE.md` Layer 4 already require the shadcn/ui v4 component conventions (`data-slot`, direct `ref`, `tv`). This catalog does not define a new prop and does not add a Slot dependency. |
+
+### One UI and one UX
+
+Every platform gets the same components and the same experience. There is no iOS skin, Android skin, or Windows skin.
+
+Shared assumptions only:
+
+- Touch targets — one size, chosen in a spec, not in this catalog.
+- Safe area — existing `--ub-safe-*` / `pt-safe-*` utilities ([ADR 0006](../decisions/0006-headless-host-controls.md)).
+- One density — no compact-versus-regular fork per operating system.
+
+Width may change layout (adaptive split). That is navigation behavior, not a second visual language. Host theme colors still flow through tokens; a host palette is not a per-OS component skin.
+
+### Host shell
+
+`Header`, `BackButton`, `MainButton`, and `SecondaryButton` stay host-owned through `@unibridge/react` ([ADR 0005](../decisions/0005-bridge-capabilities-stay-in-unibridge.md), [ADR 0006](../decisions/0006-headless-host-controls.md)). That ownership is not a per-OS skin of Minis components, and it is not a group in the table above. In-app navigation does not duplicate a header or back control the host already owns.
+
+---
+
+## Exclusions
+
+- **VKUI Epic / View / Panel / Root** (and similar copied native-app shells) are out of Minis grouping and out of recommendations. Typography-only comparison in [`typography.md`](./typography.md) stays allowed.
+- **Adaptive split** stays the navigation goal. It is not a Panels group.
+- Do not use the word "chrome" in this catalog. Say **host shell**, or name the control (`Header`, `BackButton`, `MainButton`, `SecondaryButton`).
+
+---
+
+## Naming heuristics
+
+Aligned with `AGENTS.md`. Defaults for later specs, not export locks.
+
+| Heuristic                    | Apply                                                           |
+| ---------------------------- | --------------------------------------------------------------- |
+| One noun                     | `Title`, `Text`, `Cell` — not `TitleText`, `CellView`           |
+| No `Minis` prefix on exports | Package import is the namespace                                 |
+| Props name the slot          | Not the implementation                                          |
+| Filenames when built         | kebab-case under `packages/minis/src/components/ui/`            |
+| `data-slot`                  | Required at build time; exact strings decided per approved spec |
+
+Do not rename a published export. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`.
+
+---
+
+## What group files are
+
+[`typography.md`](./typography.md) is still analytics for text roles. Group membership is locked; those export recommendations are not.
 
 When a group doc cites other libraries:
 
-1. Prefer primary sources (official docs or repository source) with links.
-2. Separate **verified facts about other libraries** from **Minis recommendations**.
-3. For each recommendation, write explicitly:
-   - **Take because…** (argument for Minis)
-   - **Sources** (links)
-   - **Reject / defer because…** (what we are _not_ copying from the same research, and why)
+1. Prefer primary sources with links.
+2. Separate verified facts about other libraries from Minis recommendations.
+3. For each recommendation, write **Take because…**, **Sources**, and **Reject / defer because…**.
 4. Never copy external px/pt tables into Minis tokens from the catalog alone.
-
-Primary comparative sources already used for Typography (details in [typography.md](./typography.md)): Telegram UI, Apple HIG, shadcn/ui, Radix Themes, Material 3 / MUI, VKUI (typography only), WeChat Mini Program design guide / WeUI / TDesign, Tailwind Variants + Minis `cn`/`tv`.
 
 ---
 
 ## How to extend
 
-1. Owner names a new group and its candidates → add `docs/components/<group>.md` and a row in the group index above.
-2. For each candidate: role, likely default element, key props under discussion, peculiarities, out of scope, open questions, **Source & why**.
-3. Mark unknowns `Open` / `UNVERIFIED` — never invent sizes or tokens.
-4. After the owner decides: record the decision in the group file; only then open a component spec.
-5. When a component ships: note the PR / export path and update `docs/llms.txt` in the same implementation task.
-6. Keep this README as the only cross-group overview; keep deep research inside the group file.
+1. Do not add a tenth UI group unless the owner reopens this lock.
+2. A new named candidate is a row in **Named candidates** here, with one primary group and a one-sentence why. It is not a new component and not a new file.
+3. Open `docs/components/<group>.md` only when that group is taken into analytics or a spec. Do not scaffold empty group files from this index.
+4. A component is implemented only from an approved spec. Then note the export path and update `docs/llms.txt` in that implementation task.
+5. Keep this README as the only cross-group overview.
 
 ---
 
 ## Related docs
 
 - `AGENTS.md` — hard rules and `yarn verify`
+- `ARCHITECTURE.md` — `cn`, `tv`, slots, `data-slot`, layer DAG
 - `docs/plans/ROADMAP.md` — goals
 - `PROGRESS.md` — in-flight work
-- `docs/plans/component-spec-template.md` — mandatory spec before building a UI component (decision → build)
+- `docs/plans/component-spec-template.md` — mandatory spec before building a UI component
 - `docs/llms.txt` — machine-readable export / docs index
+- `docs/decisions/0003-cn-and-tailwind-variants-lite.md` — class merging and variants
+- `docs/decisions/0004-routing-adapter-and-tanstack.md` — router-agnostic navigation, adaptive split's layer
+- `docs/decisions/0005-bridge-capabilities-stay-in-unibridge.md` — host capabilities stay in Unibridge
+- `docs/decisions/0006-headless-host-controls.md` — host controls and safe area

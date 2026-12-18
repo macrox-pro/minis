@@ -2,13 +2,13 @@
 
 Group-level **analytics** for Typography candidates in `@macrox-pro/minis`. Feeds owner decisions and later specs; it does **not** freeze the public API by itself. Index and posture: [`docs/components/README.md`](./README.md).
 
-| Field                                          | Value                                                                                                                        |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Group                                          | Typography                                                                                                                   |
-| Status                                         | Analytics draft (decision input)                                                                                             |
-| Spec template (after decisions)                | `docs/plans/component-spec-template.md`                                                                                      |
-| Implementation path (only after approved spec) | `packages/minis/src/components/ui/`                                                                                          |
-| Last research                                  | 2026-12-16 (Telegram UI, Apple HIG, shadcn, Radix, M3/MUI, VKUI typography-only, WeChat / WeUI / TDesign, Tailwind Variants) |
+| Field                                          | Value                                                                                                                                         |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Group                                          | Typography                                                                                                                                    |
+| Status                                         | Analytics draft. Group membership is locked in [`README.md`](./README.md) (Typography = text hierarchy). Exports in this file are not locked. |
+| Spec template (after decisions)                | `docs/plans/component-spec-template.md`                                                                                                       |
+| Implementation path (only after approved spec) | `packages/minis/src/components/ui/`                                                                                                           |
+| Last research                                  | 2026-12-16 (Telegram UI, Apple HIG, shadcn, Radix, M3/MUI, VKUI typography-only, WeChat / WeUI / TDesign, Tailwind Variants)                  |
 
 **Hard rules (from `AGENTS.md`):** no invented components, tokens, or visual sizes; Stop-and-Ask when visual refs / variant values / platform UX are missing; laconic public names. Cross-group posture: [`README.md`](./README.md).
 
@@ -236,7 +236,7 @@ From `weui-wxss` / `weui.wxss` (implementation evidence — sizes are WeUI’s, 
 | `.weui-msg__title`, `.weui-form__title`, `.weui-article__h1` | ~22px, weight 500                                                                       |
 | `.weui-article__h2`                                          | ~20px, weight 500                                                                       |
 | Body / cell / dialog / media title                           | often ~17px                                                                             |
-| `.weui-panel__hd` / some chrome                              | ~15px                                                                                   |
+| `.weui-panel__hd` / some panel headers                       | ~15px                                                                                   |
 | Secondary / tips / media desc                                | ~14px                                                                                   |
 | Extra tips / cell desc / footer text                         | ~12px                                                                                   |
 | Truncation                                                   | `.weui-media-box__title` / `__desc` use ellipsis / line-clamp patterns                  |
@@ -548,7 +548,7 @@ Major headings / primary screen titles.
 
 #### Open questions
 
-1. Interaction with app chrome / `MinisProvider` header surfaces — **UNVERIFIED**.
+1. Interaction with the host shell header / `MinisProvider` header surfaces — **UNVERIFIED**.
 2. Default `weight`?
 
 **Source & why for Minis:** Owner item 3; Telegram `LargeTitle.tsx`; Apple Large Title naming.
@@ -690,7 +690,7 @@ Documented for future specs; not implementation recipes.
 
 - Any code under `packages/minis/src/components/ui/` until an approved Typography component spec
 - Invented design tokens, px/rem tables, or SF Pro / Roboto / PingFang embedding
-- Non-typography UI (buttons, cells, inputs, navigation chrome) — other groups get their own files under `docs/components/`
+- Non-typography UI (buttons, cells, inputs, in-app navigation) — other groups get their own files under `docs/components/` when that group is taken into analytics
 - **VKUI navigation / structure:** Epic, View, Panel, Root, and similar iOS-copied web navigation shells (explicit exclusion)
 
 ---
