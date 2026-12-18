@@ -4,7 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Catalog taxonomy.** Branch `cursor/catalog-taxonomy-a-d0be`. Purpose-first groups locked in `docs/components/README.md` (nine groups, customization, one UI/UX). Section, Vertical Timeline, and horizontal calendar are named candidates only. No component code.
+- **Catalog taxonomy.** Branch `cursor/catalog-taxonomy-a-d0be`, PR https://github.com/macrox-pro/minis/pull/8. Purpose-first groups locked in `docs/components/README.md` (nine groups, customization, one UI/UX). Section, Vertical Timeline, and horizontal calendar are named candidates only. No component code.
 - **Theme provider.** Branch `cursor/theme-provider-gaps-739d`, PR https://github.com/macrox-pro/minis/pull/6. Full theme-provider test suite (`minis-provider.test.tsx`, `theme.test.ts`, `tokens.test.ts`), `MinisProvider` surface-sync refactor, Storybook `Auto` probe, playground status readout, ADR 0006 update. Not on `main` yet.
 - **Adaptive split.** Project plan: Agent Store `plans/split-navigation.plan.md` (not `artifacts/plans/`). Waiting on human approval to build. No code yet.
 
