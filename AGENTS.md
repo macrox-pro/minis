@@ -54,7 +54,9 @@ The package import is the namespace. New public names stay short: one noun for a
 
 Do not commit plan files to git. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git.
 
-Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/` or `/opt/cursor/artifacts/plans/`.
+`PROGRESS.md`, `docs/plans/ROADMAP.md`, and other committed docs cite only repository paths, pull request URLs, and decisions that live in the repo. Do not write agent branch names (`cursor/…`), worker ids, or absolute machine paths. An in-flight item states what the work is and links its pull request. A done item states what landed and links the merged pull request. There is no branch field.
+
+Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/`.
 
 A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number. Todos are segmented: one todo is one behavior, one doc edit, or one demo surface; the test for that behavior is the next todo. `yarn format` and `yarn verify` are separate and last.
 
