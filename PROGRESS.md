@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Typography tokens.** Font size and line height for the ten type rows and three weight steps in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No components. https://github.com/macrox-pro/minis/pull/14
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Not started
