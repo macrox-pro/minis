@@ -29,6 +29,11 @@ import {
   Badge,
   Image,
   Tag,
+  Empty,
+  Progress,
+  Skeleton,
+  Snackbar,
+  Spinner,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -57,6 +62,11 @@ import {
   badgeVariants,
   imageVariants,
   tagVariants,
+  emptyVariants,
+  progressVariants,
+  skeletonVariants,
+  snackbarVariants,
+  spinnerVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -89,6 +99,11 @@ describe('ui barrel root exports', () => {
     expect(typeof Badge).toBe('function')
     expect(typeof Image).toBe('function')
     expect(typeof Tag).toBe('function')
+    expect(typeof Empty).toBe('function')
+    expect(typeof Progress).toBe('function')
+    expect(typeof Skeleton).toBe('function')
+    expect(typeof Snackbar).toBe('function')
+    expect(typeof Spinner).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -117,5 +132,10 @@ describe('ui barrel root exports', () => {
     expect(typeof badgeVariants).toBe('function')
     expect(typeof imageVariants).toBe('function')
     expect(typeof tagVariants).toBe('function')
+    expect(typeof emptyVariants).toBe('function')
+    expect(typeof progressVariants).toBe('function')
+    expect(typeof skeletonVariants).toBe('function')
+    expect(typeof snackbarVariants).toBe('function')
+    expect(typeof spinnerVariants).toBe('function')
   })
 })
