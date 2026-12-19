@@ -17,7 +17,7 @@ Mini Apps run inside host super-apps (Telegram, VK including OK, MAX) as well as
 1. **Bridge-aware theming with explicit overrides.** Host theme palettes (e.g., Telegram `ThemeParams` synced as `--ub-theme-*` by `@unibridge/react`) style tokens automatically, explicit `accent` / `theme` overrides on `<MinisProvider>` take highest precedence (and propagate to portals), and full light/dark fallbacks guarantee consistent visuals on VK, MAX, and desktop browsers.
 2. **Router-agnostic core, opinionated first-party adapter.** UI components never import a specific router. Navigation integrates through a small `NavigationAdapter` contract, with a first-party TanStack Router adapter (`@macrox-pro/minis/router-tanstack`) for directional View Transitions and automatic `@unibridge/react` `useBackButton` syncing.
 3. **Accessible by default.** Portals, focus trapping, dismissal, ARIA roles, keyboard support, and `prefers-reduced-motion` are built into the foundation.
-4. **Zero premature abstractions.** UI components are never guessed or invented upfront; each component is specified from real references and built intentionally one by one.
+4. **Catalog-first refinement.** Land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved specification from real references before it is built. Do not invent APIs, tokens, or names. Plan files stay out of git.
 5. **Single fast merge engine.** `cn` + `tailwind-variants/lite` share one Tailwind v4 conflict resolver with zero duplicate merge tables.
 6. **Modern ESM toolchain only.** React 19, TypeScript 7, Vite 8 (Rolldown), Tailwind CSS v4.3+, Storybook 11, Yarn 4 (`nodeLinker: node-modules`).
 
@@ -26,7 +26,7 @@ Mini Apps run inside host super-apps (Telegram, VK including OK, MAX) as well as
 - Reimplementing platform bridge detection or native SDK adapters (that belongs to `@unibridge/core` and `@unibridge/react`).
 - Bundling a precompiled standalone CSS build for non-Tailwind consumers (consumers use Tailwind CSS v4 and `@import "@macrox-pro/minis/styles.css"`).
 - Supporting legacy Tailwind v3, CommonJS, React <19, or Yarn PnP.
-- Inventing a generic component catalog ahead of explicit product specs.
+- Inventing APIs, tokens, or names that are not in an approved specification.
 
 ## AI-First Development Model
 

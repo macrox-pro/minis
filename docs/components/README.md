@@ -31,7 +31,7 @@ Group by **primary purpose**. An ambiguous component gets one home. Do not merge
 | 6   | Feedback            | State                 | `Spinner`, `Progress`, `Skeleton`, `Snackbar`, `Empty`                                                                                                                                                                       |
 | 7   | Overlays            | Temporary surfaces    | `Modal`, `Sheet`, `ActionSheet`, `Popover`, `Tooltip`                                                                                                                                                                        |
 | 8   | Navigation (in-app) | Move within the app   | `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`. Not host Header or Back                                                                                                                                     |
-| 9   | Layout              | Structure space       | Stack, fixed bars, safe-area spacing. Existing `pt-safe-*` utilities stay in styles; this row adds no component                                                                                                              |
+| 9   | Layout              | Structure space       | First-pass names: Stack, fixed bars, and safe-area spacing. Those phrases are the chosen names. Export identifiers and the Layout spec are still open. Existing `pt-safe-*` utilities stay in styles.                        |
 
 **Actions.** In-app triggers only. A primary bottom call to action stays on the host MainButton or SecondaryButton when the host provides it ([ADR 0006](../decisions/0006-headless-host-controls.md)).
 
