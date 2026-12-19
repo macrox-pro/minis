@@ -25,7 +25,7 @@ docs/                            AI workflow, anti-hallucination, ADRs, componen
 Imports may only point **downward** (higher layer → lower layer). Peer imports within Layer 4 (`components/ui/*`) are allowed only when declared in the component spec and never form cycles.
 
 ```text
-Layer 4: components/ui/*          (future UI components — added per explicit task spec)
+Layer 4: components/ui/*          (UI components — catalog-first refinement; each row needs an approved spec)
             │
 Layer 3: navigation/*             (NavigationAdapter, MinisBackButtonBridge, router-tanstack)
             │
@@ -92,7 +92,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
 
 ## Layer 4 — UI Components (`src/components/ui/`)
 
-- Typography role components ship first (see `docs/llms.txt`). Other components are added one by one from approved specs.
+- Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built. Typography role components already ship (see `docs/llms.txt`). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout first-pass names are Stack, fixed bars, and safe-area spacing; those phrases are the chosen names. Layout export identifiers and the Layout spec are still open.
 - Every future component follows `shadcn/ui` v4 conventions:
   - Kebab-case file (`src/components/ui/<name>.tsx`) + colocated tests (`<name>.test.tsx`) + Storybook story (`<name>.stories.tsx`).
   - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).

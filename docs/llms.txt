@@ -54,7 +54,7 @@ Radius, size, typography, padding, gap, hover mix, and disabled opacity: `--mini
 
 - **Typography:** `LargeTitle` (h1), `Title` (level `'1' | '2' | '3'`, default `'2'` → h2 / h3 / h4), `Headline` (h5), `Subheadline` (level `'1' | '2'`, h6), `Text` (span), `Caption` (level `'1' | '2'`, span). Recipes: `largeTitleVariants`, `titleVariants`, `headlineVariants`, `subheadlineVariants`, `textVariants`, `captionVariants`. Types: `<Name>Props`.
 - Typography props: `weight` `'1' | '2' | '3'` (default `'3'`), `caps` (uppercase), `plain` (default true, `m-0`; `LargeTitle`, `Title`, `Headline`, `Subheadline` only; `Text` and `Caption` are always plain), `Component` (element only, style unchanged), `className` merged through the recipe, direct `ref`. Color is inherited. Sizes, line heights, and weights come from the typography tokens.
-- Other components are added one by one from approved specs (`docs/plans/component-spec-template.md`).
+- Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built (`docs/plans/component-spec-template.md`). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout first-pass names are Stack, fixed bars, and safe-area spacing; those phrases are the chosen names. Layout export identifiers and the Layout spec are still open.
 - Group taxonomy and design decisions locked (purpose-first, nine groups; not a component API and not permission to implement): `docs/components/README.md`. Analytics: `docs/components/typography.md`.
 
 ## Key Docs
