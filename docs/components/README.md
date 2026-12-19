@@ -85,7 +85,7 @@ A future `Table` is presentational. Article and GFM tables read as Display conte
 
 ## Locked design decisions
 
-Owner decisions on 2026-12-19. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius and size values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
+Owner decisions on 2026-12-19. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius, size, and typography values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
 
 ### Radius
 
@@ -115,7 +115,7 @@ Not sized:
 - Navigation: `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`
 - Containers: `Card`, `Section`, `List`, Timeline, overlays
 - Layout
-- Typography (own hierarchy)
+- Typography (own hierarchy; type tokens in `tokens.css`)
 - `Image` (caller sets dimensions)
 - `Field` wrapper
 - `Textarea` (content height)

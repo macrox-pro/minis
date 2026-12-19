@@ -8,8 +8,11 @@
  *
  * Safe-area insets read @unibridge/react `--ub-safe-*` first and fall back to CSS `env(safe-area-inset-*, 0px)`.
  *
- * Radius and size tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host
+ * Radius, size, and typography tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host
  * (`--ub-theme-*`) tier; defaults are the same in light and dark.
+ *
+ * Typography tokens have no `@theme inline` keys. Components read them with `text-(length:--minis-font-size-<role>)`,
+ * `leading-(--minis-line-height-<role>)`, and `font-(weight:--minis-font-weight-<step>)` (steps 1, 2, 3).
  */
 
 :root {
@@ -48,6 +51,31 @@
   --minis-default-size-icon-sm: 1rem;
   --minis-default-size-icon-md: 1.25rem;
   --minis-default-size-icon-lg: 1.5rem;
+
+  /* Typography defaults (scheme-independent) */
+  --minis-default-font-size-large-title: 2.125rem;
+  --minis-default-font-size-title-1: 1.75rem;
+  --minis-default-font-size-title-2: 1.5rem;
+  --minis-default-font-size-title-3: 1.25rem;
+  --minis-default-font-size-headline: 1.1875rem;
+  --minis-default-font-size-text: 1.0625rem;
+  --minis-default-font-size-subheadline-1: 1rem;
+  --minis-default-font-size-subheadline-2: 0.9375rem;
+  --minis-default-font-size-caption-1: 0.8125rem;
+  --minis-default-font-size-caption-2: 0.6875rem;
+  --minis-default-line-height-large-title: 2.625rem;
+  --minis-default-line-height-title-1: 2.25rem;
+  --minis-default-line-height-title-2: 2rem;
+  --minis-default-line-height-title-3: 1.5rem;
+  --minis-default-line-height-headline: 1.75rem;
+  --minis-default-line-height-text: 1.625rem;
+  --minis-default-line-height-subheadline-1: 1.5rem;
+  --minis-default-line-height-subheadline-2: 1.375rem;
+  --minis-default-line-height-caption-1: 1.25rem;
+  --minis-default-line-height-caption-2: 1rem;
+  --minis-default-font-weight-1: 700;
+  --minis-default-font-weight-2: 600;
+  --minis-default-font-weight-3: 400;
 }
 
 .dark,
@@ -147,6 +175,55 @@
   --minis-size-icon-sm: var(--minis-override-size-icon-sm, var(--minis-default-size-icon-sm));
   --minis-size-icon-md: var(--minis-override-size-icon-md, var(--minis-default-size-icon-md));
   --minis-size-icon-lg: var(--minis-override-size-icon-lg, var(--minis-default-size-icon-lg));
+
+  /* Typography */
+  --minis-font-size-large-title: var(
+    --minis-override-font-size-large-title,
+    var(--minis-default-font-size-large-title)
+  );
+  --minis-font-size-title-1: var(--minis-override-font-size-title-1, var(--minis-default-font-size-title-1));
+  --minis-font-size-title-2: var(--minis-override-font-size-title-2, var(--minis-default-font-size-title-2));
+  --minis-font-size-title-3: var(--minis-override-font-size-title-3, var(--minis-default-font-size-title-3));
+  --minis-font-size-headline: var(--minis-override-font-size-headline, var(--minis-default-font-size-headline));
+  --minis-font-size-text: var(--minis-override-font-size-text, var(--minis-default-font-size-text));
+  --minis-font-size-subheadline-1: var(
+    --minis-override-font-size-subheadline-1,
+    var(--minis-default-font-size-subheadline-1)
+  );
+  --minis-font-size-subheadline-2: var(
+    --minis-override-font-size-subheadline-2,
+    var(--minis-default-font-size-subheadline-2)
+  );
+  --minis-font-size-caption-1: var(--minis-override-font-size-caption-1, var(--minis-default-font-size-caption-1));
+  --minis-font-size-caption-2: var(--minis-override-font-size-caption-2, var(--minis-default-font-size-caption-2));
+  --minis-line-height-large-title: var(
+    --minis-override-line-height-large-title,
+    var(--minis-default-line-height-large-title)
+  );
+  --minis-line-height-title-1: var(--minis-override-line-height-title-1, var(--minis-default-line-height-title-1));
+  --minis-line-height-title-2: var(--minis-override-line-height-title-2, var(--minis-default-line-height-title-2));
+  --minis-line-height-title-3: var(--minis-override-line-height-title-3, var(--minis-default-line-height-title-3));
+  --minis-line-height-headline: var(--minis-override-line-height-headline, var(--minis-default-line-height-headline));
+  --minis-line-height-text: var(--minis-override-line-height-text, var(--minis-default-line-height-text));
+  --minis-line-height-subheadline-1: var(
+    --minis-override-line-height-subheadline-1,
+    var(--minis-default-line-height-subheadline-1)
+  );
+  --minis-line-height-subheadline-2: var(
+    --minis-override-line-height-subheadline-2,
+    var(--minis-default-line-height-subheadline-2)
+  );
+  --minis-line-height-caption-1: var(
+    --minis-override-line-height-caption-1,
+    var(--minis-default-line-height-caption-1)
+  );
+  --minis-line-height-caption-2: var(
+    --minis-override-line-height-caption-2,
+    var(--minis-default-line-height-caption-2)
+  );
+  --minis-font-weight-1: var(--minis-override-font-weight-1, var(--minis-default-font-weight-1));
+  --minis-font-weight-2: var(--minis-override-font-weight-2, var(--minis-default-font-weight-2));
+  --minis-font-weight-3: var(--minis-override-font-weight-3, var(--minis-default-font-weight-3));
 }
 
 @theme inline {

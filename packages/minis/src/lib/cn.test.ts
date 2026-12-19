@@ -45,4 +45,14 @@ describe('cn and tv (cn + tailwind-variants/lite)', () => {
     expect(slots.base()).not.toContain('bg-surface')
     expect(slots.label()).toContain('text-xs')
   })
+
+  it('keeps typography token classes next to a caller color and replaces them with a caller size or weight', () => {
+    const type =
+      'text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)'
+    expect(cn(type, 'text-muted-foreground')).toBe(`${type} text-muted-foreground`)
+    expect(cn(type, 'text-sm')).toBe('font-(weight:--minis-font-weight-3) text-sm')
+    expect(cn(type, 'font-bold')).toBe(
+      'text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-bold',
+    )
+  })
 })

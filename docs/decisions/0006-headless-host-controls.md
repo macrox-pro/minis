@@ -47,3 +47,7 @@ Radius (`--minis-radius-control`, `--minis-radius-surface`) and size (`--minis-s
 tokens resolve `--minis-override-*` then `--minis-default-*`. The host palette carries no radius
 or size, so there is no `--ub-theme-*` tier. Defaults are declared once on `:root` and do not change
 with the color scheme. `MinisProvider` writes no radius or size override.
+
+Typography tokens (`--minis-font-size-<role>`, `--minis-line-height-<role>`, `--minis-font-weight-<step>`)
+follow the same two tiers: `--minis-override-*` then `--minis-default-*`. Telegram `ThemeParams` carries no
+type sizes, so there is no `--ub-theme-*` tier. `MinisProvider` writes no typography override.
