@@ -11,7 +11,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 - **Catalog coarse pass: Display.** Coarse `Avatar`, `Image`, `Badge`, `Tag`, and `AspectRatio`. `Card`, `Banner`, and `Table` stay on hold. https://github.com/macrox-pro/minis/pull/28
 - **Catalog coarse pass: Feedback.** Coarse `Spinner`, `Progress`, `Skeleton`, `Snackbar`, and `Empty`. https://github.com/macrox-pro/minis/pull/29
 - **Catalog coarse pass: Overlays.** Coarse `Modal`, `Sheet`, `ActionSheet`, `Popover`, and `Tooltip`. In-tree surfaces only; portal and dismiss stay later. https://github.com/macrox-pro/minis/pull/30
-- **Catalog coarse pass: Navigation.** Coarse `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, and `Link`.
+- **Catalog coarse pass: Navigation.** Coarse `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, and `Link`. https://github.com/macrox-pro/minis/pull/31
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
