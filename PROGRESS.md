@@ -5,6 +5,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 ## Now
 
 - **Catalog coarse pass: Typography.** `Prose` and `Code` with `children` and `className`. Article lists stay unbuilt. https://github.com/macrox-pro/minis/pull/23
+- **Catalog coarse pass: Actions.** `IconButton` and `ButtonGroup` with the coarse contract.
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
