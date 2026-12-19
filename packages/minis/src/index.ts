@@ -92,6 +92,16 @@ export {
   snackbarVariants,
   Spinner,
   spinnerVariants,
+  ActionSheet,
+  actionSheetVariants,
+  Modal,
+  modalVariants,
+  Popover,
+  popoverVariants,
+  Sheet,
+  sheetVariants,
+  Tooltip,
+  tooltipVariants,
 } from './components/ui'
 export type {
   ButtonProps,
@@ -127,6 +137,11 @@ export type {
   SkeletonProps,
   SnackbarProps,
   SpinnerProps,
+  ActionSheetProps,
+  ModalProps,
+  PopoverProps,
+  SheetProps,
+  TooltipProps,
 } from './components/ui'
 
 export { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './navigation'

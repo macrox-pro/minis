@@ -34,6 +34,11 @@ import {
   Skeleton,
   Snackbar,
   Spinner,
+  ActionSheet,
+  Modal,
+  Popover,
+  Sheet,
+  Tooltip,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -67,6 +72,11 @@ import {
   skeletonVariants,
   snackbarVariants,
   spinnerVariants,
+  actionSheetVariants,
+  modalVariants,
+  popoverVariants,
+  sheetVariants,
+  tooltipVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -104,6 +114,11 @@ describe('ui barrel root exports', () => {
     expect(typeof Skeleton).toBe('function')
     expect(typeof Snackbar).toBe('function')
     expect(typeof Spinner).toBe('function')
+    expect(typeof ActionSheet).toBe('function')
+    expect(typeof Modal).toBe('function')
+    expect(typeof Popover).toBe('function')
+    expect(typeof Sheet).toBe('function')
+    expect(typeof Tooltip).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -137,5 +152,10 @@ describe('ui barrel root exports', () => {
     expect(typeof skeletonVariants).toBe('function')
     expect(typeof snackbarVariants).toBe('function')
     expect(typeof spinnerVariants).toBe('function')
+    expect(typeof actionSheetVariants).toBe('function')
+    expect(typeof modalVariants).toBe('function')
+    expect(typeof popoverVariants).toBe('function')
+    expect(typeof sheetVariants).toBe('function')
+    expect(typeof tooltipVariants).toBe('function')
   })
 })
