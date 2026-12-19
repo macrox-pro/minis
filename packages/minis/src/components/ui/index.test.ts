@@ -20,6 +20,10 @@ import {
   Slider,
   Switch,
   Textarea,
+  Accordion,
+  Cell,
+  List,
+  Section,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -39,6 +43,10 @@ import {
   sliderVariants,
   switchVariants,
   textareaVariants,
+  accordionVariants,
+  cellVariants,
+  listVariants,
+  sectionVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -62,6 +70,10 @@ describe('ui barrel root exports', () => {
     expect(typeof Slider).toBe('function')
     expect(typeof Switch).toBe('function')
     expect(typeof Textarea).toBe('function')
+    expect(typeof Accordion).toBe('function')
+    expect(typeof Cell).toBe('function')
+    expect(typeof List).toBe('function')
+    expect(typeof Section).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -81,5 +93,9 @@ describe('ui barrel root exports', () => {
     expect(typeof sliderVariants).toBe('function')
     expect(typeof switchVariants).toBe('function')
     expect(typeof textareaVariants).toBe('function')
+    expect(typeof accordionVariants).toBe('function')
+    expect(typeof cellVariants).toBe('function')
+    expect(typeof listVariants).toBe('function')
+    expect(typeof sectionVariants).toBe('function')
   })
 })
