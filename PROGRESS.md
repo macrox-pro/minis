@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Theme tokens.** Radius roles (control, surface) and the size scale (control, avatar, icon × sm, md, lg) in `packages/minis/src/styles/tokens.css`, with tests and docs. Tokens only. No components. https://github.com/macrox-pro/minis/pull/12
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Not started
