@@ -48,7 +48,7 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 ## UI Components (`src/components/ui/`)
 
 - *(Empty by design — components are added strictly one by one from approved specs using `docs/plans/component-spec-template.md`.)*
-- Group taxonomy locked (purpose-first, nine groups; not a component API and not permission to implement): `docs/components/README.md`. Analytics: `docs/components/typography.md`.
+- Group taxonomy and design decisions locked (purpose-first, nine groups; not a component API and not permission to implement): `docs/components/README.md`. Analytics: `docs/components/typography.md`.
 
 ## Key Docs
 
@@ -58,7 +58,7 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 - `docs/agents/workflow.md` — Task/component state DAG and roles
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
-- `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups; component APIs stay open)
+- `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups) and owner design decisions (radius roles, size scale, Image, Card, forms compatibility, articles, Table compatibility with TanStack Table features; implementations stay unbuilt)
 - `docs/components/typography.md` — Typography group analytics (group membership locked; exports not locked)
 - `docs/plans/component-spec-template.md` — Extended planning spec template
 - `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).
