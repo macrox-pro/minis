@@ -137,7 +137,7 @@ No status colors, no clickable boolean, no per-OS skin. `elevated` needs a futur
 
 ### Forms
 
-Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does not depend on `react-hook-form`. The native `ref` sits on the focusable element. A control is uncontrolled when `value` is omitted. `register` works on native controls. `Controller` spread works on non-native controls. `Field` is kit-owned and RHF-agnostic. Compatibility recipes live only in docs. There is no `form-rhf` package now.
+Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does not depend on `react-hook-form`. The native `ref` sits on the focusable element. A control is uncontrolled when `value` is omitted. `register` works on native controls. `Controller` spread works on non-native controls. `Field` is kit-owned and RHF-agnostic. Compatibility recipes live in docs. There is no `form-rhf` package now.
 
 ### Articles
 
@@ -147,9 +147,13 @@ The app owns the markdown parser. Minis supplies `Prose` for rhythm plus compone
 
 A future `Table` is presentational. It must work with TanStack Table feature APIs when the app wires them. That compatibility covers the core row and column model (tables, columns, headers, rows, and cells) and the documented optional features: cell selection, cell spanning, column faceting, column filtering, column grouping, column ordering, column pinning, column resizing, column sizing, column visibility, global filtering, row aggregation, row expanding, row pagination, row pinning, row selection, and row sorting. Features own state and APIs. Client-side row models and filter, sort, or aggregation functions are optional and stay app-owned, including server-side processing. Fuzzy filtering is a filtering recipe. Virtualization is TanStack Virtual, not a Table feature. Source: [TanStack Table Features Guide](https://tanstack.com/table/latest/docs/guide/features).
 
-`@macrox-pro/minis` does not add `@tanstack/react-table` or any table dependency now. Core stays independent. Recipes live only in docs. Same posture as forms and `react-hook-form`. This catalog does not invent a Table API and does not implement a component.
+`@macrox-pro/minis` does not add `@tanstack/react-table` or any table dependency now. Core stays independent. Compatibility recipes live in docs. Same posture as forms and `react-hook-form`. This catalog does not invent a Table API and does not implement a component.
 
 If a wired feature would force `Table` into Collections versus Display, that group home stays open. Do not move `Table` without the owner.
+
+### Storybook integration
+
+When Form controls and `Table` are implemented, Storybook must include visible integration stories: forms wired to `react-hook-form`, and tables wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries may be Storybook or other development dependencies for the demos. The core `@macrox-pro/minis` package still does not depend on them. These stories are not a build queue and are not added while `packages/minis/src/components/ui/` is still empty.
 
 ---
 

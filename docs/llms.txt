@@ -58,7 +58,7 @@ Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-them
 - `docs/agents/workflow.md` — Task/component state DAG and roles
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
-- `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups) and owner design decisions (radius roles, size scale, Image, Card, forms compatibility, articles, Table compatibility with TanStack Table features; implementations stay unbuilt)
+- `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups) and owner design decisions (radius roles, size scale, Image, Card, forms compatibility, articles, Table compatibility with TanStack Table features, later Storybook integration stories; implementations stay unbuilt)
 - `docs/components/typography.md` — Typography group analytics (group membership locked; exports not locked)
 - `docs/plans/component-spec-template.md` — Extended planning spec template
 - `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).

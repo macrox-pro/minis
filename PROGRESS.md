@@ -5,7 +5,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 ## Now
 
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
-- **Catalog design decisions.** https://github.com/macrox-pro/minis/pull/10. Recording owner decisions of 2026-12-19 in `docs/components/README.md`, including shared radius, forms compatibility, articles, and Table compatibility with TanStack Table features. Docs only. Not a build queue. No component code, token values, or dependencies.
+- **Catalog design decisions.** https://github.com/macrox-pro/minis/pull/10. Recording owner decisions of 2026-12-19 in `docs/components/README.md`, including shared radius, forms compatibility, articles, Table compatibility with TanStack Table features, and later Storybook integration stories. Docs only. Not a build queue. No component code, token values, or dependencies.
 
 ## Not started
 
