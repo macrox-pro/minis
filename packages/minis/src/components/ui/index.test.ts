@@ -24,6 +24,11 @@ import {
   Cell,
   List,
   Section,
+  AspectRatio,
+  Avatar,
+  Badge,
+  Image,
+  Tag,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -47,6 +52,11 @@ import {
   cellVariants,
   listVariants,
   sectionVariants,
+  aspectRatioVariants,
+  avatarVariants,
+  badgeVariants,
+  imageVariants,
+  tagVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -74,6 +84,11 @@ describe('ui barrel root exports', () => {
     expect(typeof Cell).toBe('function')
     expect(typeof List).toBe('function')
     expect(typeof Section).toBe('function')
+    expect(typeof AspectRatio).toBe('function')
+    expect(typeof Avatar).toBe('function')
+    expect(typeof Badge).toBe('function')
+    expect(typeof Image).toBe('function')
+    expect(typeof Tag).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -97,5 +112,10 @@ describe('ui barrel root exports', () => {
     expect(typeof cellVariants).toBe('function')
     expect(typeof listVariants).toBe('function')
     expect(typeof sectionVariants).toBe('function')
+    expect(typeof aspectRatioVariants).toBe('function')
+    expect(typeof avatarVariants).toBe('function')
+    expect(typeof badgeVariants).toBe('function')
+    expect(typeof imageVariants).toBe('function')
+    expect(typeof tagVariants).toBe('function')
   })
 })

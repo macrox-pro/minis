@@ -8,6 +8,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 - **Catalog coarse pass: Actions.** `IconButton` and `ButtonGroup` with the coarse contract. https://github.com/macrox-pro/minis/pull/24
 - **Catalog coarse pass: Forms.** Coarse `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, and `Field`. Horizontal calendar stays unbuilt. https://github.com/macrox-pro/minis/pull/26
 - **Catalog coarse pass: Collections.** Coarse `List`, `Cell`, `Section`, and `Accordion`. Vertical Timeline stays unbuilt. https://github.com/macrox-pro/minis/pull/27
+- **Catalog coarse pass: Display.** Coarse `Avatar`, `Image`, `Badge`, `Tag`, and `AspectRatio`. `Card`, `Banner`, and `Table` stay on hold. https://github.com/macrox-pro/minis/pull/28
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
