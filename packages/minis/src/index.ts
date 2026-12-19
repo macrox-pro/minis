@@ -26,12 +26,14 @@ export type {
 } from './primitives'
 
 export {
+  Button,
   Caption,
   Headline,
   LargeTitle,
   Subheadline,
   Text,
   Title,
+  buttonVariants,
   captionVariants,
   headlineVariants,
   largeTitleVariants,
@@ -40,6 +42,7 @@ export {
   titleVariants,
 } from './components/ui'
 export type {
+  ButtonProps,
   CaptionProps,
   HeadlineProps,
   LargeTitleProps,

@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  Button,
   Caption,
   Headline,
   LargeTitle,
   Subheadline,
   Text,
   Title,
+  buttonVariants,
   captionVariants,
   headlineVariants,
   largeTitleVariants,
@@ -29,5 +31,10 @@ describe('ui barrel root exports', () => {
     expect(typeof subheadlineVariants).toBe('function')
     expect(typeof textVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
+  })
+
+  it('exports Button and buttonVariants from @macrox-pro/minis', () => {
+    expect(typeof Button).toBe('function')
+    expect(typeof buttonVariants).toBe('function')
   })
 })
