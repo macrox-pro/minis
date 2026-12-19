@@ -7,7 +7,7 @@ import { Button, buttonVariants } from './button'
 const v = buttonVariants
 
 const BASE =
-  'inline-flex items-center justify-center rounded-control text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) aria-disabled:opacity-(--minis-opacity-disabled) active:brightness-(--minis-pressed-brightness)'
+  'inline-flex items-center justify-center rounded-control font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) aria-disabled:opacity-(--minis-opacity-disabled) active:brightness-(--minis-pressed-brightness)'
 
 const VARIANT = {
   primary:
@@ -21,10 +21,27 @@ const VARIANT = {
 } as const
 
 const SIZE = {
-  sm: 'h-control-sm px-(--minis-padding-control-sm) gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm',
-  md: 'h-control-md px-(--minis-padding-control-md) gap-(--minis-gap-control-md) [&_svg]:size-icon-md',
-  lg: 'h-control-lg px-(--minis-padding-control-lg) gap-(--minis-gap-control-lg) [&_svg]:size-icon-lg',
+  sm: 'h-control-sm px-(--minis-padding-control-sm) gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)',
+  md: 'h-control-md px-(--minis-padding-control-md) gap-(--minis-gap-control-md) [&_svg]:size-icon-md text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
+  lg: 'h-control-lg px-(--minis-padding-control-lg) gap-(--minis-gap-control-lg) [&_svg]:size-icon-lg text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
 } as const
+
+const FONT = {
+  sm: {
+    size: 'text-(length:--minis-font-size-subheadline-2)',
+    leading: 'leading-(--minis-line-height-subheadline-2)',
+  },
+  md: {
+    size: 'text-(length:--minis-font-size-subheadline-1)',
+    leading: 'leading-(--minis-line-height-subheadline-1)',
+  },
+  lg: {
+    size: 'text-(length:--minis-font-size-text)',
+    leading: 'leading-(--minis-line-height-text)',
+  },
+} as const
+
+const WEIGHT = 'font-(weight:--minis-font-weight-2)'
 
 const HEIGHT = {
   sm: 'h-control-sm',
@@ -124,6 +141,13 @@ describe('Button', () => {
     expect(classes).toContain('[&_svg]:size-icon-sm')
     expect(classes).not.toContain(HEIGHT.md)
     expect(classes).not.toContain(HEIGHT.lg)
+    expect(classes).toContain(FONT.sm.size)
+    expect(classes).toContain(FONT.sm.leading)
+    expect(classes).not.toContain(FONT.md.size)
+    expect(classes).not.toContain(FONT.md.leading)
+    expect(classes).not.toContain(FONT.lg.size)
+    expect(classes).not.toContain(FONT.lg.leading)
+    expect(classes).toContain(WEIGHT)
   })
 
   it('size defaults to md and applies the approved md classes', () => {
@@ -136,6 +160,13 @@ describe('Button', () => {
     expect(classes).toContain('[&_svg]:size-icon-md')
     expect(classes).not.toContain(HEIGHT.sm)
     expect(classes).not.toContain(HEIGHT.lg)
+    expect(classes).toContain(FONT.md.size)
+    expect(classes).toContain(FONT.md.leading)
+    expect(classes).not.toContain(FONT.sm.size)
+    expect(classes).not.toContain(FONT.sm.leading)
+    expect(classes).not.toContain(FONT.lg.size)
+    expect(classes).not.toContain(FONT.lg.leading)
+    expect(classes).toContain(WEIGHT)
   })
 
   it('size lg applies the approved lg classes', () => {
@@ -148,6 +179,13 @@ describe('Button', () => {
     expect(classes).toContain('[&_svg]:size-icon-lg')
     expect(classes).not.toContain(HEIGHT.sm)
     expect(classes).not.toContain(HEIGHT.md)
+    expect(classes).toContain(FONT.lg.size)
+    expect(classes).toContain(FONT.lg.leading)
+    expect(classes).not.toContain(FONT.sm.size)
+    expect(classes).not.toContain(FONT.sm.leading)
+    expect(classes).not.toContain(FONT.md.size)
+    expect(classes).not.toContain(FONT.md.leading)
+    expect(classes).toContain(WEIGHT)
   })
 
   it('before renders the before slot and omitted before renders none', () => {

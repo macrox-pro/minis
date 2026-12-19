@@ -4,11 +4,12 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Button.** In-app Button in `packages/minis/src/components/ui/` with variants, sizes, before/after, tests, and Storybook stories. https://github.com/macrox-pro/minis/pull/21
+- **Button size font.** Size changes the Button label font: `sm` subheadline-2, `md` subheadline-1, `lg` text. Line height follows that role. Weight stays `--minis-font-weight-2`. https://github.com/macrox-pro/minis/pull/22
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
 
+- **Button.** Merged in https://github.com/macrox-pro/minis/pull/21. In-app Button in `packages/minis/src/components/ui/` with variants, sizes, before/after, tests, and Storybook stories.
 - **Button tokens.** Merged in https://github.com/macrox-pro/minis/pull/18. Padding, gap, hover mix, pressed brightness, and disabled opacity in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No Button component.
 - **Typography components.** Merged in https://github.com/macrox-pro/minis/pull/16. LargeTitle, Title, Headline, Subheadline, Text, and Caption in `packages/minis/src/components/ui/` with weight, caps, plain, tests, and Storybook stories.
 - **Typography tokens.** Merged in https://github.com/macrox-pro/minis/pull/14. Font size and line height for the ten type rows and three weight steps in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No components.
