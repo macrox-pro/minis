@@ -39,7 +39,7 @@
 
 Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
 `accent-foreground`, `destructive-foreground`, and `ring` are outside the 15 host slots (override then Minis default; ring falls back to `--minis-accent`). A forced scheme selects defaults only.
-Radius, size, and typography: `--minis-override-*` → `--minis-default-*`; no host tier; same in light and dark.
+Radius, size, typography, padding, gap, hover mix, and disabled opacity: `--minis-override-*` → `--minis-default-*`; no host tier; same in light and dark. Pressed brightness: same two tiers; 0.92 light, 1.08 dark.
 
 - **Surfaces:** `bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`
 - **Text:** `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`
@@ -48,6 +48,7 @@ Radius, size, and typography: `--minis-override-*` → `--minis-default-*`; no h
 - **Radius:** `rounded-control`, `rounded-surface` (via `--radius-*` → `--minis-radius-*`). Circles: Tailwind `rounded-full`, no token.
 - **Size:** `h-control-sm`, `h-control-md`, `h-control-lg`, `size-avatar-sm`, `size-avatar-md`, `size-avatar-lg`, `size-icon-sm`, `size-icon-md`, `size-icon-lg` (via `--spacing-<family>-<step>` → `--minis-size-<family>-<step>`). Default step `md`.
 - **Typography:** `text-(length:--minis-font-size-<role>)`, `leading-(--minis-line-height-<role>)` for roles `large-title`, `title-1`, `title-2`, `title-3`, `headline`, `text`, `subheadline-1`, `subheadline-2`, `caption-1`, `caption-2`; `font-(weight:--minis-font-weight-<step>)` for steps `1`, `2`, `3` (700, 600, 400; default 3). No @theme keys; never a custom `text-<role>` class.
+- **Button state:** `px-(--minis-padding-control-<step>)`, `gap-(--minis-gap-control-<step>)`, `disabled:opacity-(--minis-opacity-disabled)`, `aria-disabled:opacity-(--minis-opacity-disabled)`, `active:brightness-(--minis-pressed-brightness)`. Hover fills use `color-mix(in oklch, ...)` with `--minis-hover-fill-mix` (80%) or `--minis-hover-secondary-mix` (5%). No @theme keys.
 
 ## UI Components (`src/components/ui/`)
 

@@ -473,3 +473,130 @@ describe('tokens.css typography', () => {
     }
   })
 })
+
+const PADDING_CONTROL_STEPS = ['sm', 'md', 'lg'] as const
+const PADDING_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
+  sm: '0.75rem',
+  md: '1rem',
+  lg: '1.25rem',
+}
+const GAP_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
+  sm: '0.5rem',
+  md: '0.5rem',
+  lg: '0.75rem',
+}
+const BUTTON_RESOLVED_NAMES = [
+  'padding-control-sm',
+  'padding-control-md',
+  'padding-control-lg',
+  'gap-control-sm',
+  'gap-control-md',
+  'gap-control-lg',
+  'hover-fill-mix',
+  'hover-secondary-mix',
+  'pressed-brightness',
+  'opacity-disabled',
+] as const
+
+describe('tokens.css button', () => {
+  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
+  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
+  const scopedBlock = block(
+    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
+  )
+  const themeBlock = block(/@theme inline \{([^}]*)\}/)
+
+  it('declares padding-control defaults sm 0.75rem, md 1rem, lg 1.25rem', () => {
+    for (const step of PADDING_CONTROL_STEPS) {
+      expect(readDeclarationInBlock(rootBlock, `--minis-default-padding-control-${step}`)).toBe(
+        PADDING_CONTROL_VALUES[step],
+      )
+    }
+  })
+
+  it('declares gap-control defaults sm 0.5rem, md 0.5rem, lg 0.75rem', () => {
+    for (const step of PADDING_CONTROL_STEPS) {
+      expect(readDeclarationInBlock(rootBlock, `--minis-default-gap-control-${step}`)).toBe(GAP_CONTROL_VALUES[step])
+    }
+  })
+
+  it('declares hover-fill-mix 80% and hover-secondary-mix 5%', () => {
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-hover-fill-mix')).toBe('80%')
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-hover-secondary-mix')).toBe('5%')
+  })
+
+  it('declares pressed-brightness 0.92 on :root and 1.08 in the dark block', () => {
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-pressed-brightness')).toBe('0.92')
+    expect(readDeclarationInBlock(darkBlock, '--minis-default-pressed-brightness')).toBe('1.08')
+  })
+
+  it('declares opacity-disabled 0.5 on :root and not in the dark block', () => {
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-opacity-disabled')).toBe('0.5')
+    expect(darkBlock).not.toContain('--minis-default-opacity-disabled')
+  })
+
+  it('keeps padding, gap, hover-mix, and opacity-disabled defaults out of the dark block', () => {
+    expect(darkBlock).not.toContain('--minis-default-padding-control-')
+    expect(darkBlock).not.toContain('--minis-default-gap-control-')
+    expect(darkBlock).not.toContain('--minis-default-hover-fill-mix')
+    expect(darkBlock).not.toContain('--minis-default-hover-secondary-mix')
+    expect(darkBlock).not.toContain('--minis-default-opacity-disabled')
+  })
+
+  it('resolves Button state tokens as override then default with no host tier', () => {
+    for (const name of BUTTON_RESOLVED_NAMES) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-${name}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-${name},var(--minis-default-${name}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('adds no padding, gap, hover, pressed, or disabled keys to @theme inline', () => {
+    const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
+    const forbiddenSubstrings = ['padding', 'gap-control', 'hover', 'pressed', 'disabled', 'opacity-disabled']
+    for (const name of themeNames) {
+      for (const fragment of forbiddenSubstrings) {
+        expect(name.includes(fragment)).toBe(false)
+      }
+    }
+  })
+
+  it('compiles Button padding, gap, opacity, brightness, descendant svg size, and oklch hover-mix classes to those tokens', async () => {
+    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
+    const candidates = [
+      ['px-(--minis-padding-control-sm)', 'padding-inline: var(--minis-padding-control-sm);'],
+      ['px-(--minis-padding-control-md)', 'padding-inline: var(--minis-padding-control-md);'],
+      ['px-(--minis-padding-control-lg)', 'padding-inline: var(--minis-padding-control-lg);'],
+      ['gap-(--minis-gap-control-sm)', 'gap: var(--minis-gap-control-sm);'],
+      ['gap-(--minis-gap-control-md)', 'gap: var(--minis-gap-control-md);'],
+      ['gap-(--minis-gap-control-lg)', 'gap: var(--minis-gap-control-lg);'],
+      ['disabled:opacity-(--minis-opacity-disabled)', 'opacity: var(--minis-opacity-disabled);'],
+      ['aria-disabled:opacity-(--minis-opacity-disabled)', 'opacity: var(--minis-opacity-disabled);'],
+      [
+        'active:brightness-(--minis-pressed-brightness)',
+        '--tw-brightness: brightness(var(--minis-pressed-brightness));',
+      ],
+      ['[&_svg]:size-icon-md', 'width: var(--minis-size-icon-md);'],
+      [
+        'hover:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)]',
+        'color-mix(in oklch,var(--minis-primary) var(--minis-hover-fill-mix),transparent)',
+      ],
+      [
+        'hover:bg-[color-mix(in_oklch,var(--minis-destructive)_var(--minis-hover-fill-mix),transparent)]',
+        'color-mix(in oklch,var(--minis-destructive) var(--minis-hover-fill-mix),transparent)',
+      ],
+      [
+        'hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
+        'color-mix(in oklch,var(--minis-secondary-background),var(--minis-foreground) var(--minis-hover-secondary-mix))',
+      ],
+    ] as const
+
+    const out = compiler.build(candidates.map(([candidate]) => candidate)).replace(/\s+/g, ' ')
+
+    for (const [, declaration] of candidates) {
+      expect(out).toContain(declaration)
+    }
+    expect(out).toContain('height: var(--minis-size-icon-md);')
+    expect(out).not.toContain('in oklab')
+  })
+})
