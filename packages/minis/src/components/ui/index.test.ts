@@ -13,7 +13,7 @@ import {
   subheadlineVariants,
   textVariants,
   titleVariants,
-} from '../../index'
+} from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
   it('exports every Typography component and recipe from @macrox-pro/minis', () => {

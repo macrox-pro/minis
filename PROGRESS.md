@@ -6,12 +6,9 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
-## Not started
-
-- **UI components.** `packages/minis/src/components/ui/` contains `.gitkeep` only.
-
 ## Done
 
+- **Typography components.** Merged in https://github.com/macrox-pro/minis/pull/16. LargeTitle, Title, Headline, Subheadline, Text, and Caption in `packages/minis/src/components/ui/` with weight, caps, plain, tests, and Storybook stories.
 - **Typography tokens.** Merged in https://github.com/macrox-pro/minis/pull/14. Font size and line height for the ten type rows and three weight steps in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No components.
 - **Theme tokens.** Merged in https://github.com/macrox-pro/minis/pull/12. Radius roles (`control`, `surface`) and size scale (`control`, `avatar`, `icon` × `sm`, `md`, `lg`) in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No components.
 - **Catalog design decisions.** Merged in https://github.com/macrox-pro/minis/pull/10. Owner decisions of 2026-12-19 locked in `docs/components/README.md`, including shared radius, forms compatibility, articles, Table compatibility with TanStack Table features, and later Storybook integration stories. Docs only. Not a build queue. No component code, token values, or dependencies.
