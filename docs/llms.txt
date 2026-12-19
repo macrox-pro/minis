@@ -65,7 +65,7 @@ Radius, size, and typography: `--minis-override-*` → `--minis-default-*`; no h
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
 - `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups) and owner design decisions (radius roles, size scale, Image, Card, forms compatibility, articles, Table compatibility with TanStack Table features, later Storybook integration stories; implementations stay unbuilt)
-- `docs/components/typography.md` — Typography group analytics (group membership locked; exports not locked)
+- `docs/components/typography.md` — Typography group analytics and shipped exports
 - `docs/plans/component-spec-template.md` — Extended planning spec template
 - `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).
   - `0001-yarn4-node-modules.md` — Yarn 4 `nodeLinker: node-modules` (unibridge ADR 0001)
