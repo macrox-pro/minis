@@ -12,8 +12,16 @@ import {
   Subheadline,
   Text,
   Title,
-  buttonGroupVariants,
+  Checkbox,
+  Field,
+  Input,
+  Radio,
+  Select,
+  Slider,
+  Switch,
+  Textarea,
   buttonVariants,
+  buttonGroupVariants,
   captionVariants,
   codeVariants,
   headlineVariants,
@@ -23,40 +31,55 @@ import {
   subheadlineVariants,
   textVariants,
   titleVariants,
+  checkboxVariants,
+  fieldVariants,
+  inputVariants,
+  radioVariants,
+  selectVariants,
+  sliderVariants,
+  switchVariants,
+  textareaVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
-  it('exports every Typography component and recipe from @macrox-pro/minis', () => {
-    expect(typeof LargeTitle).toBe('function')
-    expect(typeof Title).toBe('function')
+  it('exports every UI component and recipe from @macrox-pro/minis', () => {
+    expect(typeof Button).toBe('function')
+    expect(typeof ButtonGroup).toBe('function')
+    expect(typeof Caption).toBe('function')
+    expect(typeof Code).toBe('function')
     expect(typeof Headline).toBe('function')
+    expect(typeof IconButton).toBe('function')
+    expect(typeof LargeTitle).toBe('function')
+    expect(typeof Prose).toBe('function')
     expect(typeof Subheadline).toBe('function')
     expect(typeof Text).toBe('function')
-    expect(typeof Caption).toBe('function')
-    expect(typeof largeTitleVariants).toBe('function')
-    expect(typeof titleVariants).toBe('function')
+    expect(typeof Title).toBe('function')
+    expect(typeof Checkbox).toBe('function')
+    expect(typeof Field).toBe('function')
+    expect(typeof Input).toBe('function')
+    expect(typeof Radio).toBe('function')
+    expect(typeof Select).toBe('function')
+    expect(typeof Slider).toBe('function')
+    expect(typeof Switch).toBe('function')
+    expect(typeof Textarea).toBe('function')
+    expect(typeof buttonVariants).toBe('function')
+    expect(typeof buttonGroupVariants).toBe('function')
+    expect(typeof captionVariants).toBe('function')
+    expect(typeof codeVariants).toBe('function')
     expect(typeof headlineVariants).toBe('function')
+    expect(typeof iconButtonVariants).toBe('function')
+    expect(typeof largeTitleVariants).toBe('function')
+    expect(typeof proseVariants).toBe('function')
     expect(typeof subheadlineVariants).toBe('function')
     expect(typeof textVariants).toBe('function')
-    expect(typeof captionVariants).toBe('function')
-  })
-
-  it('exports Button and buttonVariants from @macrox-pro/minis', () => {
-    expect(typeof Button).toBe('function')
-    expect(typeof buttonVariants).toBe('function')
-  })
-
-  it('exports Prose, Code, and their recipes from @macrox-pro/minis', () => {
-    expect(typeof Prose).toBe('function')
-    expect(typeof Code).toBe('function')
-    expect(typeof proseVariants).toBe('function')
-    expect(typeof codeVariants).toBe('function')
-  })
-
-  it('exports IconButton, ButtonGroup, and their recipes from @macrox-pro/minis', () => {
-    expect(typeof IconButton).toBe('function')
-    expect(typeof ButtonGroup).toBe('function')
-    expect(typeof iconButtonVariants).toBe('function')
-    expect(typeof buttonGroupVariants).toBe('function')
+    expect(typeof titleVariants).toBe('function')
+    expect(typeof checkboxVariants).toBe('function')
+    expect(typeof fieldVariants).toBe('function')
+    expect(typeof inputVariants).toBe('function')
+    expect(typeof radioVariants).toBe('function')
+    expect(typeof selectVariants).toBe('function')
+    expect(typeof sliderVariants).toBe('function')
+    expect(typeof switchVariants).toBe('function')
+    expect(typeof textareaVariants).toBe('function')
   })
 })
