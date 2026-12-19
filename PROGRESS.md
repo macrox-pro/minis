@@ -4,7 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Button size font.** Size changes the Button label font: `sm` subheadline-2, `md` subheadline-1, `lg` text. Line height follows that role. Weight stays `--minis-font-weight-2`.
+- **Button size font.** Size changes the Button label font: `sm` subheadline-2, `md` subheadline-1, `lg` text. Line height follows that role. Weight stays `--minis-font-weight-2`. https://github.com/macrox-pro/minis/pull/22
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
