@@ -1,0 +1,16 @@
+import type { ComponentProps } from 'react'
+
+import { tv } from '../../lib/cn'
+
+const codeVariants = tv({
+  base: '',
+})
+
+type CodeProps = ComponentProps<'code'>
+
+function Code({ className, ...props }: CodeProps) {
+  return <code data-slot="code" className={codeVariants({ className })} {...props} />
+}
+
+export { Code, codeVariants }
+export type { CodeProps }

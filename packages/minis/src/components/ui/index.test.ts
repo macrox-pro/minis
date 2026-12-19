@@ -3,15 +3,19 @@ import { describe, expect, it } from 'vitest'
 import {
   Button,
   Caption,
+  Code,
   Headline,
   LargeTitle,
+  Prose,
   Subheadline,
   Text,
   Title,
   buttonVariants,
   captionVariants,
+  codeVariants,
   headlineVariants,
   largeTitleVariants,
+  proseVariants,
   subheadlineVariants,
   textVariants,
   titleVariants,
@@ -36,5 +40,12 @@ describe('ui barrel root exports', () => {
   it('exports Button and buttonVariants from @macrox-pro/minis', () => {
     expect(typeof Button).toBe('function')
     expect(typeof buttonVariants).toBe('function')
+  })
+
+  it('exports Prose, Code, and their recipes from @macrox-pro/minis', () => {
+    expect(typeof Prose).toBe('function')
+    expect(typeof Code).toBe('function')
+    expect(typeof proseVariants).toBe('function')
+    expect(typeof codeVariants).toBe('function')
   })
 })
