@@ -2,16 +2,19 @@
 
 The **group taxonomy** is locked. The **design decisions** in this README are locked. Remaining component APIs, concrete visuals, and token values are not. This folder is not permission to implement.
 
-| Field                | Value                                                                                                                                                                 |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                  |
-| Design               | **Locked** — owner decisions (2026-12-19) in **Locked design decisions** below                                                                                        |
-| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below        |
-| What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue. |
-| Component code       | `packages/minis/src/components/ui/` holds only components built from an approved spec. Typography shipped first.                                                      |
-| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md). This lock does not add files.                  |
-| Language             | English                                                                                                                                                               |
-| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                             |
+Delivery is **catalog-first refinement**, the same rule as in `AGENTS.md`: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec (`docs/plans/component-spec-template.md`). Do not invent APIs, tokens, or names.
+
+| Field                | Value                                                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                                                                                                   |
+| Design               | **Locked** — owner decisions (2026-12-19) in **Locked design decisions** below                                                                                                                                                                         |
+| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below                                                                                         |
+| What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue.                                                                                  |
+| Delivery             | **Catalog-first refinement** — land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names. |
+| Component code       | `packages/minis/src/components/ui/` holds only components built from an approved spec. Typography shipped first.                                                                                                                                       |
+| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md). This lock does not add files.                                                                                                   |
+| Language             | English                                                                                                                                                                                                                                                |
+| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                                                                                                              |
 
 Owner confirmation of this taxonomy and of the design decisions below is the decision. Rows inside a group file stay proposals until that group's spec is approved.
 
@@ -237,12 +240,13 @@ When a group doc cites other libraries:
 4. A component is implemented only from an approved spec. Then note the export path and update `docs/llms.txt` in that implementation task.
 5. Keep this README as the only cross-group overview.
 6. Locked design decisions in this README bind later specs. They are not a build queue and not permission to implement. Token values stay out of this catalog until an approved spec.
+7. Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.
 
 ---
 
 ## Related docs
 
-- `AGENTS.md` — hard rules and `yarn verify`
+- `AGENTS.md` — hard rules, catalog-first refinement, and `yarn verify`
 - `ARCHITECTURE.md` — `cn`, `tv`, slots, `data-slot`, layer DAG
 - `docs/plans/ROADMAP.md` — goals
 - `PROGRESS.md` — in-flight work
