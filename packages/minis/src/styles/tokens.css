@@ -7,6 +7,9 @@
  *   3. Minis light/dark fallback defaults (`--minis-default-*`)
  *
  * Safe-area insets read @unibridge/react `--ub-safe-*` first and fall back to CSS `env(safe-area-inset-*, 0px)`.
+ *
+ * Radius and size tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host
+ * (`--ub-theme-*`) tier; defaults are the same in light and dark.
  */
 
 :root {
@@ -32,6 +35,19 @@
   --minis-default-destructive: #dc2626;
   --minis-default-destructive-foreground: #ffffff;
   --minis-default-border: #e4e4e7;
+
+  /* Radius and size defaults (scheme-independent) */
+  --minis-default-radius-control: 0.5rem;
+  --minis-default-radius-surface: 0.75rem;
+  --minis-default-size-control-sm: 2rem;
+  --minis-default-size-control-md: 2.5rem;
+  --minis-default-size-control-lg: 3rem;
+  --minis-default-size-avatar-sm: 1.5rem;
+  --minis-default-size-avatar-md: 2.5rem;
+  --minis-default-size-avatar-lg: 3rem;
+  --minis-default-size-icon-sm: 1rem;
+  --minis-default-size-icon-md: 1.25rem;
+  --minis-default-size-icon-lg: 1.5rem;
 }
 
 .dark,
@@ -116,6 +132,21 @@
   --minis-safe-right: var(--ub-safe-right, env(safe-area-inset-right, 0px));
   --minis-safe-bottom: var(--ub-safe-bottom, env(safe-area-inset-bottom, 0px));
   --minis-safe-left: var(--ub-safe-left, env(safe-area-inset-left, 0px));
+
+  /* Radius */
+  --minis-radius-control: var(--minis-override-radius-control, var(--minis-default-radius-control));
+  --minis-radius-surface: var(--minis-override-radius-surface, var(--minis-default-radius-surface));
+
+  /* Size */
+  --minis-size-control-sm: var(--minis-override-size-control-sm, var(--minis-default-size-control-sm));
+  --minis-size-control-md: var(--minis-override-size-control-md, var(--minis-default-size-control-md));
+  --minis-size-control-lg: var(--minis-override-size-control-lg, var(--minis-default-size-control-lg));
+  --minis-size-avatar-sm: var(--minis-override-size-avatar-sm, var(--minis-default-size-avatar-sm));
+  --minis-size-avatar-md: var(--minis-override-size-avatar-md, var(--minis-default-size-avatar-md));
+  --minis-size-avatar-lg: var(--minis-override-size-avatar-lg, var(--minis-default-size-avatar-lg));
+  --minis-size-icon-sm: var(--minis-override-size-icon-sm, var(--minis-default-size-icon-sm));
+  --minis-size-icon-md: var(--minis-override-size-icon-md, var(--minis-default-size-icon-md));
+  --minis-size-icon-lg: var(--minis-override-size-icon-lg, var(--minis-default-size-icon-lg));
 }
 
 @theme inline {
@@ -144,4 +175,17 @@
   --spacing-safe-right: var(--minis-safe-right);
   --spacing-safe-bottom: var(--minis-safe-bottom);
   --spacing-safe-left: var(--minis-safe-left);
+
+  --radius-control: var(--minis-radius-control);
+  --radius-surface: var(--minis-radius-surface);
+
+  --spacing-control-sm: var(--minis-size-control-sm);
+  --spacing-control-md: var(--minis-size-control-md);
+  --spacing-control-lg: var(--minis-size-control-lg);
+  --spacing-avatar-sm: var(--minis-size-avatar-sm);
+  --spacing-avatar-md: var(--minis-size-avatar-md);
+  --spacing-avatar-lg: var(--minis-size-avatar-lg);
+  --spacing-icon-sm: var(--minis-size-icon-sm);
+  --spacing-icon-md: var(--minis-size-icon-md);
+  --spacing-icon-lg: var(--minis-size-icon-lg);
 }
