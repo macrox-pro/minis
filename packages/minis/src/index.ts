@@ -102,6 +102,16 @@ export {
   sheetVariants,
   Tooltip,
   tooltipVariants,
+  Breadcrumbs,
+  breadcrumbsVariants,
+  Link,
+  linkVariants,
+  Pagination,
+  paginationVariants,
+  SegmentedControl,
+  segmentedControlVariants,
+  Tabs,
+  tabsVariants,
 } from './components/ui'
 export type {
   ButtonProps,
@@ -142,6 +152,11 @@ export type {
   PopoverProps,
   SheetProps,
   TooltipProps,
+  BreadcrumbsProps,
+  LinkProps,
+  PaginationProps,
+  SegmentedControlProps,
+  TabsProps,
 } from './components/ui'
 
 export { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './navigation'
