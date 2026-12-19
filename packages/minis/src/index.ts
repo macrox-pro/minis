@@ -25,6 +25,29 @@ export type {
   TelegramThemeParamsInput,
 } from './primitives'
 
+export {
+  Caption,
+  Headline,
+  LargeTitle,
+  Subheadline,
+  Text,
+  Title,
+  captionVariants,
+  headlineVariants,
+  largeTitleVariants,
+  subheadlineVariants,
+  textVariants,
+  titleVariants,
+} from './components/ui'
+export type {
+  CaptionProps,
+  HeadlineProps,
+  LargeTitleProps,
+  SubheadlineProps,
+  TextProps,
+  TitleProps,
+} from './components/ui'
+
 export { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './navigation'
 export type {
   MinisBackButtonBridgeProps,

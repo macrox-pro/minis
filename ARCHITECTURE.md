@@ -11,7 +11,7 @@ packages/
       primitives/                Layer 2: MinisProvider, MinisPortal, Floating UI root wiring
       navigation/                Layer 3: NavigationAdapter, BackButton bridge, router-tanstack
       hooks/                     Shared hooks (grows on demand)
-      components/ui/             Layer 4: Future UI components (intentionally empty at foundation)
+      components/ui/             Layer 4: UI components (Typography first)
       index.ts                   Root barrel
 apps/
   playground/                    @macrox-pro/minis-playground (Vite 8 + vite-plugin-pwa sandbox)
@@ -91,7 +91,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
 
 ## Layer 4 — UI Components (`src/components/ui/`)
 
-- Intentionally empty in the foundation (`.gitkeep` only).
+- Typography role components ship first (see `docs/llms.txt`). Other components are added one by one from approved specs.
 - Every future component follows `shadcn/ui` v4 conventions:
   - Kebab-case file (`src/components/ui/<name>.tsx`) + colocated tests (`<name>.test.tsx`) + Storybook story (`<name>.stories.tsx`).
   - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).

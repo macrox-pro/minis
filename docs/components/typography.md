@@ -2,13 +2,13 @@
 
 Group-level **analytics** for Typography candidates in `@macrox-pro/minis`. Feeds owner decisions and later specs; it does **not** freeze the public API by itself. Index and posture: [`docs/components/README.md`](./README.md).
 
-| Field                                          | Value                                                                                                                                         |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Group                                          | Typography                                                                                                                                    |
-| Status                                         | Analytics draft. Group membership is locked in [`README.md`](./README.md) (Typography = text hierarchy). Exports in this file are not locked. |
-| Spec template (after decisions)                | `docs/plans/component-spec-template.md`                                                                                                       |
-| Implementation path (only after approved spec) | `packages/minis/src/components/ui/`                                                                                                           |
-| Last research                                  | 2026-12-16 (Telegram UI, Apple HIG, shadcn, Radix, M3/MUI, VKUI typography-only, WeChat / WeUI / TDesign, Tailwind Variants)                  |
+| Field                                          | Value                                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Group                                          | Typography                                                                                                                   |
+| Status                                         | Owner decisions closed (2026-12-19). Shipped: LargeTitle, Title, Headline, Subheadline, Text, Caption (PR pending).          |
+| Spec template (after decisions)                | `docs/plans/component-spec-template.md`                                                                                      |
+| Implementation path (only after approved spec) | `packages/minis/src/components/ui/` (one file per component)                                                                 |
+| Last research                                  | 2026-12-16 (Telegram UI, Apple HIG, shadcn, Radix, M3/MUI, VKUI typography-only, WeChat / WeUI / TDesign, Tailwind Variants) |
 
 **Hard rules (from `AGENTS.md`):** no invented components, tokens, or visual sizes; Stop-and-Ask when visual refs / variant values / platform UX are missing; laconic public names. Cross-group posture: [`README.md`](./README.md).
 
@@ -381,6 +381,47 @@ Analyst proposals only — **not final** until the owner confirms (then record t
 | **Sources**              | [VKCOM/VKUI Typography](https://github.com/VKCOM/VKUI/tree/master/packages/vkui/src/components/Typography); owner direction 2026-12-16 |
 | **Do not take**          | Epic / View / Panel / Root (and similar iOS-copied web navigation)                                                                     |
 | **Reject those because** | Owner: they poorly copy native iOS app navigation into a web kit; Minis already owns navigation via adapters / Split plans             |
+
+---
+
+## Owner decisions (2026-12-19)
+
+| Q   | Decision                                                                                                                                                                                                                      |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Six exports: `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption`.                                                                                                                                             |
+| Q2  | No `Typography` base component, public or internal.                                                                                                                                                                           |
+| Q3  | Element prop is `Component?: ElementType`.                                                                                                                                                                                    |
+| Q4  | Telegram levels: `LargeTitle` h1; `Title` `'1' \| '2' \| '3'`, default `'2'`, tags h2 / h3 / h4; `Headline` h5; `Subheadline` `'1' \| '2'`, default `'1'`, always h6; `Caption` `'1' \| '2'`, default `'1'`, always span.     |
+| Q5  | `Text` default element `span`.                                                                                                                                                                                                |
+| Q6  | Typography tokens shipped first (PR 14). Components use `cn`-safe arbitrary-value classes, never custom `text-<name>` keys.                                                                                                   |
+| Q7  | Telegram UI props: `weight: '1' \| '2' \| '3'`, `caps`, `plain`.                                                                                                                                                              |
+| Q8  | Color is inherited (`currentColor`). No color class. Callers override with `className`.                                                                                                                                       |
+| Q9  | No margin, rely on preflight.                                                                                                                                                                                                 |
+| Q10 | `data-slot` is the kebab-case export name.                                                                                                                                                                                    |
+| Q11 | Option A, Telegram behavior. `plain` on `LargeTitle`, `Title`, `Headline`, `Subheadline`, default `true`, resets margin with `m-0`; `plain={false}` drops it. `Text` and `Caption` have no `plain` prop and always get `m-0`. |
+
+**S rows: size and line height.**
+
+| Id  | Role / level                  | Role id         | Classes                                                                                     |
+| --- | ----------------------------- | --------------- | ------------------------------------------------------------------------------------------- |
+| S1  | `LargeTitle`                  | `large-title`   | `text-(length:--minis-font-size-large-title) leading-(--minis-line-height-large-title)`     |
+| S2  | `Title` level `'1'`           | `title-1`       | `text-(length:--minis-font-size-title-1) leading-(--minis-line-height-title-1)`             |
+| S3  | `Title` level `'2'` (default) | `title-2`       | `text-(length:--minis-font-size-title-2) leading-(--minis-line-height-title-2)`             |
+| S4  | `Title` level `'3'`           | `title-3`       | `text-(length:--minis-font-size-title-3) leading-(--minis-line-height-title-3)`             |
+| S5  | `Headline`                    | `headline`      | `text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline)`           |
+| S6  | `Subheadline` level `'1'`     | `subheadline-1` | `text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)` |
+| S7  | `Subheadline` level `'2'`     | `subheadline-2` | `text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)` |
+| S8  | `Text`                        | `text`          | `text-(length:--minis-font-size-text) leading-(--minis-line-height-text)`                   |
+| S9  | `Caption` level `'1'`         | `caption-1`     | `text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)`         |
+| S10 | `Caption` level `'2'`         | `caption-2`     | `text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)`         |
+
+**W rows: weight.**
+
+| Id  | `weight`        | Step token              | Class                                 |
+| --- | --------------- | ----------------------- | ------------------------------------- |
+| W1  | `'1'`           | `--minis-font-weight-1` | `font-(weight:--minis-font-weight-1)` |
+| W2  | `'2'`           | `--minis-font-weight-2` | `font-(weight:--minis-font-weight-2)` |
+| W3  | `'3'` (default) | `--minis-font-weight-3` | `font-(weight:--minis-font-weight-3)` |
 
 ---
 

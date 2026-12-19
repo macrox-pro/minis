@@ -51,7 +51,9 @@ Radius, size, and typography: `--minis-override-*` → `--minis-default-*`; no h
 
 ## UI Components (`src/components/ui/`)
 
-- *(Empty by design — components are added strictly one by one from approved specs using `docs/plans/component-spec-template.md`.)*
+- **Typography:** `LargeTitle` (h1), `Title` (level `'1' | '2' | '3'`, default `'2'` → h2 / h3 / h4), `Headline` (h5), `Subheadline` (level `'1' | '2'`, h6), `Text` (span), `Caption` (level `'1' | '2'`, span). Recipes: `largeTitleVariants`, `titleVariants`, `headlineVariants`, `subheadlineVariants`, `textVariants`, `captionVariants`. Types: `<Name>Props`.
+- Typography props: `weight` `'1' | '2' | '3'` (default `'3'`), `caps` (uppercase), `plain` (default true, `m-0`; `LargeTitle`, `Title`, `Headline`, `Subheadline` only; `Text` and `Caption` are always plain), `Component` (element only, style unchanged), `className` merged through the recipe, direct `ref`. Color is inherited. Sizes, line heights, and weights come from the typography tokens.
+- Other components are added one by one from approved specs (`docs/plans/component-spec-template.md`).
 - Group taxonomy and design decisions locked (purpose-first, nine groups; not a component API and not permission to implement): `docs/components/README.md`. Analytics: `docs/components/typography.md`.
 
 ## Key Docs
