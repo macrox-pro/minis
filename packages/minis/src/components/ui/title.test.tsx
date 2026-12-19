@@ -48,6 +48,7 @@ describe('Title', () => {
 
     const textClasses = classesOf(v()).filter((c) => c.startsWith('text-'))
     expect(textClasses).toHaveLength(1)
+    expect(['font-sans', 'font-serif', 'font-mono'].some((f) => classesOf(v()).includes(f))).toBe(false)
     for (const c of classesOf(v())) {
       if (c.includes('font-weight')) {
         expect(WEIGHT_CLASSES).toContain(c as (typeof WEIGHT_CLASSES)[number])
@@ -106,6 +107,12 @@ describe('Title', () => {
     const { container: w1 } = render(<Title weight="1">Hi</Title>)
     expect((w1.firstElementChild as HTMLElement).className).toBe(v({ weight: '1' }))
 
+    const { container: w2 } = render(<Title weight="2">Hi</Title>)
+    expect((w2.firstElementChild as HTMLElement).className).toBe(v({ weight: '2' }))
+
+    const { container: w3 } = render(<Title weight="3">Hi</Title>)
+    expect((w3.firstElementChild as HTMLElement).className).toBe(v({ weight: '3' }))
+
     // @ts-expect-error invalid weight
     render(<Title weight="4">Hi</Title>)
   })
@@ -116,6 +123,9 @@ describe('Title', () => {
 
     const { container: noCaps } = render(<Title>Hi</Title>)
     expect(classesOf((noCaps.firstElementChild as HTMLElement).className)).not.toContain('uppercase')
+
+    const { container: falseCaps } = render(<Title caps={false}>Hi</Title>)
+    expect(classesOf((falseCaps.firstElementChild as HTMLElement).className)).not.toContain('uppercase')
   })
 
   it('plain defaults to true (m-0) and plain false removes m-0', () => {
@@ -130,6 +140,7 @@ describe('Title', () => {
     const { container } = render(<Title Component="div">Hi</Title>)
     const el = container.firstElementChild as HTMLElement
     expect(el.tagName).toBe('DIV')
+    expect(el).toHaveAttribute('data-slot', 'title')
     expect(el.className).toBe(v())
 
     const { container: l1 } = render(
@@ -148,6 +159,8 @@ describe('Title', () => {
 
     const { container: bold } = render(<Title className="font-bold">Hi</Title>)
     const boldClasses = classesOf((bold.firstElementChild as HTMLElement).className)
+    expect(boldClasses).not.toContain(W1)
+    expect(boldClasses).not.toContain(W2)
     expect(boldClasses).not.toContain(W3)
     expect(boldClasses).toContain('font-bold')
 
