@@ -72,6 +72,16 @@ export {
   listVariants,
   Section,
   sectionVariants,
+  AspectRatio,
+  aspectRatioVariants,
+  Avatar,
+  avatarVariants,
+  Badge,
+  badgeVariants,
+  Image,
+  imageVariants,
+  Tag,
+  tagVariants,
 } from './components/ui'
 export type {
   ButtonProps,
@@ -97,6 +107,11 @@ export type {
   CellProps,
   ListProps,
   SectionProps,
+  AspectRatioProps,
+  AvatarProps,
+  BadgeProps,
+  ImageProps,
+  TagProps,
 } from './components/ui'
 
 export { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './navigation'
