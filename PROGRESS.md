@@ -4,7 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Button.** In-app Button in `packages/minis/src/components/ui/` with variants, sizes, before/after, tests, and Storybook stories.
+- **Button.** In-app Button in `packages/minis/src/components/ui/` with variants, sizes, before/after, tests, and Storybook stories. https://github.com/macrox-pro/minis/pull/21
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
