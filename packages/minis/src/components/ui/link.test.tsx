@@ -1,0 +1,23 @@
+import { render } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it } from 'vitest'
+
+import { Link, linkVariants } from './link'
+
+describe('Link', () => {
+  it('renders a with data-slot link, className, native props, and ref', () => {
+    const ref = createRef<HTMLAnchorElement>()
+    const { container } = render(
+      <Link href="#docs" ref={ref} id="x" className="text-muted-foreground">
+        Docs
+      </Link>,
+    )
+    const el = container.firstElementChild as HTMLAnchorElement
+    expect(el.tagName).toBe('A')
+    expect(el).toHaveAttribute('data-slot', 'link')
+    expect(el).toHaveTextContent('Docs')
+    expect(el).toHaveAttribute('id', 'x')
+    expect(el.className).toBe(linkVariants({ className: 'text-muted-foreground' }))
+    expect(ref.current).toBe(el)
+  })
+})

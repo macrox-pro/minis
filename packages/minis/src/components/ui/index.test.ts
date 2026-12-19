@@ -39,6 +39,11 @@ import {
   Popover,
   Sheet,
   Tooltip,
+  Breadcrumbs,
+  Link,
+  Pagination,
+  SegmentedControl,
+  Tabs,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -77,6 +82,11 @@ import {
   popoverVariants,
   sheetVariants,
   tooltipVariants,
+  breadcrumbsVariants,
+  linkVariants,
+  paginationVariants,
+  segmentedControlVariants,
+  tabsVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -119,6 +129,11 @@ describe('ui barrel root exports', () => {
     expect(typeof Popover).toBe('function')
     expect(typeof Sheet).toBe('function')
     expect(typeof Tooltip).toBe('function')
+    expect(typeof Breadcrumbs).toBe('function')
+    expect(typeof Link).toBe('function')
+    expect(typeof Pagination).toBe('function')
+    expect(typeof SegmentedControl).toBe('function')
+    expect(typeof Tabs).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -157,5 +172,10 @@ describe('ui barrel root exports', () => {
     expect(typeof popoverVariants).toBe('function')
     expect(typeof sheetVariants).toBe('function')
     expect(typeof tooltipVariants).toBe('function')
+    expect(typeof breadcrumbsVariants).toBe('function')
+    expect(typeof linkVariants).toBe('function')
+    expect(typeof paginationVariants).toBe('function')
+    expect(typeof segmentedControlVariants).toBe('function')
+    expect(typeof tabsVariants).toBe('function')
   })
 })

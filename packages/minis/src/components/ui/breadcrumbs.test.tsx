@@ -1,0 +1,23 @@
+import { render } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it } from 'vitest'
+
+import { Breadcrumbs, breadcrumbsVariants } from './breadcrumbs'
+
+describe('Breadcrumbs', () => {
+  it('renders nav with data-slot breadcrumbs, className, native props, and ref', () => {
+    const ref = createRef<HTMLElement>()
+    const { container } = render(
+      <Breadcrumbs ref={ref} id="x" className="text-muted-foreground">
+        Home
+      </Breadcrumbs>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.tagName).toBe('NAV')
+    expect(el).toHaveAttribute('data-slot', 'breadcrumbs')
+    expect(el).toHaveTextContent('Home')
+    expect(el).toHaveAttribute('id', 'x')
+    expect(el.className).toBe(breadcrumbsVariants({ className: 'text-muted-foreground' }))
+    expect(ref.current).toBe(el)
+  })
+})
