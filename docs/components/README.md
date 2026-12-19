@@ -85,7 +85,7 @@ A future `Table` is presentational. Article and GFM tables read as Display conte
 
 ## Locked design decisions
 
-Owner decisions on 2026-12-19. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Concrete radius, size, and elevation values stay open until an approved spec.
+Owner decisions on 2026-12-19. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius and size values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
 
 ### Radius
 
@@ -98,7 +98,7 @@ Radius lives in the theme as two roles:
 
 Circles use `rounded-full` and are not a theme radius. The host theme has no radius tier.
 
-Corner radius must look harmonious and uniform across sizes for every rounded component, Avatars included. That is one shared radius rule, not a special Avatar policy. Concrete values stay open until an approved spec. This catalog does not invent pixel sizes.
+Corner radius must look harmonious and uniform across sizes for every rounded component, Avatars included. That is one shared radius rule, not a special Avatar policy. Utilities: `rounded-control`, `rounded-surface`. Values live in `tokens.css`, not in this catalog. This catalog does not invent pixel sizes.
 
 ### Avatar
 
@@ -106,7 +106,7 @@ Corner radius must look harmonious and uniform across sizes for every rounded co
 
 ### Size scale
 
-Shared step names are `sm`, `md`, `lg`. Default is `md`. Values differ by family: `control`, `avatar`, `icon`. Sizes live in the theme.
+Shared step names are `sm`, `md`, `lg`. Default is `md`. Values differ by family: `control`, `avatar`, `icon`. Sizes live in the theme. Utilities: `h-control-*`, `size-avatar-*`, `size-icon-*` (steps `sm`, `md`, `lg`). Values live in `tokens.css`, not in this catalog.
 
 Sized: `Button`, `IconButton`, `Avatar`, `Badge`, `Tag`, `Spinner`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`.
 

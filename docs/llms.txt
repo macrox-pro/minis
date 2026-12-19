@@ -39,11 +39,14 @@
 
 Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
 `accent-foreground`, `destructive-foreground`, and `ring` are outside the 15 host slots (override then Minis default; ring falls back to `--minis-accent`). A forced scheme selects defaults only.
+Radius and size: `--minis-override-*` → `--minis-default-*`; no host tier; same in light and dark.
 
 - **Surfaces:** `bg-background`, `bg-secondary`, `bg-surface`, `bg-header`, `bg-bottom-bar`
 - **Text:** `text-foreground`, `text-muted-foreground`, `text-subtitle`, `text-section-header`
 - **Interactive / Accents:** `bg-primary`, `text-primary-foreground`, `text-accent`, `text-accent-foreground`, `text-link`, `bg-destructive`, `text-destructive-foreground`, `border-border`, `ring-ring`
 - **Safe areas:** `pt-safe-top`, `pr-safe-right`, `pb-safe-bottom`, `pl-safe-left` (via `--spacing-safe-*` → `--ub-safe-*` → `env(safe-area-inset-*)`)
+- **Radius:** `rounded-control`, `rounded-surface` (via `--radius-*` → `--minis-radius-*`). Circles: Tailwind `rounded-full`, no token.
+- **Size:** `h-control-sm`, `h-control-md`, `h-control-lg`, `size-avatar-sm`, `size-avatar-md`, `size-avatar-lg`, `size-icon-sm`, `size-icon-md`, `size-icon-lg` (via `--spacing-<family>-<step>` → `--minis-size-<family>-<step>`). Default step `md`.
 
 ## UI Components (`src/components/ui/`)
 

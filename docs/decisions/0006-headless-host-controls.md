@@ -40,3 +40,10 @@ outside the 15 host palette slots. They resolve `--minis-override-*` then Minis 
 (ring falls back to `--minis-accent`). They do not read a middle `--ub-theme-*` layer.
 A forced `colorScheme` selects light/dark defaults only; it does not clear host
 `--ub-theme-*` variables.
+
+## Update (2026-12-19)
+
+Radius (`--minis-radius-control`, `--minis-radius-surface`) and size (`--minis-size-<family>-<step>`)
+tokens resolve `--minis-override-*` then `--minis-default-*`. The host palette carries no radius
+or size, so there is no `--ub-theme-*` tier. Defaults are declared once on `:root` and do not change
+with the color scheme. `MinisProvider` writes no radius or size override.
