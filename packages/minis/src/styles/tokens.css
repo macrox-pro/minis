@@ -13,6 +13,18 @@
  *
  * Typography tokens have no `@theme inline` keys. Components read them with `text-(length:--minis-font-size-<role>)`,
  * `leading-(--minis-line-height-<role>)`, and `font-(weight:--minis-font-weight-<step>)` (steps 1, 2, 3).
+ *
+ * Padding, gap, hover-mix, and disabled-opacity tokens resolve `--minis-override-*` then `--minis-default-*`;
+ * there is no host (`--ub-theme-*`) tier; defaults are the same in light and dark.
+ *
+ * Pressed-brightness tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier.
+ * The light default is `0.92`. The dark default is `1.08`.
+ *
+ * Button state tokens have no `@theme inline` keys. Components read padding, gap, disabled opacity, and
+ * pressed brightness with `px-(--minis-padding-control-<step>)`, `gap-(--minis-gap-control-<step>)`,
+ * `disabled:opacity-(--minis-opacity-disabled)`, `aria-disabled:opacity-(--minis-opacity-disabled)`,
+ * and `active:brightness-(--minis-pressed-brightness)`. Hover fills read `--minis-hover-fill-mix` and
+ * `--minis-hover-secondary-mix` inside `color-mix(in oklch, ...)`.
  */
 
 :root {
@@ -76,6 +88,18 @@
   --minis-default-font-weight-1: 700;
   --minis-default-font-weight-2: 600;
   --minis-default-font-weight-3: 400;
+
+  /* Button defaults (scheme-independent except pressed brightness) */
+  --minis-default-padding-control-sm: 0.75rem;
+  --minis-default-padding-control-md: 1rem;
+  --minis-default-padding-control-lg: 1.25rem;
+  --minis-default-gap-control-sm: 0.5rem;
+  --minis-default-gap-control-md: 0.5rem;
+  --minis-default-gap-control-lg: 0.75rem;
+  --minis-default-hover-fill-mix: 80%;
+  --minis-default-hover-secondary-mix: 5%;
+  --minis-default-pressed-brightness: 0.92;
+  --minis-default-opacity-disabled: 0.5;
 }
 
 .dark,
@@ -102,6 +126,7 @@
   --minis-default-destructive: #ef4444;
   --minis-default-destructive-foreground: #ffffff;
   --minis-default-border: #27272a;
+  --minis-default-pressed-brightness: 1.08;
 }
 
 /*
@@ -224,6 +249,18 @@
   --minis-font-weight-1: var(--minis-override-font-weight-1, var(--minis-default-font-weight-1));
   --minis-font-weight-2: var(--minis-override-font-weight-2, var(--minis-default-font-weight-2));
   --minis-font-weight-3: var(--minis-override-font-weight-3, var(--minis-default-font-weight-3));
+
+  /* Button */
+  --minis-padding-control-sm: var(--minis-override-padding-control-sm, var(--minis-default-padding-control-sm));
+  --minis-padding-control-md: var(--minis-override-padding-control-md, var(--minis-default-padding-control-md));
+  --minis-padding-control-lg: var(--minis-override-padding-control-lg, var(--minis-default-padding-control-lg));
+  --minis-gap-control-sm: var(--minis-override-gap-control-sm, var(--minis-default-gap-control-sm));
+  --minis-gap-control-md: var(--minis-override-gap-control-md, var(--minis-default-gap-control-md));
+  --minis-gap-control-lg: var(--minis-override-gap-control-lg, var(--minis-default-gap-control-lg));
+  --minis-hover-fill-mix: var(--minis-override-hover-fill-mix, var(--minis-default-hover-fill-mix));
+  --minis-hover-secondary-mix: var(--minis-override-hover-secondary-mix, var(--minis-default-hover-secondary-mix));
+  --minis-pressed-brightness: var(--minis-override-pressed-brightness, var(--minis-default-pressed-brightness));
+  --minis-opacity-disabled: var(--minis-override-opacity-disabled, var(--minis-default-opacity-disabled));
 }
 
 @theme inline {

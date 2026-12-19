@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Button tokens.** Padding, gap, hover mix, pressed brightness, and disabled opacity in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No Button component. https://github.com/macrox-pro/minis/pull/18
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done

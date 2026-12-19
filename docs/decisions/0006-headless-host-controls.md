@@ -51,3 +51,11 @@ with the color scheme. `MinisProvider` writes no radius or size override.
 Typography tokens (`--minis-font-size-<role>`, `--minis-line-height-<role>`, `--minis-font-weight-<step>`)
 follow the same two tiers: `--minis-override-*` then `--minis-default-*`. Telegram `ThemeParams` carries no
 type sizes, so there is no `--ub-theme-*` tier. `MinisProvider` writes no typography override.
+
+Button state tokens (`--minis-padding-control-<step>`, `--minis-gap-control-<step>`,
+`--minis-hover-fill-mix`, `--minis-hover-secondary-mix`, `--minis-pressed-brightness`,
+`--minis-opacity-disabled`) follow the same two tiers: `--minis-override-*` then
+`--minis-default-*`. The host palette carries no control padding, gap, hover mix, pressed
+brightness, or disabled opacity, so there is no `--ub-theme-*` tier. Pressed brightness
+defaults are scheme-specific (`0.92` light, `1.08` dark). `MinisProvider` writes no
+Button-state override.
