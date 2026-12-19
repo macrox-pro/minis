@@ -1,3 +1,5 @@
+export { Button, buttonVariants } from './button'
+export type { ButtonProps } from './button'
 export { Caption, captionVariants } from './caption'
 export type { CaptionProps } from './caption'
 export { Headline, headlineVariants } from './headline'
