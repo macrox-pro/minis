@@ -115,7 +115,7 @@ Not sized:
 - Navigation: `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`
 - Containers: `Card`, `Section`, `List`, Timeline, overlays
 - Layout
-- Typography (own hierarchy; type tokens in tokens.css)
+- Typography (own hierarchy; type tokens in `tokens.css`)
 - `Image` (caller sets dimensions)
 - `Field` wrapper
 - `Textarea` (content height)
