@@ -5,7 +5,6 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 ## Now
 
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
-- **Catalog design decisions.** https://github.com/macrox-pro/minis/pull/10. Recording owner decisions of 2026-12-19 in `docs/components/README.md`, including shared radius, forms compatibility, articles, Table compatibility with TanStack Table features, and later Storybook integration stories. Docs only. Not a build queue. No component code, token values, or dependencies.
 
 ## Not started
 
@@ -13,6 +12,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Done
 
+- **Catalog design decisions.** Merged in https://github.com/macrox-pro/minis/pull/10. Owner decisions of 2026-12-19 locked in `docs/components/README.md`, including shared radius, forms compatibility, articles, Table compatibility with TanStack Table features, and later Storybook integration stories. Docs only. Not a build queue. No component code, token values, or dependencies.
 - **Progress citations.** Merged in https://github.com/macrox-pro/minis/pull/9. Committed docs cite repository paths and pull request URLs only.
 - **Catalog taxonomy.** Merged in https://github.com/macrox-pro/minis/pull/8. Purpose-first groups locked in `docs/components/README.md` (nine groups, customization, one UI/UX). Section, Vertical Timeline, and horizontal calendar are named candidates only. No component code.
 - **Component catalog analytics.** Merged in https://github.com/macrox-pro/minis/pull/7. `docs/components/` decision analytics, Typography first. Group taxonomy was not locked in that PR.
