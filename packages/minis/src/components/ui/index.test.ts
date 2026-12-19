@@ -2,18 +2,22 @@ import { describe, expect, it } from 'vitest'
 
 import {
   Button,
+  ButtonGroup,
   Caption,
   Code,
   Headline,
+  IconButton,
   LargeTitle,
   Prose,
   Subheadline,
   Text,
   Title,
+  buttonGroupVariants,
   buttonVariants,
   captionVariants,
   codeVariants,
   headlineVariants,
+  iconButtonVariants,
   largeTitleVariants,
   proseVariants,
   subheadlineVariants,
@@ -47,5 +51,12 @@ describe('ui barrel root exports', () => {
     expect(typeof Code).toBe('function')
     expect(typeof proseVariants).toBe('function')
     expect(typeof codeVariants).toBe('function')
+  })
+
+  it('exports IconButton, ButtonGroup, and their recipes from @macrox-pro/minis', () => {
+    expect(typeof IconButton).toBe('function')
+    expect(typeof ButtonGroup).toBe('function')
+    expect(typeof iconButtonVariants).toBe('function')
+    expect(typeof buttonGroupVariants).toBe('function')
   })
 })
