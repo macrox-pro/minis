@@ -340,6 +340,8 @@ Analyst proposals only — **not final** until the owner confirms (then record t
 | **Do not take**                    | Apple pt tables, WeChat 22/17/15/14/12 pt, WeUI px rules, Radix 9-step px table as Minis tokens                                                              |
 | **Reject those as tokens because** | They are other products’ scales; copying them without Minis visual refs violates Stop-and-Ask and host parity                                                |
 
+**Owner decision (2026-12-19):** Typography tokens live in `packages/minis/src/styles/tokens.css` as `--minis-font-size-<role>` and `--minis-line-height-<role>` (rem), plus weight steps `--minis-font-weight-1`, `-2`, `-3` (700, 600, 400; default 3). Sizes and line heights follow Telegram UI, approved by the owner. This file still holds no values.
+
 ### R8 — Implementation path: `tv` / `cn` / React 19 `ref` / `data-slot` (when building)
 
 |                          |                                                                                                                           |

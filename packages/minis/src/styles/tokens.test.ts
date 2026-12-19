@@ -148,6 +148,50 @@ const SIZE_VALUES: Record<(typeof SIZE_NAMES)[number], string> = {
   'icon-lg': '1.5rem',
 }
 
+const TYPE_ROLES = [
+  'large-title',
+  'title-1',
+  'title-2',
+  'title-3',
+  'headline',
+  'text',
+  'subheadline-1',
+  'subheadline-2',
+  'caption-1',
+  'caption-2',
+] as const
+type TypeRole = (typeof TYPE_ROLES)[number]
+const FONT_SIZE_VALUES: Record<TypeRole, string> = {
+  'large-title': '2.125rem',
+  'title-1': '1.75rem',
+  'title-2': '1.5rem',
+  'title-3': '1.25rem',
+  headline: '1.1875rem',
+  text: '1.0625rem',
+  'subheadline-1': '1rem',
+  'subheadline-2': '0.9375rem',
+  'caption-1': '0.8125rem',
+  'caption-2': '0.6875rem',
+}
+const LINE_HEIGHT_VALUES: Record<TypeRole, string> = {
+  'large-title': '2.625rem',
+  'title-1': '2.25rem',
+  'title-2': '2rem',
+  'title-3': '1.5rem',
+  headline: '1.75rem',
+  text: '1.625rem',
+  'subheadline-1': '1.5rem',
+  'subheadline-2': '1.375rem',
+  'caption-1': '1.25rem',
+  'caption-2': '1rem',
+}
+const WEIGHT_STEPS = ['1', '2', '3'] as const
+const FONT_WEIGHT_VALUES: Record<(typeof WEIGHT_STEPS)[number], string> = {
+  '1': '700',
+  '2': '600',
+  '3': '400',
+}
+
 function block(pattern: RegExp): string {
   const match = normalizedCss.match(pattern)
   expect(match, `Missing block ${pattern}`).not.toBeNull()
@@ -298,5 +342,134 @@ describe('tokens.css radius and size', () => {
 
     expect(out).toContain('.rounded-full { border-radius: calc(infinity * 1px); }')
     expect(out).not.toMatch(/\.rounded-full\s*\{[^}]*--minis-/)
+  })
+})
+
+describe('tokens.css typography', () => {
+  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
+  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
+  const scopedBlock = block(
+    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
+  )
+  const themeBlock = block(/@theme inline \{([^}]*)\}/)
+
+  const remPattern = /^\d*\.?\d+rem$/
+
+  it('declares ten font-size defaults on :root with approved rem values and only the ten roles', () => {
+    for (const role of TYPE_ROLES) {
+      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`)
+      expect(value).toBe(FONT_SIZE_VALUES[role])
+      expect(value).toMatch(remPattern)
+    }
+
+    const fontSizeDefaultNames = [...tokensCss.matchAll(/--minis-default-font-size-([a-z0-9-]+):/g)].map((m) => m[1])
+    expect(fontSizeDefaultNames.toSorted()).toEqual([...TYPE_ROLES].toSorted())
+  })
+
+  it('strictly decreases font size in role order', () => {
+    function parseRem(role: TypeRole): number {
+      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`)
+      return Number(value.slice(0, -3))
+    }
+
+    for (let i = 0; i < TYPE_ROLES.length - 1; i++) {
+      expect(parseRem(TYPE_ROLES[i]!)).toBeGreaterThan(parseRem(TYPE_ROLES[i + 1]!))
+    }
+  })
+
+  it('declares ten line-height defaults on :root with approved rem values, each at least its font size', () => {
+    for (const role of TYPE_ROLES) {
+      const value = readDeclarationInBlock(rootBlock, `--minis-default-line-height-${role}`)
+      expect(value).toBe(LINE_HEIGHT_VALUES[role])
+      expect(value).toMatch(remPattern)
+
+      const fontSize = Number(readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`).slice(0, -3))
+      const lineHeight = Number(value.slice(0, -3))
+      expect(lineHeight).toBeGreaterThanOrEqual(fontSize)
+    }
+
+    const lineHeightDefaultNames = [...tokensCss.matchAll(/--minis-default-line-height-([a-z0-9-]+):/g)].map(
+      (m) => m[1],
+    )
+    expect(lineHeightDefaultNames.toSorted()).toEqual([...TYPE_ROLES].toSorted())
+  })
+
+  it('declares three font-weight step defaults on :root: 1 = 700, 2 = 600, 3 = 400', () => {
+    const weightPattern = /^[1-9]00$/
+
+    for (const step of WEIGHT_STEPS) {
+      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-weight-${step}`)
+      expect(value).toBe(FONT_WEIGHT_VALUES[step])
+      expect(value).toMatch(weightPattern)
+    }
+
+    const weightDefaultNames = [...tokensCss.matchAll(/--minis-default-font-weight-([a-z0-9-]+):/g)].map((m) => m[1])
+    expect(weightDefaultNames.toSorted()).toEqual([...WEIGHT_STEPS].toSorted())
+
+    expect(Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-1'))).toBeGreaterThan(
+      Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-2')),
+    )
+    expect(Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-2'))).toBeGreaterThan(
+      Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-3')),
+    )
+  })
+
+  it('keeps typography defaults out of the dark block', () => {
+    expect(darkBlock).not.toContain('--minis-default-font-size-')
+    expect(darkBlock).not.toContain('--minis-default-line-height-')
+    expect(darkBlock).not.toContain('--minis-default-font-weight-')
+  })
+
+  it('resolves each font size as override then default with no host tier inside the scoped block', () => {
+    for (const role of TYPE_ROLES) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-font-size-${role}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-font-size-${role},var(--minis-default-font-size-${role}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('resolves each line height as override then default with no host tier inside the scoped block', () => {
+    for (const role of TYPE_ROLES) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-line-height-${role}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-line-height-${role},var(--minis-default-line-height-${role}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('resolves each font-weight step as override then default with no host tier inside the scoped block', () => {
+    for (const step of WEIGHT_STEPS) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-font-weight-${step}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-font-weight-${step},var(--minis-default-font-weight-${step}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('adds no typography keys to @theme inline', () => {
+    const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
+    const typographyPrefixes = ['--text-', '--leading-', '--font-', '--tracking-']
+    for (const name of themeNames) {
+      for (const prefix of typographyPrefixes) {
+        expect(name.startsWith(prefix)).toBe(false)
+      }
+    }
+  })
+
+  it('compiles text-(length:…), leading-(…), font-(weight:…) to the typography tokens', async () => {
+    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
+    const candidates = [
+      ['text-(length:--minis-font-size-large-title)', 'font-size: var(--minis-font-size-large-title);'],
+      ['leading-(--minis-line-height-large-title)', 'line-height: var(--minis-line-height-large-title);'],
+      ['text-(length:--minis-font-size-caption-2)', 'font-size: var(--minis-font-size-caption-2);'],
+      ['leading-(--minis-line-height-caption-2)', 'line-height: var(--minis-line-height-caption-2);'],
+      ['font-(weight:--minis-font-weight-1)', 'font-weight: var(--minis-font-weight-1);'],
+      ['font-(weight:--minis-font-weight-2)', 'font-weight: var(--minis-font-weight-2);'],
+      ['font-(weight:--minis-font-weight-3)', 'font-weight: var(--minis-font-weight-3);'],
+    ] as const
+
+    const out = compiler.build(candidates.map(([candidate]) => candidate)).replace(/\s+/g, ' ')
+
+    for (const [, declaration] of candidates) {
+      expect(out).toContain(declaration)
+    }
   })
 })
