@@ -1,41 +1,51 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const repoRoot = join(here, '../../../../..')
+const storybookDir = join(repoRoot, '.storybook')
 const minisPackage = JSON.parse(readFileSync(join(here, '../../../package.json'), 'utf8')) as {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
 }
-const rootPackage = JSON.parse(readFileSync(join(here, '../../../../../package.json'), 'utf8')) as {
+const rootPackage = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as {
   devDependencies?: Record<string, string>
 }
 
 const demoDeps = ['@tanstack/react-table', 'react-hook-form'] as const
 
 describe('Storybook demo dependencies', () => {
+  it('keeps the integration stories in the Storybook app', () => {
+    expect(existsSync(join(storybookDir, 'table-tanstack.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'forms-rhf.stories.tsx'))).toBe(true)
+    expect(existsSync(join(here, 'table-tanstack.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'forms-rhf.stories.tsx'))).toBe(false)
+  })
+
   it('resolves TanStack Table and react-hook-form from the Storybook stories', () => {
-    const tableRequire = createRequire(join(here, 'table-tanstack.stories.tsx'))
-    const formsRequire = createRequire(join(here, 'forms-rhf.stories.tsx'))
+    const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
+    const formsRequire = createRequire(join(storybookDir, 'forms-rhf.stories.tsx'))
 
     expect(tableRequire.resolve('@tanstack/react-table')).toContain('@tanstack/react-table')
     expect(formsRequire.resolve('react-hook-form')).toContain('react-hook-form')
   })
 
-  it('keeps demo libraries out of core runtime dependencies', () => {
+  it('keeps demo libraries out of @macrox-pro/minis', () => {
     for (const name of demoDeps) {
       expect(minisPackage.dependencies?.[name]).toBeUndefined()
+      expect(minisPackage.devDependencies?.[name]).toBeUndefined()
       expect(minisPackage.peerDependencies?.[name]).toBeUndefined()
-      expect(minisPackage.devDependencies?.[name]).toBe(rootPackage.devDependencies?.[name])
+      expect(rootPackage.devDependencies?.[name]).toBeDefined()
     }
   })
 
-  it('matches the installed demo library versions to the declared pins', () => {
-    const tableRequire = createRequire(join(here, 'table-tanstack.stories.tsx'))
-    const formsRequire = createRequire(join(here, 'forms-rhf.stories.tsx'))
+  it('matches the installed demo library versions to the Storybook pins', () => {
+    const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
+    const formsRequire = createRequire(join(storybookDir, 'forms-rhf.stories.tsx'))
     const tableVersion = (
       JSON.parse(readFileSync(tableRequire.resolve('@tanstack/react-table/package.json'), 'utf8')) as {
         version: string
@@ -47,7 +57,7 @@ describe('Storybook demo dependencies', () => {
       }
     ).version
 
-    expect(tableVersion).toBe(minisPackage.devDependencies?.['@tanstack/react-table'])
-    expect(formsVersion).toBe(minisPackage.devDependencies?.['react-hook-form'])
+    expect(tableVersion).toBe(rootPackage.devDependencies?.['@tanstack/react-table'])
+    expect(formsVersion).toBe(rootPackage.devDependencies?.['react-hook-form'])
   })
 })
