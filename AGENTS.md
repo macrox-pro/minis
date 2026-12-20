@@ -48,7 +48,7 @@ A task is done only when `yarn verify` exits `0` with zero warnings and every ac
 
 ## Naming
 
-The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
+The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Names use the domain's specific term, never a literal translation of the description (`CalendarStrip`, not `HorizontalCalendar`; `ProseList`, not `ArticleList`). A locked name stays verbatim in every channel, including Russian chat — never translate or transliterate it. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
 
 ## Plans
 

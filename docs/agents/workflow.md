@@ -120,3 +120,7 @@ rules in this file because unibridge has no component catalog.
 Each session ends by updating `PROGRESS.md`: what changed, what is verified, what is next,
 open questions. A new session starts by reading `AGENTS.md`, `PROGRESS.md` and its task file,
 not by relying on chat history.
+
+Names in handoffs, plans, and task files use the domain's specific term, never a literal
+translation of the description; a locked name stays verbatim (`CalendarStrip`, not
+`HorizontalCalendar`; `ProseList`, not `ArticleList`).

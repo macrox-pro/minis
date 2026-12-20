@@ -222,13 +222,14 @@ Width may change layout (adaptive split). That is navigation behavior, not a sec
 
 Aligned with `AGENTS.md`. Defaults for later specs, not export locks.
 
-| Heuristic                    | Apply                                                           |
-| ---------------------------- | --------------------------------------------------------------- |
-| One noun                     | `Title`, `Text`, `Cell` — not `TitleText`, `CellView`           |
-| No `Minis` prefix on exports | Package import is the namespace                                 |
-| Props name the slot          | Not the implementation                                          |
-| Filenames when built         | kebab-case under `packages/minis/src/components/ui/`            |
-| `data-slot`                  | Required at build time; exact strings decided per approved spec |
+| Heuristic                              | Apply                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| One noun                               | `Title`, `Text`, `Cell` — not `TitleText`, `CellView`                     |
+| Domain term, not a literal translation | `CalendarStrip`, not `HorizontalCalendar`; `ProseList`, not `ArticleList` |
+| No `Minis` prefix on exports           | Package import is the namespace                                           |
+| Props name the slot                    | Not the implementation                                                    |
+| Filenames when built                   | kebab-case under `packages/minis/src/components/ui/`                      |
+| `data-slot`                            | Required at build time; exact strings decided per approved spec           |
 
 Do not rename a published export. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`.
 
