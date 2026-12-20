@@ -12,13 +12,13 @@ export default meta
 type Story = StoryObj<typeof Timeline>
 
 export const Default: Story = {
-  render: (args) => (
-    <Timeline {...args}>
-      <li>Order placed</li>
-      <li>Packed</li>
-      <li>Shipped</li>
-    </Timeline>
-  ),
+  args: {
+    items: [
+      { time: '09:00', title: 'Order placed', description: 'Payment confirmed' },
+      { time: '11:20', title: 'Packed', description: 'Warehouse' },
+      { time: '18:05', title: 'Shipped', description: 'Carrier pickup' },
+    ],
+  },
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

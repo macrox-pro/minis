@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { Button } from './button'
 import { Popover } from './popover'
 
 const meta: Meta<typeof Popover> = {
@@ -12,11 +13,8 @@ export default meta
 type Story = StoryObj<typeof Popover>
 
 export const Default: Story = {
-  render: (args) => (
-    <Popover {...args}>
-      <p>In-tree popover surface.</p>
-    </Popover>
-  ),
+  args: {
+    trigger: <Button>Open popover</Button>,
+    children: 'Popover content. Click outside or press Escape to close.',
+  },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

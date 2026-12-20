@@ -19,11 +19,11 @@ export default meta
 type Story = StoryObj<typeof AspectRatio>
 
 export const Default: Story = {
-  render: (args) => (
-    <AspectRatio {...args} style={{ aspectRatio: '16 / 9' }}>
-      <Image alt="Photo" src={PHOTO} />
-    </AspectRatio>
-  ),
+  args: {
+    ratio: 16 / 9,
+    className: 'max-w-sm',
+    children: <Image alt="Photo" src={PHOTO} />,
+  },
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

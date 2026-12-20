@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Banner, bannerVariants } from './banner'
 
@@ -41,5 +41,12 @@ describe('Banner', () => {
     expect(root.querySelector('[data-slot="banner-subheader"]')).toHaveTextContent('Subtitle')
     expect(root.querySelector('[data-slot="banner-description"]')).toHaveTextContent('Copy')
     expect(root.querySelector('[data-slot="banner-content"]')).toHaveTextContent('Action')
+  })
+
+  it('closes from the close button', () => {
+    const onClose = vi.fn()
+    const { getByRole } = render(<Banner onClose={onClose}>Action</Banner>)
+    fireEvent.click(getByRole('button', { name: 'Close' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

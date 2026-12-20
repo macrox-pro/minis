@@ -1,23 +1,19 @@
-import { render } from '@testing-library/react'
-import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
-import { ActionSheet, actionSheetVariants } from './action-sheet'
+import { ActionSheet } from './action-sheet'
 
 describe('ActionSheet', () => {
-  it('renders div with data-slot action-sheet, className, native props, and ref', () => {
-    const ref = createRef<HTMLDivElement>()
-    const { container } = render(
-      <ActionSheet ref={ref} id="x" className="text-muted-foreground">
-        Action
+  it('opens a dialog with actions', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole, getByText } = render(
+      <ActionSheet defaultOpen onOpenChange={onOpenChange} title="Share">
+        <button type="button">Copy</button>
       </ActionSheet>,
     )
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('data-slot', 'action-sheet')
-    expect(el).toHaveTextContent('Action')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(actionSheetVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
+    expect(getByRole('dialog')).toHaveAttribute('data-slot', 'action-sheet')
+    fireEvent.click(getByText('Copy'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

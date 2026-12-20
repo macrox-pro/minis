@@ -20,4 +20,9 @@ describe('Section', () => {
     expect(el.className).toBe(sectionVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('labels the section from title', () => {
+    const { getByRole } = render(<Section title="Mail">Inbox</Section>)
+    expect(getByRole('heading', { name: 'Mail' })).toHaveAttribute('data-slot', 'section-title')
+  })
 })

@@ -6,10 +6,19 @@ const aspectRatioVariants = tv({
   base: 'relative w-full overflow-hidden [&_img]:size-full [&_img]:object-cover',
 })
 
-type AspectRatioProps = ComponentProps<'div'>
+type AspectRatioProps = ComponentProps<'div'> & {
+  ratio?: number
+}
 
-function AspectRatio({ className, ...props }: AspectRatioProps) {
-  return <div data-slot="aspect-ratio" className={aspectRatioVariants({ className })} {...props} />
+function AspectRatio({ ratio = 1, className, style, ...props }: AspectRatioProps) {
+  return (
+    <div
+      data-slot="aspect-ratio"
+      className={aspectRatioVariants({ className })}
+      style={{ ...style, aspectRatio: String(ratio) }}
+      {...props}
+    />
+  )
 }
 
 export { AspectRatio, aspectRatioVariants }

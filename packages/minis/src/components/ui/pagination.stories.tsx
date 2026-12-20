@@ -1,24 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Pagination } from './pagination'
 
-const meta: Meta<typeof Pagination> = {
+function PaginationDemo() {
+  const [page, setPage] = useState(1)
+  return <Pagination page={page} pageCount={5} onPageChange={setPage} />
+}
+
+const meta: Meta<typeof PaginationDemo> = {
   title: 'Navigation/Pagination',
-  component: Pagination,
+  component: PaginationDemo,
 }
 
 export default meta
 
-type Story = StoryObj<typeof Pagination>
+type Story = StoryObj<typeof PaginationDemo>
 
-export const Default: Story = {
-  render: (args) => (
-    <Pagination {...args}>
-      <button type="button">Previous</button>
-      <span>1</span>
-      <button type="button">Next</button>
-    </Pagination>
-  ),
-}
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const Default: Story = {}

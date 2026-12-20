@@ -9,7 +9,7 @@ const buttonGroupVariants = tv({
 type ButtonGroupProps = ComponentProps<'div'>
 
 function ButtonGroup({ className, ...props }: ButtonGroupProps) {
-  return <div data-slot="button-group" className={buttonGroupVariants({ className })} {...props} />
+  return <div role="group" data-slot="button-group" className={buttonGroupVariants({ className })} {...props} />
 }
 
 export { ButtonGroup, buttonGroupVariants }

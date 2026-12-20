@@ -21,6 +21,7 @@ type BannerProps = ComponentProps<'div'> &
     subheader?: ReactNode
     description?: ReactNode
     background?: ReactNode
+    onClose?: () => void
   }
 
 function Banner({
@@ -30,6 +31,7 @@ function Banner({
   subheader,
   description,
   background,
+  onClose,
   children,
   className,
   ...props
@@ -52,6 +54,17 @@ function Banner({
         {description != null ? <div data-slot="banner-description">{description}</div> : null}
         {children}
       </div>
+      {onClose != null ? (
+        <button
+          type="button"
+          data-slot="banner-close"
+          aria-label="Close"
+          className="relative shrink-0 rounded-control px-(--minis-padding-control-sm) focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onClose}
+        >
+          Close
+        </button>
+      ) : null}
     </div>
   )
 }

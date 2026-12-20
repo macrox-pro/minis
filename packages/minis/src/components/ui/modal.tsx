@@ -1,15 +1,21 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
+import { OverlaySurface } from './overlay'
 
 const modalVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-surface border border-border bg-surface p-(--minis-padding-control-md)',
+  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-surface border border-border bg-surface p-(--minis-padding-control-md) outline-none',
 })
 
-type ModalProps = ComponentProps<'div'>
+type ModalProps = Omit<ComponentProps<'div'>, 'title'> & {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  title?: ReactNode
+}
 
 function Modal({ className, ...props }: ModalProps) {
-  return <div data-slot="modal" className={modalVariants({ className })} {...props} />
+  return <OverlaySurface placement="center" slot="modal" surfaceClassName={modalVariants({ className })} {...props} />
 }
 
 export { Modal, modalVariants }

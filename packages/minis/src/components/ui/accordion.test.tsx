@@ -1,8 +1,13 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Accordion, accordionVariants } from './accordion'
+
+const items = [
+  { value: 'details', title: 'Details', content: 'Body copy' },
+  { value: 'more', title: 'More', content: 'More copy' },
+]
 
 describe('Accordion', () => {
   it('renders div with data-slot accordion, className, native props, and ref', () => {
@@ -19,5 +24,17 @@ describe('Accordion', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(accordionVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('expands and collapses an item from the trigger', () => {
+    const onValueChange = vi.fn()
+    const { getByRole, queryByText } = render(<Accordion items={items} onValueChange={onValueChange} />)
+    expect(queryByText('Body copy')).toBeNull()
+    fireEvent.click(getByRole('button', { name: 'Details' }))
+    expect(getByRole('button', { name: 'Details' })).toHaveAttribute('aria-expanded', 'true')
+    expect(queryByText('Body copy')).not.toBeNull()
+    expect(onValueChange).toHaveBeenCalledWith('details')
+    fireEvent.click(getByRole('button', { name: 'Details' }))
+    expect(queryByText('Body copy')).toBeNull()
   })
 })

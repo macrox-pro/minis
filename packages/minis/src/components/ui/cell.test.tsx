@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Cell, cellVariants } from './cell'
 
@@ -19,5 +19,16 @@ describe('Cell', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(cellVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('presses a selectable row', () => {
+    const onClick = vi.fn()
+    const { getByRole } = render(
+      <Cell subtitle="Unread" onClick={onClick} selected>
+        Inbox
+      </Cell>,
+    )
+    fireEvent.click(getByRole('button', { name: /Inbox/ }))
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

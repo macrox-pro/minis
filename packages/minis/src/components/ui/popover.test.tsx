@@ -1,23 +1,19 @@
-import { render } from '@testing-library/react'
-import { createRef } from 'react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Popover, popoverVariants } from './popover'
+import { Popover } from './popover'
 
 describe('Popover', () => {
-  it('renders div with data-slot popover, className, native props, and ref', () => {
-    const ref = createRef<HTMLDivElement>()
-    const { container } = render(
-      <Popover ref={ref} id="x" className="text-muted-foreground">
-        Popover
-      </Popover>,
-    )
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('data-slot', 'popover')
-    expect(el).toHaveTextContent('Popover')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(popoverVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
+  it('opens from the trigger and closes on Escape', async () => {
+    const { getByRole, queryByRole } = render(<Popover trigger={<button type="button">Open</button>}>Panel</Popover>)
+    expect(queryByRole('dialog')).toBeNull()
+    fireEvent.click(getByRole('button', { name: 'Open' }))
+    await waitFor(() => {
+      expect(getByRole('dialog')).toHaveAttribute('data-slot', 'popover')
+    })
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => {
+      expect(queryByRole('dialog')).toBeNull()
+    })
   })
 })

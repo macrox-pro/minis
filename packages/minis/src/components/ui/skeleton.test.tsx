@@ -19,5 +19,6 @@ describe('Skeleton', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(skeletonVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+    expect(el).toHaveAttribute('aria-hidden', 'true')
   })
 })

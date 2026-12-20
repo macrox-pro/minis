@@ -15,6 +15,7 @@ describe('ButtonGroup', () => {
     const el = container.firstElementChild as HTMLDivElement
     expect(el.tagName).toBe('DIV')
     expect(el).toHaveAttribute('data-slot', 'button-group')
+    expect(el).toHaveAttribute('role', 'group')
     expect(el).toHaveTextContent('Actions')
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(buttonGroupVariants({ className: 'text-muted-foreground' }))

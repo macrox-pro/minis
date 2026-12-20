@@ -12,12 +12,24 @@ export default meta
 type Story = StoryObj<typeof Accordion>
 
 export const Default: Story = {
-  render: (args) => (
-    <Accordion {...args}>
-      <button type="button">Details</button>
-      <p>Caller-composed accordion body.</p>
-    </Accordion>
-  ),
+  args: {
+    defaultValue: 'details',
+    items: [
+      { value: 'details', title: 'Details', content: 'Press a title to expand or collapse the section.' },
+      { value: 'shipping', title: 'Shipping', content: 'Second section body.' },
+    ],
+  },
+}
+
+export const Multiple: Story = {
+  args: {
+    type: 'multiple',
+    defaultValue: ['details'],
+    items: [
+      { value: 'details', title: 'Details', content: 'Multiple sections can stay open.' },
+      { value: 'shipping', title: 'Shipping', content: 'Open this one too.' },
+    ],
+  },
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

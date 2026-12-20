@@ -1,25 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Button } from './button'
 import { Modal } from './modal'
 
-const meta: Meta<typeof Modal> = {
+function ModalDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open modal</Button>
+      <Modal open={open} onOpenChange={setOpen} title="Confirm">
+        <p>Escape or the backdrop closes this dialog.</p>
+        <Button onClick={() => setOpen(false)}>Close</Button>
+      </Modal>
+    </>
+  )
+}
+
+const meta: Meta<typeof ModalDemo> = {
   title: 'Overlays/Modal',
-  component: Modal,
+  component: ModalDemo,
 }
 
 export default meta
 
-type Story = StoryObj<typeof Modal>
+type Story = StoryObj<typeof ModalDemo>
 
-export const Default: Story = {
-  render: (args) => (
-    <Modal {...args}>
-      <h2>Confirm</h2>
-      <p>In-tree modal surface.</p>
-      <Button>Close</Button>
-    </Modal>
-  ),
-}
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const Default: Story = {}
