@@ -1525,6 +1525,30 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@macrox-pro/minis-storybook@workspace:packages/storybook":
+  version: 0.0.0-use.local
+  resolution: "@macrox-pro/minis-storybook@workspace:packages/storybook"
+  dependencies:
+    "@macrox-pro/minis": "workspace:^"
+    "@storybook/addon-a11y": "npm:^11.0.5"
+    "@storybook/addon-docs": "npm:^11.0.5"
+    "@storybook/react-vite": "npm:^11.0.5"
+    "@tailwindcss/vite": "npm:^4.3.5"
+    "@tanstack/react-table": "npm:8.21.3"
+    "@types/react": "npm:^19.3.4"
+    "@unibridge/core": "npm:^0.3.0"
+    "@unibridge/react": "npm:^0.3.0"
+    react: "npm:^19.3.1"
+    react-docgen: "npm:^8.0.5"
+    react-dom: "npm:^19.3.1"
+    react-hook-form: "npm:7.94.0"
+    storybook: "npm:^11.0.5"
+    tailwindcss: "npm:^4.3.5"
+    typescript: "npm:^7.0.2"
+    vite: "npm:^8.4.3"
+  languageName: unknown
+  linkType: soft
+
 "@macrox-pro/minis@workspace:^, @macrox-pro/minis@workspace:packages/minis":
   version: 0.0.0-use.local
   resolution: "@macrox-pro/minis@workspace:packages/minis"
@@ -4953,12 +4977,8 @@ __metadata:
   resolution: "minis-monorepo@workspace:."
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
-    "@storybook/addon-a11y": "npm:^11.0.5"
-    "@storybook/addon-docs": "npm:^11.0.5"
-    "@storybook/react-vite": "npm:^11.0.5"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-router": "npm:^1.171.0"
-    "@tanstack/react-table": "npm:8.21.3"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
@@ -4974,10 +4994,7 @@ __metadata:
     prettier: "npm:^3.10.3"
     prettier-plugin-tailwindcss: "npm:^0.8.1"
     react: "npm:^19.3.1"
-    react-docgen: "npm:^8.0.5"
     react-dom: "npm:^19.3.1"
-    react-hook-form: "npm:7.94.0"
-    storybook: "npm:^11.0.5"
     tailwind-variants: "npm:^4.1.0"
     tailwindcss: "npm:^4.3.5"
     typescript: "npm:^7.0.2"

@@ -6,7 +6,7 @@ TypeScript + React UI Kit and SDK for building Mini Apps interfaces across Teleg
 
 - `packages/minis` — Published `@macrox-pro/minis` SDK package (tokens, variant/class utilities, provider & portal primitives, navigation adapter, and future UI components).
 - `apps/playground` — Vite 8 + PWA verification app for desktop and real Mini App hosts.
-- `.storybook` — Storybook 11 (`@storybook/react-vite`) component workbench.
+- `packages/storybook` — Storybook 11 (`@storybook/react-vite`) component workbench.
 
 ## Quick Start
 

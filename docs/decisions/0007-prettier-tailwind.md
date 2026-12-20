@@ -10,7 +10,7 @@ with Prettier and does not use
 because it does not ship a Tailwind stylesheet. Minis does.
 
 Decision: Depend on `prettier-plugin-tailwindcss` (dev dependency, Prettier 3, loaded
-last). Point `tailwindStylesheet` at `./.storybook/storybook.css`, the entry that imports
+last). Point `tailwindStylesheet` at `./packages/storybook/.storybook/storybook.css`, the entry that imports
 `tailwindcss` and the library source stylesheet
 (`packages/minis/src/styles/minis.css`). Do not point the plugin at
 `dist/styles/minis.css`: that file is build output and does not import Tailwind itself.

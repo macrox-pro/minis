@@ -1,0 +1,31 @@
+{
+  "name": "@macrox-pro/minis-storybook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build": "storybook build --output-dir ../../storybook-static",
+    "typecheck": "yarn run -T tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@macrox-pro/minis": "workspace:^",
+    "@unibridge/core": "^0.3.0",
+    "@unibridge/react": "^0.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/react-vite": "^11.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-table": "8.21.3",
+    "@types/react": "^19.3.4",
+    "react-docgen": "^8.0.5",
+    "react-hook-form": "7.94.0",
+    "storybook": "^11.0.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

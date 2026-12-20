@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineMain } from '@storybook/react-vite/node'
 
 export default defineMain({
-  stories: ['../packages/minis/src/**/*.stories.@(ts|tsx)', './*.stories.@(ts|tsx)'],
+  stories: ['../../minis/src/**/*.stories.@(ts|tsx)', './*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: {
     name: '@storybook/react-vite',
@@ -28,11 +28,8 @@ export default defineMain({
         ...(typeof config.resolve?.alias === 'object' && !Array.isArray(config.resolve.alias)
           ? config.resolve.alias
           : {}),
-        '@macrox-pro/minis/router-tanstack': resolve(
-          import.meta.dirname,
-          '../packages/minis/src/navigation/tanstack.tsx',
-        ),
-        '@macrox-pro/minis': resolve(import.meta.dirname, '../packages/minis/src/index.ts'),
+        '@macrox-pro/minis/router-tanstack': resolve(import.meta.dirname, '../../minis/src/navigation/tanstack.tsx'),
+        '@macrox-pro/minis': resolve(import.meta.dirname, '../../minis/src/index.ts'),
       },
     }
     return config
