@@ -13,9 +13,9 @@ packages/
       hooks/                     Shared hooks (grows on demand)
       components/ui/             Layer 4: UI components (Typography first)
       index.ts                   Root barrel
+  storybook/                     @macrox-pro/minis-storybook (Storybook 11 workbench)
 apps/
   playground/                    @macrox-pro/minis-playground (Vite 8 + vite-plugin-pwa sandbox)
-.storybook/                      Storybook 11 (@storybook/react-vite) workbench
 docs/                            AI workflow, anti-hallucination, ADRs, component spec template, llms.txt
 .cursor/rules/                   Glob-scoped rules for progressive disclosure
 ```
@@ -104,5 +104,5 @@ Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
 - **ESM-only** (`"type": "module"`, `"sideEffects": ["*.css"]`), Node `>=22.12.0`.
 - **JS build:** Vite 8 library mode (`packages/minis/vite.config.ts`) with multiple entries (`index`, `router-tanstack`) and Rolldown externals (`build.rolldownOptions.external`). Static CSS files in `src/styles/` are copied to `dist/styles/` and exposed via `"./styles.css": "./dist/styles/minis.css"` (with `@source "../";` pointing at `dist/`).
 - **Type declarations:** `tsc -p tsconfig.build.json` (`--emitDeclarationOnly` into `dist/types`) because `vite-plugin-dts` does not support TypeScript 7 (ADR 0002).
-- **Storybook 11:** `@storybook/react-vite` with Tailwind v4, `@storybook/addon-docs`, `@storybook/addon-a11y`, and `react-docgen` fallback (`features: { docgenServer: false }`) while on TypeScript `7.0.2` (switch back to default `docgenServer: true` once TypeScript `7.1` reaches `latest`).
+- **Storybook 11 (`packages/storybook`):** `@storybook/react-vite` with Tailwind v4, `@storybook/addon-docs`, `@storybook/addon-a11y`, and `react-docgen` fallback (`features: { docgenServer: false }`) while on TypeScript `7.0.2` (switch back to default `docgenServer: true` once TypeScript `7.1` reaches `latest`).
 - **Playground (`apps/playground`):** Vite 8 + React 19 + `@tailwindcss/vite` + `@unibridge/core/vite` + `vite-plugin-pwa` (autoUpdate) + `@tanstack/react-router` consuming `@macrox-pro/minis`.

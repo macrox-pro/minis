@@ -3,8 +3,8 @@ import type { Bridge, ColorScheme, ThemeFeature } from '@unibridge/core'
 import { createMockBridge } from '@unibridge/core/mock'
 import { useEffect, useRef } from 'react'
 
-import { MinisProvider, fromTelegramThemeParams } from '../packages/minis/src/index'
-import type { MinisAccent, MinisColorScheme, MinisThemeOverrides } from '../packages/minis/src/index'
+import { MinisProvider, fromTelegramThemeParams } from '../../minis/src/index'
+import type { MinisAccent, MinisColorScheme, MinisThemeOverrides } from '../../minis/src/index'
 import './storybook.css'
 
 type StorybookHostTheme = ThemeFeature & {

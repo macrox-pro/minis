@@ -6,13 +6,17 @@ import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(here, '../../../../..')
-const storybookDir = join(repoRoot, '.storybook')
+const storybookDir = join(repoRoot, 'packages/storybook/.storybook')
 const minisPackage = JSON.parse(readFileSync(join(here, '../../../package.json'), 'utf8')) as {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
 }
 const rootPackage = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as {
+  devDependencies?: Record<string, string>
+}
+const storybookPackage = JSON.parse(readFileSync(join(repoRoot, 'packages/storybook/package.json'), 'utf8')) as {
+  dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
 }
 
@@ -39,7 +43,8 @@ describe('Storybook demo dependencies', () => {
       expect(minisPackage.dependencies?.[name]).toBeUndefined()
       expect(minisPackage.devDependencies?.[name]).toBeUndefined()
       expect(minisPackage.peerDependencies?.[name]).toBeUndefined()
-      expect(rootPackage.devDependencies?.[name]).toBeDefined()
+      expect(storybookPackage.devDependencies?.[name]).toBeDefined()
+      expect(rootPackage.devDependencies?.[name]).toBeUndefined()
     }
   })
 
@@ -57,7 +62,7 @@ describe('Storybook demo dependencies', () => {
       }
     ).version
 
-    expect(tableVersion).toBe(rootPackage.devDependencies?.['@tanstack/react-table'])
-    expect(formsVersion).toBe(rootPackage.devDependencies?.['react-hook-form'])
+    expect(tableVersion).toBe(storybookPackage.devDependencies?.['@tanstack/react-table'])
+    expect(formsVersion).toBe(storybookPackage.devDependencies?.['react-hook-form'])
   })
 })
