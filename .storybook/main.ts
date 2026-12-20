@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineMain } from '@storybook/react-vite/node'
 
 export default defineMain({
-  stories: ['../packages/minis/src/**/*.stories.@(ts|tsx)'],
+  stories: ['../packages/minis/src/**/*.stories.@(ts|tsx)', './*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: {
     name: '@storybook/react-vite',

@@ -1,15 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Button } from './button'
-import { Checkbox } from './checkbox'
-import { Field } from './field'
-import { Input } from './input'
-import { Radio } from './radio'
-import { Select } from './select'
-import { Slider } from './slider'
-import { Switch } from './switch'
-import { Textarea } from './textarea'
+import { Button, Checkbox, Field, Input, Radio, Select, Slider, Switch, Textarea } from '@macrox-pro/minis'
 
 type FormValues = {
   email: string

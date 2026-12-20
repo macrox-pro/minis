@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 
-import { Table } from './table'
+import { Table } from '@macrox-pro/minis'
 
 type Person = { name: string; role: string }
 

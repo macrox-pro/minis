@@ -1530,11 +1530,9 @@ __metadata:
   resolution: "@macrox-pro/minis@workspace:packages/minis"
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
-    "@tanstack/react-table": "npm:8.21.3"
     cn: "npm:^0.5.2"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
-    react-hook-form: "npm:7.94.0"
     tailwind-variants: "npm:^4.1.0"
   peerDependencies:
     "@tanstack/react-router": ^1.0.0
