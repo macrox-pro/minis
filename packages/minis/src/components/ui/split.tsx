@@ -5,7 +5,7 @@ import { defineVariants, tv } from '../../lib/cn'
 const splitRecipe = defineVariants({
   slots: {
     base: 'flex w-full flex-col md:flex-row',
-    menu: 'w-full shrink-0 border-b border-border bg-secondary md:w-56 md:border-r md:border-b-0',
+    menu: 'w-full shrink-0 border-b border-border bg-background md:w-56 md:border-r md:border-b-0',
     content: 'min-w-0 flex-1 bg-background',
   },
 })

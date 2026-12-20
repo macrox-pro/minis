@@ -31,5 +31,6 @@ describe('Split', () => {
     expect(root.className).toContain('flex-col')
     expect(root.className).toContain('md:flex-row')
     expect(container.querySelector('[data-slot="split-menu"]')?.className).toContain('md:w-56')
+    expect(container.querySelector('[data-slot="split-menu"]')?.className).toContain('bg-background')
   })
 })
