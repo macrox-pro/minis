@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const progressVariants = tv({
-  base: '',
+  base: 'h-control-sm w-full accent-primary',
 })
 
 type ProgressProps = ComponentProps<'progress'>

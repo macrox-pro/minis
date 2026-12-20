@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const linkVariants = tv({
-  base: '',
+  base: 'text-link underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring',
 })
 
 type LinkProps = ComponentProps<'a'>

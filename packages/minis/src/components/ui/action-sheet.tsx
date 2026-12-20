@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const actionSheetVariants = tv({
-  base: 'rounded-surface',
+  base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-surface border border-border bg-surface p-(--minis-padding-control-md)',
 })
 
 type ActionSheetProps = ComponentProps<'div'>

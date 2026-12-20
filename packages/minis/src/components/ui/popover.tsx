@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const popoverVariants = tv({
-  base: 'rounded-surface',
+  base: 'rounded-surface border border-border bg-surface p-(--minis-padding-control-md)',
 })
 
 type PopoverProps = ComponentProps<'div'>

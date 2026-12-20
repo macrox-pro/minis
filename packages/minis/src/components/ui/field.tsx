@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const fieldVariants = tv({
-  base: '',
+  base: 'flex flex-col gap-(--minis-gap-control-sm)',
 })
 
 type FieldProps = ComponentProps<'div'>

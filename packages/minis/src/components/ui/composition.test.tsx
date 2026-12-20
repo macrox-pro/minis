@@ -1,0 +1,94 @@
+import { render } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { Button } from './button'
+import { ButtonGroup } from './button-group'
+import { Cell } from './cell'
+import { Field } from './field'
+import { Input } from './input'
+import { List } from './list'
+import { Card } from './card'
+import { Prose } from './prose'
+import { ProseList } from './prose-list'
+import { Section } from './section'
+import { Stack } from './stack'
+import { Timeline } from './timeline'
+
+describe('Public composition', () => {
+  it('lets the caller place Cell inside List without List rendering Cell', () => {
+    const { container } = render(
+      <List>
+        <li>
+          <Cell>Inbox</Cell>
+        </li>
+      </List>,
+    )
+
+    const list = container.querySelector('[data-slot="list"]')
+    expect(list?.querySelector('[data-slot="cell"]')).toHaveTextContent('Inbox')
+    expect(list?.querySelectorAll('[data-slot="cell"]')).toHaveLength(1)
+  })
+
+  it('lets the caller place List inside Section without Section subclassing List', () => {
+    const { container } = render(
+      <Section>
+        <List>
+          <li>Inbox</li>
+        </List>
+      </Section>,
+    )
+
+    const section = container.querySelector('[data-slot="section"]')
+    expect(section?.tagName).toBe('SECTION')
+    expect(section?.querySelector('[data-slot="list"]')).not.toBeNull()
+  })
+
+  it('lets the caller place Input inside Field without Field replacing Input', () => {
+    const { container } = render(
+      <Field>
+        <Input aria-label="Email" />
+      </Field>,
+    )
+
+    const field = container.querySelector('[data-slot="field"]')
+    expect(field?.querySelector('[data-slot="input"]')).not.toBeNull()
+  })
+
+  it('lets the caller place Button inside ButtonGroup without ButtonGroup wrapping Button', () => {
+    const { container } = render(
+      <ButtonGroup>
+        <Button>Save</Button>
+      </ButtonGroup>,
+    )
+
+    const group = container.querySelector('[data-slot="button-group"]')
+    expect(group?.querySelector('[data-slot="button"]')).toHaveTextContent('Save')
+  })
+
+  it('lets the caller place ProseList inside Prose without reusing Collections List', () => {
+    const { container } = render(
+      <Prose>
+        <ProseList>
+          <li>Item</li>
+        </ProseList>
+      </Prose>,
+    )
+
+    expect(container.querySelector('[data-slot="prose-list"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="list"]')).toBeNull()
+  })
+
+  it('lets the caller place Card slots and Stack children without new public names', () => {
+    const { container } = render(
+      <Stack>
+        <Card header="Title" body="Body" />
+        <Timeline>
+          <li>Event</li>
+        </Timeline>
+      </Stack>,
+    )
+
+    expect(container.querySelector('[data-slot="card-header"]')).toHaveTextContent('Title')
+    expect(container.querySelector('[data-slot="timeline"] li')).toHaveTextContent('Event')
+  })
+})

@@ -44,6 +44,14 @@ import {
   Pagination,
   SegmentedControl,
   Tabs,
+  ProseList,
+  CalendarStrip,
+  Timeline,
+  Card,
+  Banner,
+  Table,
+  Stack,
+  FixedBar,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -87,6 +95,14 @@ import {
   paginationVariants,
   segmentedControlVariants,
   tabsVariants,
+  proseListVariants,
+  calendarStripVariants,
+  timelineVariants,
+  cardVariants,
+  bannerVariants,
+  tableVariants,
+  stackVariants,
+  fixedBarVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -134,6 +150,14 @@ describe('ui barrel root exports', () => {
     expect(typeof Pagination).toBe('function')
     expect(typeof SegmentedControl).toBe('function')
     expect(typeof Tabs).toBe('function')
+    expect(typeof ProseList).toBe('function')
+    expect(typeof CalendarStrip).toBe('function')
+    expect(typeof Timeline).toBe('function')
+    expect(typeof Card).toBe('function')
+    expect(typeof Banner).toBe('function')
+    expect(typeof Table).toBe('function')
+    expect(typeof Stack).toBe('function')
+    expect(typeof FixedBar).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -177,5 +201,13 @@ describe('ui barrel root exports', () => {
     expect(typeof paginationVariants).toBe('function')
     expect(typeof segmentedControlVariants).toBe('function')
     expect(typeof tabsVariants).toBe('function')
+    expect(typeof proseListVariants).toBe('function')
+    expect(typeof calendarStripVariants).toBe('function')
+    expect(typeof timelineVariants).toBe('function')
+    expect(typeof cardVariants).toBe('function')
+    expect(typeof bannerVariants).toBe('function')
+    expect(typeof tableVariants).toBe('function')
+    expect(typeof stackVariants).toBe('function')
+    expect(typeof fixedBarVariants).toBe('function')
   })
 })

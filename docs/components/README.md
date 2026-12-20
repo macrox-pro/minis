@@ -4,17 +4,17 @@ The **group taxonomy** is locked. The **design decisions** in this README are lo
 
 Delivery is **catalog-first refinement**, the same rule as in `AGENTS.md`: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec (`docs/plans/component-spec-template.md`). Do not invent APIs, tokens, or names.
 
-| Field                | Value                                                                                                                                                                                                                                                                                                                                  |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                                                                                                                                                                                   |
-| Design               | **Locked** — owner decisions (2026-12-19, extended 2026-12-20) in **Locked design decisions** below                                                                                                                                                                                                                                    |
-| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below                                                                                                                                                                         |
-| What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue.                                                                                                                                                                  |
-| Delivery             | **Catalog-first refinement** — land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.                                                                                 |
-| Component code       | `packages/minis/src/components/ui/` holds shipped Typography and Button plus coarse Prose, Code, IconButton, ButtonGroup, Forms except horizontal calendar, Collections except Vertical Timeline, Display except Card, Banner, and Table, Feedback, Overlays, and in-app Navigation. Article lists stay unbuilt. Layout stays unbuilt. |
-| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md) and [`layout.md`](./layout.md). This lock does not add files.                                                                                                                                                    |
-| Language             | English                                                                                                                                                                                                                                                                                                                                |
-| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                                                                                                                                                                                              |
+| Field                | Value                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                                                                                                                                                                                                                                                               |
+| Design               | **Locked** — owner decisions (2026-12-19, extended 2026-12-20) in **Locked design decisions** below                                                                                                                                                                                                                                                                                                                |
+| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below                                                                                                                                                                                                                                                     |
+| What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue.                                                                                                                                                                                                                                              |
+| Delivery             | **Catalog-first refinement** — land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.                                                                                                                                                             |
+| Component code       | `packages/minis/src/components/ui/` holds the named catalog at a 40% Storybook-review pass, including `ProseList`, `CalendarStrip`, `Timeline`, `Card`, `Banner`, `Table`, `Stack`, and `FixedBar`. `Image` accepts locked `fit` `cover` \| `contain`; the default `fit` stays unlocked. Storybook includes forms `react-hook-form` and TanStack Table integration stories. Overlay portal and dismiss stay later. |
+| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md) and [`layout.md`](./layout.md). This lock does not add files.                                                                                                                                                                                                                                |
+| Language             | English                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                                                                                                                                                                                                                                                                          |
 
 Owner confirmation of this taxonomy and of the design decisions below is the decision. Rows inside a group file stay proposals until that group's spec is approved.
 
@@ -125,7 +125,7 @@ Not sized:
 
 ### Image
 
-`shape`: `rectangular` | `rounded` | `square` | `circular`. `fit`: `cover` | `contain`. `square` is a square with theme rounding. `Image` has no size scale.
+`shape`: `rectangular` | `rounded` | `square` | `circular`. `fit`: `cover` | `contain`. `square` is a square with theme rounding. `Image` has no size scale. The default `fit` value stays unlocked.
 
 ### Card
 
@@ -259,6 +259,20 @@ When a group doc cites other libraries:
 7. Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.
 
 ---
+
+## 40% pass industry sources (2026-12-20)
+
+Owner decision 2026-12-20 authorized building the held rows in the same pass and asked that APIs follow industry practice. Locked names and catalog homes stay as recorded above. Sources used:
+
+- `CalendarStrip`: catalog horizontal-calendar lock; weekday + day-of-month cells follow common week-strip practice (shadcn calendar week layouts, `react-horizontal-dates`).
+- `ProseList`: native `ul` / `ol`; shadcn Typeset / article list rhythm. Does not reuse Collections `List`.
+- `Timeline`: Ant Design `Timeline` and Telegram UI `Timeline` as a vertical ordered list. Export name `Timeline` is the domain term; `VerticalTimeline` was not used.
+- `Card`: locked variants, padding, and slots; surface recipes from shadcn `Card` and Telegram UI `Card`. `elevated` has no shadow token, so it uses the outlined border.
+- `Banner`: Telegram UI `Banner` slots `before`, `header`, `subheader`, `description`, `background`, and action children; Ant Design `Alert` for the promo purpose. `variant` `promo` \| `content` follows the locked Banner home rule.
+- `Table`: presentational native table following shadcn `Table`; TanStack Table stays a Storybook/dev wiring, not a core dependency.
+- `Stack`: MUI `Stack` `direction`, spacing, and `alignItems`.
+- `FixedBar`: Telegram UI `FixedLayout` `vertical` top/bottom; VKUI `FixedLayout` `filled`; sticky default from VKUI deprecation guidance and MUI App Bar sticky guidance.
+- Raised existing rows: native form controls, shadcn surface recipes for overlays, Telegram UI / VKUI list `Cell` rows.
 
 ## Related docs
 

@@ -5,7 +5,7 @@ import { Input } from './input'
 const meta: Meta<typeof Input> = {
   title: 'Forms/Input',
   component: Input,
-  args: { 'aria-label': 'Input' },
+  args: { 'aria-label': 'Email', placeholder: 'Email', name: 'email' },
 }
 
 export default meta
@@ -19,3 +19,5 @@ export const CustomClass: Story = { args: { className: 'text-muted-foreground' }
 export const SizeSm: Story = { args: { size: 'sm' } }
 
 export const SizeLg: Story = { args: { size: 'lg' } }
+
+export const Disabled: Story = { args: { disabled: true, defaultValue: 'ada@example.com' } }

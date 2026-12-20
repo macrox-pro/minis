@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const paginationVariants = tv({
-  base: '',
+  base: 'flex items-center gap-(--minis-gap-control-sm)',
 })
 
 type PaginationProps = ComponentProps<'nav'>

@@ -5,7 +5,7 @@ import { Switch } from './switch'
 const meta: Meta<typeof Switch> = {
   title: 'Forms/Switch',
   component: Switch,
-  args: { children: 'On' },
+  args: { 'aria-label': 'Notifications' },
 }
 
 export default meta
@@ -19,3 +19,7 @@ export const CustomClass: Story = { args: { className: 'text-muted-foreground' }
 export const SizeSm: Story = { args: { size: 'sm' } }
 
 export const SizeLg: Story = { args: { size: 'lg' } }
+
+export const Disabled: Story = { args: { disabled: true } }
+
+export const Checked: Story = { args: { defaultChecked: true } }
