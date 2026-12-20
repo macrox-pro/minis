@@ -4,6 +4,8 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Catalog open-question lock.** Owner decisions of 2026-12-20 recorded in `docs/components/README.md` and `docs/llms.txt`: `Table` locked to Display (TanStack compatibility stays structural; a first-class grid would be a separate Collections component), article-list export locked as `ProseList`, horizontal-calendar export locked as `CalendarStrip`, Layout export identifiers locked as `Stack` and `FixedBar`, and the `Banner` home rule locked (a status or promo message sits in Feedback, a content block in Display; the Banner spec names that purpose). Docs only. No PR yet.
+- **Layout principle.** Owner decision 2026-12-20 locked in `docs/components/README.md`: Layout is in-flow CSS with no shell, screens, or panels; the router owns navigation (ADR 0004); desktop versus mobile is width via media/container queries, not platform detection. Analytics and open questions: `docs/components/layout.md`. `Stack` and `FixedBar` specs stay open. Docs only. No PR yet.
 - **Catalog coarse pass: Typography.** `Prose` and `Code` with `children` and `className`. Article lists stay unbuilt. https://github.com/macrox-pro/minis/pull/23
 - **Catalog coarse pass: Actions.** `IconButton` and `ButtonGroup` with the coarse contract. https://github.com/macrox-pro/minis/pull/24
 - **Catalog coarse pass: Forms.** Coarse `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, and `Field`. Horizontal calendar stays unbuilt. https://github.com/macrox-pro/minis/pull/26

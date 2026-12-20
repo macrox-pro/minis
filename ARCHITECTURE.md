@@ -92,7 +92,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, minis.css)
 
 ## Layer 4 — UI Components (`src/components/ui/`)
 
-- Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built. Typography role components ship first. Button ships next from its approved spec (see `docs/llms.txt`). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout first-pass names are Stack, fixed bars, and safe-area spacing; those phrases are the chosen names. Layout export identifiers and the Layout spec are still open.
+- Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built. Typography role components ship first. Button ships next from its approved spec (see `docs/llms.txt`). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout export identifiers are locked: `Stack` and `FixedBar`; safe-area spacing stays the existing `pt-safe-*` utilities. The Layout principle is locked: in-flow CSS, router-owned navigation, width-based adaptivity via media/container queries. The Layout spec is still open.
 - Every future component follows `shadcn/ui` v4 conventions:
   - Kebab-case file (`src/components/ui/<name>.tsx`) + colocated tests (`<name>.test.tsx`) + Storybook story (`<name>.stories.tsx`).
   - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).

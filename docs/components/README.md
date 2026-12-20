@@ -7,12 +7,12 @@ Delivery is **catalog-first refinement**, the same rule as in `AGENTS.md`: land 
 | Field                | Value                                                                                                                                                                                                                                                                                                                                  |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                                                                                                                                                                                   |
-| Design               | **Locked** — owner decisions (2026-12-19) in **Locked design decisions** below                                                                                                                                                                                                                                                         |
+| Design               | **Locked** — owner decisions (2026-12-19, extended 2026-12-20) in **Locked design decisions** below                                                                                                                                                                                                                                    |
 | What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below                                                                                                                                                                         |
 | What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue.                                                                                                                                                                  |
 | Delivery             | **Catalog-first refinement** — land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.                                                                                 |
 | Component code       | `packages/minis/src/components/ui/` holds shipped Typography and Button plus coarse Prose, Code, IconButton, ButtonGroup, Forms except horizontal calendar, Collections except Vertical Timeline, Display except Card, Banner, and Table, Feedback, Overlays, and in-app Navigation. Article lists stay unbuilt. Layout stays unbuilt. |
-| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md). This lock does not add files.                                                                                                                                                                                   |
+| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md) and [`layout.md`](./layout.md). This lock does not add files.                                                                                                                                                    |
 | Language             | English                                                                                                                                                                                                                                                                                                                                |
 | Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                                                                                                                                                                                              |
 
@@ -24,23 +24,23 @@ Owner confirmation of this taxonomy and of the design decisions below is the dec
 
 Group by **primary purpose**. An ambiguous component gets one home. Do not merge Collections with Display or Feedback. Do not revive a "Lists & content" group.
 
-| #   | Group               | Primary purpose       | Illustrative roles (not a build queue)                                                                                                                                                                                       |
-| --- | ------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Typography          | Text hierarchy        | `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` — analytics in [`typography.md`](./typography.md); exports shipped (see typography.md). Article roles: `Prose`, `Code`; article lists (export name open) |
-| 2   | Actions             | Trigger work          | `Button`, `IconButton`, `ButtonGroup`                                                                                                                                                                                        |
-| 3   | Forms               | Enter / choose values | `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, `Field`. Named candidate: horizontal calendar                                                                                                        |
-| 4   | Collections         | Browse / pick rows    | `List`, `Cell`, `Section`, `Accordion`. Named candidate: Vertical Timeline. Article lists do not reuse `List`                                                                                                                |
-| 5   | Display             | Media / meta          | `Avatar`, `Image`, `Badge`, `Tag`, `AspectRatio`. `Card` and `Banner` sit here **provisionally** (open). `Table` home is open (see below)                                                                                    |
-| 6   | Feedback            | State                 | `Spinner`, `Progress`, `Skeleton`, `Snackbar`, `Empty`                                                                                                                                                                       |
-| 7   | Overlays            | Temporary surfaces    | `Modal`, `Sheet`, `ActionSheet`, `Popover`, `Tooltip`                                                                                                                                                                        |
-| 8   | Navigation (in-app) | Move within the app   | `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`. Not host Header or Back                                                                                                                                     |
-| 9   | Layout              | Structure space       | First-pass names: Stack, fixed bars, and safe-area spacing. Those phrases are the chosen names. Export identifiers and the Layout spec are still open. Existing `pt-safe-*` utilities stay in styles.                        |
+| #   | Group               | Primary purpose       | Illustrative roles (not a build queue)                                                                                                                                                                                                                     |
+| --- | ------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Typography          | Text hierarchy        | `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` — analytics in [`typography.md`](./typography.md); exports shipped (see typography.md). Article roles: `Prose`, `Code`; article lists (`ProseList`, export locked 2026-12-20)          |
+| 2   | Actions             | Trigger work          | `Button`, `IconButton`, `ButtonGroup`                                                                                                                                                                                                                      |
+| 3   | Forms               | Enter / choose values | `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, `Field`. Named candidate: horizontal calendar (`CalendarStrip`)                                                                                                                    |
+| 4   | Collections         | Browse / pick rows    | `List`, `Cell`, `Section`, `Accordion`. Named candidate: Vertical Timeline. Article lists do not reuse `List`                                                                                                                                              |
+| 5   | Display             | Media / meta          | `Avatar`, `Image`, `Badge`, `Tag`, `AspectRatio`. `Card` sits here **provisionally** (open). `Banner` sits here or in Feedback by its primary purpose (locked rule, see below). `Table` is locked here (see below)                                         |
+| 6   | Feedback            | State                 | `Spinner`, `Progress`, `Skeleton`, `Snackbar`, `Empty`                                                                                                                                                                                                     |
+| 7   | Overlays            | Temporary surfaces    | `Modal`, `Sheet`, `ActionSheet`, `Popover`, `Tooltip`                                                                                                                                                                                                      |
+| 8   | Navigation (in-app) | Move within the app   | `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`. Not host Header or Back                                                                                                                                                                   |
+| 9   | Layout              | Structure space       | Layout principle locked 2026-12-20 (see below). Export identifiers locked: `Stack`, `FixedBar` (2026-12-20). Safe-area spacing stays the existing `pt-safe-*` utilities in styles; no component. The Layout spec is still open and needs owner references. |
 
 **Actions.** In-app triggers only. A primary bottom call to action stays on the host MainButton or SecondaryButton when the host provides it ([ADR 0006](../decisions/0006-headless-host-controls.md)).
 
 **Navigation (in-app).** Moves between places inside the app. Adaptive split (one URL tree, stack when narrow, list and detail side by side at or above 840px) stays that navigation goal ([ROADMAP](../plans/ROADMAP.md), [ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)). It is not a Panels group and not a Layout component created from this lock.
 
-**Layout.** Structures space. It does not own host Header, Back, or bottom host buttons.
+**Layout.** Structures space. It does not own host Header, Back, or bottom host buttons. The locked principle is in **Locked design decisions**.
 
 ---
 
@@ -58,37 +58,37 @@ A vertical sequence of events, read in order. Primary purpose is browsing that o
 
 ### Horizontal calendar — Forms
 
-A horizontal **date strip**, not a month grid. In the plan2cook reference, each cell shows a short weekday and the day-of-month. Pressing a day commits the controlled `date` through `onChange`. Swiping only moves the strip; the swipe handler does not change the selected date. It belongs in Forms because the committed result is a chosen date for the screen, while the rows under the strip (diary items, plan day) are a separate collection. Secondary marks in that app (today, in-plan, out of range) are app-specific and are not part of this catalog.
+A horizontal **date strip**, not a month grid. In the plan2cook reference, each cell shows a short weekday and the day-of-month. Pressing a day commits the controlled `date` through `onChange`. Swiping only moves the strip; the swipe handler does not change the selected date. It belongs in Forms because the committed result is a chosen date for the screen, while the rows under the strip (diary items, plan day) are a separate collection. Secondary marks in that app (today, in-plan, out of range) are app-specific and are not part of this catalog. Export name locked 2026-12-20: `CalendarStrip`.
 
-### Card and Banner — Display, open
+### Card and Banner — Display, provisional
 
-Provisional home: Display. The owner can move them (Banner toward Feedback when it is a status or promo message; Card if a later discussion gives it another primary purpose). This lock does not wait on that move. Card design axes are locked below; Card still stays provisional Display.
+Provisional home: Display. This lock does not wait on a move. Card design axes are locked below; Card stays provisional Display until the owner gives it another primary purpose. `Banner` stays provisional Display until its spec names its primary purpose, which fixes the home by the locked **Banner** rule below.
 
 ### Article roles — existing groups
 
 The app owns the markdown parser. Minis supplies `Prose` for rhythm plus the named components where behavior matters. These roles sit in existing groups. This lock does not add a tenth group and does not open group files.
 
-| Role                    | Group                | Why                                                                                                                                                |
-| ----------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Prose`                 | Typography           | Article text rhythm                                                                                                                                |
-| Article lists           | Typography           | Read in document order. Must not reuse Collections `List`. Export name stays open.                                                                 |
-| `Code`                  | Typography           | Article text where behavior matters                                                                                                                |
-| `Link`                  | Navigation (in-app)  | Already named in that group                                                                                                                        |
-| `Image`                 | Display              | Media                                                                                                                                              |
-| `Table` (GFM / article) | Display, provisional | Presentational tabular content. Interactive table features may force Collections vs Display; that home is **open**. Do not move without the owner. |
-| `Checkbox` (task lists) | Forms                | Already named in that group                                                                                                                        |
+| Role                    | Group               | Why                                                                                                                                                                                              |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Prose`                 | Typography          | Article text rhythm                                                                                                                                                                              |
+| Article lists           | Typography          | Read in document order. Must not reuse Collections `List`. Export name locked 2026-12-20: `ProseList`.                                                                                           |
+| `Code`                  | Typography          | Article text where behavior matters                                                                                                                                                              |
+| `Link`                  | Navigation (in-app) | Already named in that group                                                                                                                                                                      |
+| `Image`                 | Display             | Media                                                                                                                                                                                            |
+| `Table` (GFM / article) | Display, locked     | Presentational tabular content. Home locked to Display (2026-12-20); wired interactive features stay structural compatibility, and a first-class grid would be a separate Collections component. |
+| `Checkbox` (task lists) | Forms               | Already named in that group                                                                                                                                                                      |
 
 CommonMark headings, paragraphs, strikethrough, and other rhythm that does not need a behavior component stay under `Prose`. This set has no footnotes.
 
-### Table — Display or Collections, open
+### Table — Display, locked
 
-A future `Table` is presentational. Article and GFM tables read as Display content. TanStack Table features that browse, pick, group, or expand rows can read as Collections. That group home stays **open**. This catalog does not move `Table` without an owner decision. This row is not a Table API and not permission to implement.
+A future `Table` is presentational. Article and GFM tables read as Display content. Owner decision 2026-12-20: the `Table` home is locked to **Display**. TanStack Table compatibility stays structural: addressable slots (`data-slot`), passthrough props, and ARIA hooks; features own state and APIs, and interactive UI is composed by the app from catalog components. Compatibility with browse, pick, group, or expand features does not move `Table` to Collections. If a later spec adds first-class grid behavior (own selection semantics, grid roles, a cell keyboard model), that is a separate Collections component — the Fluent `DataGrid`, MUI X Data Grid, and Polaris `IndexTable` precedents — and `Table` stays in Display. This row is not a Table API and not permission to implement.
 
 ---
 
 ## Locked design decisions
 
-Owner decisions on 2026-12-19. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius, size, and typography values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
+Owner decisions on 2026-12-19, extended on 2026-12-20. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius, size, and typography values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
 
 ### Radius
 
@@ -138,6 +138,21 @@ Not sized:
 
 No status colors, no clickable boolean, no per-OS skin. `elevated` needs a future elevation token. This catalog does not invent shadow values.
 
+### Banner
+
+`Banner`'s home follows its primary purpose (owner decision, 2026-12-20):
+
+- A status or promo message sits in **Feedback**. Ant Design lists `Alert` under Feedback ([components overview](https://ant.design/components/overview)).
+- A content block (image, heading, description) sits in **Display**. Telegram UI `Banner` is such a block, kept under Blocks with `before`, `header`, `subheader`, `description`, `background`, and action children ([source](https://github.com/telegram-mini-apps-dev/TelegramUI/blob/master/src/components/Blocks/Banner/Banner.tsx)).
+
+The `Banner` spec names that purpose before build, and the purpose fixes the home. Until then `Banner` stays provisional Display. This is a placement rule, not a Banner API and not permission to implement.
+
+### Layout principle
+
+Owner decision 2026-12-20. Layout is CSS in the document flow. Minis adds no app shell, screens, panels, or navigation stacks: navigation belongs to the router ([ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)), and the host shell keeps `Header`, `Back`, and the bottom host buttons ([ADR 0006](../decisions/0006-headless-host-controls.md)). Desktop versus mobile is expressed by width — media or container queries — never by platform detection; there is one UI and one UX. Layout scope stays `Stack`, `FixedBar`, and the safe-area utilities; safe-area spacing stays in styles with no component. No `Box`, `Flex`, `Container`, `Spacer`, or `AppShell` equivalents; a JS breakpoint hook, if adaptive split needs one, is decided in that goal, not in Layout. `FixedBar` default positioning and visuals stay open until its spec.
+
+Evidence: VKUI deprecates its `fixed` `FixedLayout` in favor of a sticky `Box` ([FixedLayout](https://vkui.io/components/fixed-layout/)); MUI's fixed-`AppBar` guidance leads with sticky ([App Bar](https://mui.com/material-ui/react-app-bar/)); HeroUI v3 removed `Navbar` in favor of native HTML plus Tailwind classes ([Navbar migration](https://www.heroui.com/docs/components/navbar)); Telegram UI's Layout group holds only `FixedLayout` and `Tabbar` ([source tree](https://github.com/telegram-mini-apps-dev/TelegramUI/tree/master/src/components/Layout)). Full analytics and open questions: [`layout.md`](./layout.md).
+
 ### Forms
 
 Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does not depend on `react-hook-form`. The native `ref` sits on the focusable element. A control is uncontrolled when `value` is omitted. `register` works on native controls. `Controller` spread works on non-native controls. `Field` is kit-owned and RHF-agnostic. Compatibility recipes live in docs. There is no `form-rhf` package now.
@@ -152,7 +167,7 @@ A future `Table` is presentational. It must work with TanStack Table feature API
 
 `@macrox-pro/minis` does not add `@tanstack/react-table` or any table dependency now. Core stays independent. Compatibility recipes live in docs. Same posture as forms and `react-hook-form`. This catalog does not invent a Table API and does not implement a component.
 
-If a wired feature would force `Table` into Collections versus Display, that group home stays open. Do not move `Table` without the owner.
+`Table` group home is locked to Display (owner decision, 2026-12-20). Compatibility with a wired TanStack Table feature is structural only — addressable slots, passthrough props, ARIA hooks; features own state and APIs. A first-class interactive grid, if ever specced, is a separate Collections component and does not move `Table`.
 
 ### Storybook integration
 
