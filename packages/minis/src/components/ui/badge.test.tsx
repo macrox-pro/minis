@@ -29,4 +29,12 @@ describe('Badge', () => {
       expect((container.firstElementChild as HTMLElement).className).toBe(badgeVariants({ size }))
     }
   })
+
+  it('caps a count and can render a dot', () => {
+    const { container, rerender } = render(<Badge max={99}>{120}</Badge>)
+    expect(container.firstElementChild).toHaveTextContent('99+')
+    rerender(<Badge type="dot" aria-label="Unread" />)
+    expect(container.firstElementChild).toHaveTextContent('')
+    expect((container.firstElementChild as HTMLElement).className).toContain('size-2')
+  })
 })

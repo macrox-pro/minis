@@ -1,15 +1,36 @@
 import type { ComponentProps } from 'react'
 
 import { tv } from '../../lib/cn'
+import type { VariantProps } from '../../lib/cn'
 
 const buttonGroupVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-gap-control-sm)',
+  base: 'isolate inline-flex [&>*]:relative [&>*]:rounded-none [&>*:focus-visible]:z-10',
+  variants: {
+    orientation: {
+      horizontal:
+        'flex-row [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control [&>*:not(:first-child)]:-ml-px',
+      vertical:
+        'flex-col [&>*:first-child]:rounded-t-control [&>*:last-child]:rounded-b-control [&>*:not(:first-child)]:-mt-px',
+    },
+    stretched: {
+      true: 'flex w-full [&>*]:flex-1',
+      false: '',
+    },
+  },
+  defaultVariants: { orientation: 'horizontal', stretched: false },
 })
 
-type ButtonGroupProps = ComponentProps<'div'>
+type ButtonGroupProps = ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>
 
-function ButtonGroup({ className, ...props }: ButtonGroupProps) {
-  return <div role="group" data-slot="button-group" className={buttonGroupVariants({ className })} {...props} />
+function ButtonGroup({ orientation, stretched, className, ...props }: ButtonGroupProps) {
+  return (
+    <div
+      role="group"
+      data-slot="button-group"
+      className={buttonGroupVariants({ orientation, stretched, className })}
+      {...props}
+    />
+  )
 }
 
 export { ButtonGroup, buttonGroupVariants }

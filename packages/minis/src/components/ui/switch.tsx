@@ -5,12 +5,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const switchVariants = tv({
-  base: 'inline-flex items-center rounded-full border border-border px-0.5 text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-(--minis-opacity-disabled) motion-reduce:transition-none',
   variants: {
     size: {
-      sm: 'h-control-sm w-control-lg',
-      md: 'h-control-md w-control-lg',
-      lg: 'h-control-lg w-control-lg',
+      sm: 'h-icon-lg w-control-md',
+      md: 'h-control-sm w-control-lg',
+      lg: 'h-control-md w-[calc(var(--minis-size-control-lg)+var(--minis-size-icon-md))]',
     },
     checked: {
       true: 'justify-end bg-primary',
@@ -21,12 +21,12 @@ const switchVariants = tv({
 })
 
 const thumbVariants = tv({
-  base: 'rounded-full bg-background',
+  base: 'minis-motion-switch-thumb rounded-full bg-background',
   variants: {
     size: {
-      sm: 'size-icon-sm',
-      md: 'size-icon-md',
-      lg: 'size-icon-lg',
+      sm: 'size-icon-md',
+      md: 'size-icon-lg',
+      lg: 'size-control-sm',
     },
   },
   defaultVariants: { size: 'md' },

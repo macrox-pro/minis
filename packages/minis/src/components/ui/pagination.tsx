@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 
 const paginationVariants = tv({
-  base: 'flex items-center gap-(--minis-gap-control-sm)',
+  base: 'flex flex-wrap items-center gap-(--minis-gap-control-sm)',
 })
 
 const pageButtonVariants = tv({
@@ -12,7 +12,7 @@ const pageButtonVariants = tv({
   variants: {
     current: {
       true: 'bg-primary text-primary-foreground',
-      false: 'bg-secondary text-foreground',
+      false: 'bg-transparent text-foreground hover:bg-secondary',
     },
   },
   defaultVariants: { current: false },
@@ -22,13 +22,23 @@ type PaginationProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> 
   page?: number
   defaultPage?: number
   pageCount?: number
+  siblingCount?: number
   onPageChange?: (page: number) => void
+}
+
+function pageWindow(current: number, count: number, siblingCount: number) {
+  const pages = new Set<number>([1, count])
+  for (let page = current - siblingCount; page <= current + siblingCount; page += 1) {
+    if (page >= 1 && page <= count) pages.add(page)
+  }
+  return [...pages].toSorted((a, b) => a - b)
 }
 
 function Pagination({
   page,
   defaultPage = 1,
   pageCount,
+  siblingCount = 1,
   onPageChange,
   className,
   children,
@@ -40,6 +50,7 @@ function Pagination({
     onChange: onPageChange,
   })
   const count = pageCount ?? 0
+  const visible = count > 0 ? pageWindow(current, count, siblingCount) : []
 
   function go(next: number) {
     if (count < 1) return
@@ -59,19 +70,26 @@ function Pagination({
           >
             Previous
           </button>
-          {Array.from({ length: count }, (_, index) => {
-            const value = index + 1
+          {visible.map((value, index) => {
+            const previous = visible[index - 1]
+            const showEllipsis = previous != null && value - previous > 1
             return (
-              <button
-                key={value}
-                type="button"
-                data-slot="pagination-page"
-                aria-current={value === current ? 'page' : undefined}
-                className={pageButtonVariants({ current: value === current })}
-                onClick={() => go(value)}
-              >
-                {value}
-              </button>
+              <span key={value} className="inline-flex items-center gap-(--minis-gap-control-sm)">
+                {showEllipsis ? (
+                  <span data-slot="pagination-ellipsis" aria-hidden="true" className="px-1 text-muted-foreground">
+                    …
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  data-slot="pagination-page"
+                  aria-current={value === current ? 'page' : undefined}
+                  className={pageButtonVariants({ current: value === current })}
+                  onClick={() => go(value)}
+                >
+                  {value}
+                </button>
+              </span>
             )
           })}
           <button

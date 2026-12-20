@@ -5,7 +5,7 @@ import { Pagination } from './pagination'
 
 function PaginationDemo() {
   const [page, setPage] = useState(1)
-  return <Pagination page={page} pageCount={5} onPageChange={setPage} />
+  return <Pagination page={page} pageCount={12} onPageChange={setPage} />
 }
 
 const meta: Meta<typeof PaginationDemo> = {

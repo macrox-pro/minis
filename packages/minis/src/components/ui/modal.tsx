@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { OverlaySurface } from './overlay'
 
 const modalVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-surface border border-border bg-surface p-(--minis-padding-control-md) outline-none',
+  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-surface border border-border bg-surface p-(--minis-padding-control-lg) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) outline-none',
 })
 
 type ModalProps = Omit<ComponentProps<'div'>, 'title'> & {

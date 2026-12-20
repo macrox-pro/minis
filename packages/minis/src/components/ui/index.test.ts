@@ -9,11 +9,13 @@ import {
   IconButton,
   LargeTitle,
   Prose,
+  Blockquote,
   Subheadline,
   Text,
   Title,
   Checkbox,
   Field,
+  PinInput,
   Input,
   Radio,
   Select,
@@ -26,10 +28,13 @@ import {
   Section,
   AspectRatio,
   Avatar,
+  AvatarStack,
   Badge,
   Image,
   Tag,
   Empty,
+  Placeholder,
+  Step,
   Progress,
   Skeleton,
   Snackbar,
@@ -60,11 +65,13 @@ import {
   iconButtonVariants,
   largeTitleVariants,
   proseVariants,
+  blockquoteVariants,
   subheadlineVariants,
   textVariants,
   titleVariants,
   checkboxVariants,
   fieldVariants,
+  pinInputVariants,
   inputVariants,
   radioVariants,
   selectVariants,
@@ -77,10 +84,13 @@ import {
   sectionVariants,
   aspectRatioVariants,
   avatarVariants,
+  avatarStackVariants,
   badgeVariants,
   imageVariants,
   tagVariants,
   emptyVariants,
+  placeholderVariants,
+  stepVariants,
   progressVariants,
   skeletonVariants,
   snackbarVariants,
@@ -115,11 +125,13 @@ describe('ui barrel root exports', () => {
     expect(typeof IconButton).toBe('function')
     expect(typeof LargeTitle).toBe('function')
     expect(typeof Prose).toBe('function')
+    expect(typeof Blockquote).toBe('function')
     expect(typeof Subheadline).toBe('function')
     expect(typeof Text).toBe('function')
     expect(typeof Title).toBe('function')
     expect(typeof Checkbox).toBe('function')
     expect(typeof Field).toBe('function')
+    expect(typeof PinInput).toBe('function')
     expect(typeof Input).toBe('function')
     expect(typeof Radio).toBe('function')
     expect(typeof Select).toBe('function')
@@ -132,10 +144,13 @@ describe('ui barrel root exports', () => {
     expect(typeof Section).toBe('function')
     expect(typeof AspectRatio).toBe('function')
     expect(typeof Avatar).toBe('function')
+    expect(typeof AvatarStack).toBe('function')
     expect(typeof Badge).toBe('function')
     expect(typeof Image).toBe('function')
     expect(typeof Tag).toBe('function')
     expect(typeof Empty).toBe('function')
+    expect(typeof Placeholder).toBe('function')
+    expect(typeof Step).toBe('function')
     expect(typeof Progress).toBe('function')
     expect(typeof Skeleton).toBe('function')
     expect(typeof Snackbar).toBe('function')
@@ -166,11 +181,13 @@ describe('ui barrel root exports', () => {
     expect(typeof iconButtonVariants).toBe('function')
     expect(typeof largeTitleVariants).toBe('function')
     expect(typeof proseVariants).toBe('function')
+    expect(typeof blockquoteVariants).toBe('function')
     expect(typeof subheadlineVariants).toBe('function')
     expect(typeof textVariants).toBe('function')
     expect(typeof titleVariants).toBe('function')
     expect(typeof checkboxVariants).toBe('function')
     expect(typeof fieldVariants).toBe('function')
+    expect(typeof pinInputVariants).toBe('function')
     expect(typeof inputVariants).toBe('function')
     expect(typeof radioVariants).toBe('function')
     expect(typeof selectVariants).toBe('function')
@@ -183,10 +200,13 @@ describe('ui barrel root exports', () => {
     expect(typeof sectionVariants).toBe('function')
     expect(typeof aspectRatioVariants).toBe('function')
     expect(typeof avatarVariants).toBe('function')
+    expect(typeof avatarStackVariants).toBe('function')
     expect(typeof badgeVariants).toBe('function')
     expect(typeof imageVariants).toBe('function')
     expect(typeof tagVariants).toBe('function')
     expect(typeof emptyVariants).toBe('function')
+    expect(typeof placeholderVariants).toBe('function')
+    expect(typeof stepVariants).toBe('function')
     expect(typeof progressVariants).toBe('function')
     expect(typeof skeletonVariants).toBe('function')
     expect(typeof snackbarVariants).toBe('function')

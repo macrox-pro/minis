@@ -1,0 +1,199 @@
+/*
+ * Component motion for overlays, accordion, switch, and progress.
+ * Durations stay short. `prefers-reduced-motion: reduce` turns the motion off.
+ * The checked Checkbox mark lives here so the native control can paint a check.
+ */
+
+@keyframes minis-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes minis-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes minis-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes minis-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+
+@keyframes minis-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes minis-sheet-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+}
+
+@keyframes minis-float-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes minis-float-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes minis-snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes minis-snackbar-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.minis-motion-backdrop[data-state='open'] {
+  animation: minis-fade-in 200ms ease both;
+}
+
+.minis-motion-backdrop[data-state='closed'] {
+  animation: minis-fade-out 160ms ease both;
+}
+
+.minis-motion-dialog[data-state='open'] {
+  animation: minis-dialog-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.minis-motion-dialog[data-state='closed'] {
+  animation: minis-dialog-out 160ms ease both;
+}
+
+.minis-motion-sheet[data-state='open'] {
+  animation: minis-sheet-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.minis-motion-sheet[data-state='closed'] {
+  animation: minis-sheet-out 180ms ease both;
+}
+
+.minis-motion-float[data-state='open'] {
+  animation: minis-float-in 160ms ease both;
+}
+
+.minis-motion-float[data-state='closed'] {
+  animation: minis-float-out 120ms ease both;
+}
+
+.minis-motion-snackbar[data-state='open'] {
+  animation: minis-snackbar-in 200ms ease both;
+}
+
+.minis-motion-snackbar[data-state='closed'] {
+  animation: minis-snackbar-out 160ms ease both;
+}
+
+[data-slot='checkbox']:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.minis-motion-accordion {
+  display: grid;
+  overflow: hidden;
+  transition: grid-template-rows 200ms ease;
+}
+
+.minis-motion-accordion > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.minis-motion-accordion[data-state='open'] {
+  grid-template-rows: 1fr;
+}
+
+.minis-motion-accordion[data-state='closed'] {
+  grid-template-rows: 0fr;
+}
+
+.minis-motion-progress {
+  transition: width 200ms ease;
+}
+
+.minis-motion-switch-thumb {
+  transition: transform 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minis-motion-backdrop,
+  .minis-motion-dialog,
+  .minis-motion-sheet,
+  .minis-motion-float,
+  .minis-motion-snackbar,
+  .minis-motion-accordion,
+  .minis-motion-progress,
+  .minis-motion-switch-thumb {
+    animation: none !important;
+    transition: none !important;
+  }
+}

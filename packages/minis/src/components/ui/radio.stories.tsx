@@ -5,21 +5,51 @@ import { Radio } from './radio'
 const meta: Meta<typeof Radio> = {
   title: 'Forms/Radio',
   component: Radio,
-  args: { 'aria-label': 'Free', name: 'plan', value: 'free' },
+  args: { name: 'plan', value: 'free' },
 }
 
 export default meta
 
 type Story = StoryObj<typeof Radio>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-2">
+      <label className="inline-flex items-center gap-2">
+        <Radio {...args} defaultChecked />
+        Free plan
+      </label>
+      <label className="inline-flex items-center gap-2">
+        <Radio {...args} value="pro" />
+        Pro plan
+      </label>
+    </div>
+  ),
+}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const SizeSm: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Radio {...args} size="sm" />
+      Small radio
+    </label>
+  ),
+}
 
-export const SizeSm: Story = { args: { size: 'sm' } }
+export const SizeLg: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Radio {...args} size="lg" />
+      Large radio
+    </label>
+  ),
+}
 
-export const SizeLg: Story = { args: { size: 'lg' } }
-
-export const Checked: Story = { args: { defaultChecked: true } }
-
-export const Disabled: Story = { args: { disabled: true, defaultChecked: true } }
+export const Disabled: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Radio {...args} disabled defaultChecked />
+      Disabled plan
+    </label>
+  ),
+}

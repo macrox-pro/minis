@@ -25,11 +25,11 @@ describe('Radio', () => {
     }
   })
 
-  it('applies typography tokens on the root and mounts no Typography slot', () => {
+  it('uses the icon size scale rather than the control height', () => {
     const { container } = render(<Radio type="radio" />)
     const el = container.firstElementChild as HTMLElement
-    expect(el.className).toContain('text-(length:--minis-font-size-text)')
+    expect(el.className).toContain('size-icon-md')
+    expect(el.className).not.toContain('size-control-md')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
-    expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })
 })

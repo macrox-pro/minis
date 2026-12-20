@@ -17,10 +17,11 @@ import { cloneElement, isValidElement, useEffect, useId, useRef } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { usePresence } from '../../lib/presence'
 import { MinisFloatingPortal, MinisPortal } from '../../primitives/portal'
 
 const backdropVariants = tv({
-  base: 'fixed inset-0 z-40 bg-foreground/50',
+  base: 'minis-motion-backdrop fixed inset-0 z-40 bg-black/50 backdrop-blur-sm',
 })
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -57,11 +58,12 @@ function OverlaySurface({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
+  const { mounted, state } = usePresence(isOpen)
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!isOpen) return
+    if (!isOpen || !mounted) return
     const previous = document.activeElement
     dialogRef.current?.focus()
     function handleKey(event: globalThis.KeyboardEvent) {
@@ -72,18 +74,23 @@ function OverlaySurface({
       document.removeEventListener('keydown', handleKey)
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [isOpen, setIsOpen])
+  }, [isOpen, mounted, setIsOpen])
 
-  if (!isOpen) return null
+  if (!mounted) return null
 
   const placementClass =
     placement === 'center'
-      ? 'fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2'
-      : 'fixed inset-x-0 bottom-0 z-50 pb-safe-bottom'
+      ? 'minis-motion-dialog fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2'
+      : 'minis-motion-sheet fixed inset-x-0 bottom-0 z-50 pb-safe-bottom'
 
   return (
     <MinisPortal>
-      <div data-slot={`${slot}-backdrop`} className={backdropVariants()} onClick={() => setIsOpen(false)} />
+      <div
+        data-slot={`${slot}-backdrop`}
+        data-state={state}
+        className={backdropVariants()}
+        onClick={() => setIsOpen(false)}
+      />
       <div
         ref={(node) => {
           dialogRef.current = node
@@ -93,6 +100,7 @@ function OverlaySurface({
         aria-modal="true"
         aria-labelledby={title != null ? titleId : undefined}
         data-slot={slot}
+        data-state={state}
         tabIndex={-1}
         className={cn(placementClass, surfaceClassName, className)}
         {...props}
@@ -102,7 +110,11 @@ function OverlaySurface({
         }}
       >
         {title != null ? (
-          <div data-slot={`${slot}-title`} id={titleId}>
+          <div
+            data-slot={`${slot}-title`}
+            id={titleId}
+            className="text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline) font-(weight:--minis-font-weight-2)"
+          >
             {title}
           </div>
         ) : null}
@@ -142,6 +154,7 @@ function FloatingSurface({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
+  const { mounted, state } = usePresence(isOpen)
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
@@ -166,7 +179,7 @@ function FloatingSurface({
   return (
     <>
       {triggerNode}
-      {isOpen ? (
+      {mounted ? (
         <MinisFloatingPortal>
           <FloatingFocusManager context={context} modal={false} initialFocus={mode === 'click' ? 0 : -1}>
             <div
@@ -175,7 +188,8 @@ function FloatingSurface({
                 assignRef(ref, node)
               }}
               data-slot={slot}
-              className={cn(surfaceClassName, className)}
+              data-state={state}
+              className={cn('minis-motion-float', surfaceClassName, className)}
               style={floatingStyles}
               {...getFloatingProps(props)}
             >

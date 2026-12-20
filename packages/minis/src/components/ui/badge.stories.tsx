@@ -5,7 +5,7 @@ import { Badge } from './badge'
 const meta: Meta<typeof Badge> = {
   title: 'Display/Badge',
   component: Badge,
-  args: { children: 'New' },
+  args: { children: 3 },
 }
 
 export default meta
@@ -14,7 +14,13 @@ type Story = StoryObj<typeof Badge>
 
 export const Default: Story = {}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const Overflow: Story = { args: { children: 120, max: 99 } }
+
+export const Destructive: Story = { args: { variant: 'destructive', children: 8 } }
+
+export const Secondary: Story = { args: { variant: 'secondary', children: 'New' } }
+
+export const Dot: Story = { args: { type: 'dot', 'aria-label': 'Unread' } }
 
 export const SizeSm: Story = { args: { size: 'sm' } }
 

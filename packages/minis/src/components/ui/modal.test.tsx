@@ -24,4 +24,16 @@ describe('Modal', () => {
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
+
+  it('uses a dark blurred backdrop', () => {
+    const { container } = render(
+      <Modal open title="Confirm">
+        Body
+      </Modal>,
+    )
+    const backdrop = document.querySelector('[data-slot="modal-backdrop"]')
+    expect(backdrop?.className).toContain('bg-black/50')
+    expect(backdrop?.className).toContain('backdrop-blur-sm')
+    expect(container).toBeTruthy()
+  })
 })
