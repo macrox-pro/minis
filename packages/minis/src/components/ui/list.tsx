@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const listVariants = tv({
-  base: '',
+  base: 'm-0 flex list-none flex-col gap-(--minis-gap-control-sm) p-0',
 })
 
 type ListProps = ComponentProps<'ul'>

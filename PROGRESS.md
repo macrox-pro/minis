@@ -8,18 +8,19 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 - **Catalog open-question lock.** Owner decisions of 2026-12-20 recorded in `docs/components/README.md` and `docs/llms.txt`: `Table` locked to Display (TanStack compatibility stays structural; a first-class grid would be a separate Collections component), article-list export locked as `ProseList`, horizontal-calendar export locked as `CalendarStrip`, Layout export identifiers locked as `Stack` and `FixedBar`, and the `Banner` home rule locked (a status or promo message sits in Feedback, a content block in Display; the Banner spec names that purpose). Docs only. No PR yet.
 - **Layout principle.** Owner decision 2026-12-20 locked in `docs/components/README.md`: Layout is in-flow CSS with no shell, screens, or panels; the router owns navigation (ADR 0004); desktop versus mobile is width via media/container queries, not platform detection. Analytics and open questions: `docs/components/layout.md`. `Stack` and `FixedBar` specs stay open. Docs only. No PR yet.
 - **Agent naming rule.** Owner direction 2026-12-20 locked in `AGENTS.md` (Naming), `docs/agents/workflow.md` (Handoff), and the catalog naming heuristics: names use the domain's specific term, never a literal translation of the description; locked names stay verbatim in every channel. Docs only. No PR yet.
-- **Catalog coarse pass: Typography.** `Prose` and `Code` with `children` and `className`. Article lists stay unbuilt. https://github.com/macrox-pro/minis/pull/23
-- **Catalog coarse pass: Actions.** `IconButton` and `ButtonGroup` with the coarse contract. https://github.com/macrox-pro/minis/pull/24
-- **Catalog coarse pass: Forms.** Coarse `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, and `Field`. Horizontal calendar stays unbuilt. https://github.com/macrox-pro/minis/pull/26
-- **Catalog coarse pass: Collections.** Coarse `List`, `Cell`, `Section`, and `Accordion`. Vertical Timeline stays unbuilt. https://github.com/macrox-pro/minis/pull/27
-- **Catalog coarse pass: Display.** Coarse `Avatar`, `Image`, `Badge`, `Tag`, and `AspectRatio`. `Card`, `Banner`, and `Table` stay on hold. https://github.com/macrox-pro/minis/pull/28
-- **Catalog coarse pass: Feedback.** Coarse `Spinner`, `Progress`, `Skeleton`, `Snackbar`, and `Empty`. https://github.com/macrox-pro/minis/pull/29
-- **Catalog coarse pass: Overlays.** Coarse `Modal`, `Sheet`, `ActionSheet`, `Popover`, and `Tooltip`. In-tree surfaces only; portal and dismiss stay later. https://github.com/macrox-pro/minis/pull/30
-- **Catalog coarse pass: Navigation.** Coarse `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, and `Link`. https://github.com/macrox-pro/minis/pull/31
+- **Catalog 40% pass.** Raise every named catalog export, including `CalendarStrip`, `ProseList`, `Timeline`, `Card`, `Banner`, `Table`, `Stack`, and `FixedBar`, to at least 40% for Storybook review. https://github.com/macrox-pro/minis/pull/32 Overlay portal and dismiss stay later.
 - **Adaptive split.** Waiting on human approval to build. No code yet. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
 
+- **Catalog coarse pass: Navigation.** Merged in https://github.com/macrox-pro/minis/pull/31. Coarse `Tabs`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, and `Link`.
+- **Catalog coarse pass: Overlays.** Merged in https://github.com/macrox-pro/minis/pull/30. Coarse `Modal`, `Sheet`, `ActionSheet`, `Popover`, and `Tooltip`. In-tree surfaces only.
+- **Catalog coarse pass: Feedback.** Merged in https://github.com/macrox-pro/minis/pull/29. Coarse `Spinner`, `Progress`, `Skeleton`, `Snackbar`, and `Empty`.
+- **Catalog coarse pass: Display.** Merged in https://github.com/macrox-pro/minis/pull/28. Coarse `Avatar`, `Image`, `Badge`, `Tag`, and `AspectRatio`.
+- **Catalog coarse pass: Collections.** Merged in https://github.com/macrox-pro/minis/pull/27. Coarse `List`, `Cell`, `Section`, and `Accordion`.
+- **Catalog coarse pass: Forms.** Merged in https://github.com/macrox-pro/minis/pull/26. Coarse `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Select`, `Slider`, and `Field`.
+- **Catalog coarse pass: Actions.** Merged in https://github.com/macrox-pro/minis/pull/24. Coarse `IconButton` and `ButtonGroup`.
+- **Catalog coarse pass: Typography.** Merged in https://github.com/macrox-pro/minis/pull/23. Coarse `Prose` and `Code`.
 - **Button size font.** Merged in https://github.com/macrox-pro/minis/pull/22. Button size changes the label font: `sm` subheadline-2, `md` subheadline-1, `lg` text. Line height follows that role. Weight stays `--minis-font-weight-2`.
 - **Button.** Merged in https://github.com/macrox-pro/minis/pull/21. In-app Button in `packages/minis/src/components/ui/` with variants, sizes, before/after, tests, and Storybook stories.
 - **Button tokens.** Merged in https://github.com/macrox-pro/minis/pull/18. Padding, gap, hover mix, pressed brightness, and disabled opacity in `packages/minis/src/styles/tokens.css`, with contract tests and docs. Tokens only. No Button component.

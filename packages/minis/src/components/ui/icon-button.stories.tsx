@@ -5,7 +5,7 @@ import { IconButton } from './icon-button'
 const meta: Meta<typeof IconButton> = {
   title: 'Actions/IconButton',
   component: IconButton,
-  args: { children: '★' },
+  args: { children: '★', 'aria-label': 'Favorite' },
 }
 
 export default meta
@@ -19,3 +19,5 @@ export const CustomClass: Story = { args: { className: 'text-muted-foreground' }
 export const SizeSm: Story = { args: { size: 'sm' } }
 
 export const SizeLg: Story = { args: { size: 'lg' } }
+
+export const Disabled: Story = { args: { disabled: true } }

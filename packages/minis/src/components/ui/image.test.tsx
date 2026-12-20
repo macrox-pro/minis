@@ -24,4 +24,20 @@ describe('Image', () => {
       expect((container.firstElementChild as HTMLElement).className).toBe(imageVariants({ shape }))
     }
   })
+
+  it('omits object-fit classes when fit is omitted and applies cover or contain', () => {
+    const { container: omitted } = render(<Image alt="Photo" />)
+    const omittedEl = omitted.firstElementChild as HTMLImageElement
+    expect(omittedEl.className).toBe(imageVariants({}))
+    expect(omittedEl.className).not.toContain('object-cover')
+    expect(omittedEl.className).not.toContain('object-contain')
+    expect(omittedEl).not.toHaveAttribute('fit')
+
+    for (const fit of ['cover', 'contain'] as const) {
+      const { container } = render(<Image alt="Photo" fit={fit} />)
+      const el = container.firstElementChild as HTMLImageElement
+      expect(el.className).toBe(imageVariants({ fit }))
+      expect(el).not.toHaveAttribute('fit')
+    }
+  })
 })

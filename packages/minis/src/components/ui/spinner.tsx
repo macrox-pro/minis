@@ -4,12 +4,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const spinnerVariants = tv({
-  base: '',
+  base: 'inline-flex items-center justify-center text-muted-foreground',
   variants: {
     size: {
-      sm: 'h-control-sm',
-      md: 'h-control-md',
-      lg: 'h-control-lg',
+      sm: 'size-control-sm [&_svg]:size-icon-sm',
+      md: 'size-control-md [&_svg]:size-icon-md',
+      lg: 'size-control-lg [&_svg]:size-icon-lg',
     },
   },
   defaultVariants: { size: 'md' },

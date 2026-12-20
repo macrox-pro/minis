@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const buttonGroupVariants = tv({
-  base: '',
+  base: 'inline-flex items-center gap-(--minis-gap-control-sm)',
 })
 
 type ButtonGroupProps = ComponentProps<'div'>

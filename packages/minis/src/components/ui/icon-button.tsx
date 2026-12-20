@@ -4,12 +4,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const iconButtonVariants = tv({
-  base: 'rounded-control text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)',
+  base: 'inline-flex items-center justify-center rounded-control bg-secondary text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) text-foreground hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] focus-visible:ring-2 focus-visible:ring-ring active:brightness-(--minis-pressed-brightness) disabled:opacity-(--minis-opacity-disabled)',
   variants: {
     size: {
-      sm: 'h-control-sm',
-      md: 'h-control-md',
-      lg: 'h-control-lg',
+      sm: 'size-control-sm [&_svg]:size-icon-sm',
+      md: 'size-control-md [&_svg]:size-icon-md',
+      lg: 'size-control-lg [&_svg]:size-icon-lg',
     },
   },
   defaultVariants: { size: 'md' },

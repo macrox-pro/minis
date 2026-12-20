@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const emptyVariants = tv({
-  base: '',
+  base: 'flex flex-col items-center gap-(--minis-gap-control-sm) p-(--minis-padding-control-lg) text-center text-muted-foreground',
 })
 
 type EmptyProps = ComponentProps<'div'>

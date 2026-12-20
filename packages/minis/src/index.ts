@@ -112,6 +112,22 @@ export {
   segmentedControlVariants,
   Tabs,
   tabsVariants,
+  ProseList,
+  proseListVariants,
+  CalendarStrip,
+  calendarStripVariants,
+  Timeline,
+  timelineVariants,
+  Card,
+  cardVariants,
+  Banner,
+  bannerVariants,
+  Table,
+  tableVariants,
+  Stack,
+  stackVariants,
+  FixedBar,
+  fixedBarVariants,
 } from './components/ui'
 export type {
   ButtonProps,
@@ -157,6 +173,14 @@ export type {
   PaginationProps,
   SegmentedControlProps,
   TabsProps,
+  ProseListProps,
+  CalendarStripProps,
+  TimelineProps,
+  CardProps,
+  BannerProps,
+  TableProps,
+  StackProps,
+  FixedBarProps,
 } from './components/ui'
 
 export { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './navigation'
