@@ -1,10 +1,36 @@
 import type { Preview } from '@storybook/react-vite'
+import type { Bridge, ColorScheme, ThemeFeature } from '@unibridge/core'
 import { createMockBridge } from '@unibridge/core/mock'
-import { useMemo } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { MinisProvider, fromTelegramThemeParams } from '../packages/minis/src/index'
 import type { MinisAccent, MinisColorScheme, MinisThemeOverrides } from '../packages/minis/src/index'
 import './storybook.css'
+
+type StorybookHostTheme = ThemeFeature & {
+  setScheme: (scheme: ColorScheme) => void
+}
+
+function createStorybookHostTheme(initial: ColorScheme): StorybookHostTheme {
+  let current = initial
+  const listeners = new Set<(scheme: ColorScheme) => void>()
+
+  return {
+    colorScheme: () => current,
+    colors: () => undefined,
+    subscribe(handler) {
+      listeners.add(handler)
+      return () => {
+        listeners.delete(handler)
+      }
+    },
+    setScheme(scheme) {
+      if (current === scheme) return
+      current = scheme
+      for (const handler of listeners) handler(current)
+    },
+  }
+}
 
 const ACCENT_PRESETS: Record<string, { accent?: MinisAccent; theme?: MinisThemeOverrides }> = {
   default: {},
@@ -74,10 +100,21 @@ const preview: Preview = {
       const mockHostScheme = scheme === 'auto' ? 'dark' : scheme
       const presetKey = String(context.globals['accentPreset'] ?? 'default')
       const preset = ACCENT_PRESETS[presetKey] ?? {}
-      const bridge = useMemo(
-        () => createMockBridge({ platform: 'telegram', colorScheme: mockHostScheme }),
-        [mockHostScheme],
-      )
+      const hostThemeRef = useRef<StorybookHostTheme | null>(null)
+      const bridgeRef = useRef<Bridge | null>(null)
+      if (!hostThemeRef.current) hostThemeRef.current = createStorybookHostTheme(mockHostScheme)
+      if (!bridgeRef.current) {
+        bridgeRef.current = createMockBridge({
+          platform: 'telegram',
+          features: { theme: hostThemeRef.current },
+        })
+      }
+      const hostTheme = hostThemeRef.current
+      const bridge = bridgeRef.current
+
+      useEffect(() => {
+        hostTheme.setScheme(mockHostScheme)
+      }, [hostTheme, mockHostScheme])
 
       return (
         <MinisProvider
