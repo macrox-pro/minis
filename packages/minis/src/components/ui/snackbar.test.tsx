@@ -1,23 +1,19 @@
-import { render } from '@testing-library/react'
-import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
-import { Snackbar, snackbarVariants } from './snackbar'
+import { Snackbar } from './snackbar'
 
 describe('Snackbar', () => {
-  it('renders div with data-slot snackbar, className, native props, and ref', () => {
-    const ref = createRef<HTMLDivElement>()
-    const { container } = render(
-      <Snackbar ref={ref} id="x" className="text-muted-foreground">
+  it('shows a status message and closes', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole, getByText } = render(
+      <Snackbar defaultOpen duration={0} onOpenChange={onOpenChange}>
         Saved
       </Snackbar>,
     )
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('data-slot', 'snackbar')
-    expect(el).toHaveTextContent('Saved')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(snackbarVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
+    expect(getByRole('status')).toHaveAttribute('data-slot', 'snackbar')
+    expect(getByText('Saved')).toBeInTheDocument()
+    fireEvent.click(getByRole('button', { name: 'Close' }))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

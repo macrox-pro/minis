@@ -20,4 +20,11 @@ describe('Empty', () => {
     expect(el.className).toBe(emptyVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('renders title, description, and action slots', () => {
+    const { getByText } = render(<Empty title="No mail" description="New messages land here" action="Refresh" />)
+    expect(getByText('No mail')).toBeInTheDocument()
+    expect(getByText('New messages land here')).toBeInTheDocument()
+    expect(getByText('Refresh')).toBeInTheDocument()
+  })
 })

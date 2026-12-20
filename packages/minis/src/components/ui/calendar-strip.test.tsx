@@ -40,4 +40,12 @@ describe('CalendarStrip', () => {
     fireEvent.click(el.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement)
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('moves the selected date with arrow keys', () => {
+    const onChange = vi.fn()
+    const { container } = render(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
+    fireEvent.keyDown(container.firstElementChild as HTMLElement, { key: 'ArrowRight' })
+    const next = onChange.mock.calls[0]?.[0] as Date
+    expect(next.getDate()).toBe(21)
+  })
 })

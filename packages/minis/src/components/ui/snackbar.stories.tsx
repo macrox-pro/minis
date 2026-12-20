@@ -1,17 +1,28 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
+import { Button } from './button'
 import { Snackbar } from './snackbar'
 
-const meta: Meta<typeof Snackbar> = {
+function SnackbarDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Show snackbar</Button>
+      <Snackbar open={open} onOpenChange={setOpen} duration={4000}>
+        Saved
+      </Snackbar>
+    </>
+  )
+}
+
+const meta: Meta<typeof SnackbarDemo> = {
   title: 'Feedback/Snackbar',
-  component: Snackbar,
-  args: { children: 'Saved' },
+  component: SnackbarDemo,
 }
 
 export default meta
 
-type Story = StoryObj<typeof Snackbar>
+type Story = StoryObj<typeof SnackbarDemo>
 
 export const Default: Story = {}
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

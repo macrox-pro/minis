@@ -20,4 +20,9 @@ describe('AspectRatio', () => {
     expect(el.className).toBe(aspectRatioVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('applies the ratio to the box', () => {
+    const { container } = render(<AspectRatio ratio={16 / 9}>Media</AspectRatio>)
+    expect((container.firstElementChild as HTMLElement).style.aspectRatio).toMatch(/1\.777/)
+  })
 })

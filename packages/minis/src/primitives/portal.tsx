@@ -42,7 +42,7 @@ export interface MinisFloatingPortalProps extends Omit<FloatingPortalProps, 'roo
  */
 export function MinisFloatingPortal({ root, children, ...props }: MinisFloatingPortalProps) {
   const contextContainer = usePortalContainer()
-  const resolvedRoot = root !== undefined ? root : contextContainer
+  const resolvedRoot = root !== undefined ? root : (contextContainer ?? undefined)
 
   return (
     <FloatingPortal root={resolvedRoot} {...props}>

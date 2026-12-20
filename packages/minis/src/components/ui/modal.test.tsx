@@ -1,23 +1,27 @@
-import { render } from '@testing-library/react'
-import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
-import { Modal, modalVariants } from './modal'
+import { Modal } from './modal'
 
 describe('Modal', () => {
-  it('renders div with data-slot modal, className, native props, and ref', () => {
-    const ref = createRef<HTMLDivElement>()
-    const { container } = render(
-      <Modal ref={ref} id="x" className="text-muted-foreground">
-        Modal
+  it('opens a dialog and closes on Escape', () => {
+    const onOpenChange = vi.fn()
+    const { queryByRole, rerender } = render(
+      <Modal open={false} onOpenChange={onOpenChange} title="Confirm">
+        Body
       </Modal>,
     )
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('data-slot', 'modal')
-    expect(el).toHaveTextContent('Modal')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(modalVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
+    expect(queryByRole('dialog')).toBeNull()
+    rerender(
+      <Modal open onOpenChange={onOpenChange} title="Confirm">
+        Body
+      </Modal>,
+    )
+    const dialog = queryByRole('dialog')
+    expect(dialog).toHaveAttribute('data-slot', 'modal')
+    expect(dialog).toHaveTextContent('Body')
+    expect(dialog).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })

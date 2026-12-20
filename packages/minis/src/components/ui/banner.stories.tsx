@@ -1,8 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Avatar } from './avatar'
 import { Banner } from './banner'
 import { Button } from './button'
+
+function DismissibleBanner() {
+  const [open, setOpen] = useState(true)
+  if (!open) return <Button onClick={() => setOpen(true)}>Show banner</Button>
+  return <Banner header="Notice" description="Close dismisses this banner." onClose={() => setOpen(false)} />
+}
 
 const meta: Meta<typeof Banner> = {
   title: 'Display/Banner',
@@ -34,6 +41,10 @@ export const Promo: Story = {
     description: 'Promo message with a call to action.',
     children: <Button size="sm">See plans</Button>,
   },
+}
+
+export const Dismissible: Story = {
+  render: () => <DismissibleBanner />,
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground', children: 'Banner' } }

@@ -20,4 +20,10 @@ describe('Timeline', () => {
     expect(el.className).toBe(timelineVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('renders ordered items', () => {
+    const { container } = render(<Timeline items={[{ title: 'Packed', description: 'Warehouse', time: '10:00' }]} />)
+    expect(container.querySelector('[data-slot="timeline-title"]')).toHaveTextContent('Packed')
+    expect(container.querySelector('[data-slot="timeline-time"]')).toHaveTextContent('10:00')
+  })
 })

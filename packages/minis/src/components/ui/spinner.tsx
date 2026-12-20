@@ -15,10 +15,28 @@ const spinnerVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
+const ring = (
+  <svg aria-hidden="true" className="animate-spin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
+    <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2" />
+  </svg>
+)
+
 type SpinnerProps = ComponentProps<'span'> & VariantProps<typeof spinnerVariants>
 
-function Spinner({ size, className, ...props }: SpinnerProps) {
-  return <span data-slot="spinner" className={spinnerVariants({ size, className })} {...props} />
+function Spinner({ size, className, children, ...props }: SpinnerProps) {
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      aria-label={children == null ? 'Loading' : undefined}
+      data-slot="spinner"
+      className={spinnerVariants({ size, className })}
+      {...props}
+    >
+      {children ?? ring}
+    </span>
+  )
 }
 
 export { Spinner, spinnerVariants }

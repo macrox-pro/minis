@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Pagination, paginationVariants } from './pagination'
 
@@ -19,5 +19,13 @@ describe('Pagination', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(paginationVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('changes the current page', () => {
+    const onPageChange = vi.fn()
+    const { getByRole } = render(<Pagination pageCount={3} defaultPage={1} onPageChange={onPageChange} />)
+    fireEvent.click(getByRole('button', { name: 'Next' }))
+    expect(onPageChange).toHaveBeenCalledWith(2)
+    expect(getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
 })

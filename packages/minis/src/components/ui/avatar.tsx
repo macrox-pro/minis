@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { useState } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
@@ -19,10 +20,32 @@ const avatarVariants = tv({
   defaultVariants: { size: 'md', shape: 'circle' },
 })
 
-type AvatarProps = ComponentProps<'span'> & VariantProps<typeof avatarVariants>
+type AvatarProps = ComponentProps<'span'> &
+  VariantProps<typeof avatarVariants> & {
+    src?: string
+    alt?: string
+    fallback?: ReactNode
+  }
 
-function Avatar({ size, shape, className, ...props }: AvatarProps) {
-  return <span data-slot="avatar" className={avatarVariants({ size, shape, className })} {...props} />
+function Avatar({ size, shape, src, alt, fallback, className, children, ...props }: AvatarProps) {
+  const [failed, setFailed] = useState(false)
+  const showImage = src != null && src !== '' && !failed
+
+  return (
+    <span data-slot="avatar" className={avatarVariants({ size, shape, className })} {...props}>
+      {showImage ? (
+        <img
+          data-slot="avatar-image"
+          src={src}
+          alt={alt ?? ''}
+          className="size-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span data-slot="avatar-fallback">{fallback ?? children}</span>
+      )}
+    </span>
+  )
 }
 
 export { Avatar, avatarVariants }

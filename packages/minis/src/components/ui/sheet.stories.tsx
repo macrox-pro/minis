@@ -1,25 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Button } from './button'
 import { Sheet } from './sheet'
 
-const meta: Meta<typeof Sheet> = {
+function SheetDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open sheet</Button>
+      <Sheet open={open} onOpenChange={setOpen} title="Filters">
+        <p>Sheet content stays usable until dismissed.</p>
+        <Button onClick={() => setOpen(false)}>Apply</Button>
+      </Sheet>
+    </>
+  )
+}
+
+const meta: Meta<typeof SheetDemo> = {
   title: 'Overlays/Sheet',
-  component: Sheet,
+  component: SheetDemo,
 }
 
 export default meta
 
-type Story = StoryObj<typeof Sheet>
+type Story = StoryObj<typeof SheetDemo>
 
-export const Default: Story = {
-  render: (args) => (
-    <Sheet {...args}>
-      <h2>Filters</h2>
-      <p>In-tree sheet surface.</p>
-      <Button>Apply</Button>
-    </Sheet>
-  ),
-}
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const Default: Story = {}

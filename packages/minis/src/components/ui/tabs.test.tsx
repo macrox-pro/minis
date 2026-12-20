@@ -1,8 +1,13 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Tabs, tabsVariants } from './tabs'
+
+const items = [
+  { value: 'overview', label: 'Overview', content: 'Overview panel' },
+  { value: 'activity', label: 'Activity', content: 'Activity panel' },
+]
 
 describe('Tabs', () => {
   it('renders div with data-slot tabs, className, native props, and ref', () => {
@@ -19,5 +24,17 @@ describe('Tabs', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(tabsVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('selects a tab and shows its panel', () => {
+    const onValueChange = vi.fn()
+    const { getByRole, getByText } = render(
+      <Tabs items={items} defaultValue="overview" onValueChange={onValueChange} />,
+    )
+    expect(getByText('Overview panel')).toBeInTheDocument()
+    fireEvent.click(getByRole('tab', { name: 'Activity' }))
+    expect(getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
+    expect(getByText('Activity panel')).toBeInTheDocument()
+    expect(onValueChange).toHaveBeenCalledWith('activity')
   })
 })

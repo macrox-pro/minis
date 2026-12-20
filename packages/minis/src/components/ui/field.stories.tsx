@@ -13,12 +13,19 @@ export default meta
 type Story = StoryObj<typeof Field>
 
 export const Default: Story = {
-  render: (args) => (
-    <Field {...args}>
-      <label htmlFor="email">Email</label>
-      <Input id="email" name="email" placeholder="Email" />
-    </Field>
-  ),
+  args: {
+    label: 'Email',
+    description: 'Used for account notices.',
+    children: <Input name="email" placeholder="Email" />,
+  },
+}
+
+export const Error: Story = {
+  args: {
+    label: 'Email',
+    error: 'Enter a valid email.',
+    children: <Input name="email" placeholder="Email" />,
+  },
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

@@ -1,15 +1,28 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
+import { OverlaySurface } from './overlay'
 
 const actionSheetVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-surface border border-border bg-surface p-(--minis-padding-control-md)',
+  base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-t-surface border border-border bg-surface p-(--minis-padding-control-md) outline-none',
 })
 
-type ActionSheetProps = ComponentProps<'div'>
+type ActionSheetProps = Omit<ComponentProps<'div'>, 'title'> & {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  title?: ReactNode
+}
 
 function ActionSheet({ className, ...props }: ActionSheetProps) {
-  return <div data-slot="action-sheet" className={actionSheetVariants({ className })} {...props} />
+  return (
+    <OverlaySurface
+      placement="bottom"
+      slot="action-sheet"
+      surfaceClassName={actionSheetVariants({ className })}
+      {...props}
+    />
+  )
 }
 
 export { ActionSheet, actionSheetVariants }

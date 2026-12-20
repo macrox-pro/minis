@@ -1,8 +1,13 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { SegmentedControl, segmentedControlVariants } from './segmented-control'
+
+const items = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+]
 
 describe('SegmentedControl', () => {
   it('renders div with data-slot segmented-control, className, native props, and ref', () => {
@@ -19,5 +24,13 @@ describe('SegmentedControl', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(segmentedControlVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('selects a segment', () => {
+    const onValueChange = vi.fn()
+    const { getByRole } = render(<SegmentedControl items={items} defaultValue="day" onValueChange={onValueChange} />)
+    fireEvent.click(getByRole('radio', { name: 'Week' }))
+    expect(getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true')
+    expect(onValueChange).toHaveBeenCalledWith('week')
   })
 })

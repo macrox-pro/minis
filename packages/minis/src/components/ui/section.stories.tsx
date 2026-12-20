@@ -14,9 +14,9 @@ export default meta
 type Story = StoryObj<typeof Section>
 
 export const Default: Story = {
-  render: (args) => (
-    <Section {...args}>
-      <h2>Mail</h2>
+  args: {
+    title: 'Mail',
+    children: (
       <List>
         <li>
           <Cell>Inbox</Cell>
@@ -25,8 +25,8 @@ export const Default: Story = {
           <Cell>Archive</Cell>
         </li>
       </List>
-    </Section>
-  ),
+    ),
+  },
 }
 
 export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

@@ -36,4 +36,11 @@ describe('Avatar', () => {
     const { container: square } = render(<Avatar shape="square">AG</Avatar>)
     expect((square.firstElementChild as HTMLElement).className).toBe(avatarVariants({ shape: 'square' }))
   })
+
+  it('renders an image and falls back when the source is missing', () => {
+    const { container, rerender } = render(<Avatar src="https://example.com/a.png" alt="Ada" fallback="AD" />)
+    expect(container.querySelector('[data-slot="avatar-image"]')).toHaveAttribute('alt', 'Ada')
+    rerender(<Avatar fallback="AD" />)
+    expect(container.querySelector('[data-slot="avatar-fallback"]')).toHaveTextContent('AD')
+  })
 })

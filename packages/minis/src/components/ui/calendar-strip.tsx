@@ -1,4 +1,4 @@
-import type { ComponentProps, Ref } from 'react'
+import type { ComponentProps, KeyboardEvent, Ref } from 'react'
 import { useMemo, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
@@ -58,6 +58,7 @@ function CalendarStrip({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onKeyDown,
   ...props
 }: CalendarStripProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -76,8 +77,20 @@ function CalendarStrip({
         assignRef(ref, node)
       }}
       data-slot="calendar-strip"
+      tabIndex={0}
       className={calendarStripVariants({ className })}
       {...props}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(event)
+        if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          onChange(addDays(selected, 1))
+        }
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          onChange(addDays(selected, -1))
+        }
+      }}
       onPointerDown={(event) => {
         onPointerDown?.(event)
         const node = scrollerRef.current

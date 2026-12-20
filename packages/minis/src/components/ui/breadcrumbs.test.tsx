@@ -20,4 +20,12 @@ describe('Breadcrumbs', () => {
     expect(el.className).toBe(breadcrumbsVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('renders items and marks the current page', () => {
+    const { getByRole, getByText } = render(
+      <Breadcrumbs items={[{ label: 'Home', href: '#home' }, { label: 'Catalog' }]} />,
+    )
+    expect(getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#home')
+    expect(getByText('Catalog')).toHaveAttribute('aria-current', 'page')
+  })
 })
