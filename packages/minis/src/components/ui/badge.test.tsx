@@ -49,5 +49,7 @@ describe('Badge', () => {
     rerender(<Badge type="dot" aria-label="Unread" />)
     expect(container.firstElementChild).toHaveTextContent('')
     expect((container.firstElementChild as HTMLElement).className).toContain('size-2')
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('h-icon-md')
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('min-w-icon-md')
   })
 })

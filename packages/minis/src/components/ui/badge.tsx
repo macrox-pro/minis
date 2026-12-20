@@ -11,16 +11,34 @@ const badgeVariants = tv({
       prominent: 'bg-destructive text-destructive-foreground',
     },
     size: {
-      sm: 'h-icon-sm min-w-icon-sm px-1 text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
-      md: 'h-icon-md min-w-icon-md px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
-      lg: 'h-icon-lg min-w-icon-lg px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+      sm: '',
+      md: '',
+      lg: '',
     },
     type: {
       count: '',
-      dot: 'min-w-0 p-0',
+      dot: 'p-0',
     },
   },
   compoundVariants: [
+    {
+      type: 'count',
+      size: 'sm',
+      class:
+        'h-icon-sm min-w-icon-sm px-1 text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
+    },
+    {
+      type: 'count',
+      size: 'md',
+      class:
+        'h-icon-md min-w-icon-md px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+    },
+    {
+      type: 'count',
+      size: 'lg',
+      class:
+        'h-icon-lg min-w-icon-lg px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+    },
     { type: 'dot', size: 'sm', class: 'size-1.5' },
     { type: 'dot', size: 'md', class: 'size-2' },
     { type: 'dot', size: 'lg', class: 'size-2.5' },
