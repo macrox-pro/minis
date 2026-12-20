@@ -4,12 +4,11 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const badgeVariants = tv({
-  base: 'inline-flex items-center justify-center rounded-full font-(weight:--minis-font-weight-2)',
+  base: 'inline-flex shrink-0 items-center justify-center rounded-full font-(weight:--minis-font-weight-2) tabular-nums',
   variants: {
-    variant: {
-      primary: 'bg-primary text-primary-foreground',
-      secondary: 'bg-secondary text-foreground',
-      destructive: 'bg-destructive text-destructive-foreground',
+    mode: {
+      new: 'bg-primary text-primary-foreground',
+      prominent: 'bg-destructive text-destructive-foreground',
     },
     size: {
       sm: 'h-icon-sm min-w-icon-sm px-1 text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
@@ -26,7 +25,7 @@ const badgeVariants = tv({
     { type: 'dot', size: 'md', class: 'size-2' },
     { type: 'dot', size: 'lg', class: 'size-2.5' },
   ],
-  defaultVariants: { variant: 'primary', size: 'md', type: 'count' },
+  defaultVariants: { mode: 'new', size: 'md', type: 'count' },
 })
 
 type BadgeProps = ComponentProps<'span'> &
@@ -41,9 +40,9 @@ function formatCount(children: ReactNode, max?: number) {
   return numeric > max ? `${max}+` : String(numeric)
 }
 
-function Badge({ variant, size, type = 'count', max, className, children, ...props }: BadgeProps) {
+function Badge({ mode, size, type = 'count', max, className, children, ...props }: BadgeProps) {
   return (
-    <span data-slot="badge" className={badgeVariants({ variant, size, type, className })} {...props}>
+    <span data-slot="badge" className={badgeVariants({ mode, size, type, className })} {...props}>
       {type === 'dot' ? null : formatCount(children, max)}
     </span>
   )

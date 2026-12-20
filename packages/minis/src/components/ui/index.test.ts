@@ -49,6 +49,7 @@ import {
   Pagination,
   SegmentedControl,
   Tabs,
+  Tabbar,
   ProseList,
   CalendarStrip,
   Timeline,
@@ -57,6 +58,7 @@ import {
   Table,
   Stack,
   FixedBar,
+  Split,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -105,6 +107,7 @@ import {
   paginationVariants,
   segmentedControlVariants,
   tabsVariants,
+  tabbarVariants,
   proseListVariants,
   calendarStripVariants,
   timelineVariants,
@@ -113,6 +116,7 @@ import {
   tableVariants,
   stackVariants,
   fixedBarVariants,
+  splitVariants,
 } from '@macrox-pro/minis'
 
 describe('ui barrel root exports', () => {
@@ -165,6 +169,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Pagination).toBe('function')
     expect(typeof SegmentedControl).toBe('function')
     expect(typeof Tabs).toBe('function')
+    expect(typeof Tabbar).toBe('function')
     expect(typeof ProseList).toBe('function')
     expect(typeof CalendarStrip).toBe('function')
     expect(typeof Timeline).toBe('function')
@@ -173,6 +178,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Table).toBe('function')
     expect(typeof Stack).toBe('function')
     expect(typeof FixedBar).toBe('function')
+    expect(typeof Split).toBe('function')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -221,6 +227,7 @@ describe('ui barrel root exports', () => {
     expect(typeof paginationVariants).toBe('function')
     expect(typeof segmentedControlVariants).toBe('function')
     expect(typeof tabsVariants).toBe('function')
+    expect(typeof tabbarVariants).toBe('function')
     expect(typeof proseListVariants).toBe('function')
     expect(typeof calendarStripVariants).toBe('function')
     expect(typeof timelineVariants).toBe('function')
@@ -229,5 +236,6 @@ describe('ui barrel root exports', () => {
     expect(typeof tableVariants).toBe('function')
     expect(typeof stackVariants).toBe('function')
     expect(typeof fixedBarVariants).toBe('function')
+    expect(typeof splitVariants).toBe('function')
   })
 })
