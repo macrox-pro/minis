@@ -46,3 +46,7 @@ export const Disabled: Story = { args: { disabled: true } }
 export const AsAnchor: Story = { args: { Component: 'a', href: '#button' } }
 
 export const DisabledAnchor: Story = { args: { Component: 'a', href: '#button', disabled: true } }
+
+export const Stretched: Story = { args: { stretched: true } }
+
+export const Loading: Story = { args: { loading: true } }

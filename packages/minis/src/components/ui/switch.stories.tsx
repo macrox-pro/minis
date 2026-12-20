@@ -5,21 +5,53 @@ import { Switch } from './switch'
 const meta: Meta<typeof Switch> = {
   title: 'Forms/Switch',
   component: Switch,
-  args: { 'aria-label': 'Notifications' },
 }
 
 export default meta
 
 type Story = StoryObj<typeof Switch>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Switch {...args} />
+      Notifications
+    </label>
+  ),
+}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
+export const SizeSm: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Switch {...args} size="sm" />
+      Small switch
+    </label>
+  ),
+}
 
-export const SizeSm: Story = { args: { size: 'sm' } }
+export const SizeLg: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Switch {...args} size="lg" />
+      Large switch
+    </label>
+  ),
+}
 
-export const SizeLg: Story = { args: { size: 'lg' } }
+export const Checked: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Switch {...args} defaultChecked />
+      Notifications on
+    </label>
+  ),
+}
 
-export const Disabled: Story = { args: { disabled: true } }
-
-export const Checked: Story = { args: { defaultChecked: true } }
+export const Disabled: Story = {
+  render: (args) => (
+    <label className="inline-flex items-center gap-2">
+      <Switch {...args} disabled />
+      Disabled notifications
+    </label>
+  ),
+}

@@ -28,4 +28,12 @@ describe('Pagination', () => {
     expect(onPageChange).toHaveBeenCalledWith(2)
     expect(getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('collapses distant pages behind an ellipsis', () => {
+    const { getByRole, queryByRole, container } = render(<Pagination page={1} pageCount={12} />)
+    expect(getByRole('button', { name: '1' })).toBeInTheDocument()
+    expect(getByRole('button', { name: '12' })).toBeInTheDocument()
+    expect(queryByRole('button', { name: '8' })).toBeNull()
+    expect(container.querySelector('[data-slot="pagination-ellipsis"]')).not.toBeNull()
+  })
 })

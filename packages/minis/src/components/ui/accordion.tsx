@@ -1,11 +1,11 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { useId } from 'react'
 
-import { tv } from '../../lib/cn'
+import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 
 const accordionVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-surface border border-border p-(--minis-padding-control-md)',
+  base: 'flex w-full flex-col divide-y divide-border rounded-surface border border-border bg-surface',
 })
 
 type AccordionItem = {
@@ -58,7 +58,7 @@ function Accordion({
         const triggerId = `${baseId}-${item.value}-trigger`
         const panelId = `${baseId}-${item.value}-panel`
         return (
-          <div key={item.value} data-slot="accordion-item">
+          <div key={item.value} data-slot="accordion-item" className="px-(--minis-padding-control-md)">
             <button
               type="button"
               id={triggerId}
@@ -66,7 +66,7 @@ function Accordion({
               aria-expanded={expanded}
               aria-controls={panelId}
               disabled={item.disabled}
-              className="flex w-full items-center justify-between rounded-control py-(--minis-padding-control-sm) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)"
+              className="flex w-full items-center justify-between gap-(--minis-gap-control-sm) py-(--minis-padding-control-md) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)"
               onClick={() => toggle(item.value)}
               onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -76,18 +76,33 @@ function Accordion({
               }}
             >
               {item.title}
-            </button>
-            {expanded ? (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={triggerId}
-                data-slot="accordion-content"
-                className="pb-(--minis-padding-control-sm) text-(length:--minis-font-size-text) leading-(--minis-line-height-text)"
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className={cn(
+                  'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+                  expanded && 'rotate-180',
+                )}
               >
-                {item.content}
+                <path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+            </button>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={triggerId}
+              aria-hidden={!expanded}
+              inert={!expanded ? true : undefined}
+              data-slot="accordion-content"
+              data-state={expanded ? 'open' : 'closed'}
+              className="minis-motion-accordion"
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="pb-(--minis-padding-control-md) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground">
+                  {item.content}
+                </div>
               </div>
-            ) : null}
+            </div>
           </div>
         )
       })}

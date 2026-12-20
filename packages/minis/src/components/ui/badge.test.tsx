@@ -21,12 +21,35 @@ describe('Badge', () => {
     expect(ref.current).toBe(el)
   })
 
-  it('size defaults to md and each size applies its class', () => {
-    const { container: def } = render(<Badge>New</Badge>)
-    expect((def.firstElementChild as HTMLElement).className).toBe(badgeVariants({ size: 'md' }))
+  it('defaults to mode new and size md', () => {
+    const { container } = render(<Badge>3</Badge>)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.className).toBe(badgeVariants({ mode: 'new', size: 'md' }))
+    expect(el.className).toContain('bg-primary')
+  })
+
+  it('applies mode prominent and each size', () => {
+    const { container } = render(
+      <Badge mode="prominent" size="sm">
+        8
+      </Badge>,
+    )
+    expect((container.firstElementChild as HTMLElement).className).toBe(
+      badgeVariants({ mode: 'prominent', size: 'sm' }),
+    )
     for (const size of ['sm', 'md', 'lg'] as const) {
-      const { container } = render(<Badge size={size}>New</Badge>)
-      expect((container.firstElementChild as HTMLElement).className).toBe(badgeVariants({ size }))
+      const { container: sized } = render(<Badge size={size}>3</Badge>)
+      expect((sized.firstElementChild as HTMLElement).className).toBe(badgeVariants({ size }))
     }
+  })
+
+  it('caps a count and can render a dot', () => {
+    const { container, rerender } = render(<Badge max={99}>{120}</Badge>)
+    expect(container.firstElementChild).toHaveTextContent('99+')
+    rerender(<Badge type="dot" aria-label="Unread" />)
+    expect(container.firstElementChild).toHaveTextContent('')
+    expect((container.firstElementChild as HTMLElement).className).toContain('size-2')
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('h-icon-md')
+    expect((container.firstElementChild as HTMLElement).className).not.toContain('min-w-icon-md')
   })
 })

@@ -3,10 +3,11 @@ import { useEffect } from 'react'
 
 import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { usePresence } from '../../lib/presence'
 import { MinisPortal } from '../../primitives/portal'
 
 const snackbarVariants = tv({
-  base: 'fixed inset-x-4 bottom-4 z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-gap-control-md) rounded-surface bg-foreground px-(--minis-padding-control-md) py-(--minis-padding-control-sm) text-background',
+  base: 'minis-motion-snackbar fixed inset-x-4 bottom-4 z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-gap-control-md) rounded-surface bg-foreground px-(--minis-padding-control-md) py-(--minis-padding-control-sm) text-background',
 })
 
 type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
@@ -32,6 +33,7 @@ function Snackbar({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
+  const { mounted, state } = usePresence(isOpen)
 
   useEffect(() => {
     if (!isOpen || duration <= 0) return
@@ -39,11 +41,11 @@ function Snackbar({
     return () => window.clearTimeout(timer)
   }, [duration, isOpen, setIsOpen])
 
-  if (!isOpen) return null
+  if (!mounted) return null
 
   return (
     <MinisPortal>
-      <div role="status" data-slot="snackbar" className={snackbarVariants({ className })} {...props}>
+      <div role="status" data-slot="snackbar" data-state={state} className={snackbarVariants({ className })} {...props}>
         <div data-slot="snackbar-content" className="min-w-0 flex-1">
           {children}
         </div>

@@ -4,12 +4,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const radioVariants = tv({
-  base: 'rounded-full border border-border text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) accent-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'shrink-0 cursor-pointer appearance-none rounded-full border border-muted-foreground/40 bg-background checked:border-primary checked:bg-[radial-gradient(circle,var(--minis-primary)_0_38%,transparent_40%)] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-(--minis-opacity-disabled)',
   variants: {
     size: {
-      sm: 'size-control-sm',
-      md: 'size-control-md',
-      lg: 'size-control-lg',
+      sm: 'size-icon-sm',
+      md: 'size-icon-md',
+      lg: 'size-icon-lg',
     },
   },
   defaultVariants: { size: 'md' },

@@ -21,4 +21,16 @@ describe('ButtonGroup', () => {
     expect(el.className).toBe(buttonGroupVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('attaches buttons and stretches when asked', () => {
+    const { container } = render(
+      <ButtonGroup stretched orientation="vertical">
+        One
+      </ButtonGroup>,
+    )
+    const el = container.firstElementChild as HTMLElement
+    expect(el.className).toBe(buttonGroupVariants({ stretched: true, orientation: 'vertical' }))
+    expect(el.className).toContain('w-full')
+    expect(el.className).toContain('flex-col')
+  })
 })

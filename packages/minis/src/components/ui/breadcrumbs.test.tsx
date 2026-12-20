@@ -28,4 +28,24 @@ describe('Breadcrumbs', () => {
     expect(getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#home')
     expect(getByText('Catalog')).toHaveAttribute('aria-current', 'page')
   })
+
+  it('collapses a long trail and can change the divider', () => {
+    const { getByText, queryByText, container } = render(
+      <Breadcrumbs
+        divider="chevron"
+        maxItems={4}
+        items={[
+          { label: 'Home', href: '#home' },
+          { label: 'Docs', href: '#docs' },
+          { label: 'Guides', href: '#guides' },
+          { label: 'Catalog', href: '#catalog' },
+          { label: 'Button' },
+        ]}
+      />,
+    )
+    expect(getByText('Home')).toBeInTheDocument()
+    expect(queryByText('Docs')).toBeNull()
+    expect(getByText('Button')).toHaveAttribute('aria-current', 'page')
+    expect(container.querySelector('[data-slot="breadcrumbs-separator"]')).toHaveTextContent('›')
+  })
 })

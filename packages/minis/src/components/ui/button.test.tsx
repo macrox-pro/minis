@@ -7,7 +7,7 @@ import { Button, buttonVariants } from './button'
 const v = buttonVariants
 
 const BASE =
-  'inline-flex items-center justify-center rounded-control font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) aria-disabled:opacity-(--minis-opacity-disabled) active:brightness-(--minis-pressed-brightness)'
+  'relative inline-flex items-center justify-center rounded-control font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) aria-disabled:opacity-(--minis-opacity-disabled) active:brightness-(--minis-pressed-brightness)'
 
 const VARIANT = {
   primary:
@@ -102,8 +102,28 @@ describe('Button', () => {
     render(<Button variant="link">Hi</Button>)
     // @ts-expect-error invalid size
     render(<Button size="xl">Hi</Button>)
-    // @ts-expect-error loading is not in the API
-    render(<Button loading>Hi</Button>)
+  })
+
+  it('stretched fills the container width', () => {
+    const { container } = render(<Button stretched>Hi</Button>)
+    const classes = classesOf((container.firstElementChild as HTMLElement).className)
+    expect(classes).toContain('w-full')
+    expect(classes).toContain('flex')
+  })
+
+  it('loading shows Spinner, sets aria-busy, and blocks clicks', () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <Button loading onClick={onClick}>
+        Hi
+      </Button>,
+    )
+    const el = container.firstElementChild as HTMLButtonElement
+    expect(el).toBeDisabled()
+    expect(el).toHaveAttribute('aria-busy', 'true')
+    expect(el.querySelector('[data-slot="spinner"]')).not.toBeNull()
+    fireEvent.click(el)
+    expect(onClick).not.toHaveBeenCalled()
   })
 
   it('primary applies the approved primary classes', () => {

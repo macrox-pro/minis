@@ -37,12 +37,13 @@ describe('Switch', () => {
     }
   })
 
-  it('applies typography tokens on the root and mounts no Typography slot', () => {
+  it('uses a track wider than its height', () => {
     const { container } = render(<Switch type="button">On</Switch>)
     const el = container.firstElementChild as HTMLElement
-    expect(el.className).toContain('text-(length:--minis-font-size-text)')
+    expect(el.className).toContain('h-control-sm')
+    expect(el.className).toContain('w-control-lg')
+    expect(el.className).not.toContain('h-control-md')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
-    expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })
 
   it('toggles uncontrolled checked state and reports onCheckedChange', () => {

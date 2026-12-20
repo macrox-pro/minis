@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { OverlaySurface } from './overlay'
 
 const sheetVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-t-surface border border-border bg-surface p-(--minis-padding-control-md) outline-none',
+  base: 'flex flex-col gap-(--minis-gap-control-md) rounded-t-surface border border-border bg-surface p-(--minis-padding-control-lg) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) outline-none',
 })
 
 type SheetProps = Omit<ComponentProps<'div'>, 'title'> & {

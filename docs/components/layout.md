@@ -23,7 +23,7 @@ Recorded in [`README.md`](./README.md) → **Locked design decisions → Layout 
 - Layout is CSS in the document flow. No app shell, screens, panels, or navigation stacks.
 - Navigation belongs to the router (`docs/decisions/0004-routing-adapter-and-tanstack.md`); the host shell keeps `Header`, `Back`, and bottom host buttons (`docs/decisions/0006-headless-host-controls.md`).
 - Desktop versus mobile is width (media or container queries), never platform detection. One UI and one UX.
-- Layout scope: `Stack`, `FixedBar`, and the safe-area utilities. Safe-area spacing stays in styles (`pt-safe-*`); no component.
+- Layout scope: `Stack`, `FixedBar`, `Split`, and the safe-area utilities. Safe-area spacing stays in styles (`pt-safe-*`); no component. Owner locked `Split` on 2026-12-21 as the desktop layout with menu on the left and content on the right.
 - Not in Layout: `Box` / `Flex` / `Container` / `Spacer` / `AppShell` equivalents; a JS breakpoint hook, if adaptive split needs one, is decided in that goal.
 - Open until the `FixedBar` spec: default positioning (sticky vs fixed), background defaults, default side.
 
