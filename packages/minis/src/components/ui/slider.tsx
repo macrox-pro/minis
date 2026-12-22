@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from 'react'
+import { useState } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
@@ -6,7 +7,7 @@ import { useControllableState } from '../../lib/controllable-state'
 import { iconSize } from './adornment'
 
 const sliderVariants = tv({
-  base: 'w-full text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) accent-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'relative flex w-full items-center text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)',
   variants: {
     size: {
       sm: 'h-control-sm',
@@ -17,20 +18,23 @@ const sliderVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
-const sliderRangeRootVariants = tv({
-  base: 'relative flex w-full items-center',
-  variants: {
-    size: {
-      sm: 'h-control-sm',
-      md: 'h-control-md',
-      lg: 'h-control-lg',
-    },
-  },
-  defaultVariants: { size: 'md' },
+const sliderTrackVariants = tv({
+  base: 'absolute inset-x-0 h-1 rounded-full bg-secondary',
 })
 
-const sliderRangeInputVariants = tv({
-  base: 'pointer-events-none absolute inset-0 m-0 w-full appearance-none bg-transparent accent-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:size-icon-md [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-icon-md [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary',
+const sliderFillVariants = tv({
+  base: 'absolute h-1 rounded-full bg-primary',
+})
+
+const sliderThumbVariants = tv({
+  base: 'absolute inset-0 m-0 w-full appearance-none bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&::-moz-range-thumb]:size-icon-md [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:size-icon-md [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary',
+  variants: {
+    range: {
+      true: 'pointer-events-none [&::-moz-range-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:pointer-events-auto',
+      false: '',
+    },
+  },
+  defaultVariants: { range: false },
 })
 
 type SliderRangeValue = readonly [number, number]
@@ -71,6 +75,70 @@ function normalizeRange(value: SliderRangeValue, min: number, max: number): [num
   return start <= end ? [start, end] : [end, start]
 }
 
+function percentOf(value: number, min: number, max: number) {
+  return max === min ? 0 : ((value - min) / (max - min)) * 100
+}
+
+function SliderChrome({ startPercent, endPercent }: { startPercent: number; endPercent: number }) {
+  return (
+    <>
+      <span data-slot="slider-track" className={sliderTrackVariants()} />
+      <span
+        data-slot="slider-range"
+        className={sliderFillVariants()}
+        style={{ left: `${startPercent}%`, width: `${Math.max(0, endPercent - startPercent)}%` }}
+      />
+    </>
+  )
+}
+
+function SliderSingle({
+  size,
+  className,
+  value,
+  defaultValue,
+  min: minProp,
+  max: maxProp,
+  onChange,
+  ref,
+  ...props
+}: SliderProps & { ref?: Ref<HTMLInputElement> }) {
+  const min = toNumber(minProp, 0)
+  const max = toNumber(maxProp, 100)
+  const midpoint = min + (max - min) / 2
+  const fallback = clamp(
+    toNumber(isSliderRangeValue(defaultValue) ? undefined : (defaultValue as string | number | undefined), midpoint),
+    min,
+    max,
+  )
+  const controlled = value !== undefined && !isSliderRangeValue(value)
+  const [uncontrolled, setUncontrolled] = useState(fallback)
+  const current = controlled ? clamp(toNumber(value as string | number, fallback), min, max) : uncontrolled
+  const endPercent = percentOf(current, min, max)
+
+  return (
+    <span data-slot="slider" className={sliderVariants({ size, className })}>
+      <SliderChrome startPercent={0} endPercent={endPercent} />
+      <input
+        {...props}
+        ref={ref}
+        type="range"
+        data-slot="slider-thumb"
+        min={minProp}
+        max={maxProp}
+        {...(controlled
+          ? { value: value as string | number }
+          : { defaultValue: defaultValue as string | number | undefined })}
+        className={sliderThumbVariants({ range: false })}
+        onChange={(event) => {
+          if (!controlled) setUncontrolled(clamp(Number(event.target.value), min, max))
+          onChange?.(event)
+        }}
+      />
+    </span>
+  )
+}
+
 function SliderRange({
   size,
   className,
@@ -98,8 +166,8 @@ function SliderRange({
     defaultValue: normalizeRange(pairDefault, min, max),
     onChange: onValueChange,
   })
-  const startPercent = max === min ? 0 : ((current[0] - min) / (max - min)) * 100
-  const endPercent = max === min ? 0 : ((current[1] - min) / (max - min)) * 100
+  const startPercent = percentOf(current[0], min, max)
+  const endPercent = percentOf(current[1], min, max)
   const startOnTop = current[0] > min + (max - min) / 2
 
   function commit(index: 0 | 1, raw: number) {
@@ -116,17 +184,12 @@ function SliderRange({
     <span
       data-slot="slider"
       data-range=""
-      className={sliderRangeRootVariants({ size, className })}
+      className={sliderVariants({ size, className })}
       role="group"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
     >
-      <span data-slot="slider-track" className="absolute inset-x-0 h-1 rounded-full bg-secondary" />
-      <span
-        data-slot="slider-range"
-        className="absolute h-1 rounded-full bg-primary"
-        style={{ left: `${startPercent}%`, width: `${Math.max(0, endPercent - startPercent)}%` }}
-      />
+      <SliderChrome startPercent={startPercent} endPercent={endPercent} />
       <input
         ref={ref}
         id={id}
@@ -141,7 +204,7 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} minimum` : 'Minimum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        className={cn(sliderRangeInputVariants(), startOnTop ? 'z-20' : 'z-10')}
+        className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-20' : 'z-10')}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
       <input
@@ -156,7 +219,7 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} maximum` : 'Maximum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        className={cn(sliderRangeInputVariants(), startOnTop ? 'z-10' : 'z-20')}
+        className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-10' : 'z-20')}
         onChange={(event) => commit(1, Number(event.target.value))}
       />
     </span>
@@ -186,15 +249,7 @@ function Slider({
       {...props}
     />
   ) : (
-    <input
-      ref={ref}
-      type="range"
-      data-slot="slider"
-      className={sliderVariants({ size, className })}
-      value={value as string | number | readonly string[] | undefined}
-      defaultValue={defaultValue as string | number | readonly string[] | undefined}
-      {...props}
-    />
+    <SliderSingle size={size} className={className} value={value} defaultValue={defaultValue} ref={ref} {...props} />
   )
 
   if (before == null && after == null) return field
