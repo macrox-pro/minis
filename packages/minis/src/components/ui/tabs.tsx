@@ -1,19 +1,20 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { useRoving } from '../../lib/use-roving'
 
 const tabsVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-md)',
+  base: 'flex flex-col gap-(--minis-space-2)',
 })
 
 const tabListVariants = tv({
-  base: 'flex gap-(--minis-gap-control-sm) border-b border-border',
+  base: 'flex gap-(--minis-space-2) border-b border-border',
 })
 
 const tabVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-gap-control-sm) border-b-2 border-transparent px-(--minis-padding-control-sm) py-2 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
+  base: 'inline-flex items-center gap-(--minis-space-2) border-b-2 border-transparent px-(--minis-space-3) py-(--minis-space-2) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'border-primary text-foreground',
@@ -31,6 +32,11 @@ type TabsItem = {
   disabled?: boolean
 }
 
+/**
+ * A tablist with arrow-key navigation through the shared roving handler:
+ * ArrowRight and ArrowLeft move the selection and the focus with wrap, Home and
+ * End jump to the enabled ends. The selected tab renders its panel below.
+ */
 type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
   items?: TabsItem[]
   value?: string
@@ -46,52 +52,36 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
     defaultValue: defaultValue ?? first,
     onChange: onValueChange,
   })
-  const enabled = items?.filter((item) => !item.disabled) ?? []
+  const tabRefs = useRef(new Map<string, HTMLButtonElement>())
 
-  function move(delta: number) {
-    if (enabled.length === 0) return
-    const index = Math.max(
-      0,
-      enabled.findIndex((item) => item.value === current),
-    )
-    const next = enabled[(index + delta + enabled.length) % enabled.length]
-    if (next != null) setCurrent(next.value)
+  const roving = useRoving({
+    values: items?.map((item) => item.value) ?? [],
+    current,
+    onSelect: (next) => {
+      setCurrent(next)
+      tabRefs.current.get(next)?.focus()
+    },
+    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
+  })
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    roving(event)
   }
 
   return (
     <div data-slot="tabs" className={tabsVariants({ className })} {...props}>
       {items != null ? (
         <>
-          <div
-            role="tablist"
-            data-slot="tabs-list"
-            className={tabListVariants()}
-            onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-              if (event.key === 'ArrowRight') {
-                event.preventDefault()
-                move(1)
-              }
-              if (event.key === 'ArrowLeft') {
-                event.preventDefault()
-                move(-1)
-              }
-              if (event.key === 'Home') {
-                event.preventDefault()
-                const firstEnabled = enabled[0]
-                if (firstEnabled != null) setCurrent(firstEnabled.value)
-              }
-              if (event.key === 'End') {
-                event.preventDefault()
-                const lastEnabled = enabled[enabled.length - 1]
-                if (lastEnabled != null) setCurrent(lastEnabled.value)
-              }
-            }}
-          >
+          <div role="tablist" data-slot="tabs-list" className={tabListVariants()} onKeyDown={handleKeyDown}>
             {items.map((item) => {
               const selected = item.value === current
               return (
                 <button
                   key={item.value}
+                  ref={(node) => {
+                    if (node == null) tabRefs.current.delete(item.value)
+                    else tabRefs.current.set(item.value, node)
+                  }}
                   type="button"
                   role="tab"
                   id={`${baseId}-${item.value}-tab`}

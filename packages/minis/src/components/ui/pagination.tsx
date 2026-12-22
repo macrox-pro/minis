@@ -4,11 +4,11 @@ import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 
 const paginationVariants = tv({
-  base: 'flex flex-wrap items-center gap-(--minis-gap-control-sm)',
+  base: 'flex flex-wrap items-center gap-(--minis-space-2)',
 })
 
 const pageButtonVariants = tv({
-  base: 'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control px-(--minis-padding-control-sm) text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control px-(--minis-space-3) text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
   variants: {
     current: {
       true: 'bg-primary text-primary-foreground',
@@ -18,6 +18,9 @@ const pageButtonVariants = tv({
   defaultVariants: { current: false },
 })
 
+/**
+ * A page navigator with previous, next, ellipsis, and current page state.
+ */
 type PaginationProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> & {
   page?: number
   defaultPage?: number
@@ -74,9 +77,13 @@ function Pagination({
             const previous = visible[index - 1]
             const showEllipsis = previous != null && value - previous > 1
             return (
-              <span key={value} className="inline-flex items-center gap-(--minis-gap-control-sm)">
+              <span key={value} className="inline-flex items-center gap-(--minis-space-2)">
                 {showEllipsis ? (
-                  <span data-slot="pagination-ellipsis" aria-hidden="true" className="px-1 text-muted-foreground">
+                  <span
+                    data-slot="pagination-ellipsis"
+                    aria-hidden="true"
+                    className="px-(--minis-space-1) text-muted-foreground"
+                  >
                     …
                   </span>
                 ) : null}

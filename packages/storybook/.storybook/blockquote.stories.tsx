@@ -4,6 +4,14 @@ import { IconQuote } from '@tabler/icons-react'
 import { Blockquote } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Blockquote> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Blockquote is a quoted block with an accent rail, an optional `cite` footer, and a quote icon slot.',
+      },
+    },
+  },
   title: 'Typography/Blockquote',
   component: Blockquote,
   args: {

@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const proseListVariants = tv({
-  base: 'my-0 ps-6 text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) [&_li]:my-1',
+  base: 'my-0 ps-(--minis-space-6) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) [&_li]:my-(--minis-space-1)',
   variants: {
     ordered: {
       true: 'list-decimal',
@@ -14,6 +14,9 @@ const proseListVariants = tv({
   defaultVariants: { ordered: false },
 })
 
+/**
+ * An article list role for Prose with its own list rhythm.
+ */
 type ProseListProps = Omit<ComponentProps<'ul'>, 'ref'> &
   VariantProps<typeof proseListVariants> & {
     ref?: ComponentProps<'ul'>['ref'] | ComponentProps<'ol'>['ref']

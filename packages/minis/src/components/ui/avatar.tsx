@@ -20,6 +20,9 @@ const avatarVariants = tv({
   defaultVariants: { size: 'md', shape: 'circle' },
 })
 
+/**
+ * A circular identity image with initials or an icon fallback.
+ */
 type AvatarProps = ComponentProps<'span'> &
   VariantProps<typeof avatarVariants> & {
     src?: string

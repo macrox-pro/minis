@@ -25,4 +25,21 @@ describe('Snackbar', () => {
     )
     expect(getByRole('status').querySelector('[data-slot="snackbar-before"]')).toHaveTextContent('Done')
   })
+
+  it('closes through an icon button named Close', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = render(
+      <Snackbar defaultOpen duration={0} onOpenChange={onOpenChange}>
+        Saved
+      </Snackbar>,
+    )
+    const close = getByRole('button', { name: 'Close' })
+
+    expect(close).toHaveAttribute('data-slot', 'snackbar-close')
+    expect(close.querySelector('svg')).not.toBeNull()
+    expect(getByRole('status').className).toContain('shadow-(--minis-shadow-overlay)')
+
+    fireEvent.click(close)
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
 })

@@ -5,9 +5,12 @@ import { Caption } from './caption'
 import { Subheadline } from './subheadline'
 
 const emptyVariants = tv({
-  base: 'flex flex-col items-center gap-(--minis-gap-control-sm) p-(--minis-padding-control-lg) text-center text-muted-foreground',
+  base: 'flex flex-col items-center gap-(--minis-space-2) p-(--minis-space-5) text-center text-muted-foreground',
 })
 
+/**
+ * An empty-state block with icon, header, copy, and action slots.
+ */
 type EmptyProps = ComponentProps<'div'> & {
   before?: ReactNode
   title?: ReactNode

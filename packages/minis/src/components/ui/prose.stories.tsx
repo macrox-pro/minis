@@ -4,6 +4,13 @@ import { Code } from './code'
 import { Prose } from './prose'
 
 const meta: Meta<typeof Prose> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Prose lays out long-form article blocks with a vertical rhythm on the spacing scale.',
+      },
+    },
+  },
   title: 'Typography/Prose',
   component: Prose,
 }

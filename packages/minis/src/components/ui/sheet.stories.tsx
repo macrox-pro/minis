@@ -18,6 +18,14 @@ function SheetDemo() {
 }
 
 const meta: Meta<typeof SheetDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Sheet is the bottom sheet with the overlay elevation and the shared modal DialogSurface behavior: backdrop press, single Escape, focus trap and return, and scroll lock.',
+      },
+    },
+  },
   title: 'Overlays/Sheet',
   component: SheetDemo,
 }

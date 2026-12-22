@@ -4,8 +4,8 @@ This document defines hard guardrails that prevent guessing, fabricated APIs, an
 
 ## 1. No Unrequested Components (Hard Rule)
 
-- `packages/minis/src/components/ui/` starts **empty** (`.gitkeep` only).
-- Agents MUST NEVER invent, scaffold, or sneak in UI components (Button, Input, Card, Dialog, Sheet, Badge, etc.), extra variants, or speculative design tokens that are not explicitly specified in an approved task spec.
+- `packages/minis/src/components/ui/` holds only the catalog exports listed in `docs/llms.txt`.
+- Agents MUST NEVER invent, scaffold, or sneak in UI components (Button, Input, Card, Dialog, Sheet, Badge, etc.), extra variants, or speculative design tokens that are not explicitly specified in an approved task spec. Adding a component that is not a locked catalog row is out of scope.
 - Even when building a playground demo route or a Storybook foundation story, use plain semantic HTML elements styled with Minis token utilities — never create fake or placeholder UI components under `src/components/ui/`.
 
 ## 2. Stop and Ask Triggers (Hard Rule)

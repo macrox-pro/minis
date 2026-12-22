@@ -44,13 +44,24 @@ function TableTanStackDemo() {
   )
 }
 
-const meta: Meta<typeof TableTanStackDemo> = {
+const meta: Meta = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Table composed with TanStack Table for rows and headers. The core stays table-library-agnostic; this story lives in the Storybook app because `@tanstack/react-table` is a demo-only dependency.',
+      },
+    },
+  },
   title: 'Display/Table',
-  component: TableTanStackDemo,
+  component: Table,
+  tags: ['!autodocs'],
 }
 
 export default meta
 
-type Story = StoryObj<typeof TableTanStackDemo>
+type Story = StoryObj
 
-export const TanStack: Story = {}
+export const TanStack: Story = {
+  render: () => <TableTanStackDemo />,
+}

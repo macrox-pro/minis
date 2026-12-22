@@ -20,6 +20,14 @@ const items = [
 ]
 
 const meta: Meta<typeof Tabbar> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`.',
+      },
+    },
+  },
   title: 'Navigation/Tabbar',
   component: Tabbar,
 }

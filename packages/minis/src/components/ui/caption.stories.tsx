@@ -3,6 +3,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Caption } from './caption'
 
 const meta: Meta<typeof Caption> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Caption renders the small annotation role in two levels on any element through `Component`.',
+      },
+    },
+  },
   title: 'Typography/Caption',
   component: Caption,
   args: { children: 'Caption' },

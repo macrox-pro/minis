@@ -4,6 +4,13 @@ import { Spinner } from './spinner'
 import { Stack } from './stack'
 
 const meta: Meta<typeof Spinner> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Spinner is an indeterminate activity indicator with control sizes.',
+      },
+    },
+  },
   title: 'Feedback/Spinner',
   component: Spinner,
 }

@@ -11,6 +11,14 @@ function DismissibleBanner() {
 }
 
 const meta: Meta<typeof Banner> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Banner is a promo or content strip with before, header, subheader, and description slots. `onClose` renders an icon button named Close, and the `background` slot layers behind the content.',
+      },
+    },
+  },
   title: 'Display/Banner',
   component: Banner,
   argTypes: {

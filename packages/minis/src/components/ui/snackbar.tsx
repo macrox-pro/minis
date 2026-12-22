@@ -5,20 +5,27 @@ import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
 import { MinisPortal } from '../../primitives/portal'
+import { CloseIcon } from './icons'
+import { IconButton } from './icon-button'
 
 const snackbarVariants = tv({
-  base: 'minis-motion-snackbar fixed inset-x-4 bottom-4 z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-gap-control-md) rounded-surface bg-foreground px-(--minis-padding-control-md) py-(--minis-padding-control-sm) text-background',
+  base: 'minis-motion-snackbar fixed inset-x-(--minis-space-4) bottom-(--minis-space-4) z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-space-2) rounded-surface bg-foreground px-(--minis-space-4) py-(--minis-space-2) text-background shadow-(--minis-shadow-overlay)',
 })
 
+/** A transient status toast pinned to the viewport bottom with an `overlay` elevation. */
 type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Auto-close delay in milliseconds; `0` disables it. Default `4000`. */
   duration?: number
+  /** Leading icon slot. */
   before?: ReactNode
+  /** Trailing action slot rendered before the close control. */
   action?: ReactNode
 }
 
+/** The snackbar of the Overlays group; the close control is an icon button named Close. */
 function Snackbar({
   open,
   defaultOpen = false,
@@ -57,14 +64,15 @@ function Snackbar({
           {children}
         </div>
         {action != null ? <div data-slot="snackbar-action">{action}</div> : null}
-        <button
-          type="button"
+        <IconButton
+          size="sm"
+          aria-label="Close"
           data-slot="snackbar-close"
-          className="rounded-control px-(--minis-padding-control-sm) focus-visible:ring-2 focus-visible:ring-ring"
+          className="shrink-0 bg-transparent text-current hover:bg-background/10"
           onClick={() => setIsOpen(false)}
         >
-          Close
-        </button>
+          <CloseIcon />
+        </IconButton>
       </div>
     </MinisPortal>
   )

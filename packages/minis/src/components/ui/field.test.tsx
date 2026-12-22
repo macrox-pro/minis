@@ -97,4 +97,17 @@ describe('Field', () => {
     expect(input).toHaveAttribute('data-slot', 'input')
     expect(getByRole('textbox')).toBe(input)
   })
+
+  it('labels checkers with typography tokens', () => {
+    const { container } = render(
+      <Field label="Alerts">
+        <Switch />
+      </Field>,
+    )
+    const label = container.querySelector('[data-slot="field-label"]') as HTMLLabelElement
+
+    expect(label.className).toContain('text-(length:--minis-font-size-subheadline-1)')
+    expect(label.className).toContain('leading-(--minis-line-height-subheadline-1)')
+    expect(label.className).toContain('font-(weight:--minis-font-weight-2)')
+  })
 })

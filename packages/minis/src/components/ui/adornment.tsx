@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { cn } from '../../lib/cn'
 
 type ControlSize = 'sm' | 'md' | 'lg'
@@ -54,5 +56,58 @@ function adornmentClass(size: ControlSize | null | undefined, side: 'before' | '
   )
 }
 
-export { adornedPad, adornmentClass, iconSize }
-export type { ControlSize }
+interface AdornedProps {
+  slot: string
+  fieldSlot?: string
+  layout: 'inset' | 'inline'
+  size?: ControlSize | null
+  before?: ReactNode
+  after?: ReactNode
+  align?: 'center' | 'start'
+  className?: string
+  children: ReactNode
+}
+
+/**
+ * Wraps a control with its `before` and `after` adornment slots and renders the
+ * shared `<slot>-field` / `<slot>-before` / `<slot>-after` markup. `inset` keeps
+ * the control full-width with absolutely positioned adornments over its padding;
+ * `inline` lays the control out in a row between the two slots. Returns the
+ * children unchanged when neither slot is set.
+ */
+function Adorned({ slot, fieldSlot, layout, size, before, after, align, className, children }: AdornedProps) {
+  if (before == null && after == null) return children
+
+  const fieldClassName =
+    layout === 'inset' ? 'relative block w-full' : cn('flex w-full items-center gap-(--minis-space-2)', className)
+  const slotClassName =
+    layout === 'inset'
+      ? adornmentClass(size, 'before', align ?? 'center')
+      : cn('shrink-0 text-muted-foreground', iconSize[resolveSize(size)])
+
+  return (
+    <span data-slot={fieldSlot ?? `${slot}-field`} className={fieldClassName}>
+      {before != null ? (
+        <span data-slot={`${slot}-before`} className={slotClassName}>
+          {before}
+        </span>
+      ) : null}
+      {children}
+      {after != null ? (
+        <span
+          data-slot={`${slot}-after`}
+          className={
+            layout === 'inset'
+              ? adornmentClass(size, 'after', align ?? 'center')
+              : cn('shrink-0 text-muted-foreground', iconSize[resolveSize(size)])
+          }
+        >
+          {after}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+export { Adorned, adornedPad, adornmentClass, iconSize }
+export type { AdornedProps, ControlSize }

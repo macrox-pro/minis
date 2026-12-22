@@ -23,6 +23,9 @@ const titleVariants = tv({
 
 const tags = { '1': 'h2', '2': 'h3', '3': 'h4' } as const
 
+/**
+ * The section heading role with levels.
+ */
 type TitleProps = ComponentProps<'h2'> & VariantProps<typeof titleVariants> & { Component?: ElementType }
 
 function Title({ level, weight, caps, plain, Component, className, ...props }: TitleProps) {

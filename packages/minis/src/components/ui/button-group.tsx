@@ -20,6 +20,9 @@ const buttonGroupVariants = tv({
   defaultVariants: { orientation: 'horizontal', stretched: false },
 })
 
+/**
+ * Groups Buttons into one joined control with shared corners and separators.
+ */
 type ButtonGroupProps = ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>
 
 function ButtonGroup({ orientation, stretched, className, ...props }: ButtonGroupProps) {

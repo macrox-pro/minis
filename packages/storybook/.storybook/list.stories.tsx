@@ -21,16 +21,25 @@ function ListDemo() {
   )
 }
 
-const meta: Meta<typeof ListDemo> = {
+const meta: Meta<typeof List> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'List is the Collections row container; the caller composes Cells inside its li items.',
+      },
+    },
+  },
   title: 'Collections/List',
-  component: ListDemo,
+  component: List,
 }
 
 export default meta
 
-type Story = StoryObj<typeof ListDemo>
+type Story = StoryObj<typeof List>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: () => <ListDemo />,
+}
 
 function ListIconsDemo() {
   const [selected, setSelected] = useState('inbox')

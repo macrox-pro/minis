@@ -16,6 +16,9 @@ const textVariants = tv({
   defaultVariants: { weight: '3' },
 })
 
+/**
+ * The body text role.
+ */
 type TextProps = ComponentProps<'span'> & VariantProps<typeof textVariants> & { Component?: ElementType }
 
 function Text({ weight, caps, Component = 'span', className, ...props }: TextProps) {

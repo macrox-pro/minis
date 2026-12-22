@@ -2,9 +2,11 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { CloseIcon } from './icons'
+import { IconButton } from './icon-button'
 
 const bannerVariants = tv({
-  base: 'relative flex gap-(--minis-gap-control-md) overflow-hidden rounded-surface p-(--minis-padding-control-md) text-foreground',
+  base: 'relative flex gap-(--minis-space-2) overflow-hidden rounded-surface p-(--minis-space-4) text-foreground',
   variants: {
     variant: {
       promo: 'bg-secondary',
@@ -14,6 +16,7 @@ const bannerVariants = tv({
   defaultVariants: { variant: 'content' },
 })
 
+/** A promotional or informational strip with slots and an optional close control. */
 type BannerProps = ComponentProps<'div'> &
   VariantProps<typeof bannerVariants> & {
     before?: ReactNode
@@ -21,9 +24,11 @@ type BannerProps = ComponentProps<'div'> &
     subheader?: ReactNode
     description?: ReactNode
     background?: ReactNode
+    /** Renders an icon button named Close that calls this handler. */
     onClose?: () => void
   }
 
+/** The banner of the Overlays group; the close control is an icon button named Close. */
 function Banner({
   variant,
   before,
@@ -48,22 +53,22 @@ function Banner({
           {before}
         </div>
       ) : null}
-      <div data-slot="banner-content" className="relative flex min-w-0 flex-1 flex-col gap-(--minis-gap-control-sm)">
+      <div data-slot="banner-content" className="relative flex min-w-0 flex-1 flex-col gap-(--minis-space-2)">
         {header != null ? <div data-slot="banner-header">{header}</div> : null}
         {subheader != null ? <div data-slot="banner-subheader">{subheader}</div> : null}
         {description != null ? <div data-slot="banner-description">{description}</div> : null}
         {children}
       </div>
       {onClose != null ? (
-        <button
-          type="button"
-          data-slot="banner-close"
+        <IconButton
+          size="sm"
           aria-label="Close"
-          className="relative shrink-0 rounded-control px-(--minis-padding-control-sm) focus-visible:ring-2 focus-visible:ring-ring"
+          data-slot="banner-close"
+          className="relative shrink-0 self-start bg-transparent text-muted-foreground"
           onClick={onClose}
         >
-          Close
-        </button>
+          <CloseIcon />
+        </IconButton>
       ) : null}
     </div>
   )

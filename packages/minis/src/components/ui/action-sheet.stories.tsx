@@ -25,6 +25,14 @@ function ActionSheetDemo() {
 }
 
 const meta: Meta<typeof ActionSheetDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'ActionSheet is a bottom action sheet for a short list of choices. It renders one shared DialogSurface with a scroll-locked backdrop, a modal focus trap, the overlay elevation, and Escape closing exactly once; wire it through `open` and `onOpenChange`.',
+      },
+    },
+  },
   title: 'Overlays/ActionSheet',
   component: ActionSheetDemo,
 }

@@ -60,6 +60,9 @@ function useSplit(): SplitContextValue {
   return value
 }
 
+/**
+ * The desktop menu-and-content split layout with width-based adaptivity.
+ */
 type SplitProps = Omit<ComponentProps<'div'>, 'content'> & {
   menu?: ReactNode
   content?: ReactNode

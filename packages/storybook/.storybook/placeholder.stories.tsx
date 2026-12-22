@@ -4,6 +4,13 @@ import { IconPhoto } from '@tabler/icons-react'
 import { Button, Placeholder } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Placeholder> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Placeholder is a pre-catalog block with header and copy for surfaces under construction.',
+      },
+    },
+  },
   title: 'Feedback/Placeholder',
   component: Placeholder,
 }

@@ -1,19 +1,40 @@
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ActionSheet } from './action-sheet'
 
 describe('ActionSheet', () => {
-  it('opens a dialog with actions', () => {
+  it('closes on Escape once', async () => {
     const onOpenChange = vi.fn()
     const { getByRole, getByText } = render(
       <ActionSheet defaultOpen onOpenChange={onOpenChange} title="Share">
         <button type="button">Copy</button>
       </ActionSheet>,
     )
-    expect(getByRole('dialog')).toHaveAttribute('data-slot', 'action-sheet')
-    fireEvent.click(getByText('Copy'))
+    const dialog = getByRole('dialog')
+    expect(dialog).toHaveAttribute('data-slot', 'action-sheet')
+    await waitFor(() => expect(getByText('Copy')).toHaveFocus())
+
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes on backdrop press and keeps action clicks inside', async () => {
+    const onOpenChange = vi.fn()
+    const { getByRole, getByText } = render(
+      <ActionSheet defaultOpen onOpenChange={onOpenChange} title="Share">
+        <button type="button">Copy</button>
+      </ActionSheet>,
+    )
+    await waitFor(() => expect(getByRole('dialog')).not.toBeNull())
+
+    fireEvent.mouseDown(getByText('Copy'))
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    const backdrop = document.querySelector('[data-slot="action-sheet-backdrop"]') as HTMLElement
+    fireEvent.mouseDown(backdrop)
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
 })

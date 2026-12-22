@@ -25,13 +25,18 @@ type TagProps = ComponentProps<'span'> &
 function Tag({ size, className, before, after, children, ...props }: TagProps) {
   const adorned = before != null || after != null
   const step = size ?? 'md'
+  const gapBySize = {
+    sm: 'gap-(--minis-gap-control-sm)',
+    md: 'gap-(--minis-gap-control-md)',
+    lg: 'gap-(--minis-gap-control-lg)',
+  } as const
 
   return (
     <span
       data-slot="tag"
       className={tagVariants({
         size,
-        className: cn(className, adorned ? `gap-(--minis-gap-control-sm) ${iconSize[step]}` : undefined),
+        className: cn(className, adorned ? `${gapBySize[step]} ${iconSize[step]}` : undefined),
       })}
       {...props}
     >

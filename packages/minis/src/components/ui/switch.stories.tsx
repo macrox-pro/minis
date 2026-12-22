@@ -4,6 +4,14 @@ import { Field } from './field'
 import { Switch } from './switch'
 
 const meta: Meta<typeof Switch> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes so `register()` works; `onCheckedChange` reports the boolean, and the focus and disabled visuals follow the input.',
+      },
+    },
+  },
   title: 'Forms/Switch',
   component: Switch,
 }

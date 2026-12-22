@@ -92,7 +92,23 @@ A future `Table` is presentational. Article and GFM tables read as Display conte
 
 ## Locked design decisions
 
-Owner decisions on 2026-12-19, extended on 2026-12-20. This section is a lock, not a build queue, and not permission to implement. It does not add component code, `packages/minis/src/styles/tokens.css` values, dependencies, or pixel sizes. Radius, size, and typography values live in `packages/minis/src/styles/tokens.css`. Elevation values stay open until an approved spec.
+Owner decisions on 2026-12-19, extended on 2026-12-20 and 2026-12-22. This section is a lock, not a build queue, and not permission to implement. It does not add component code, dependencies, or pixel sizes. Radius, size, typography, spacing, and elevation values live in `packages/minis/src/styles/tokens.css`.
+
+### Elevation
+
+Owner decision 2026-12-22 (ADR 0008). Elevation is role-based, with three roles in the theme:
+
+| Role       | Used by                                                                    |
+| ---------- | -------------------------------------------------------------------------- |
+| `elevated` | Raised cards (`Card variant="elevated"`)                                   |
+| `overlay`  | Floating surfaces (`Modal`, `Sheet`, `ActionSheet`, `Popover`, `Snackbar`) |
+| `bar`      | Full-width chrome (`FixedBar` filled, `Tabbar`)                            |
+
+Utilities: `shadow-(--minis-shadow-elevated)`, `shadow-(--minis-shadow-overlay)`, `shadow-(--minis-shadow-bar)`. Light and dark defaults differ. Values live in `tokens.css`, not in this catalog.
+
+### Spacing
+
+Owner decision 2026-12-22 (ADR 0008). Layout spacing uses the six-step scale `--minis-space-1..6` (defaults `0.25rem` through `1.5rem`), consumed with the arbitrary-value syntax (`gap-(--minis-space-2)`, `p-(--minis-space-4)`). The scale is for layout spacing between blocks and inside containers. The control padding and gap tokens (`padding-control-*`, `gap-control-*`) remain the geometry of Button, Input, Select, Textarea, Tag, and the adornment helper only.
 
 ### Radius
 
@@ -140,7 +156,7 @@ Not sized:
 - Theme radius
 - Slots: `header`, `body`, `footer`, `media`
 
-No status colors, no clickable boolean, no per-OS skin. `elevated` needs a future elevation token. This catalog does not invent shadow values.
+No status colors, no clickable boolean, no per-OS skin. Variant semantics are locked (owner decision 2026-12-22): `surface` is the bordered fill, `outlined` is a border **without fill** (`bg-transparent`), `elevated` is a borderless fill with the `elevated` shadow, and `subtle` is a secondary fill without a border. `Button variant="outline"` follows the same rule: a transparent fill with the border. Shadows come from the elevation tokens above.
 
 ### Banner
 
@@ -159,7 +175,13 @@ Evidence: VKUI deprecates its `fixed` `FixedLayout` in favor of a sticky `Box` (
 
 ### Forms
 
-Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does not depend on `react-hook-form`. The native `ref` sits on the focusable element. A control is uncontrolled when `value` is omitted. `register` works on native controls. `Controller` spread works on non-native controls. `Field` is kit-owned and RHF-agnostic. Compatibility recipes live in docs. There is no `form-rhf` package now.
+Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does not depend on `react-hook-form` (ADR 0009). The contract:
+
+1. The focusable native input owns `id`, `ref`, `name`, `disabled`, the `aria-*` attributes, `onBlur`, and `onFocus`; on composite controls these land on the first cell, first radio, or first thumb.
+2. A control is uncontrolled when its value prop is omitted.
+3. `register()` works on Input, Textarea, Select, Checkbox, Radio, single Slider, Switch, and SegmentedControl; composite controls render real native inputs.
+4. `Controller` wires `value={field.value}` with the value-first callback (`onValueChange`, `onCheckedChange`), `onBlur={field.onBlur}`, `name`, and `ref`. Range Slider and PinInput are Controller-only.
+5. `Field` is kit-owned and RHF-agnostic. The recipes live in [`forms.md`](./forms.md). There is no `form-rhf` package.
 
 `Input`, `Textarea`, `Select`, `Slider`, and `PinInput` use catalog slots `before` and `after` for icons and other adornments, matching `Button` and `Cell`. Omitting those slots keeps the native control as the root, except `Slider`, whose root is the custom track. Setting a slot wraps the control and keeps the native `ref` on the focusable element. `Tag` and `Link` also accept `before` and `after`. `Empty` and `Snackbar` accept `before`. Accordion, Tabs, and SegmentedControl items may set `icon`, matching Tabbar and Timeline. A range `Slider` uses `value` and `defaultValue` as a `[number, number]` pair and reports changes through `onValueChange`. Single-value and range `Slider` share one custom track, thumb, and focus treatment; the native range input stays the keyboard and form control. Storybook icon examples use `@tabler/icons-react` in the Storybook app only.
 
@@ -177,7 +199,7 @@ A future `Table` is presentational. It must work with TanStack Table feature API
 
 ### Storybook integration
 
-When Form controls and `Table` are implemented, Storybook must include visible integration stories: forms wired to `react-hook-form`, and tables wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries may be Storybook or other development dependencies for the demos. The core `@macrox-pro/minis` package still does not depend on them. These stories are not a build queue and are not added while `packages/minis/src/components/ui/` is still empty.
+Storybook includes visible integration stories: forms wired to `react-hook-form` (`Forms/Form` ReactHookForm), and a table wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries are Storybook-only development dependencies for the demos; the core `@macrox-pro/minis` package does not depend on them. Every meta carries `component` and an English component description, and `autodocs` is on globally. The sidebar groups follow the locked catalog order set by `storySorts` in `packages/storybook/.storybook/main.ts`: Foundation, Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation, Layout.
 
 ---
 

@@ -5,6 +5,19 @@ import { describe, expect, it } from 'vitest'
 import { FixedBar, fixedBarVariants } from './fixed-bar'
 
 describe('FixedBar', () => {
+  it('filled bars have the bar shadow', () => {
+    const top = render(<FixedBar side="top" filled />)
+    const bottom = render(<FixedBar side="bottom" filled />)
+    const topClass = (top.container.firstElementChild as HTMLElement).className
+    const bottomClass = (bottom.container.firstElementChild as HTMLElement).className
+
+    expect(topClass).toContain('shadow-(--minis-shadow-bar)')
+    expect(bottomClass).toContain('shadow-(--minis-shadow-bar)')
+
+    const unfilled = render(<FixedBar filled={false} />)
+    expect((unfilled.container.firstElementChild as HTMLElement).className).not.toContain('shadow-')
+  })
+
   it('renders div with data-slot fixed-bar, className, native props, and ref', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(

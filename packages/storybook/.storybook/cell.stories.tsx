@@ -13,16 +13,26 @@ function CellDemo() {
   )
 }
 
-const meta: Meta<typeof CellDemo> = {
+const meta: Meta<typeof Cell> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Cell is one row of a List: leading and trailing slots, an optional subtitle, and selected or pressed states.',
+      },
+    },
+  },
   title: 'Collections/Cell',
-  component: CellDemo,
+  component: Cell,
 }
 
 export default meta
 
-type Story = StoryObj<typeof CellDemo>
+type Story = StoryObj<typeof Cell>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: () => <CellDemo />,
+}
 
 export const WithIcons: Story = {
   render: () => (

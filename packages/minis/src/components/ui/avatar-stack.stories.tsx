@@ -4,6 +4,14 @@ import { Avatar } from './avatar'
 import { AvatarStack } from './avatar-stack'
 
 const meta: Meta<typeof AvatarStack> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'AvatarStack overlaps a row or column of Avatar children with a leading counter slot. Stacking direction follows the `direction` prop.',
+      },
+    },
+  },
   title: 'Display/AvatarStack',
   component: AvatarStack,
 }

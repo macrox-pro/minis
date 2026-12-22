@@ -2,57 +2,48 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { adornedPad, adornmentClass } from './adornment'
+import { adornedPad } from './adornment'
+import { Adorned } from './adornment'
+import { fieldBase, fieldSizes } from './control'
 
 const selectVariants = tv({
-  base: 'w-full rounded-control border border-border bg-background text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: fieldBase,
   variants: {
-    size: {
-      sm: 'h-control-sm px-(--minis-padding-control-sm)',
-      md: 'h-control-md px-(--minis-padding-control-md)',
-      lg: 'h-control-lg px-(--minis-padding-control-lg)',
-    },
+    size: fieldSizes,
   },
   defaultVariants: { size: 'md' },
 })
 
+/** A native select carrying the kit field look. `register()` works directly on it. */
 type SelectProps = Omit<ComponentProps<'select'>, 'size'> &
   VariantProps<typeof selectVariants> & {
+    /** Content rendered inside the leading padding edge. */
     before?: ReactNode
+    /** Content rendered inside the trailing padding edge. */
     after?: ReactNode
   }
 
+/**
+ * The native select of the catalog. The select stays the root and keeps the
+ * focusable `ref` unless `before` or `after` is set, in which case a
+ * `select-field` wrapper positions the adornments over the control padding.
+ */
 function Select({ size, className, before, after, children, ...props }: SelectProps) {
   const adorned = before != null || after != null
-  const field = (
-    <select
-      data-slot="select"
-      className={selectVariants({
-        size,
-        className: cn(className, adorned ? adornedPad(size, before != null, after != null) : undefined),
-      })}
-      {...props}
-    >
-      {children}
-    </select>
-  )
-
-  if (!adorned) return field
 
   return (
-    <span data-slot="select-field" className="relative block w-full">
-      {before != null ? (
-        <span data-slot="select-before" className={adornmentClass(size, 'before', 'center')}>
-          {before}
-        </span>
-      ) : null}
-      {field}
-      {after != null ? (
-        <span data-slot="select-after" className={adornmentClass(size, 'after', 'center')}>
-          {after}
-        </span>
-      ) : null}
-    </span>
+    <Adorned slot="select" layout="inset" size={size ?? null} before={before} after={after}>
+      <select
+        data-slot="select"
+        className={selectVariants({
+          size,
+          className: cn(className, adorned ? adornedPad(size, before != null, after != null) : undefined),
+        })}
+        {...props}
+      >
+        {children}
+      </select>
+    </Adorned>
   )
 }
 

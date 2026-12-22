@@ -1,11 +1,11 @@
-import type { ComponentProps, MouseEvent } from 'react'
+import type { ComponentProps } from 'react'
 import { useState } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const switchVariants = tv({
-  base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-(--minis-opacity-disabled) motion-reduce:transition-none',
+  base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-(--minis-opacity-disabled) motion-reduce:transition-none',
   variants: {
     size: {
       sm: 'h-icon-lg w-control-md',
@@ -32,49 +32,70 @@ const thumbVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
-type SwitchProps = Omit<ComponentProps<'button'>, 'onChange' | 'checked' | 'defaultChecked'> &
+/**
+ * A native checkbox wearing the kit switch track. The visually hidden input is
+ * the form control — it owns `id`, `ref`, `name`, `disabled`, the aria
+ * attributes, and native `onChange` — so `{...register(name)}` works. The
+ * visible track is driven by `peer-focus-visible` and `peer-disabled` states of
+ * that input. `children` becomes the visually hidden accessible text.
+ */
+type SwitchProps = Omit<ComponentProps<'input'>, 'size' | 'checked'> &
   Omit<VariantProps<typeof switchVariants>, 'checked'> & {
+    /** Controlled checked state. The switch is uncontrolled when omitted. */
     checked?: boolean
-    defaultChecked?: boolean
+    /** Called with the next boolean after a toggle. */
     onCheckedChange?: (checked: boolean) => void
   }
 
+/** The kit switch: a hidden native checkbox under an animated track. */
 function Switch({
   size,
   className,
   checked,
   defaultChecked = false,
   onCheckedChange,
+  onChange,
   disabled,
-  onClick,
   children,
+  ref,
   ...props
 }: SwitchProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultChecked)
   const isChecked = checked ?? uncontrolled
 
-  function handleClick(event: MouseEvent<HTMLButtonElement>) {
-    onClick?.(event)
-    if (event.defaultPrevented || disabled) return
-    const next = !isChecked
-    if (checked === undefined) setUncontrolled(next)
-    onCheckedChange?.(next)
-  }
-
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={isChecked}
-      data-slot="switch"
-      disabled={disabled}
-      className={switchVariants({ size, checked: isChecked, className })}
-      onClick={handleClick}
-      {...props}
+    <label
+      data-slot="switch-field"
+      className="inline-flex cursor-pointer items-center has-[:disabled]:cursor-not-allowed"
     >
-      <span data-slot="switch-thumb" className={thumbVariants({ size })} />
-      {children != null ? <span className="sr-only">{children}</span> : null}
-    </button>
+      <input
+        {...props}
+        ref={ref}
+        type="checkbox"
+        role="switch"
+        data-slot="switch"
+        checked={isChecked}
+        disabled={disabled}
+        className="peer sr-only"
+        onChange={(event) => {
+          if (checked === undefined) setUncontrolled(event.target.checked)
+          onCheckedChange?.(event.target.checked)
+          onChange?.(event)
+        }}
+      />
+      <span
+        data-slot="switch-control"
+        aria-hidden="true"
+        className={switchVariants({ size, checked: isChecked, className })}
+      >
+        <span data-slot="switch-thumb" className={thumbVariants({ size })} />
+      </span>
+      {children != null ? (
+        <span data-slot="switch-label" className="sr-only">
+          {children}
+        </span>
+      ) : null}
+    </label>
   )
 }
 

@@ -12,6 +12,21 @@ const items = [
 ]
 
 describe('Tabbar', () => {
+  it('has the bar shadow', () => {
+    const { container } = render(
+      <Tabbar
+        items={[
+          { value: 'home', label: 'Home' },
+          { value: 'settings', label: 'Settings' },
+        ]}
+        defaultValue="home"
+      />,
+    )
+    const nav = container.querySelector('[data-slot="tabbar"]') as HTMLElement
+
+    expect(nav.className).toContain('shadow-(--minis-shadow-bar)')
+  })
+
   it('renders nav with data-slot tabbar, className, native props, and ref', () => {
     const ref = createRef<HTMLElement>()
     const { container } = render(

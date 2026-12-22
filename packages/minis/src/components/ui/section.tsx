@@ -5,9 +5,12 @@ import { tv } from '../../lib/cn'
 import { Subheadline } from './subheadline'
 
 const sectionVariants = tv({
-  base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-surface bg-surface p-(--minis-padding-control-md)',
+  base: 'flex flex-col gap-(--minis-space-2) rounded-surface bg-surface p-(--minis-space-4)',
 })
 
+/**
+ * A titled content section with header, content, and footer slots.
+ */
 type SectionProps = ComponentProps<'section'> & {
   title?: ReactNode
 }

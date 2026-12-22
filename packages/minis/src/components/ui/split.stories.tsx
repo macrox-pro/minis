@@ -20,6 +20,14 @@ const tabItems = [
 ]
 
 const meta: Meta<typeof Split> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Split is the desktop menu-and-content layout: a fixed-width menu pane beside a flexible content pane that collapses under the width breakpoint. The `menu` prop renders the left pane and `children` the right one.',
+      },
+    },
+  },
   title: 'Layout/Split',
   component: Split,
 }

@@ -214,4 +214,46 @@ describe('Slider', () => {
     expect(storybookSliderStories).toContain('before={<IconVolumeOff aria-hidden="true" />}')
     expect(storybookSliderStories).toContain('after={<IconVolume aria-hidden="true" />}')
   })
+
+  it('emits onValueChange with a number for a single thumb', () => {
+    const onValueChange = vi.fn()
+    const { getByLabelText } = render(
+      <Slider aria-label="Volume" defaultValue={40} min={0} max={100} onValueChange={onValueChange} />,
+    )
+    fireEvent.change(getByLabelText('Volume'), { target: { value: '55' } })
+
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(onValueChange).toHaveBeenCalledWith(55)
+  })
+
+  it('does not pass onValueChange to the input', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { getByLabelText } = render(
+      <Slider aria-label="Volume" defaultValue={40} min={0} max={100} onValueChange={() => {}} />,
+    )
+    const el = getByLabelText('Volume') as HTMLInputElement
+    fireEvent.change(el, { target: { value: '55' } })
+
+    expect(el.hasAttribute('onvaluechange')).toBe(false)
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
+  it('forwards blur and focus to both range thumbs', () => {
+    const onBlur = vi.fn()
+    const onFocus = vi.fn()
+    const { getByLabelText } = render(
+      <Slider aria-label="Price" defaultValue={[20, 80]} min={0} max={100} onBlur={onBlur} onFocus={onFocus} />,
+    )
+    const start = getByLabelText('Price minimum')
+    const end = getByLabelText('Price maximum')
+
+    fireEvent.focus(start)
+    fireEvent.blur(start)
+    fireEvent.focus(end)
+    fireEvent.blur(end)
+
+    expect(onFocus).toHaveBeenCalledTimes(2)
+    expect(onBlur).toHaveBeenCalledTimes(2)
+  })
 })

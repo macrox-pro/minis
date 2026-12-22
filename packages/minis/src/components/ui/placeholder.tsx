@@ -5,9 +5,12 @@ import { Text } from './text'
 import { Title } from './title'
 
 const placeholderVariants = tv({
-  base: 'flex flex-col items-center gap-(--minis-gap-control-md) px-(--minis-padding-control-lg) py-(--minis-padding-control-lg) text-center',
+  base: 'flex flex-col items-center gap-(--minis-space-2) px-(--minis-space-5) py-(--minis-space-5) text-center',
 })
 
+/**
+ * A pre-catalog placeholder block with header and copy.
+ */
 type PlaceholderProps = ComponentProps<'div'> & {
   header?: ReactNode
   description?: ReactNode
@@ -23,7 +26,7 @@ function Placeholder({ header, description, action, className, children, ...prop
         </div>
       ) : null}
       {header != null || description != null ? (
-        <div data-slot="placeholder-copy" className="flex max-w-sm flex-col gap-(--minis-gap-control-sm)">
+        <div data-slot="placeholder-copy" className="flex max-w-sm flex-col gap-(--minis-space-2)">
           {header != null ? (
             <div data-slot="placeholder-header" className="text-foreground">
               <Title level="3" weight="2">

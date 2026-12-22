@@ -53,4 +53,32 @@ describe('Card', () => {
     expect(root.querySelector('[data-slot="card-body"]')).toHaveTextContent('Body slot')
     expect(root).not.toHaveTextContent('Child')
   })
+
+  it('renders four distinct variants', () => {
+    const variants = ['surface', 'outlined', 'elevated', 'subtle'] as const
+    const roots = variants.map((variant) => {
+      const { container, unmount } = render(<Card variant={variant} padding="none" />)
+      const className = (container.firstElementChild as HTMLElement).className
+      unmount()
+      return className
+    })
+
+    expect(new Set(roots).size).toBe(4)
+    expect(roots[0]).toBe(cardVariants({ variant: 'surface', padding: 'none' }))
+  })
+
+  it('outlined has no fill and elevated carries the elevation shadow', () => {
+    const { container: outlined } = render(<Card variant="outlined" padding="none" />)
+    const outlinedRoot = outlined.firstElementChild as HTMLElement
+
+    expect(outlinedRoot.className).toContain('bg-transparent')
+    expect(outlinedRoot.className).not.toContain('bg-surface')
+
+    const { container: elevated } = render(<Card variant="elevated" padding="none" />)
+    const elevatedRoot = elevated.firstElementChild as HTMLElement
+
+    expect(elevatedRoot.className).toContain('bg-surface')
+    expect(elevatedRoot.className).toContain('shadow-(--minis-shadow-elevated)')
+    expect(elevatedRoot.className).not.toContain('border')
+  })
 })

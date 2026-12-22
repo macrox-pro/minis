@@ -6,6 +6,9 @@ const aspectRatioVariants = tv({
   base: 'relative w-full overflow-hidden [&_img]:size-full [&_img]:object-cover',
 })
 
+/**
+ * Locks arbitrary content to a width/height ratio with a cover-fit image.
+ */
 type AspectRatioProps = ComponentProps<'div'> & {
   ratio?: number
 }

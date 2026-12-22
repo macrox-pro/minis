@@ -4,6 +4,13 @@ import { IconExternalLink, IconFileText } from '@tabler/icons-react'
 import { Link } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Link> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Link is a text link with an optional trailing icon; external URLs open in a new context.',
+      },
+    },
+  },
   title: 'Navigation/Link',
   component: Link,
   args: { children: 'Docs', href: '#docs' },

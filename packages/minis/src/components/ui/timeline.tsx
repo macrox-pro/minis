@@ -9,11 +9,11 @@ import { Text } from './text'
 const timelineRecipe = defineVariants({
   slots: {
     base: 'm-0 flex list-none flex-col p-0',
-    item: 'flex gap-(--minis-gap-control-md)',
+    item: 'flex gap-(--minis-space-2)',
     rail: 'flex w-icon-md shrink-0 flex-col items-center',
     marker: 'relative z-10 flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground',
     connector: 'w-0.5 flex-1 bg-border',
-    body: 'flex min-w-0 flex-1 flex-col gap-0.5 pb-(--minis-gap-control-md)',
+    body: 'flex min-w-0 flex-1 flex-col gap-(--minis-space-1) pb-(--minis-space-2)',
     time: 'text-muted-foreground',
     title: '',
     description: 'text-muted-foreground',
@@ -41,6 +41,9 @@ type TimelineItem = {
   className?: string
 }
 
+/**
+ * A vertical event rail with markers, connectors, and optional timestamps.
+ */
 type TimelineProps = ComponentProps<'ol'> & {
   items?: TimelineItem[]
 }

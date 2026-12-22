@@ -4,6 +4,13 @@ import { IconCheck } from '@tabler/icons-react'
 import { Timeline } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Timeline> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Timeline is a vertical event rail with markers, connectors, and optional timestamps.',
+      },
+    },
+  },
   title: 'Collections/Timeline',
   component: Timeline,
 }

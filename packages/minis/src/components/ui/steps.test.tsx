@@ -16,6 +16,23 @@ const items: StepsItem[] = [
 ]
 
 describe('Steps', () => {
+  it('keeps the panel data-slot and inert when closed', () => {
+    const { container } = render(
+      <Steps
+        mode="one"
+        items={[
+          { value: 'one', title: 'One', description: 'First body' },
+          { value: 'two', title: 'Two', description: 'Second body' },
+        ]}
+        defaultCurrent={0}
+      />,
+    )
+    const panels = [...container.querySelectorAll('[data-slot="steps-description"]')] as HTMLElement[]
+
+    expect(panels).toHaveLength(2)
+    expect(panels[1]).toHaveAttribute('data-state', 'closed')
+    expect(panels[1]).toHaveAttribute('inert')
+  })
   it('renders ol data-slot steps, item slots, ref, className, titles, and wrapping copy', () => {
     const ref = createRef<HTMLOListElement>()
     const { container } = render(

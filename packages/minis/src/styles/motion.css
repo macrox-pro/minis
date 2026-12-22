@@ -2,6 +2,9 @@
  * Component motion for overlays, accordion, switch, and progress.
  * Durations stay short. `prefers-reduced-motion: reduce` turns the motion off.
  * The checked Checkbox mark lives here so the native control can paint a check.
+ *
+ * Keyframes never translate an element that positioning owns: the float and dialog
+ * animations scale an inner (float) or centered (dialog) element only.
  */
 
 @keyframes minis-fade-in {
@@ -25,22 +28,22 @@
 @keyframes minis-dialog-in {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.98);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
 }
 
 @keyframes minis-dialog-out {
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: scale(1);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.98);
+    transform: scale(0.98);
   }
 }
 

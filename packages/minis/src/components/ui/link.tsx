@@ -6,6 +6,9 @@ const linkVariants = tv({
   base: 'text-link underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring',
 })
 
+/**
+ * A text link with an optional trailing icon and external-URL handling.
+ */
 type LinkProps = ComponentProps<'a'> & {
   before?: ReactNode
   after?: ReactNode
@@ -20,7 +23,7 @@ function Link({ className, before, after, children, ...props }: LinkProps) {
       className={linkVariants({
         className: cn(
           className,
-          adorned ? 'inline-flex items-center gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm' : undefined,
+          adorned ? 'inline-flex items-center gap-(--minis-space-2) [&_svg]:size-icon-sm' : undefined,
         ),
       })}
       {...props}

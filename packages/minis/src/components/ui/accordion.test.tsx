@@ -10,6 +10,23 @@ const items = [
 ]
 
 describe('Accordion', () => {
+  it('keeps the panel data-slot and inert when closed', () => {
+    const { container, getByRole } = render(
+      <Accordion items={[{ value: 'one', title: 'One', content: 'First body' }]} defaultValue={[]} />,
+    )
+    const panel = container.querySelector('[data-slot="accordion-content"]') as HTMLElement
+
+    expect(panel).toHaveAttribute('data-state', 'closed')
+    expect(panel).toHaveAttribute('inert')
+
+    fireEvent.click(getByRole('button', { name: 'One' }))
+    const opened = container.querySelector('[data-slot="accordion-content"]') as HTMLElement
+    expect(opened).toHaveAttribute('data-state', 'open')
+    expect(opened).not.toHaveAttribute('inert')
+    expect(opened).toHaveAttribute('role', 'region')
+    expect(opened.textContent).toContain('First body')
+  })
+
   it('renders div with data-slot accordion, className, native props, and ref', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(

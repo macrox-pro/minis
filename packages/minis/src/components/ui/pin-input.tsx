@@ -1,13 +1,13 @@
-import type { ClipboardEvent, ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import type { ClipboardEvent, ComponentProps, FocusEvent, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useId, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
-import { iconSize } from './adornment'
+import { Adorned } from './adornment'
 
 const pinInputVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-gap-control-sm)',
+  base: 'inline-flex items-center gap-(--minis-space-2)',
 })
 
 const pinCellVariants = tv({
@@ -22,23 +22,40 @@ const pinCellVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
-type PinInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
+/**
+ * A row of native digit inputs acting as one PIN control. `id` and `ref` land on
+ * the first cell, and `aria-describedby` and `aria-invalid` apply to every cell,
+ * so `Field` and `Controller` wiring works. The group reports `onBlur` once,
+ * only when focus leaves the whole row. A hidden input carries the combined
+ * value when `name` is set; the value contract is `Controller`-based
+ * (`value` plus `onValueChange`).
+ */
+type PinInputProps = Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'> &
   VariantProps<typeof pinCellVariants> & {
+    /** Number of digit cells, at least 2. */
     length?: number
     value?: string
     defaultValue?: string
+    /** Called with the combined digits after every edit. */
     onValueChange?: (value: string) => void
+    /** Render bullets instead of digits. */
     mask?: boolean
     disabled?: boolean
+    /** Submits the combined value under this name through a hidden input. */
     name?: string
     before?: ReactNode
     after?: ReactNode
+    /** Applied to the first cell. */
+    id?: string
+    /** Ref to the first cell. */
+    ref?: Ref<HTMLInputElement>
   }
 
 function digitsOnly(value: string, length: number) {
   return value.replace(/\D/g, '').slice(0, length)
 }
 
+/** The kit PIN input: native digit cells acting as one field. */
 function PinInput({
   length = 4,
   size,
@@ -50,6 +67,11 @@ function PinInput({
   name,
   before,
   after,
+  id,
+  ref,
+  onBlur,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   className,
   ...props
 }: PinInputProps) {
@@ -101,42 +123,48 @@ function PinInput({
     commit(pasted, pasted.length)
   }
 
+  function handleGroupBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onBlur?.(event)
+  }
+
   return (
-    <div data-slot="pin-input" className={pinInputVariants({ className })} {...props}>
-      {before != null ? (
-        <span data-slot="pin-input-before" className={`shrink-0 text-muted-foreground ${iconSize[size ?? 'md']}`}>
-          {before}
-        </span>
-      ) : null}
-      {name != null ? <input type="hidden" name={name} value={current} /> : null}
-      {Array.from({ length: count }, (_, index) => {
-        const filled = current[index] ?? ''
-        return (
-          <input
-            key={`${groupId}-${index}`}
-            ref={(node) => {
-              refs.current[index] = node
-            }}
-            data-slot="pin-input-cell"
-            inputMode="numeric"
-            autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            maxLength={1}
-            disabled={disabled}
-            aria-label={`Digit ${index + 1} of ${count}`}
-            value={mask && filled ? '•' : filled}
-            className={pinCellVariants({ size })}
-            onChange={(event) => handleChange(index, event.target.value)}
-            onKeyDown={(event) => handleKeyDown(index, event)}
-            onPaste={handlePaste}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        )
-      })}
-      {after != null ? (
-        <span data-slot="pin-input-after" className={`shrink-0 text-muted-foreground ${iconSize[size ?? 'md']}`}>
-          {after}
-        </span>
-      ) : null}
+    <div data-slot="pin-input" className={pinInputVariants({ className })} {...props} onBlur={handleGroupBlur}>
+      <Adorned slot="pin-input" layout="inline" size={size ?? null} before={before} after={after}>
+        <>
+          {name != null ? <input type="hidden" name={name} value={current} /> : null}
+          {Array.from({ length: count }, (_, index) => {
+            const filled = current[index] ?? ''
+            const first = index === 0
+            return (
+              <input
+                key={`${groupId}-${index}`}
+                ref={(node) => {
+                  refs.current[index] = node
+                  if (first) {
+                    if (typeof ref === 'function') ref(node)
+                    else if (ref != null) ref.current = node
+                  }
+                }}
+                id={first ? id : undefined}
+                data-slot="pin-input-cell"
+                inputMode="numeric"
+                autoComplete={first ? 'one-time-code' : 'off'}
+                maxLength={1}
+                disabled={disabled}
+                aria-label={`Digit ${index + 1} of ${count}`}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
+                value={mask && filled ? '•' : filled}
+                className={pinCellVariants({ size })}
+                onChange={(event) => handleChange(index, event.target.value)}
+                onKeyDown={(event) => handleKeyDown(index, event)}
+                onPaste={handlePaste}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+            )
+          })}
+        </>
+      </Adorned>
     </div>
   )
 }

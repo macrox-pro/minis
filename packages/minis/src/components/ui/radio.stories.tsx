@@ -5,6 +5,14 @@ import { Radio } from './radio'
 import { Stack } from './stack'
 
 const meta: Meta<typeof Radio> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Radio is a native radio input for caller-owned groups. It stays uncontrolled without `checked` and works with `register()`.',
+      },
+    },
+  },
   title: 'Forms/Radio',
   component: Radio,
   args: { name: 'plan', value: 'free' },

@@ -6,6 +6,14 @@ import { Stack } from './stack'
 const meta: Meta<typeof Stack> = {
   title: 'Layout/Stack',
   component: Stack,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Stack is the layout stack: column or row direction, four gap steps on the spacing scale, and alignment. It renders one div with data-slot stack and leaves sizing to the caller.',
+      },
+    },
+  },
   argTypes: {
     direction: { control: 'inline-radio', options: ['column', 'row'] },
     gap: { control: 'inline-radio', options: ['none', 'sm', 'md', 'lg'] },

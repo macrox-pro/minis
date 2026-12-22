@@ -59,6 +59,7 @@ const ACCENT_PRESETS: Record<string, { accent?: MinisAccent; theme?: MinisThemeO
 }
 
 const preview: Preview = {
+  tags: ['autodocs'],
   globalTypes: {
     colorScheme: {
       description: 'Minis color scheme',

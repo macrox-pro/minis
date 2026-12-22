@@ -14,7 +14,7 @@ const VARIANT = {
     'bg-primary text-primary-foreground hover:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)] active:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)]',
   secondary:
     'bg-secondary text-foreground hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] active:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
-  outline: 'border border-border bg-background text-foreground hover:bg-secondary active:bg-secondary',
+  outline: 'border border-border bg-transparent text-foreground hover:bg-secondary active:bg-secondary',
   ghost: 'bg-transparent text-foreground hover:bg-secondary active:bg-secondary',
   destructive:
     'bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklch,var(--minis-destructive)_var(--minis-hover-fill-mix),transparent)] active:bg-[color-mix(in_oklch,var(--minis-destructive)_var(--minis-hover-fill-mix),transparent)]',
@@ -62,6 +62,13 @@ function expected(variant: keyof typeof VARIANT = 'primary', size: keyof typeof 
 }
 
 describe('Button', () => {
+  it('outline is transparent', () => {
+    const classes = v({ variant: 'outline' })
+
+    expect(classes).toContain('bg-transparent')
+    expect(classes).not.toContain('bg-background')
+  })
+
   it('buttonVariants returns the approved classes for every variant and size', () => {
     expect(classesOf(v())).toEqual(expected())
 

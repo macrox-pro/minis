@@ -17,6 +17,9 @@ const headlineVariants = tv({
   defaultVariants: { weight: '3', plain: true },
 })
 
+/**
+ * The emphasized content heading role.
+ */
 type HeadlineProps = ComponentProps<'h5'> & VariantProps<typeof headlineVariants> & { Component?: ElementType }
 
 function Headline({ weight, caps, plain, Component = 'h5', className, ...props }: HeadlineProps) {

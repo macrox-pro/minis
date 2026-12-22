@@ -49,4 +49,16 @@ describe('Banner', () => {
     fireEvent.click(getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('closes through an icon button named Close', () => {
+    const onClose = vi.fn()
+    const { getByRole } = render(<Banner onClose={onClose}>Action</Banner>)
+    const close = getByRole('button', { name: 'Close' })
+
+    expect(close).toHaveAttribute('data-slot', 'banner-close')
+    expect(close.querySelector('svg')).not.toBeNull()
+
+    fireEvent.click(close)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
 })

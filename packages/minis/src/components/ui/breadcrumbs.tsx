@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { tv } from '../../lib/cn'
 
 const breadcrumbsVariants = tv({
-  base: 'flex flex-wrap items-center gap-(--minis-gap-control-sm) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
+  base: 'flex flex-wrap items-center gap-(--minis-space-2) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
 })
 
 type BreadcrumbsItem = {
@@ -11,6 +11,9 @@ type BreadcrumbsItem = {
   href?: string
 }
 
+/**
+ * A breadcrumb trail with a separator between the caller rows.
+ */
 type BreadcrumbsProps = ComponentProps<'nav'> & {
   items?: BreadcrumbsItem[]
   divider?: 'slash' | 'chevron' | 'dot'
@@ -35,13 +38,13 @@ function Breadcrumbs({ items, divider = 'chevron', maxItems = 4, className, chil
       {collapsed != null ? (
         <ol
           data-slot="breadcrumbs-list"
-          className="m-0 flex list-none flex-wrap items-center gap-(--minis-gap-control-sm) p-0"
+          className="m-0 flex list-none flex-wrap items-center gap-(--minis-space-2) p-0"
         >
           {collapsed.map((item, index) => {
             const last = index === collapsed.length - 1
             const ellipsis = item.label === '…'
             return (
-              <li key={index} data-slot="breadcrumbs-item" className="flex items-center gap-(--minis-gap-control-sm)">
+              <li key={index} data-slot="breadcrumbs-item" className="flex items-center gap-(--minis-space-2)">
                 {index > 0 ? (
                   <span data-slot="breadcrumbs-separator" aria-hidden="true" className="text-muted-foreground">
                     {DIVIDER[divider]}

@@ -4,6 +4,14 @@ import { Button } from './button'
 import { FixedBar } from './fixed-bar'
 
 const meta: Meta<typeof FixedBar> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'FixedBar pins content to the top or bottom edge, sticky or fixed, with safe-area padding. Filled compounds carry the bar shadow over the header or bottom-bar surface.',
+      },
+    },
+  },
   title: 'Layout/FixedBar',
   component: FixedBar,
   argTypes: {

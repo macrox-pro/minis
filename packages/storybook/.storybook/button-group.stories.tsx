@@ -4,6 +4,14 @@ import { IconCheck, IconX } from '@tabler/icons-react'
 import { Button, ButtonGroup } from '@macrox-pro/minis'
 
 const meta: Meta<typeof ButtonGroup> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'ButtonGroup joins Buttons into one control with shared corners, separators, and a focused z-lift. Orientation is horizontal or vertical.',
+      },
+    },
+  },
   title: 'Actions/ButtonGroup',
   component: ButtonGroup,
 }
