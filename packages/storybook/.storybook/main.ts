@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineMain } from '@storybook/react-vite/node'
 
 export default defineMain({
-  stories: ['../../minis/src/**/*.stories.@(ts|tsx)', './*.stories.@(ts|tsx)'],
+  stories: ['./*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   // The sidebar follows the locked catalog order; titles outside the order
   // sort alphabetically through the `*` wildcard.

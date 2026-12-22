@@ -7,10 +7,26 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Steps, stepsVariants } from './steps'
 import type { StepsItem } from './steps'
-import { All, Default, LongText, Marker, One } from './steps.stories'
 
 const items: StepsItem[] = [
   { value: 'cart', title: 'Cart', description: 'Review the items in the order.' },
+  { value: 'address', title: 'Address', description: 'Confirm where the order ships.' },
+  { value: 'pay', title: 'Pay', description: 'Charge the saved card.' },
+]
+
+const fiveItems: StepsItem[] = [
+  ...items,
+  { value: 'ship', title: 'Ship', description: 'Hand the parcel to the carrier.' },
+  { value: 'deliver', title: 'Deliver', description: 'Arrive at the pick-up point.' },
+]
+
+const longTextItems: StepsItem[] = [
+  {
+    value: 'cart',
+    title: 'Cart review with a long stage title that wraps onto the next line in a narrow column',
+    description:
+      'Check quantities, gift notes, and the delivery window. This description is long enough to wrap across several lines so the stage list can show wrapping copy.',
+  },
   { value: 'address', title: 'Address', description: 'Confirm where the order ships.' },
   { value: 'pay', title: 'Pay', description: 'Charge the saved card.' },
 ]
@@ -187,18 +203,16 @@ describe('Steps', () => {
   })
 
   it('renders Storybook Default, LongText, All, One, and Marker content', () => {
-    const view = render(<Steps items={Default.args?.items ?? items} mode={Default.args?.mode} />)
+    const view = render(<Steps items={items} mode="all" />)
     expect(view.getByText('Cart')).toBeVisible()
-    view.rerender(<Steps items={LongText.args?.items ?? items} mode={LongText.args?.mode} />)
+    view.rerender(<Steps items={longTextItems} mode="all" />)
     expect(view.getByText(/long stage title/)).toBeVisible()
     expect(view.getByText(/long enough to wrap/)).toBeVisible()
-    view.rerender(<Steps items={All.args?.items ?? items} mode={All.args?.mode} />)
+    view.rerender(<Steps items={fiveItems} mode="all" />)
     expect(view.getByText('Charge the saved card.')).toBeVisible()
     view.unmount()
 
-    const one = render(
-      <Steps items={One.args?.items ?? items} mode={One.args?.mode} defaultCurrent={One.args?.defaultCurrent} />,
-    )
+    const one = render(<Steps items={items} mode="one" defaultCurrent={0} />)
     fireEvent.click(one.getByRole('button', { name: 'Address' }))
     expect(one.getByText('Confirm where the order ships.').closest('[data-slot="steps-description"]')).toHaveAttribute(
       'data-state',
@@ -228,14 +242,7 @@ describe('Steps', () => {
     expect(progress.container.querySelectorAll('[data-slot="steps-item"]')[1]).toHaveAttribute('aria-current', 'step')
     progress.unmount()
 
-    const marker = render(
-      <Steps
-        items={Marker.args?.items ?? items}
-        mode={Marker.args?.mode}
-        current={Marker.args?.current}
-        marker={Marker.args?.marker}
-      />,
-    )
+    const marker = render(<Steps items={items} mode="progress" current={1} marker="check" />)
     expect(marker.container.querySelectorAll('[data-slot="steps-marker"]')[0]?.querySelector('svg')).not.toBeNull()
     expect(marker.container.querySelectorAll('[data-slot="steps-marker"]')[1]).toHaveTextContent('2')
     expect(marker.container.querySelectorAll('[data-slot="steps-marker"]')[2]).toHaveTextContent('3')

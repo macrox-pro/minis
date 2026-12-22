@@ -4,7 +4,7 @@
 
 ```text
 packages/
-  minis/                         @macrox-pro/minis (published ESM library)
+  minis/                         @macrox-pro/minis (published ESM library; component source)
     src/
       styles/                    Layer 0: Tailwind v4 @theme inline tokens & View Transition CSS
       lib/                       Layer 1: cn + tailwind-variants/lite (tv), shared types
@@ -13,7 +13,7 @@ packages/
       hooks/                     Shared hooks (grows on demand)
       components/ui/             Layer 4: UI components (Typography first)
       index.ts                   Root barrel
-  storybook/                     @macrox-pro/minis-storybook (Storybook 11 workbench)
+  storybook/                     @macrox-pro/minis-storybook (Storybook 11 workbench; every story)
 apps/
   playground/                    @macrox-pro/minis-playground (Vite 8 + vite-plugin-pwa sandbox)
 docs/                            AI workflow, anti-hallucination, ADRs, component spec template, llms.txt
@@ -97,7 +97,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, motion.css, mini
 
 - Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built. The named catalog is shipped; every form control follows the forms rule in `docs/forms.md` (ADR 0009). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout export identifiers are locked: `Stack` and `FixedBar`; owner locked `Split` for the desktop menu-and-content layout. Safe-area spacing stays the existing `pt-safe-*` utilities. The Layout principle is locked: in-flow CSS, router-owned navigation, width-based adaptivity via media/container queries. The Layout spec is still open.
 - Every future component follows `shadcn/ui` v4 conventions:
-  - Kebab-case file (`src/components/ui/<name>.tsx`), colocated tests (`<name>.test.tsx`), and a story in one of the two story locations: colocated `<name>.stories.tsx`, or `packages/storybook/.storybook/` for stories that import Storybook-only dependencies.
+  - Component source stays in `packages/minis` (`src/components/ui/<name>.tsx`) with colocated tests (`<name>.test.tsx`). Every Storybook story lives in `packages/storybook` and imports components from `@macrox-pro/minis`.
   - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).
   - `data-slot="<part>"` on every rendered slot.
   - `tv(...)` recipes from `../../lib/cn` and `@floating-ui/react` + `<MinisPortal>` for floating/overlay parts.
@@ -108,5 +108,5 @@ Layer 0: styles/*                 (tokens.css, transitions.css, motion.css, mini
 - **ESM-only** (`"type": "module"`, `"sideEffects": ["*.css"]`), Node `>=22.12.0`.
 - **JS build:** Vite 8 library mode (`packages/minis/vite.config.ts`) with multiple entries (`index`, `router-tanstack`) and Rolldown externals (`build.rolldownOptions.external`). Static CSS files in `src/styles/` are copied to `dist/styles/` and exposed via `"./styles.css": "./dist/styles/minis.css"` (with `@source "../";` pointing at `dist/`).
 - **Type declarations:** `tsc -p tsconfig.build.json` (`--emitDeclarationOnly` into `dist/types`) because `vite-plugin-dts` does not support TypeScript 7 (ADR 0002).
-- **Storybook 11 (`packages/storybook`):** `@storybook/react-vite` with Tailwind v4, `@storybook/addon-docs`, `@storybook/addon-a11y`, and `react-docgen` fallback (`features: { docgenServer: false }`) while on TypeScript `7.0.2` (switch back to default `docgenServer: true` once TypeScript `7.1` reaches `latest`).
+- **Storybook 11 (`packages/storybook`):** `@storybook/react-vite` with Tailwind v4, `@storybook/addon-docs`, `@storybook/addon-a11y`, and `react-docgen` fallback (`features: { docgenServer: false }`) while on TypeScript `7.0.2` (switch back to default `docgenServer: true` once TypeScript `7.1` reaches `latest`). Every Storybook story lives in `packages/storybook`. Component source stays in `packages/minis`.
 - **Playground (`apps/playground`):** Vite 8 + React 19 + `@tailwindcss/vite` + `@unibridge/core/vite` + `vite-plugin-pwa` (autoUpdate) + `@tanstack/react-router` consuming `@macrox-pro/minis`.
