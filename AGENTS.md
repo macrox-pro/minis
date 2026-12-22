@@ -39,7 +39,7 @@ A task is done only when `yarn verify` exits `0` with zero warnings and every ac
 
 - Respect the acyclic layer DAG: `styles (tokens)` → `lib (cn/tv)` → `primitives (provider/portal)` → `navigation` → `components/ui`. Never import upward.
 - Core components and primitives stay **router-agnostic**; router integrations live under `src/navigation/` as optional subpath entries (primary: `@macrox-pro/minis/router-tanstack`).
-- Use `src/lib/cn.ts` (`cn`, `tv`, `defineVariants`) for all styling. Never import `tailwind-merge`, `clsx`, or default `tailwind-variants` directly.
+- Style every component with tailwind-variants recipes through `src/lib/cn.ts`: `import { tv } from '../../lib/cn'` (relative to `src/components/ui/`; `defineVariants` for slot recipes). Never import `tailwind-variants`, `tailwind-merge`, or `clsx` directly.
 - Sort Tailwind classes with Prettier (`prettier-plugin-tailwindcss`, ADR 0007). Do not reorder class strings by hand.
 - Use React 19 direct `ref` props (`React.ComponentProps<'...'>`), `data-slot="<part>"` attributes, and kebab-case component filenames (`shadcn/ui` v4 convention).
 - Do not add runtime dependencies without an ADR in `docs/decisions/`. Do not use `any` or `console` in library code.
