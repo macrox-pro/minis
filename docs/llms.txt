@@ -82,7 +82,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 
 ### Collections
 - `List` (`ul[data-slot=list]`) — caller composes Cells inside `li` items. `Collections/List`.
-- `Cell` (`div[data-slot=cell]`) — row with `before`, `subtitle`, `after`; `onClick` makes it pressable, `selected` marks it. `Collections/Cell`.
+- `Cell` (`div[data-slot=cell]`) — rounded row with `before`, `subtitle`, `after`; no divider; `onClick` makes it pressable, `selected` marks it and keeps the control radius. `Collections/Cell`.
 - `Section` (`section[data-slot=section]`) — padded surface block; optional `header` and `footer` (`ReactNode`). Text `header` renders as a level-two subheadline and sets `aria-labelledby`; a component `header` or `footer` renders as given. Content is caller-composed. `Collections/Section`.
 - `Accordion` (`div[data-slot=accordion]`) — `items` with single/multiple expansion through `onValueChange(string | string[])`; panels are the shared `Collapse` (`region` semantics, `inert` when closed). `Collections/Accordion`.
 - `Timeline` (`ol[data-slot=timeline]`) — event rail items with time, title, description, `icon`; markers sit on the connector. `Collections/Timeline`.

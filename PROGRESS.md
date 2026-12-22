@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Cell radius and selected fill.** `Cell` is a rounded row with no bottom divider; selected and hover keep the control radius. List keeps its gap. In flight. Pull request: https://github.com/macrox-pro/minis/pull/49. Repository paths: `packages/minis/src/components/ui/cell.tsx`, `packages/storybook/.storybook/cell.stories.tsx`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 - **Named kit token classes.** Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010. Pull request: https://github.com/macrox-pro/minis/pull/47.
 - **Section header and footer.** `Section` uses `header` and `footer` (`ReactNode`) in place of `title`. Pull request: https://github.com/macrox-pro/minis/pull/48.

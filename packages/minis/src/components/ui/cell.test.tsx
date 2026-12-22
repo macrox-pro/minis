@@ -18,7 +18,18 @@ describe('Cell', () => {
     expect(el).toHaveTextContent('Cell')
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(cellVariants({ className: 'text-muted-foreground' }))
+    expect(el.className).toContain('rounded-control')
+    expect(el.className).not.toContain('border-b')
     expect(ref.current).toBe(el)
+  })
+
+  it('keeps the control radius on a selected row', () => {
+    const { container } = render(<Cell selected>Inbox</Cell>)
+    const el = container.firstElementChild as HTMLDivElement
+    expect(el.className).toBe(cellVariants({ selected: true }))
+    expect(el.className).toContain('rounded-control')
+    expect(el.className).toContain('bg-secondary')
+    expect(el.className).not.toContain('border-b')
   })
 
   it('presses a selectable row', () => {

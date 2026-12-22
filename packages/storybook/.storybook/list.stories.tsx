@@ -11,7 +11,7 @@ import { Badge, Cell, List } from '@macrox-pro/minis'
  * Section or a Card.
  */
 function Canvas({ children }: { children: ReactNode }) {
-  return <div className="max-w-sm rounded-surface bg-surface">{children}</div>
+  return <div className="max-w-sm rounded-surface bg-surface p-space-2">{children}</div>
 }
 
 function SelectableList() {
