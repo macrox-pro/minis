@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const codeVariants = tv({
-  base: 'rounded-control bg-secondary px-(--minis-space-1) text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) font-(weight:--minis-font-weight-3)',
+  base: 'rounded-control bg-secondary px-space-1 text-size-subheadline-2 leading-subheadline-2 font-weight-3',
 })
 
 /**

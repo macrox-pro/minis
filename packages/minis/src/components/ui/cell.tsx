@@ -4,14 +4,14 @@ import { defineVariants, tv } from '../../lib/cn'
 import { Caption } from './caption'
 
 const cellVariants = tv({
-  base: 'flex min-h-control-lg w-full items-center gap-(--minis-space-2) border-b border-border px-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
+  base: 'flex min-h-control-lg w-full items-center gap-space-2 border-b border-border px-space-4 text-left text-size-body leading-text',
   variants: {
     selected: {
       true: 'bg-secondary',
       false: '',
     },
     pressable: {
-      true: 'cursor-pointer hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring active:brightness-(--minis-pressed-brightness)',
+      true: 'cursor-pointer hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed',
       false: '',
     },
   },

@@ -47,12 +47,19 @@ describe('cn and tv (cn + tailwind-variants/lite)', () => {
   })
 
   it('keeps typography token classes next to a caller color and replaces them with a caller size or weight', () => {
-    const type =
-      'text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)'
+    const type = 'text-size-body leading-text font-weight-3'
     expect(cn(type, 'text-muted-foreground')).toBe(`${type} text-muted-foreground`)
-    expect(cn(type, 'text-sm')).toBe('font-(weight:--minis-font-weight-3) text-sm')
-    expect(cn(type, 'font-bold')).toBe(
-      'text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-bold',
-    )
+    expect(cn(type, 'text-sm')).toBe('font-weight-3 text-sm')
+    expect(cn(type, 'leading-none')).toBe('text-size-body font-weight-3 leading-none')
+    expect(cn(type, 'font-bold')).toBe('text-size-body leading-text font-bold')
+  })
+
+  it('lets a caller class replace the other named kit token utilities', () => {
+    expect(cn('py-space-4', 'py-4')).toBe('py-4')
+    expect(cn('px-padding-control-md', 'px-space-4')).toBe('px-space-4')
+    expect(cn('gap-gap-control-md', 'gap-space-2')).toBe('gap-space-2')
+    expect(cn('shadow-overlay', 'shadow-none')).toBe('shadow-none')
+    expect(cn('opacity-disabled', 'opacity-100')).toBe('opacity-100')
+    expect(cn('brightness-pressed', 'brightness-100')).toBe('brightness-100')
   })
 })

@@ -9,15 +9,15 @@ import { Subheadline } from './subheadline'
 import { Switch } from './switch'
 
 const fieldVariants = tv({
-  base: 'flex flex-col gap-(--minis-space-2)',
+  base: 'flex flex-col gap-space-2',
 })
 
 const fieldRecipe = defineVariants({
   slots: {
     description: 'text-muted-foreground',
     error: 'text-destructive',
-    checker: 'flex items-start gap-(--minis-space-2)',
-    copy: 'flex min-w-0 flex-1 flex-col gap-(--minis-space-2)',
+    checker: 'flex items-start gap-space-2',
+    copy: 'flex min-w-0 flex-1 flex-col gap-space-2',
   },
 })
 

@@ -123,9 +123,7 @@ const preview: Preview = {
           accent={preset.accent}
           theme={preset.theme}
           unibridge={{ bridge, controls: { eagerFallback: true } }}
-          className={
-            context.viewMode === 'docs' ? 'p-(--minis-space-4) text-foreground' : 'min-h-screen p-6 text-foreground'
-          }
+          className={context.viewMode === 'docs' ? 'p-space-4 text-foreground' : 'min-h-screen p-6 text-foreground'}
         >
           <Story />
         </MinisProvider>

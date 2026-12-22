@@ -5,13 +5,13 @@ import { Text } from './text'
 import { Title } from './title'
 
 const placeholderVariants = tv({
-  base: 'flex flex-col items-center gap-(--minis-space-2) px-(--minis-space-5) py-(--minis-space-5) text-center',
+  base: 'flex flex-col items-center gap-space-2 px-space-5 py-space-5 text-center',
 })
 
 const placeholderRecipe = defineVariants({
   slots: {
     visual: 'text-muted-foreground',
-    copy: 'flex max-w-sm flex-col gap-(--minis-space-2)',
+    copy: 'flex max-w-sm flex-col gap-space-2',
     header: 'text-foreground',
     description: 'text-muted-foreground',
   },

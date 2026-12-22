@@ -6,7 +6,7 @@ import { CloseIcon } from './icons'
 import { IconButton } from './icon-button'
 
 const bannerVariants = tv({
-  base: 'relative flex gap-(--minis-space-2) overflow-hidden rounded-surface p-(--minis-space-4) text-foreground',
+  base: 'relative flex gap-space-2 overflow-hidden rounded-surface p-space-4 text-foreground',
   variants: {
     variant: {
       promo: 'bg-secondary',
@@ -20,7 +20,7 @@ const bannerRecipe = defineVariants({
   slots: {
     background: 'absolute inset-0',
     before: 'relative shrink-0',
-    content: 'relative flex min-w-0 flex-1 flex-col gap-(--minis-space-2)',
+    content: 'relative flex min-w-0 flex-1 flex-col gap-space-2',
     close: 'relative shrink-0 self-start bg-transparent text-muted-foreground',
   },
 })

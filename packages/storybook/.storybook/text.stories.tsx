@@ -36,7 +36,7 @@ export const Default: Story = {
 
 export const Weights: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-2)">
+    <div className="flex flex-col gap-space-2">
       {weights.map((weight) => (
         <Text key={weight} weight={weight}>
           Body text weight {weight}

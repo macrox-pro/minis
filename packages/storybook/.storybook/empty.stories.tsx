@@ -70,9 +70,7 @@ export const WithChildren: Story = {
     before: <IconInbox aria-hidden="true" />,
     title: 'Nothing here',
     description: 'New items will show up in this list.',
-    children: (
-      <span className="text-(length:--minis-font-size-caption-2) text-muted-foreground">Last checked just now</span>
-    ),
+    children: <span className="text-size-caption-2 text-muted-foreground">Last checked just now</span>,
     action: <Button size="sm">Refresh</Button>,
   },
   parameters: desc('Children render between the description and the action for an extra line or node.'),
@@ -80,7 +78,7 @@ export const WithChildren: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="grid max-w-2xl grid-cols-2 gap-(--minis-space-4)">
+    <div className="grid max-w-2xl grid-cols-2 gap-space-4">
       <Empty className="rounded-surface bg-surface" title="Title only" />
       <Empty
         className="rounded-surface bg-surface"

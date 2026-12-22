@@ -43,7 +43,7 @@ export const Default: Story = {
 
 export const Shapes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-start gap-(--minis-space-4)">
+    <div className="flex flex-wrap items-start gap-space-4">
       <Image alt="Rectangular" src={PHOTO} width={160} height={90} />
       <Image alt="Rounded" src={PHOTO} shape="rounded" width={160} height={90} />
       <Image alt="Square" src={PHOTO} shape="square" fit="cover" width={120} height={120} />
@@ -74,7 +74,7 @@ export const Circular: Story = {
 
 export const FitCover: Story = {
   render: () => (
-    <div className="flex items-start gap-(--minis-space-4)">
+    <div className="flex items-start gap-space-4">
       <Image alt="Cover" src={PHOTO} shape="square" fit="cover" width={160} height={160} />
       <Image alt="Cover" src={PHOTO} shape="circular" fit="cover" width={160} height={160} />
     </div>
@@ -86,7 +86,7 @@ export const FitCover: Story = {
 
 export const FitContain: Story = {
   render: () => (
-    <div className="flex items-start gap-(--minis-space-4)">
+    <div className="flex items-start gap-space-4">
       <Image alt="Contain" src={PHOTO} shape="square" fit="contain" width={160} height={160} className="bg-secondary" />
       <Image
         alt="Contain"
@@ -106,7 +106,7 @@ export const FitContain: Story = {
 
 export const WithoutFit: Story = {
   render: () => (
-    <div className="flex items-start gap-(--minis-space-4)">
+    <div className="flex items-start gap-space-4">
       <Image alt="No fit" src={PHOTO} shape="square" width={160} height={160} />
       <Image alt="No fit" src={PHOTO} shape="circular" width={160} height={160} />
     </div>

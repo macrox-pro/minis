@@ -11,8 +11,8 @@ describe('FixedBar', () => {
     const topClass = (top.container.firstElementChild as HTMLElement).className
     const bottomClass = (bottom.container.firstElementChild as HTMLElement).className
 
-    expect(topClass).toContain('shadow-(--minis-shadow-bar)')
-    expect(bottomClass).toContain('shadow-(--minis-shadow-bar)')
+    expect(topClass).toContain('shadow-bar')
+    expect(bottomClass).toContain('shadow-bar')
 
     const unfilled = render(<FixedBar filled={false} />)
     expect((unfilled.container.firstElementChild as HTMLElement).className).not.toContain('shadow-')

@@ -22,13 +22,12 @@ const dialogRecipe = defineVariants({
   slots: {
     backdrop: 'flex',
     surface: '',
-    title:
-      'text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline) font-(weight:--minis-font-weight-2)',
+    title: 'text-size-headline leading-headline font-weight-2',
   },
   variants: {
     placement: {
       center: {
-        backdrop: 'items-center justify-center p-(--minis-space-4)',
+        backdrop: 'items-center justify-center p-space-4',
         surface: 'minis-motion-dialog w-[min(24rem,calc(100%-2rem))]',
       },
       bottom: {

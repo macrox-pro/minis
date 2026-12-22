@@ -37,7 +37,7 @@ describe('Snackbar', () => {
 
     expect(close).toHaveAttribute('data-slot', 'snackbar-close')
     expect(close.querySelector('svg')).not.toBeNull()
-    expect(getByRole('status').className).toContain('shadow-(--minis-shadow-overlay)')
+    expect(getByRole('status').className).toContain('shadow-overlay')
 
     fireEvent.click(close)
     expect(onOpenChange).toHaveBeenCalledWith(false)

@@ -90,7 +90,7 @@ export const Controlled: Story = {
   render: function ControlledTabs() {
     const [value, setValue] = useState('overview')
     return (
-      <div className="flex max-w-md flex-col gap-(--minis-space-2)">
+      <div className="flex max-w-md flex-col gap-space-2">
         <Tabs items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {value}</p>
       </div>

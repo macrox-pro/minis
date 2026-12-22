@@ -84,7 +84,7 @@ export const Weights: Story = {
 
 export const InContext: Story = {
   render: () => (
-    <article className="flex max-w-md flex-col gap-(--minis-space-2) rounded-surface bg-surface p-(--minis-space-4)">
+    <article className="flex max-w-md flex-col gap-space-2 rounded-surface bg-surface p-space-4">
       <Caption className="text-muted-foreground">Order 1042</Caption>
       <LargeTitle>Shipping soon</LargeTitle>
       <Subheadline className="text-muted-foreground">Packed at the Berlin warehouse</Subheadline>

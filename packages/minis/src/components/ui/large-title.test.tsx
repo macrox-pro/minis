@@ -6,10 +6,10 @@ import { LargeTitle, largeTitleVariants } from './large-title'
 
 const v = largeTitleVariants
 
-const S1 = 'text-(length:--minis-font-size-large-title) leading-(--minis-line-height-large-title)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S1 = 'text-size-large-title leading-large-title'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 function cls(s: string) {
   return s.split(' ').filter(Boolean).toSorted()

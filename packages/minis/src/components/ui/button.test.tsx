@@ -7,7 +7,7 @@ import { Button, buttonVariants } from './button'
 const v = buttonVariants
 
 const BASE =
-  'relative inline-flex items-center justify-center rounded-control font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) aria-disabled:opacity-(--minis-opacity-disabled) active:brightness-(--minis-pressed-brightness)'
+  'relative inline-flex items-center justify-center rounded-control font-weight-2 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled aria-disabled:opacity-disabled active:brightness-pressed'
 
 const VARIANT = {
   primary:
@@ -21,27 +21,27 @@ const VARIANT = {
 } as const
 
 const SIZE = {
-  sm: 'h-control-sm px-(--minis-padding-control-sm) gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)',
-  md: 'h-control-md px-(--minis-padding-control-md) gap-(--minis-gap-control-md) [&_svg]:size-icon-md text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
-  lg: 'h-control-lg px-(--minis-padding-control-lg) gap-(--minis-gap-control-lg) [&_svg]:size-icon-lg text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
+  sm: 'h-control-sm px-padding-control-sm gap-gap-control-sm [&_svg]:size-icon-sm text-size-subheadline-2 leading-subheadline-2',
+  md: 'h-control-md px-padding-control-md gap-gap-control-md [&_svg]:size-icon-md text-size-subheadline-1 leading-subheadline-1',
+  lg: 'h-control-lg px-padding-control-lg gap-gap-control-lg [&_svg]:size-icon-lg text-size-body leading-text',
 } as const
 
 const FONT = {
   sm: {
-    size: 'text-(length:--minis-font-size-subheadline-2)',
-    leading: 'leading-(--minis-line-height-subheadline-2)',
+    size: 'text-size-subheadline-2',
+    leading: 'leading-subheadline-2',
   },
   md: {
-    size: 'text-(length:--minis-font-size-subheadline-1)',
-    leading: 'leading-(--minis-line-height-subheadline-1)',
+    size: 'text-size-subheadline-1',
+    leading: 'leading-subheadline-1',
   },
   lg: {
-    size: 'text-(length:--minis-font-size-text)',
-    leading: 'leading-(--minis-line-height-text)',
+    size: 'text-size-body',
+    leading: 'leading-text',
   },
 } as const
 
-const WEIGHT = 'font-(weight:--minis-font-weight-2)'
+const WEIGHT = 'font-weight-2'
 
 const HEIGHT = {
   sm: 'h-control-sm',
@@ -167,8 +167,8 @@ describe('Button', () => {
     const classes = classesOf((container.firstElementChild as HTMLElement).className)
     expect(classes).toEqual(expected('primary', 'sm'))
     expect(classes).toContain(HEIGHT.sm)
-    expect(classes).toContain('px-(--minis-padding-control-sm)')
-    expect(classes).toContain('gap-(--minis-gap-control-sm)')
+    expect(classes).toContain('px-padding-control-sm')
+    expect(classes).toContain('gap-gap-control-sm')
     expect(classes).toContain('[&_svg]:size-icon-sm')
     expect(classes).not.toContain(HEIGHT.md)
     expect(classes).not.toContain(HEIGHT.lg)
@@ -186,8 +186,8 @@ describe('Button', () => {
     const classes = classesOf((container.firstElementChild as HTMLElement).className)
     expect(classes).toEqual(expected('primary', 'md'))
     expect(classes).toContain(HEIGHT.md)
-    expect(classes).toContain('px-(--minis-padding-control-md)')
-    expect(classes).toContain('gap-(--minis-gap-control-md)')
+    expect(classes).toContain('px-padding-control-md')
+    expect(classes).toContain('gap-gap-control-md')
     expect(classes).toContain('[&_svg]:size-icon-md')
     expect(classes).not.toContain(HEIGHT.sm)
     expect(classes).not.toContain(HEIGHT.lg)
@@ -205,8 +205,8 @@ describe('Button', () => {
     const classes = classesOf((container.firstElementChild as HTMLElement).className)
     expect(classes).toEqual(expected('primary', 'lg'))
     expect(classes).toContain(HEIGHT.lg)
-    expect(classes).toContain('px-(--minis-padding-control-lg)')
-    expect(classes).toContain('gap-(--minis-gap-control-lg)')
+    expect(classes).toContain('px-padding-control-lg')
+    expect(classes).toContain('gap-gap-control-lg')
     expect(classes).toContain('[&_svg]:size-icon-lg')
     expect(classes).not.toContain(HEIGHT.sm)
     expect(classes).not.toContain(HEIGHT.md)
@@ -289,7 +289,7 @@ describe('Button', () => {
     )
     const el = container.firstElementChild as HTMLButtonElement
     expect(el).toBeDisabled()
-    expect(classesOf(el.className)).toContain('disabled:opacity-(--minis-opacity-disabled)')
+    expect(classesOf(el.className)).toContain('disabled:opacity-disabled')
     expect(classesOf(el.className)).not.toContain('opacity-50')
     fireEvent.click(el)
     expect(onClick).not.toHaveBeenCalled()
@@ -308,7 +308,7 @@ describe('Button', () => {
     expect(el).not.toHaveAttribute('disabled')
     expect(el).toHaveAttribute('href', '#button')
     expect(el.className).toBe(v())
-    expect(classesOf(el.className)).toContain('aria-disabled:opacity-(--minis-opacity-disabled)')
+    expect(classesOf(el.className)).toContain('aria-disabled:opacity-disabled')
     fireEvent.click(el)
     expect(onClick).not.toHaveBeenCalled()
     expect(window.location.hash).not.toBe('#button')
@@ -335,35 +335,27 @@ describe('Button', () => {
       expect.arrayContaining([
         'hover:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)]',
         'active:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)]',
-        'active:brightness-(--minis-pressed-brightness)',
+        'active:brightness-pressed',
       ]),
     )
     expect(classesOf(v({ variant: 'secondary' }))).toEqual(
       expect.arrayContaining([
         'hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
         'active:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
-        'active:brightness-(--minis-pressed-brightness)',
+        'active:brightness-pressed',
       ]),
     )
     expect(classesOf(v({ variant: 'outline' }))).toEqual(
-      expect.arrayContaining([
-        'hover:bg-secondary',
-        'active:bg-secondary',
-        'active:brightness-(--minis-pressed-brightness)',
-      ]),
+      expect.arrayContaining(['hover:bg-secondary', 'active:bg-secondary', 'active:brightness-pressed']),
     )
     expect(classesOf(v({ variant: 'ghost' }))).toEqual(
-      expect.arrayContaining([
-        'hover:bg-secondary',
-        'active:bg-secondary',
-        'active:brightness-(--minis-pressed-brightness)',
-      ]),
+      expect.arrayContaining(['hover:bg-secondary', 'active:bg-secondary', 'active:brightness-pressed']),
     )
     expect(classesOf(v({ variant: 'destructive' }))).toEqual(
       expect.arrayContaining([
         'hover:bg-[color-mix(in_oklch,var(--minis-destructive)_var(--minis-hover-fill-mix),transparent)]',
         'active:bg-[color-mix(in_oklch,var(--minis-destructive)_var(--minis-hover-fill-mix),transparent)]',
-        'active:brightness-(--minis-pressed-brightness)',
+        'active:brightness-pressed',
       ]),
     )
   })
@@ -382,12 +374,12 @@ describe('Button', () => {
     const { container: padding } = render(<Button className="px-4">Hi</Button>)
     const paddingClasses = classesOf((padding.firstElementChild as HTMLElement).className)
     expect(paddingClasses).toContain('px-4')
-    expect(paddingClasses).not.toContain('px-(--minis-padding-control-md)')
+    expect(paddingClasses).not.toContain('px-padding-control-md')
 
     const { container: gap } = render(<Button className="gap-2">Hi</Button>)
     const gapClasses = classesOf((gap.firstElementChild as HTMLElement).className)
     expect(gapClasses).toContain('gap-2')
-    expect(gapClasses).not.toContain('gap-(--minis-gap-control-md)')
+    expect(gapClasses).not.toContain('gap-gap-control-md')
 
     const { container: height } = render(<Button className="h-10">Hi</Button>)
     const heightClasses = classesOf((height.firstElementChild as HTMLElement).className)

@@ -89,13 +89,7 @@ export const ListRows: Story = {
   render: () => (
     <Stack className="w-full max-w-sm rounded-surface bg-surface" aria-busy="true" aria-label="Loading list">
       {[64, 80, 48].map((width) => (
-        <Stack
-          key={width}
-          direction="row"
-          align="center"
-          gap="md"
-          className="px-(--minis-space-4) py-(--minis-space-3)"
-        >
+        <Stack key={width} direction="row" align="center" gap="md" className="px-space-4 py-space-3">
           <Skeleton className="size-avatar-sm min-h-0 rounded-full" style={{ minHeight: 0 }} />
           <Stack className="flex-1" gap="sm">
             <Skeleton className="h-4" style={{ minHeight: 0, width }} />

@@ -5,6 +5,10 @@ import { compile } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
 const tokensCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'tokens.css'), 'utf8')
+const tailwindThemeCss = readFileSync(
+  resolve(dirname(fileURLToPath(import.meta.url)), '../../../../node_modules/tailwindcss/theme.css'),
+  'utf8',
+)
 const normalizedCss = tokensCss.replace(/\s+/g, ' ')
 
 function readDeclaration(property: string): string {
@@ -303,8 +307,28 @@ describe('tokens.css radius and size', () => {
     expect(radiusNames.toSorted()).toEqual([...ROLES].toSorted())
 
     const spacingNames = [...themeBlock.matchAll(/--spacing-([a-z0-9-]+):/g)].map((m) => m[1])
-    const expectedSpacing = ['safe-top', 'safe-right', 'safe-bottom', 'safe-left', ...SIZE_NAMES]
+    const expectedSpacing = [
+      'safe-top',
+      'safe-right',
+      'safe-bottom',
+      'safe-left',
+      ...SIZE_NAMES,
+      'space-1',
+      'space-2',
+      'space-3',
+      'space-4',
+      'space-5',
+      'space-6',
+      'padding-control-sm',
+      'padding-control-md',
+      'padding-control-lg',
+      'gap-control-sm',
+      'gap-control-md',
+      'gap-control-lg',
+    ]
     expect(spacingNames.toSorted()).toEqual([...expectedSpacing].toSorted())
+    expect(themeBlock).toContain('--spacing-control-md: var(--minis-size-control-md);')
+    expect(themeBlock).not.toContain('--spacing-control-md: var(--minis-padding-control-md);')
   })
 
   it('declares no circle radius token', () => {
@@ -456,26 +480,41 @@ describe('tokens.css typography', () => {
     }
   })
 
-  it('adds no typography keys to @theme inline', () => {
+  it('maps typography roles to named @theme inline keys without text-<role> color names', () => {
+    for (const role of TYPE_ROLES) {
+      const sizeKey = role === 'text' ? 'size-body' : `size-${role}`
+      expect(themeBlock).toContain(`--text-${sizeKey}: var(--minis-font-size-${role});`)
+      expect(themeBlock).toContain(`--leading-${role}: var(--minis-line-height-${role});`)
+    }
+    for (const step of WEIGHT_STEPS) {
+      expect(themeBlock).toContain(`--font-weight-weight-${step}: var(--minis-font-weight-${step});`)
+    }
+
     const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
-    const typographyPrefixes = ['--text-', '--leading-', '--font-', '--tracking-']
+    expect(themeNames).not.toContain('--text-text')
+    expect(themeNames).not.toContain('--text-body')
+    for (const role of TYPE_ROLES) {
+      expect(themeNames).not.toContain(`--text-${role}`)
+    }
     for (const name of themeNames) {
-      for (const prefix of typographyPrefixes) {
-        expect(name.startsWith(prefix)).toBe(false)
-      }
+      expect(name.startsWith('--tracking-')).toBe(false)
+      if (name.startsWith('--text-')) expect(name.startsWith('--text-size-')).toBe(true)
+      if (name.startsWith('--font-')) expect(name.startsWith('--font-weight-weight-')).toBe(true)
     }
   })
 
-  it('compiles text-(length:…), leading-(…), font-(weight:…) to the typography tokens', async () => {
+  it('compiles named typography utilities to the typography tokens', async () => {
     const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
     const candidates = [
-      ['text-(length:--minis-font-size-large-title)', 'font-size: var(--minis-font-size-large-title);'],
-      ['leading-(--minis-line-height-large-title)', 'line-height: var(--minis-line-height-large-title);'],
-      ['text-(length:--minis-font-size-caption-2)', 'font-size: var(--minis-font-size-caption-2);'],
-      ['leading-(--minis-line-height-caption-2)', 'line-height: var(--minis-line-height-caption-2);'],
-      ['font-(weight:--minis-font-weight-1)', 'font-weight: var(--minis-font-weight-1);'],
-      ['font-(weight:--minis-font-weight-2)', 'font-weight: var(--minis-font-weight-2);'],
-      ['font-(weight:--minis-font-weight-3)', 'font-weight: var(--minis-font-weight-3);'],
+      ['text-size-large-title', 'font-size: var(--minis-font-size-large-title);'],
+      ['leading-large-title', 'line-height: var(--minis-line-height-large-title);'],
+      ['text-size-body', 'font-size: var(--minis-font-size-text);'],
+      ['leading-text', 'line-height: var(--minis-line-height-text);'],
+      ['text-size-caption-2', 'font-size: var(--minis-font-size-caption-2);'],
+      ['leading-caption-2', 'line-height: var(--minis-line-height-caption-2);'],
+      ['font-weight-1', 'font-weight: var(--minis-font-weight-1);'],
+      ['font-weight-2', 'font-weight: var(--minis-font-weight-2);'],
+      ['font-weight-3', 'font-weight: var(--minis-font-weight-3);'],
     ] as const
 
     const out = compiler.build(candidates.map(([candidate]) => candidate)).replace(/\s+/g, ' ')
@@ -563,31 +602,32 @@ describe('tokens.css button', () => {
     }
   })
 
-  it('adds no padding, gap, hover, pressed, or disabled keys to @theme inline', () => {
+  it('maps control padding, gap, disabled opacity, and pressed brightness, and adds no hover-mix keys', () => {
+    for (const step of PADDING_CONTROL_STEPS) {
+      expect(themeBlock).toContain(`--spacing-padding-control-${step}: var(--minis-padding-control-${step});`)
+      expect(themeBlock).toContain(`--spacing-gap-control-${step}: var(--minis-gap-control-${step});`)
+    }
+    expect(themeBlock).toContain('--opacity-disabled: var(--minis-opacity-disabled);')
+    expect(themeBlock).toContain('--brightness-pressed: var(--minis-pressed-brightness);')
+
     const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
-    const forbiddenSubstrings = ['padding', 'gap-control', 'hover', 'pressed', 'disabled', 'opacity-disabled']
     for (const name of themeNames) {
-      for (const fragment of forbiddenSubstrings) {
-        expect(name.includes(fragment)).toBe(false)
-      }
+      expect(name.includes('hover')).toBe(false)
     }
   })
 
   it('compiles Button padding, gap, opacity, brightness, descendant svg size, and oklch hover-mix classes to those tokens', async () => {
     const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
     const candidates = [
-      ['px-(--minis-padding-control-sm)', 'padding-inline: var(--minis-padding-control-sm);'],
-      ['px-(--minis-padding-control-md)', 'padding-inline: var(--minis-padding-control-md);'],
-      ['px-(--minis-padding-control-lg)', 'padding-inline: var(--minis-padding-control-lg);'],
-      ['gap-(--minis-gap-control-sm)', 'gap: var(--minis-gap-control-sm);'],
-      ['gap-(--minis-gap-control-md)', 'gap: var(--minis-gap-control-md);'],
-      ['gap-(--minis-gap-control-lg)', 'gap: var(--minis-gap-control-lg);'],
-      ['disabled:opacity-(--minis-opacity-disabled)', 'opacity: var(--minis-opacity-disabled);'],
-      ['aria-disabled:opacity-(--minis-opacity-disabled)', 'opacity: var(--minis-opacity-disabled);'],
-      [
-        'active:brightness-(--minis-pressed-brightness)',
-        '--tw-brightness: brightness(var(--minis-pressed-brightness));',
-      ],
+      ['px-padding-control-sm', 'padding-inline: var(--minis-padding-control-sm);'],
+      ['px-padding-control-md', 'padding-inline: var(--minis-padding-control-md);'],
+      ['px-padding-control-lg', 'padding-inline: var(--minis-padding-control-lg);'],
+      ['gap-gap-control-sm', 'gap: var(--minis-gap-control-sm);'],
+      ['gap-gap-control-md', 'gap: var(--minis-gap-control-md);'],
+      ['gap-gap-control-lg', 'gap: var(--minis-gap-control-lg);'],
+      ['disabled:opacity-disabled', 'opacity: var(--minis-opacity-disabled);'],
+      ['aria-disabled:opacity-disabled', 'opacity: var(--minis-opacity-disabled);'],
+      ['active:brightness-pressed', '--tw-brightness: brightness(var(--minis-pressed-brightness));'],
       ['[&_svg]:size-icon-md', 'width: var(--minis-size-icon-md);'],
       [
         'hover:bg-[color-mix(in_oklch,var(--minis-primary)_var(--minis-hover-fill-mix),transparent)]',
@@ -696,22 +736,33 @@ describe('tokens.css spacing and elevation', () => {
     }
   })
 
-  it('adds no space or shadow keys to @theme inline', () => {
+  it('maps layout spacing and elevation roles onto named @theme inline keys', () => {
+    for (const step of SPACE_STEPS) {
+      expect(themeBlock).toContain(`--spacing-space-${step}: var(--minis-space-${step});`)
+    }
+    for (const role of SHADOW_ROLES) {
+      expect(themeBlock).toContain(`--shadow-${role}: var(--minis-shadow-${role});`)
+    }
+
     const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
     for (const name of themeNames) {
       expect(name.startsWith('--space-')).toBe(false)
-      expect(name.startsWith('--shadow-')).toBe(false)
     }
+    expect(themeNames).not.toContain('--spacing-4')
   })
 
-  it('compiles gap-(--minis-space-2) and shadow-(--minis-shadow-overlay) to those tokens', async () => {
-    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
+  it('compiles named spacing and shadow utilities and leaves py-4 on the Tailwind multiplier', async () => {
+    const compiler = await compile(`${tailwindThemeCss}\n${tokensCss}\n@tailwind utilities;`)
     const out = compiler
-      .build(['gap-(--minis-space-1)', 'gap-(--minis-space-2)', 'shadow-(--minis-shadow-overlay)'])
+      .build(['gap-space-1', 'gap-space-2', 'py-space-4', 'shadow-elevated', 'shadow-overlay', 'shadow-bar', 'py-4'])
       .replace(/\s+/g, ' ')
 
     expect(out).toContain('gap: var(--minis-space-1);')
     expect(out).toContain('gap: var(--minis-space-2);')
+    expect(out).toContain('.py-space-4 { padding-block: var(--minis-space-4); }')
+    expect(out).toContain('var(--minis-shadow-elevated)')
     expect(out).toContain('var(--minis-shadow-overlay)')
+    expect(out).toContain('var(--minis-shadow-bar)')
+    expect(out).toContain('.py-4 { padding-block: calc(var(--spacing) * 4); }')
   })
 })

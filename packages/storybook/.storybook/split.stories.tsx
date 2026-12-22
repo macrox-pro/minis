@@ -34,7 +34,7 @@ function AdaptiveMenu({ value, onValueChange }: { value: Section; onValueChange:
   }
 
   return (
-    <nav aria-label="Sections" className="py-(--minis-space-2)">
+    <nav aria-label="Sections" className="py-space-2">
       {sections.map((item) => (
         <Cell
           key={item.value}
@@ -58,7 +58,7 @@ function SplitDemo({ menuPosition = 'start' }: { menuPosition?: 'start' | 'end' 
       className="min-h-80 overflow-hidden rounded-surface border border-border"
       menu={<AdaptiveMenu value={value} onValueChange={setValue} />}
       content={
-        <div className="flex flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+        <div className="flex flex-col gap-space-2 p-space-4">
           <Title>{current?.label}</Title>
           <Text>
             The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The content
@@ -120,7 +120,7 @@ export const ContentOnly: Story = {
     <Split
       className="min-h-40 overflow-hidden rounded-surface border border-border"
       content={
-        <div className="flex flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+        <div className="flex flex-col gap-space-2 p-space-4">
           <Title>Inbox</Title>
           <Text>Without a `menu` the content pane takes the full width.</Text>
         </div>

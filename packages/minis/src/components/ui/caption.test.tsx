@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { Caption, captionVariants } from './caption'
 
 const v = captionVariants
-const S9 = 'text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)'
-const S10 = 'text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S9 = 'text-size-caption-1 leading-caption-1'
+const S10 = 'text-size-caption-2 leading-caption-2'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 const WEIGHT_CLASSES = [W1, W2, W3] as const
 

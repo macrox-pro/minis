@@ -35,7 +35,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-(--minis-space-3)">
+    <div className="flex flex-wrap items-center gap-space-3">
       <Tag size="sm">News</Tag>
       <Tag size="md">News</Tag>
       <Tag size="lg">News</Tag>
@@ -73,7 +73,7 @@ export const BeforeAndAfter: Story = {
 
 export const Group: Story = {
   render: () => (
-    <div className="flex max-w-sm flex-wrap gap-(--minis-space-2)">
+    <div className="flex max-w-sm flex-wrap gap-space-2">
       <Tag>News</Tag>
       <Tag size="sm">Draft</Tag>
       <Tag before={<IconTag aria-hidden="true" />} after={<IconX aria-hidden="true" />}>

@@ -7,13 +7,13 @@ const captionVariants = tv({
   base: 'm-0',
   variants: {
     level: {
-      '1': 'text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
-      '2': 'text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
+      '1': 'text-size-caption-1 leading-caption-1',
+      '2': 'text-size-caption-2 leading-caption-2',
     },
     weight: {
-      '1': 'font-(weight:--minis-font-weight-1)',
-      '2': 'font-(weight:--minis-font-weight-2)',
-      '3': 'font-(weight:--minis-font-weight-3)',
+      '1': 'font-weight-1',
+      '2': 'font-weight-2',
+      '3': 'font-weight-3',
     },
     caps: { true: 'uppercase' },
   },

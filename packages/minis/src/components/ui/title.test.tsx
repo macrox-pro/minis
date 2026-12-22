@@ -7,12 +7,12 @@ import { Title, titleVariants } from './title'
 
 const v = titleVariants
 
-const S2 = 'text-(length:--minis-font-size-title-1) leading-(--minis-line-height-title-1)'
-const S3 = 'text-(length:--minis-font-size-title-2) leading-(--minis-line-height-title-2)'
-const S4 = 'text-(length:--minis-font-size-title-3) leading-(--minis-line-height-title-3)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S2 = 'text-size-title-1 leading-title-1'
+const S3 = 'text-size-title-2 leading-title-2'
+const S4 = 'text-size-title-3 leading-title-3'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 const WEIGHT_CLASSES = [W1, W2, W3] as const
 const LEVEL_S: Record<'1' | '2' | '3', string> = { '1': S2, '2': S3, '3': S4 }

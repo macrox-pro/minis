@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const checkboxVariants = tv({
-  base: 'shrink-0 cursor-pointer appearance-none rounded-[0.25rem] border border-muted-foreground/40 bg-background bg-center bg-no-repeat text-primary-foreground checked:border-primary checked:bg-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-(--minis-opacity-disabled)',
+  base: 'shrink-0 cursor-pointer appearance-none rounded-[0.25rem] border border-muted-foreground/40 bg-background bg-center bg-no-repeat text-primary-foreground checked:border-primary checked:bg-primary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-disabled',
   variants: {
     size: {
       sm: 'size-icon-sm',

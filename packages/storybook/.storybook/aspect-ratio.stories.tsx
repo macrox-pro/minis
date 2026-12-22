@@ -59,7 +59,7 @@ export const Portrait: Story = {
 
 export const Ratios: Story = {
   render: () => (
-    <div className="flex flex-wrap items-start gap-(--minis-space-4)">
+    <div className="flex flex-wrap items-start gap-space-4">
       <AspectRatio ratio={1} className="w-40">
         <Image alt="Photo" src={PHOTO} />
       </AspectRatio>

@@ -6,11 +6,11 @@ import { useControllableState } from '../../lib/controllable-state'
 import { useRoving } from '../../lib/use-roving'
 
 const segmentedControlVariants = tv({
-  base: 'inline-flex gap-(--minis-space-2) rounded-control bg-secondary p-(--minis-space-1)',
+  base: 'inline-flex gap-space-2 rounded-control bg-secondary p-space-1',
 })
 
 const segmentVariants = tv({
-  base: 'inline-flex cursor-pointer items-center gap-(--minis-space-2) rounded-control px-(--minis-space-3) py-(--minis-space-1) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-(--minis-opacity-disabled) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring [&_svg]:size-icon-sm',
+  base: 'inline-flex cursor-pointer items-center gap-space-2 rounded-control px-space-3 py-space-1 text-size-subheadline-1 leading-subheadline-1 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-disabled has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'bg-background text-foreground',

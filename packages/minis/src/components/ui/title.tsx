@@ -6,14 +6,14 @@ import type { VariantProps } from '../../lib/cn'
 const titleVariants = tv({
   variants: {
     level: {
-      '1': 'text-(length:--minis-font-size-title-1) leading-(--minis-line-height-title-1)',
-      '2': 'text-(length:--minis-font-size-title-2) leading-(--minis-line-height-title-2)',
-      '3': 'text-(length:--minis-font-size-title-3) leading-(--minis-line-height-title-3)',
+      '1': 'text-size-title-1 leading-title-1',
+      '2': 'text-size-title-2 leading-title-2',
+      '3': 'text-size-title-3 leading-title-3',
     },
     weight: {
-      '1': 'font-(weight:--minis-font-weight-1)',
-      '2': 'font-(weight:--minis-font-weight-2)',
-      '3': 'font-(weight:--minis-font-weight-3)',
+      '1': 'font-weight-1',
+      '2': 'font-weight-2',
+      '3': 'font-weight-3',
     },
     caps: { true: 'uppercase' },
     plain: { true: 'm-0' },

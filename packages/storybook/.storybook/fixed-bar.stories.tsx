@@ -31,9 +31,9 @@ const desc = (story: string) => ({ docs: { description: { story } } })
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-64 flex-col overflow-auto rounded-surface border border-border">
-      <ol className="m-0 flex list-none flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+      <ol className="m-0 flex list-none flex-col gap-space-2 p-space-4">
         {Array.from({ length: 12 }, (_, index) => (
-          <li key={index} className="rounded-control bg-secondary px-(--minis-space-3) py-(--minis-space-2)">
+          <li key={index} className="rounded-control bg-secondary px-space-3 py-space-2">
             Scrollable row {index + 1}
           </li>
         ))}
@@ -47,7 +47,7 @@ export const Default: Story = {
   render: (args) => (
     <Frame>
       <FixedBar {...args}>
-        <div className="flex justify-end gap-(--minis-space-2) p-(--minis-space-3)">
+        <div className="flex justify-end gap-space-2 p-space-3">
           <Button variant="secondary">Cancel</Button>
           <Button>Continue</Button>
         </div>
@@ -63,11 +63,11 @@ export const Top: Story = {
   render: (args) => (
     <div className="flex h-64 flex-col overflow-auto rounded-surface border border-border">
       <FixedBar {...args} side="top">
-        <div className="p-(--minis-space-3)">Header bar</div>
+        <div className="p-space-3">Header bar</div>
       </FixedBar>
-      <ol className="m-0 flex list-none flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+      <ol className="m-0 flex list-none flex-col gap-space-2 p-space-4">
         {Array.from({ length: 12 }, (_, index) => (
-          <li key={index} className="rounded-control bg-secondary px-(--minis-space-3) py-(--minis-space-2)">
+          <li key={index} className="rounded-control bg-secondary px-space-3 py-space-2">
             Scrollable row {index + 1}
           </li>
         ))}
@@ -81,7 +81,7 @@ export const Unfilled: Story = {
   render: (args) => (
     <Frame>
       <FixedBar {...args} filled={false}>
-        <div className="flex justify-end gap-(--minis-space-2) p-(--minis-space-3)">
+        <div className="flex justify-end gap-space-2 p-space-3">
           <Button variant="secondary">Cancel</Button>
           <Button>Continue</Button>
         </div>
@@ -96,7 +96,7 @@ export const Fixed: Story = {
     <div className="h-80">
       <p className="text-muted-foreground">The bar is pinned to the bottom of the story viewport.</p>
       <FixedBar {...args} position="fixed">
-        <div className="flex justify-end gap-(--minis-space-2) p-(--minis-space-3)">
+        <div className="flex justify-end gap-space-2 p-space-3">
           <Button variant="secondary">Cancel</Button>
           <Button>Continue</Button>
         </div>

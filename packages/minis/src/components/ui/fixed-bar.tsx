@@ -20,8 +20,8 @@ const fixedBarVariants = tv({
     },
   },
   compoundVariants: [
-    { side: 'top', filled: true, class: 'border-b border-border bg-header shadow-(--minis-shadow-bar)' },
-    { side: 'bottom', filled: true, class: 'border-t border-border bg-bottom-bar shadow-(--minis-shadow-bar)' },
+    { side: 'top', filled: true, class: 'border-b border-border bg-header shadow-bar' },
+    { side: 'bottom', filled: true, class: 'border-t border-border bg-bottom-bar shadow-bar' },
   ],
   defaultVariants: { side: 'bottom', position: 'sticky', filled: true },
 })

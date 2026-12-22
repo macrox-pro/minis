@@ -5,7 +5,7 @@ import { tv } from '../../lib/cn'
 import { FloatingSurface } from './floating'
 
 const tooltipVariants = tv({
-  base: 'rounded-surface bg-foreground px-(--minis-space-3) py-(--minis-space-1) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) text-background shadow-(--minis-shadow-elevated)',
+  base: 'rounded-surface bg-foreground px-space-3 py-space-1 text-size-caption-1 leading-caption-1 text-background shadow-elevated',
 })
 
 /**

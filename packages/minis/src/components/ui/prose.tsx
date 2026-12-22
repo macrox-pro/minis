@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { tv } from '../../lib/cn'
 
 const proseVariants = tv({
-  base: 'flex flex-col gap-(--minis-space-2) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) text-foreground [&_h1]:m-0 [&_h2]:m-0 [&_p]:m-0',
+  base: 'flex flex-col gap-space-2 text-size-body leading-text text-foreground [&_h1]:m-0 [&_h2]:m-0 [&_p]:m-0',
 })
 
 /**

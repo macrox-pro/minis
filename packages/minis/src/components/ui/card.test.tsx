@@ -78,7 +78,7 @@ describe('Card', () => {
     const elevatedRoot = elevated.firstElementChild as HTMLElement
 
     expect(elevatedRoot.className).toContain('bg-surface')
-    expect(elevatedRoot.className).toContain('shadow-(--minis-shadow-elevated)')
+    expect(elevatedRoot.className).toContain('shadow-elevated')
     expect(elevatedRoot.className).not.toContain('border')
   })
 })

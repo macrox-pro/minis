@@ -99,10 +99,10 @@ export const AllStates: Story = {
           </li>
         </List>
       </Section>
-      <Section title="Notifications" className="p-(--minis-space-5)">
+      <Section title="Notifications" className="p-space-5">
         <Text>You are subscribed to order updates.</Text>
       </Section>
-      <Section aria-label="Storage" className="p-(--minis-space-3)">
+      <Section aria-label="Storage" className="p-space-3">
         <Text>1.2 GB of 5 GB used.</Text>
       </Section>
     </Stack>

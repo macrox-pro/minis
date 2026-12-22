@@ -9,7 +9,7 @@ import { CloseIcon } from './icons'
 import { IconButton } from './icon-button'
 
 const snackbarVariants = tv({
-  base: 'minis-motion-snackbar fixed inset-x-(--minis-space-4) bottom-(--minis-space-4) z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-space-2) rounded-surface bg-foreground px-(--minis-space-4) py-(--minis-space-2) text-background shadow-(--minis-shadow-overlay)',
+  base: 'minis-motion-snackbar fixed inset-x-space-4 bottom-space-4 z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-space-2 rounded-surface bg-foreground px-space-4 py-space-2 text-background shadow-overlay',
 })
 
 const snackbarRecipe = defineVariants({

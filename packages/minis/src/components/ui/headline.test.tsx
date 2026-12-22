@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { Headline, headlineVariants } from './headline'
 
 const v = headlineVariants
-const S5 = 'text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S5 = 'text-size-headline leading-headline'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 const WEIGHT_CLASSES = [W1, W2, W3] as const
 

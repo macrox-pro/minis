@@ -4,12 +4,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const largeTitleVariants = tv({
-  base: 'text-(length:--minis-font-size-large-title) leading-(--minis-line-height-large-title)',
+  base: 'text-size-large-title leading-large-title',
   variants: {
     weight: {
-      '1': 'font-(weight:--minis-font-weight-1)',
-      '2': 'font-(weight:--minis-font-weight-2)',
-      '3': 'font-(weight:--minis-font-weight-3)',
+      '1': 'font-weight-1',
+      '2': 'font-weight-2',
+      '3': 'font-weight-3',
     },
     caps: { true: 'uppercase' },
     plain: { true: 'm-0' },

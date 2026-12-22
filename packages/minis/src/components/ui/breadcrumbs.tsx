@@ -4,9 +4,9 @@ import { defineVariants, tv } from '../../lib/cn'
 
 const breadcrumbsRecipe = defineVariants({
   slots: {
-    base: 'flex flex-wrap items-center gap-(--minis-space-2) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
-    list: 'm-0 flex list-none flex-wrap items-center gap-(--minis-space-2) p-0',
-    item: 'flex items-center gap-(--minis-space-2)',
+    base: 'flex flex-wrap items-center gap-space-2 text-size-subheadline-1 leading-subheadline-1',
+    list: 'm-0 flex list-none flex-wrap items-center gap-space-2 p-0',
+    item: 'flex items-center gap-space-2',
     link: 'text-link hover:underline',
     page: '',
     ellipsis: '',

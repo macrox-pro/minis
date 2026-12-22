@@ -40,7 +40,7 @@ export const Inline: Story = {
 
 export const LongCode: Story = {
   render: () => (
-    <p className="m-0 max-w-sm text-(length:--minis-font-size-text) leading-(--minis-line-height-text)">
+    <p className="m-0 max-w-sm text-size-body leading-text">
       Run <Code>yarn workspace @macrox-pro/minis-storybook typecheck</Code> before every push.
     </p>
   ),

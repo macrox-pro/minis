@@ -26,7 +26,7 @@ const items: Item[] = [
 /** A phone-width frame so the bar sits at the bottom of a realistic column. */
 function Frame({ title, pinned, children }: { title: ReactNode; pinned?: boolean; children: ReactNode }) {
   const body = (
-    <div className="flex flex-1 flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+    <div className="flex flex-1 flex-col gap-space-2 p-space-4">
       <Title>{title}</Title>
       <Text>Switch the top-level section from the bottom tabs.</Text>
     </div>

@@ -62,7 +62,7 @@ export const CustomRange: Story = {
 
 export const Values: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-(--minis-space-3)">
+    <div className="flex w-full max-w-sm flex-col gap-space-3">
       <Progress aria-label="0 percent" value={0} />
       <Progress aria-label="25 percent" value={25} />
       <Progress aria-label="50 percent" value={50} />

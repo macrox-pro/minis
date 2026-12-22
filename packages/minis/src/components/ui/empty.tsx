@@ -5,7 +5,7 @@ import { Caption } from './caption'
 import { Subheadline } from './subheadline'
 
 const emptyVariants = tv({
-  base: 'flex flex-col items-center gap-(--minis-space-2) p-(--minis-space-5) text-center text-muted-foreground',
+  base: 'flex flex-col items-center gap-space-2 p-space-5 text-center text-muted-foreground',
 })
 
 const emptyRecipe = defineVariants({
