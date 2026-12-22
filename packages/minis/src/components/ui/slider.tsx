@@ -1,6 +1,6 @@
 import type { ChangeEventHandler, ComponentProps, FocusEvent, KeyboardEvent, ReactElement, ReactNode, Ref } from 'react'
 
-import { cn, tv } from '../../lib/cn'
+import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
@@ -31,6 +31,10 @@ const sliderThumbVariants = tv({
     range: {
       true: 'pointer-events-none [&::-moz-range-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:pointer-events-auto',
       false: '',
+    },
+    startOnTop: {
+      true: 'z-20',
+      false: 'z-10',
     },
   },
   defaultVariants: { range: false },
@@ -247,7 +251,7 @@ function SliderRange({
         onBlur={forwardBlur}
         onFocus={forwardFocus}
         onKeyDown={forwardKeyDown}
-        className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-20' : 'z-10')}
+        className={sliderThumbVariants({ range: true, startOnTop })}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
       <input
@@ -265,7 +269,7 @@ function SliderRange({
         onBlur={forwardBlur}
         onFocus={forwardFocus}
         onKeyDown={forwardKeyDown}
-        className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-10' : 'z-20')}
+        className={sliderThumbVariants({ range: true, startOnTop: !startOnTop })}
         onChange={(event) => commit(1, Number(event.target.value))}
       />
     </span>

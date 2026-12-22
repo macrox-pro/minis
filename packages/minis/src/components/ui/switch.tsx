@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { useState } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const switchVariants = tv({
@@ -31,6 +31,16 @@ const thumbVariants = tv({
   },
   defaultVariants: { size: 'md' },
 })
+
+const switchRecipe = defineVariants({
+  slots: {
+    field: 'inline-flex cursor-pointer items-center has-[:disabled]:cursor-not-allowed',
+    input: 'peer sr-only',
+    label: 'sr-only',
+  },
+})
+
+const switchSlotVariants = tv(switchRecipe)
 
 /**
  * A native checkbox wearing the kit switch track. The visually hidden input is
@@ -62,12 +72,10 @@ function Switch({
 }: SwitchProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultChecked)
   const isChecked = checked ?? uncontrolled
+  const slots = switchSlotVariants()
 
   return (
-    <label
-      data-slot="switch-field"
-      className="inline-flex cursor-pointer items-center has-[:disabled]:cursor-not-allowed"
-    >
+    <label data-slot="switch-field" className={slots.field()}>
       <input
         {...props}
         ref={ref}
@@ -76,7 +84,7 @@ function Switch({
         data-slot="switch"
         checked={isChecked}
         disabled={disabled}
-        className="peer sr-only"
+        className={slots.input()}
         onChange={(event) => {
           if (checked === undefined) setUncontrolled(event.target.checked)
           onCheckedChange?.(event.target.checked)
@@ -91,7 +99,7 @@ function Switch({
         <span data-slot="switch-thumb" className={thumbVariants({ size })} />
       </span>
       {children != null ? (
-        <span data-slot="switch-label" className="sr-only">
+        <span data-slot="switch-label" className={slots.label()}>
           {children}
         </span>
       ) : null}

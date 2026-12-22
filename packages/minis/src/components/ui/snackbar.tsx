@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { useEffect } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
 import { MinisPortal } from '../../primitives/portal'
@@ -11,6 +11,16 @@ import { IconButton } from './icon-button'
 const snackbarVariants = tv({
   base: 'minis-motion-snackbar fixed inset-x-(--minis-space-4) bottom-(--minis-space-4) z-50 mb-safe-bottom inline-flex min-h-control-md items-center gap-(--minis-space-2) rounded-surface bg-foreground px-(--minis-space-4) py-(--minis-space-2) text-background shadow-(--minis-shadow-overlay)',
 })
+
+const snackbarRecipe = defineVariants({
+  slots: {
+    before: 'shrink-0 [&_svg]:size-icon-md',
+    content: 'min-w-0 flex-1',
+    close: 'shrink-0 bg-transparent text-current hover:bg-background/10',
+  },
+})
+
+const snackbarSlotVariants = tv(snackbarRecipe)
 
 /** A transient status toast pinned to the viewport bottom with an `overlay` elevation. */
 type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
@@ -43,6 +53,7 @@ function Snackbar({
     onChange: onOpenChange,
   })
   const { mounted, state } = usePresence(isOpen)
+  const slots = snackbarSlotVariants()
 
   useEffect(() => {
     if (!isOpen || duration <= 0) return
@@ -56,11 +67,11 @@ function Snackbar({
     <MinisPortal>
       <div role="status" data-slot="snackbar" data-state={state} className={snackbarVariants({ className })} {...props}>
         {before != null ? (
-          <div data-slot="snackbar-before" className="shrink-0 [&_svg]:size-icon-md">
+          <div data-slot="snackbar-before" className={slots.before()}>
             {before}
           </div>
         ) : null}
-        <div data-slot="snackbar-content" className="min-w-0 flex-1">
+        <div data-slot="snackbar-content" className={slots.content()}>
           {children}
         </div>
         {action != null ? <div data-slot="snackbar-action">{action}</div> : null}
@@ -68,7 +79,7 @@ function Snackbar({
           size="sm"
           aria-label="Close"
           data-slot="snackbar-close"
-          className="shrink-0 bg-transparent text-current hover:bg-background/10"
+          className={slots.close()}
           onClick={() => setIsOpen(false)}
         >
           <CloseIcon />

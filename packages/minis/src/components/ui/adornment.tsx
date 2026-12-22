@@ -1,32 +1,175 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 
 type ControlSize = 'sm' | 'md' | 'lg'
 
-const padStart = {
-  sm: 'ps-[calc(var(--minis-padding-control-sm)+var(--minis-size-icon-sm)+var(--minis-gap-control-sm))]',
-  md: 'ps-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
-  lg: 'ps-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg))]',
-} as const
+const adornedRecipe = defineVariants({
+  slots: {
+    field: '',
+    before: '',
+    after: '',
+    pad: '',
+  },
+  variants: {
+    layout: {
+      inset: {
+        field: 'relative block w-full',
+        before: 'absolute text-muted-foreground',
+        after: 'absolute text-muted-foreground',
+      },
+      inline: {
+        field: 'flex w-full items-center gap-(--minis-space-2)',
+        before: 'shrink-0 text-muted-foreground',
+        after: 'shrink-0 text-muted-foreground',
+      },
+    },
+    size: {
+      sm: {
+        before: '[&_svg]:size-icon-sm',
+        after: '[&_svg]:size-icon-sm',
+      },
+      md: {
+        before: '[&_svg]:size-icon-md',
+        after: '[&_svg]:size-icon-md',
+      },
+      lg: {
+        before: '[&_svg]:size-icon-lg',
+        after: '[&_svg]:size-icon-lg',
+      },
+    },
+    side: {
+      before: {},
+      after: {},
+    },
+    align: {
+      center: {},
+      start: {},
+    },
+    interactive: {
+      true: {},
+      false: {},
+    },
+    padStart: {
+      true: {},
+      false: {},
+    },
+    padEnd: {
+      true: {},
+      false: {},
+    },
+  },
+  compoundVariants: [
+    {
+      layout: 'inset',
+      size: 'sm',
+      class: {
+        before: 'left-(--minis-padding-control-sm)',
+        after: 'right-(--minis-padding-control-sm)',
+      },
+    },
+    {
+      layout: 'inset',
+      size: 'md',
+      class: {
+        before: 'left-(--minis-padding-control-md)',
+        after: 'right-(--minis-padding-control-md)',
+      },
+    },
+    {
+      layout: 'inset',
+      size: 'lg',
+      class: {
+        before: 'left-(--minis-padding-control-lg)',
+        after: 'right-(--minis-padding-control-lg)',
+      },
+    },
+    {
+      layout: 'inset',
+      interactive: false,
+      class: {
+        before: 'pointer-events-none',
+        after: 'pointer-events-none',
+      },
+    },
+    {
+      layout: 'inset',
+      interactive: true,
+      class: {
+        after: 'pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto',
+      },
+    },
+    {
+      layout: 'inset',
+      align: 'center',
+      class: {
+        before: 'top-1/2 -translate-y-1/2',
+        after: 'top-1/2 -translate-y-1/2',
+      },
+    },
+    {
+      layout: 'inset',
+      align: 'start',
+      class: {
+        before: 'top-(--minis-padding-control-sm)',
+        after: 'top-(--minis-padding-control-sm)',
+      },
+    },
+    {
+      padStart: true,
+      size: 'sm',
+      class: {
+        pad: 'ps-[calc(var(--minis-padding-control-sm)+var(--minis-size-icon-sm)+var(--minis-gap-control-sm))]',
+      },
+    },
+    {
+      padStart: true,
+      size: 'md',
+      class: {
+        pad: 'ps-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
+      },
+    },
+    {
+      padStart: true,
+      size: 'lg',
+      class: {
+        pad: 'ps-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg))]',
+      },
+    },
+    {
+      padEnd: true,
+      size: 'sm',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-sm)+var(--minis-size-icon-sm)+var(--minis-gap-control-sm))]',
+      },
+    },
+    {
+      padEnd: true,
+      size: 'md',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
+      },
+    },
+    {
+      padEnd: true,
+      size: 'lg',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg))]',
+      },
+    },
+  ],
+  defaultVariants: {
+    layout: 'inset',
+    size: 'md',
+    side: 'before',
+    align: 'center',
+    interactive: false,
+    padStart: false,
+    padEnd: false,
+  },
+})
 
-const padEnd = {
-  sm: 'pe-[calc(var(--minis-padding-control-sm)+var(--minis-size-icon-sm)+var(--minis-gap-control-sm))]',
-  md: 'pe-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
-  lg: 'pe-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg))]',
-} as const
-
-const insetStart = {
-  sm: 'left-(--minis-padding-control-sm)',
-  md: 'left-(--minis-padding-control-md)',
-  lg: 'left-(--minis-padding-control-lg)',
-} as const
-
-const insetEnd = {
-  sm: 'right-(--minis-padding-control-sm)',
-  md: 'right-(--minis-padding-control-md)',
-  lg: 'right-(--minis-padding-control-lg)',
-} as const
+const adornedVariants = tv(adornedRecipe)
 
 const iconSize = {
   sm: '[&_svg]:size-icon-sm',
@@ -39,21 +182,22 @@ function resolveSize(size: ControlSize | null | undefined): ControlSize {
 }
 
 function adornedPad(size: ControlSize | null | undefined, before: boolean, after: boolean) {
-  const step = resolveSize(size)
-  return cn(before ? padStart[step] : undefined, after ? padEnd[step] : undefined)
+  return adornedVariants({
+    size: resolveSize(size),
+    padStart: before,
+    padEnd: after,
+  }).pad()
 }
 
 function adornmentClass(size: ControlSize | null | undefined, side: 'before' | 'after', align: 'center' | 'start') {
-  const step = resolveSize(size)
-  return cn(
-    'absolute text-muted-foreground',
-    iconSize[step],
-    side === 'before' ? insetStart[step] : insetEnd[step],
-    side === 'before'
-      ? 'pointer-events-none'
-      : 'pointer-events-none [&_a]:pointer-events-auto [&_button]:pointer-events-auto',
-    align === 'center' ? 'top-1/2 -translate-y-1/2' : 'top-(--minis-padding-control-sm)',
-  )
+  const slots = adornedVariants({
+    layout: 'inset',
+    size: resolveSize(size),
+    side,
+    align,
+    interactive: side === 'after',
+  })
+  return side === 'before' ? slots.before() : slots.after()
 }
 
 interface AdornedProps {
@@ -78,30 +222,37 @@ interface AdornedProps {
 function Adorned({ slot, fieldSlot, layout, size, before, after, align, className, children }: AdornedProps) {
   if (before == null && after == null) return children
 
-  const fieldClassName =
-    layout === 'inset' ? 'relative block w-full' : cn('flex w-full items-center gap-(--minis-space-2)', className)
-  const slotClassName =
-    layout === 'inset'
-      ? adornmentClass(size, 'before', align ?? 'center')
-      : cn('shrink-0 text-muted-foreground', iconSize[resolveSize(size)])
+  const step = resolveSize(size)
+  const resolvedAlign = align ?? 'center'
+  const fieldSlots = adornedVariants({ layout, size: step, align: resolvedAlign })
+  const beforeSlots = adornedVariants({
+    layout,
+    size: step,
+    side: 'before',
+    align: resolvedAlign,
+    interactive: false,
+  })
+  const afterSlots = adornedVariants({
+    layout,
+    size: step,
+    side: 'after',
+    align: resolvedAlign,
+    interactive: layout === 'inset',
+  })
 
   return (
-    <span data-slot={fieldSlot ?? `${slot}-field`} className={fieldClassName}>
+    <span
+      data-slot={fieldSlot ?? `${slot}-field`}
+      className={fieldSlots.field({ className: layout === 'inline' ? className : undefined })}
+    >
       {before != null ? (
-        <span data-slot={`${slot}-before`} className={slotClassName}>
+        <span data-slot={`${slot}-before`} className={beforeSlots.before()}>
           {before}
         </span>
       ) : null}
       {children}
       {after != null ? (
-        <span
-          data-slot={`${slot}-after`}
-          className={
-            layout === 'inset'
-              ? adornmentClass(size, 'after', align ?? 'center')
-              : cn('shrink-0 text-muted-foreground', iconSize[resolveSize(size)])
-          }
-        >
+        <span data-slot={`${slot}-after`} className={afterSlots.after()}>
           {after}
         </span>
       ) : null}

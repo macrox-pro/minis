@@ -1,6 +1,6 @@
 import type { ComponentProps, ElementType, MouseEvent, ReactNode } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { Spinner } from './spinner'
 
@@ -29,6 +29,24 @@ const buttonVariants = tv({
   },
   defaultVariants: { variant: 'primary', size: 'md', stretched: false },
 })
+
+const buttonSlotRecipe = defineVariants({
+  slots: {
+    before: '',
+    label: '',
+    after: '',
+    spinner: 'absolute size-icon-md text-current [&_svg]:size-icon-md',
+  },
+  variants: {
+    loading: {
+      true: { before: 'invisible', label: 'invisible', after: 'invisible' },
+      false: {},
+    },
+  },
+  defaultVariants: { loading: false },
+})
+
+const buttonSlotVariants = tv(buttonSlotRecipe)
 
 type ButtonProps = ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
@@ -59,6 +77,7 @@ function Button({
   const isButton = Root === 'button'
   const isDisabled = Boolean(disabled || loading)
   const spinnerSize = size ?? 'md'
+  const slots = buttonSlotVariants({ loading })
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
     if ((!isButton && isDisabled) || loading) {
@@ -79,23 +98,17 @@ function Button({
       onClick={handleClick}
       {...props}
     >
-      {loading ? (
-        <Spinner
-          size={spinnerSize}
-          aria-hidden="true"
-          className="absolute size-icon-md text-current [&_svg]:size-icon-md"
-        />
-      ) : null}
+      {loading ? <Spinner size={spinnerSize} aria-hidden="true" className={slots.spinner()} /> : null}
       {before != null ? (
-        <span data-slot="button-before" className={loading ? 'invisible' : undefined}>
+        <span data-slot="button-before" className={slots.before() || undefined}>
           {before}
         </span>
       ) : null}
-      <span data-slot="button-label" className={loading ? 'invisible' : undefined}>
+      <span data-slot="button-label" className={slots.label() || undefined}>
         {children}
       </span>
       {after != null ? (
-        <span data-slot="button-after" className={loading ? 'invisible' : undefined}>
+        <span data-slot="button-after" className={slots.after() || undefined}>
           {after}
         </span>
       ) : null}

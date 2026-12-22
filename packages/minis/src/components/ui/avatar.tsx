@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const avatarVariants = tv({
@@ -20,6 +20,14 @@ const avatarVariants = tv({
   defaultVariants: { size: 'md', shape: 'circle' },
 })
 
+const avatarRecipe = defineVariants({
+  slots: {
+    image: 'size-full object-cover',
+  },
+})
+
+const avatarSlotVariants = tv(avatarRecipe)
+
 /**
  * A circular identity image with initials or an icon fallback.
  */
@@ -33,6 +41,7 @@ type AvatarProps = ComponentProps<'span'> &
 function Avatar({ size, shape, src, alt, fallback, className, children, ...props }: AvatarProps) {
   const [failed, setFailed] = useState(false)
   const showImage = src != null && src !== '' && !failed
+  const slots = avatarSlotVariants()
 
   return (
     <span data-slot="avatar" className={avatarVariants({ size, shape, className })} {...props}>
@@ -41,7 +50,7 @@ function Avatar({ size, shape, src, alt, fallback, className, children, ...props
           data-slot="avatar-image"
           src={src}
           alt={alt ?? ''}
-          className="size-full object-cover"
+          className={slots.image()}
           onError={() => setFailed(true)}
         />
       ) : (

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const cardVariants = tv({
@@ -22,6 +22,14 @@ const cardVariants = tv({
   defaultVariants: { variant: 'surface', padding: 'md' },
 })
 
+const cardRecipe = defineVariants({
+  slots: {
+    media: 'w-full [&_img]:block [&_img]:w-full',
+  },
+})
+
+const cardSlotVariants = tv(cardRecipe)
+
 /**
  * The card of the Display group. Variants carry distinct semantics:
  * `surface` is the bordered fill, `outlined` is a border without fill,
@@ -38,10 +46,12 @@ type CardProps = ComponentProps<'div'> &
   }
 
 function Card({ variant, padding, header, media, body, footer, children, className, ...props }: CardProps) {
+  const slots = cardSlotVariants()
+
   return (
     <div data-slot="card" className={cardVariants({ variant, padding, className })} {...props}>
       {media != null ? (
-        <div data-slot="card-media" className="w-full [&_img]:block [&_img]:w-full">
+        <div data-slot="card-media" className={slots.media()}>
           {media}
         </div>
       ) : null}
