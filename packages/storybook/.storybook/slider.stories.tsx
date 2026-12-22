@@ -38,3 +38,11 @@ export const WithIcons: Story = {
     </div>
   ),
 }
+
+export const RangeSlider: Story = {
+  args: { 'aria-label': 'Price', name: 'price', defaultValue: [20, 80], min: 0, max: 100 },
+}
+
+export const SteppedRangeSlider: Story = {
+  args: { 'aria-label': 'Price', name: 'price', defaultValue: [20, 80], min: 0, max: 100, step: 10 },
+}
