@@ -20,7 +20,15 @@
  * Pressed-brightness tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier.
  * The light default is `0.92`. The dark default is `1.08`.
  *
- * Button state tokens have no `@theme inline` keys. Components read padding, gap, disabled opacity, and
+ * Spacing tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier; defaults are
+ * the same in light and dark. They have no `@theme inline` keys: components read the six-step layout scale
+ * with `gap-(--minis-space-<n>)`, `p-(--minis-space-<n>)`, and the other spacing utilities.
+ *
+ * Elevation tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier. They have
+ * no `@theme inline` keys: components read the role shadows with `shadow-(--minis-shadow-<role>)` for
+ * `elevated` cards, `overlay` surfaces, and `bar` chrome.
+ *
+ * Control state tokens have no `@theme inline` keys. Components read padding, gap, disabled opacity, and
  * pressed brightness with `px-(--minis-padding-control-<step>)`, `gap-(--minis-gap-control-<step>)`,
  * `disabled:opacity-(--minis-opacity-disabled)`, `aria-disabled:opacity-(--minis-opacity-disabled)`,
  * and `active:brightness-(--minis-pressed-brightness)`. Hover fills read `--minis-hover-fill-mix` and
@@ -66,6 +74,14 @@
   --minis-default-size-icon-md: 1.25rem;
   --minis-default-size-icon-lg: 1.5rem;
 
+  /* Spacing scale defaults (scheme-independent; six layout steps) */
+  --minis-default-space-1: 0.25rem;
+  --minis-default-space-2: 0.5rem;
+  --minis-default-space-3: 0.75rem;
+  --minis-default-space-4: 1rem;
+  --minis-default-space-5: 1.25rem;
+  --minis-default-space-6: 1.5rem;
+
   /* Typography defaults (scheme-independent) */
   --minis-default-font-size-large-title: 2.125rem;
   --minis-default-font-size-title-1: 1.75rem;
@@ -91,7 +107,7 @@
   --minis-default-font-weight-2: 600;
   --minis-default-font-weight-3: 400;
 
-  /* Button defaults (scheme-independent except pressed brightness) */
+  /* Control defaults (scheme-independent except pressed brightness) */
   --minis-default-padding-control-sm: 0.75rem;
   --minis-default-padding-control-md: 1rem;
   --minis-default-padding-control-lg: 1.25rem;
@@ -102,6 +118,11 @@
   --minis-default-hover-secondary-mix: 5%;
   --minis-default-pressed-brightness: 0.92;
   --minis-default-opacity-disabled: 0.5;
+
+  /* Elevation defaults (light) */
+  --minis-default-shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06);
+  --minis-default-shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08);
+  --minis-default-shadow-bar: 0 0 0 1px rgb(0 0 0 / 0.03), 0 0 16px rgb(0 0 0 / 0.06);
 }
 
 .dark,
@@ -131,6 +152,11 @@
   --minis-default-success-foreground: #052e16;
   --minis-default-border: #27272a;
   --minis-default-pressed-brightness: 1.08;
+
+  /* Elevation defaults (dark) */
+  --minis-default-shadow-elevated: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.3);
+  --minis-default-shadow-overlay: 0 8px 32px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.5);
+  --minis-default-shadow-bar: 0 0 0 1px rgb(255 255 255 / 0.04), 0 0 16px rgb(0 0 0 / 0.4);
 }
 
 /*
@@ -256,7 +282,20 @@
   --minis-font-weight-2: var(--minis-override-font-weight-2, var(--minis-default-font-weight-2));
   --minis-font-weight-3: var(--minis-override-font-weight-3, var(--minis-default-font-weight-3));
 
-  /* Button */
+  /* Spacing */
+  --minis-space-1: var(--minis-override-space-1, var(--minis-default-space-1));
+  --minis-space-2: var(--minis-override-space-2, var(--minis-default-space-2));
+  --minis-space-3: var(--minis-override-space-3, var(--minis-default-space-3));
+  --minis-space-4: var(--minis-override-space-4, var(--minis-default-space-4));
+  --minis-space-5: var(--minis-override-space-5, var(--minis-default-space-5));
+  --minis-space-6: var(--minis-override-space-6, var(--minis-default-space-6));
+
+  /* Elevation */
+  --minis-shadow-elevated: var(--minis-override-shadow-elevated, var(--minis-default-shadow-elevated));
+  --minis-shadow-overlay: var(--minis-override-shadow-overlay, var(--minis-default-shadow-overlay));
+  --minis-shadow-bar: var(--minis-override-shadow-bar, var(--minis-default-shadow-bar));
+
+  /* Control */
   --minis-padding-control-sm: var(--minis-override-padding-control-sm, var(--minis-default-padding-control-sm));
   --minis-padding-control-md: var(--minis-override-padding-control-md, var(--minis-default-padding-control-md));
   --minis-padding-control-lg: var(--minis-override-padding-control-lg, var(--minis-default-padding-control-lg));

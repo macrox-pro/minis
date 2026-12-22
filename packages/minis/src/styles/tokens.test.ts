@@ -612,3 +612,106 @@ describe('tokens.css button', () => {
     expect(out).not.toContain('in oklab')
   })
 })
+
+const SPACE_STEPS = ['1', '2', '3', '4', '5', '6'] as const
+const SPACE_VALUES: Record<(typeof SPACE_STEPS)[number], string> = {
+  '1': '0.25rem',
+  '2': '0.5rem',
+  '3': '0.75rem',
+  '4': '1rem',
+  '5': '1.25rem',
+  '6': '1.5rem',
+}
+const SHADOW_ROLES = ['elevated', 'overlay', 'bar'] as const
+const SHADOW_LIGHT_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
+  elevated: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06)',
+  overlay: '0 8px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08)',
+  bar: '0 0 0 1px rgb(0 0 0 / 0.03), 0 0 16px rgb(0 0 0 / 0.06)',
+}
+const SHADOW_DARK_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
+  elevated: '0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.3)',
+  overlay: '0 8px 32px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.5)',
+  bar: '0 0 0 1px rgb(255 255 255 / 0.04), 0 0 16px rgb(0 0 0 / 0.4)',
+}
+
+describe('tokens.css spacing and elevation', () => {
+  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
+  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
+  const scopedBlock = block(
+    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
+  )
+  const themeBlock = block(/@theme inline \{([^}]*)\}/)
+
+  it('declares the six space step defaults on :root with approved rem values', () => {
+    for (const step of SPACE_STEPS) {
+      expect(readDeclarationInBlock(rootBlock, `--minis-default-space-${step}`)).toBe(SPACE_VALUES[step])
+    }
+
+    const spaceDefaultNames = [...tokensCss.matchAll(/--minis-default-space-([a-z0-9-]+):/g)].map((m) => m[1])
+    expect(spaceDefaultNames.toSorted()).toEqual([...SPACE_STEPS].toSorted())
+  })
+
+  it('strictly increases the space steps', () => {
+    function parseRem(step: (typeof SPACE_STEPS)[number]): number {
+      return Number(readDeclarationInBlock(rootBlock, `--minis-default-space-${step}`).slice(0, -3))
+    }
+
+    for (let i = 0; i < SPACE_STEPS.length - 1; i++) {
+      expect(parseRem(SPACE_STEPS[i]!)).toBeLessThan(parseRem(SPACE_STEPS[i + 1]!))
+    }
+  })
+
+  it('keeps the space defaults out of the dark block', () => {
+    expect(darkBlock).not.toContain('--minis-default-space-')
+  })
+
+  it('declares the three light shadow role defaults on :root with approved values', () => {
+    for (const role of SHADOW_ROLES) {
+      expect(readDeclarationInBlock(rootBlock, `--minis-default-shadow-${role}`)).toBe(SHADOW_LIGHT_VALUES[role])
+    }
+  })
+
+  it('declares the three dark shadow role defaults in the dark block with approved values', () => {
+    for (const role of SHADOW_ROLES) {
+      expect(readDeclarationInBlock(darkBlock, `--minis-default-shadow-${role}`)).toBe(SHADOW_DARK_VALUES[role])
+    }
+
+    const shadowDefaultNames = [...tokensCss.matchAll(/--minis-default-shadow-([a-z0-9-]+):/g)].map((m) => m[1])
+    expect([...new Set(shadowDefaultNames)].toSorted()).toEqual([...SHADOW_ROLES].toSorted())
+  })
+
+  it('resolves each space step as override then default with no host tier inside the scoped block', () => {
+    for (const step of SPACE_STEPS) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-space-${step}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-space-${step},var(--minis-default-space-${step}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('resolves each shadow role as override then default with no host tier inside the scoped block', () => {
+    for (const role of SHADOW_ROLES) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-shadow-${role}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-shadow-${role},var(--minis-default-shadow-${role}))`)
+      expect(value).not.toContain('--ub-')
+    }
+  })
+
+  it('adds no space or shadow keys to @theme inline', () => {
+    const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
+    for (const name of themeNames) {
+      expect(name.startsWith('--space-')).toBe(false)
+      expect(name.startsWith('--shadow-')).toBe(false)
+    }
+  })
+
+  it('compiles gap-(--minis-space-2) and shadow-(--minis-shadow-overlay) to those tokens', async () => {
+    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
+    const out = compiler
+      .build(['gap-(--minis-space-1)', 'gap-(--minis-space-2)', 'shadow-(--minis-shadow-overlay)'])
+      .replace(/\s+/g, ' ')
+
+    expect(out).toContain('gap: var(--minis-space-1);')
+    expect(out).toContain('gap: var(--minis-space-2);')
+    expect(out).toContain('var(--minis-shadow-overlay)')
+  })
+})

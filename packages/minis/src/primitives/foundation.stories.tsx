@@ -64,6 +64,33 @@ function FoundationPreview() {
           </MinisPortal>
         ) : null}
       </section>
+
+      <section className="space-y-2">
+        <p className="text-xs font-semibold tracking-wide text-section-header uppercase">Elevation</p>
+        <div className="flex gap-6">
+          <div className="flex h-24 w-24 items-center justify-center rounded-surface bg-surface text-xs text-muted-foreground shadow-(--minis-shadow-elevated)">
+            elevated
+          </div>
+          <div className="flex h-24 w-24 items-center justify-center rounded-surface bg-surface text-xs text-muted-foreground shadow-(--minis-shadow-overlay)">
+            overlay
+          </div>
+          <div className="flex h-24 w-24 items-center justify-center rounded-surface bg-surface text-xs text-muted-foreground shadow-(--minis-shadow-bar)">
+            bar
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <p className="text-xs font-semibold tracking-wide text-section-header uppercase">Spacing</p>
+        <div className="flex flex-col items-start gap-2">
+          <div className="h-(--minis-space-1) w-24 rounded-full bg-primary" />
+          <div className="h-(--minis-space-2) w-24 rounded-full bg-primary" />
+          <div className="h-(--minis-space-3) w-24 rounded-full bg-primary" />
+          <div className="h-(--minis-space-4) w-24 rounded-full bg-primary" />
+          <div className="h-(--minis-space-5) w-24 rounded-full bg-primary" />
+          <div className="h-(--minis-space-6) w-24 rounded-full bg-primary" />
+        </div>
+      </section>
     </div>
   )
 }

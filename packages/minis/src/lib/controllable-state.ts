@@ -14,10 +14,10 @@ function useControllableState<T>({
 
   const setValue = useCallback(
     (next: T) => {
-      if (value === undefined) setUncontrolled(next)
-      onChange?.(next)
+      if (value === undefined && !Object.is(next, uncontrolled)) setUncontrolled(next)
+      if (!Object.is(next, current)) onChange?.(next)
     },
-    [onChange, value],
+    [current, onChange, uncontrolled, value],
   )
 
   return [current, setValue]

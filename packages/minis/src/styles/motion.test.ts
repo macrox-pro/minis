@@ -15,4 +15,16 @@ describe('motion.css', () => {
     expect(motionCss).toContain('min-height: 0')
     expect(motionCss).toContain('@media (prefers-reduced-motion: reduce)')
   })
+
+  it('keeps the float and dialog keyframes scale-only so positioning transform survives', () => {
+    expect(motionCss).not.toContain('translate(-50%')
+
+    for (const name of ['minis-float-in', 'minis-float-out', 'minis-dialog-in', 'minis-dialog-out']) {
+      const keyframes = motionCss.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))
+      expect(keyframes, `Missing @keyframes ${name}`).not.toBeNull()
+      expect(keyframes![1]).toContain('scale(0.98)')
+      expect(keyframes![1]).toContain('scale(1)')
+      expect(keyframes![1]).not.toContain('translate')
+    }
+  })
 })
