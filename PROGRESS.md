@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Surface and Divider.** Catalog pass: `Surface` and `Divider` in Display, Card nests Surface, Section stories place pressable Cells on outlined Surface, overlay stories compose Divider at named group boundaries. In flight. Repository paths: `packages/minis/src/components/ui/surface.tsx`, `packages/minis/src/components/ui/divider.tsx`, `packages/minis/src/components/ui/card.tsx`, `packages/storybook/.storybook/surface.stories.tsx`, `packages/storybook/.storybook/divider.stories.tsx`, `packages/storybook/.storybook/section.stories.tsx`.
 - **Cell radius and selected fill.** `Cell` is a rounded row with no bottom divider; selected and hover keep the control radius. List keeps its gap. In flight. Pull request: https://github.com/macrox-pro/minis/pull/49. Repository paths: `packages/minis/src/components/ui/cell.tsx`, `packages/storybook/.storybook/cell.stories.tsx`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 - **Named kit token classes.** Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010. Pull request: https://github.com/macrox-pro/minis/pull/47.

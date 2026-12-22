@@ -2,16 +2,16 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { Surface } from './surface'
+import type { SurfaceProps } from './surface'
+
+const cardRootVariants = tv({
+  base: 'flex flex-col overflow-hidden text-foreground',
+})
 
 const cardVariants = tv({
-  base: 'flex flex-col overflow-hidden rounded-surface text-foreground',
+  base: 'flex w-full flex-col overflow-hidden',
   variants: {
-    variant: {
-      surface: 'border border-border bg-surface',
-      outlined: 'border border-border bg-transparent',
-      elevated: 'bg-surface shadow-elevated',
-      subtle: 'border border-transparent bg-secondary',
-    },
     padding: {
       none: 'gap-0 p-0',
       sm: 'gap-space-2 p-space-3',
@@ -19,7 +19,7 @@ const cardVariants = tv({
       lg: 'gap-space-3 p-space-5',
     },
   },
-  defaultVariants: { variant: 'surface', padding: 'md' },
+  defaultVariants: { padding: 'md' },
 })
 
 const cardRecipe = defineVariants({
@@ -31,33 +31,35 @@ const cardRecipe = defineVariants({
 const cardSlotVariants = tv(cardRecipe)
 
 /**
- * The card of the Display group. Variants carry distinct semantics:
- * `surface` is the bordered fill, `outlined` is a border without fill,
- * `elevated` is a borderless fill with the `elevated` shadow, and `subtle`
- * is a secondary fill without a border. Slot content renders media, header,
- * body, and footer in that order; `body` replaces `children`.
+ * The card of the Display group. Public variants stay `surface`, `outlined`,
+ * `elevated`, and `subtle`; Card nests Surface and passes that variant through.
+ * Four padding steps set the inner gap and padding. Slot content renders media,
+ * header, body, and footer in that order; `body` replaces `children`.
  */
 type CardProps = ComponentProps<'div'> &
   VariantProps<typeof cardVariants> & {
+    variant?: SurfaceProps['variant']
     header?: ReactNode
     media?: ReactNode
     body?: ReactNode
     footer?: ReactNode
   }
 
-function Card({ variant, padding, header, media, body, footer, children, className, ...props }: CardProps) {
+function Card({ variant = 'surface', padding, header, media, body, footer, children, className, ...props }: CardProps) {
   const slots = cardSlotVariants()
 
   return (
-    <div data-slot="card" className={cardVariants({ variant, padding, className })} {...props}>
-      {media != null ? (
-        <div data-slot="card-media" className={slots.media()}>
-          {media}
-        </div>
-      ) : null}
-      {header != null ? <div data-slot="card-header">{header}</div> : null}
-      {body != null ? <div data-slot="card-body">{body}</div> : children}
-      {footer != null ? <div data-slot="card-footer">{footer}</div> : null}
+    <div data-slot="card" className={cardRootVariants({ className })} {...props}>
+      <Surface variant={variant} className={cardVariants({ padding })}>
+        {media != null ? (
+          <div data-slot="card-media" className={slots.media()}>
+            {media}
+          </div>
+        ) : null}
+        {header != null ? <div data-slot="card-header">{header}</div> : null}
+        {body != null ? <div data-slot="card-body">{body}</div> : children}
+        {footer != null ? <div data-slot="card-footer">{footer}</div> : null}
+      </Surface>
     </div>
   )
 }

@@ -68,6 +68,14 @@ A horizontal **date strip**, not a month grid. Each cell shows a short weekday a
 
 Provisional home: Display. This lock does not wait on a move. Card design axes are locked below; Card stays provisional Display until the owner gives it another primary purpose. `Banner` stays provisional Display until its spec names its primary purpose, which fixes the home by the locked **Banner** rule below.
 
+### Surface — Display
+
+A shared look block. Variants `surface`, `outlined`, `elevated`, and `subtle` match the Card looks locked below. Default `variant` is `surface`. Surface owns those four looks and `rounded-surface`. It has no padding prop. Card nests Surface and keeps its own padding and slots. Home: Display.
+
+### Divider — Display
+
+A 1px hairline that separates groups. `orientation` is `horizontal` | `vertical`, default `horizontal`. `decorative` defaults to `true` and hides the line from the accessibility tree; `decorative={false}` exposes a semantic separator. Inset, labels, and dashed styles stay out. Home: Display.
+
 ### Article roles — existing groups
 
 The app owns the markdown parser. Minis supplies `Prose` for rhythm plus the named components where behavior matters. These roles sit in existing groups. This lock does not add a tenth group and does not open group files.

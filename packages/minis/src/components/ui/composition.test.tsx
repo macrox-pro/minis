@@ -112,6 +112,7 @@ describe('Public composition', () => {
     )
 
     expect(container.querySelector('[data-slot="card-header"]')).toHaveTextContent('Title')
+    expect(container.querySelector('[data-slot="card"] [data-slot="surface"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="timeline"] li')).toHaveTextContent('Event')
   })
 })

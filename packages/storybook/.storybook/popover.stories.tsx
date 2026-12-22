@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Popover } from '@macrox-pro/minis'
+import { Button, Divider, Popover } from '@macrox-pro/minis'
 
 /** The twelve Floating UI placements. The exported `Placement` type is a template-literal union that docgen cannot expand, so the list is spelled out here. */
 const placements = [
@@ -63,6 +63,7 @@ export const WithActions: Story = {
     <Popover trigger={<Button variant="outline">Share</Button>}>
       <div className="flex flex-col gap-2">
         <p className="m-0 text-size-subheadline-1">Send a copy of this document.</p>
+        <Divider />
         <div className="flex gap-2">
           <Button size="sm">Copy link</Button>
           <Button size="sm" variant="ghost">

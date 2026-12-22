@@ -17,15 +17,26 @@ describe('Card', () => {
     expect(el).toHaveAttribute('data-slot', 'card')
     expect(el).toHaveTextContent('Body')
     expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(cardVariants({ className: 'text-muted-foreground' }))
+    expect(el.className).toContain('flex')
+    expect(el.className).toContain('overflow-hidden')
+    expect(el.className).toContain('text-muted-foreground')
     expect(ref.current).toBe(el)
   })
 
   it('defaults to surface and md padding', () => {
     const { container } = render(<Card>Body</Card>)
-    expect((container.firstElementChild as HTMLElement).className).toBe(
-      cardVariants({ variant: 'surface', padding: 'md' }),
-    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).toContain('flex')
+    expect(root.className).toContain('overflow-hidden')
+    expect(root.className).toContain('text-foreground')
+    const surface = root.querySelector('[data-slot="surface"]') as HTMLElement
+    expect(surface).not.toBeNull()
+    expect(surface.className).toContain('bg-surface')
+    expect(surface.className).toContain('rounded-surface')
+    expect(surface.className).toContain('p-space-4')
+    for (const token of cardVariants({ padding: 'md' }).split(' ')) {
+      expect(surface.className).toContain(token)
+    }
   })
 
   it('renders locked slots and keeps children when body is omitted', () => {
@@ -40,6 +51,7 @@ describe('Card', () => {
     expect(root.querySelector('[data-slot="card-body"]')).toBeNull()
     expect(root).toHaveTextContent('Child')
     expect(root.querySelector('[data-slot="card-footer"]')).toHaveTextContent('Footer')
+    expect(root.querySelector('[data-slot="surface"]')).not.toBeNull()
   })
 
   it('prefers body over children and applies variant and padding', () => {
@@ -49,36 +61,42 @@ describe('Card', () => {
       </Card>,
     )
     const root = container.firstElementChild as HTMLElement
-    expect(root.className).toBe(cardVariants({ variant: 'outlined', padding: 'lg' }))
+    const surface = root.querySelector('[data-slot="surface"]') as HTMLElement
+    expect(surface.className).toContain('p-space-5')
+    expect(surface.className).toContain('bg-transparent')
+    expect(surface.className).toContain('border-border')
     expect(root.querySelector('[data-slot="card-body"]')).toHaveTextContent('Body slot')
     expect(root).not.toHaveTextContent('Child')
   })
 
   it('renders four distinct variants', () => {
     const variants = ['surface', 'outlined', 'elevated', 'subtle'] as const
-    const roots = variants.map((variant) => {
+    const looks = variants.map((variant) => {
       const { container, unmount } = render(<Card variant={variant} padding="none" />)
-      const className = (container.firstElementChild as HTMLElement).className
+      const surface = container.querySelector('[data-slot="surface"]') as HTMLElement
+      const className = surface.className
       unmount()
       return className
     })
 
-    expect(new Set(roots).size).toBe(4)
-    expect(roots[0]).toBe(cardVariants({ variant: 'surface', padding: 'none' }))
+    expect(new Set(looks).size).toBe(4)
+    expect(looks[0]).toContain('bg-surface')
+    expect(looks[0]).toContain('border-border')
+    expect(looks[0]).toContain('p-0')
   })
 
   it('outlined has no fill and elevated carries the elevation shadow', () => {
     const { container: outlined } = render(<Card variant="outlined" padding="none" />)
-    const outlinedRoot = outlined.firstElementChild as HTMLElement
+    const outlinedSurface = outlined.querySelector('[data-slot="surface"]') as HTMLElement
 
-    expect(outlinedRoot.className).toContain('bg-transparent')
-    expect(outlinedRoot.className).not.toContain('bg-surface')
+    expect(outlinedSurface.className).toContain('bg-transparent')
+    expect(outlinedSurface.className).not.toContain('bg-surface')
 
     const { container: elevated } = render(<Card variant="elevated" padding="none" />)
-    const elevatedRoot = elevated.firstElementChild as HTMLElement
+    const elevatedSurface = elevated.querySelector('[data-slot="surface"]') as HTMLElement
 
-    expect(elevatedRoot.className).toContain('bg-surface')
-    expect(elevatedRoot.className).toContain('shadow-elevated')
-    expect(elevatedRoot.className).not.toContain('border')
+    expect(elevatedSurface.className).toContain('bg-surface')
+    expect(elevatedSurface.className).toContain('shadow-elevated')
+    expect(elevatedSurface.className).not.toContain('border')
   })
 })

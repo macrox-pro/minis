@@ -13,7 +13,7 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          'Card is the Display block with four variants that carry distinct looks: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Four padding steps set the inner gap and padding, and the `media`, `header`, `body`, and `footer` slots render in that order.',
+          'Card is the Display block with four variants that carry distinct looks: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Card nests Surface and passes the same variant through. Four padding steps set the inner gap and padding, and the `media`, `header`, `body`, and `footer` slots render in that order.',
       },
     },
   },

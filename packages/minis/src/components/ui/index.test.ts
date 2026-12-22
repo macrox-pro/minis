@@ -6,6 +6,7 @@ import {
   ButtonGroup,
   Caption,
   Code,
+  Divider,
   Headline,
   IconButton,
   LargeTitle,
@@ -57,6 +58,7 @@ import {
   CalendarStrip,
   Timeline,
   Card,
+  Surface,
   Banner,
   Table,
   Stack,
@@ -67,6 +69,7 @@ import {
   buttonGroupVariants,
   captionVariants,
   codeVariants,
+  dividerVariants,
   headlineVariants,
   iconButtonVariants,
   largeTitleVariants,
@@ -117,6 +120,7 @@ import {
   calendarStripVariants,
   timelineVariants,
   cardVariants,
+  surfaceVariants,
   bannerVariants,
   tableVariants,
   stackVariants,
@@ -130,6 +134,7 @@ describe('ui barrel root exports', () => {
     expect(typeof ButtonGroup).toBe('function')
     expect(typeof Caption).toBe('function')
     expect(typeof Code).toBe('function')
+    expect(typeof Divider).toBe('function')
     expect(typeof Headline).toBe('function')
     expect(typeof IconButton).toBe('function')
     expect(typeof LargeTitle).toBe('function')
@@ -181,6 +186,7 @@ describe('ui barrel root exports', () => {
     expect(typeof CalendarStrip).toBe('function')
     expect(typeof Timeline).toBe('function')
     expect(typeof Card).toBe('function')
+    expect(typeof Surface).toBe('function')
     expect(typeof Banner).toBe('function')
     expect(typeof Table).toBe('function')
     expect(typeof Stack).toBe('function')
@@ -193,6 +199,7 @@ describe('ui barrel root exports', () => {
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
     expect(typeof codeVariants).toBe('function')
+    expect(typeof dividerVariants).toBe('function')
     expect(typeof headlineVariants).toBe('function')
     expect(typeof iconButtonVariants).toBe('function')
     expect(typeof largeTitleVariants).toBe('function')
@@ -243,6 +250,7 @@ describe('ui barrel root exports', () => {
     expect(typeof calendarStripVariants).toBe('function')
     expect(typeof timelineVariants).toBe('function')
     expect(typeof cardVariants).toBe('function')
+    expect(typeof surfaceVariants).toBe('function')
     expect(typeof bannerVariants).toBe('function')
     expect(typeof tableVariants).toBe('function')
     expect(typeof stackVariants).toBe('function')
