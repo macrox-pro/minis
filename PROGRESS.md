@@ -7,6 +7,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 - **Named kit token classes.** Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010. Pull request: https://github.com/macrox-pro/minis/pull/47.
 - **Section header and footer.** `Section` uses `header` and `footer` (`ReactNode`) in place of `title`. Pull request: https://github.com/macrox-pro/minis/pull/48.
+- **Snackbar peek stack.** Several open `Snackbar` mounts form a collapsed peek stack. Pull request: https://github.com/macrox-pro/minis/pull/50.
 
 ## Done
 
