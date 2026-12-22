@@ -11,6 +11,7 @@ const tabbarRecipe = defineVariants({
     item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-space-1 px-space-2 focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
     icon: 'relative inline-flex size-icon-lg items-center justify-center [&_svg]:size-icon-lg',
     label: 'max-w-full truncate text-size-caption-2 leading-caption-2 font-weight-2',
+    placeholder: 'size-icon-lg shrink-0 rounded-full bg-current opacity-disabled',
     badge: 'absolute -top-1 -right-2',
   },
   variants: {
@@ -18,8 +19,12 @@ const tabbarRecipe = defineVariants({
       true: { item: 'text-accent' },
       false: { item: 'text-muted-foreground' },
     },
+    showLabels: {
+      true: {},
+      false: { label: 'sr-only' },
+    },
   },
-  defaultVariants: { selected: false },
+  defaultVariants: { selected: false, showLabels: true },
 })
 
 const tabbarVariants = tv(tabbarRecipe)
@@ -33,6 +38,15 @@ type TabbarItem = {
 }
 
 /**
+ * Faded circle shown when labels are hidden and an item has no icon.
+ * Internal to Tabbar; never re-exported from the package barrels.
+ */
+function TabbarPlaceholder() {
+  const slots = tabbarVariants()
+  return <span aria-hidden="true" className={slots.placeholder()} />
+}
+
+/**
  * The bottom navigation bar with icons, labels, and badges.
  */
 type TabbarProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> & {
@@ -40,6 +54,7 @@ type TabbarProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> & {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  showLabels?: boolean
 }
 
 function Tabbar({
@@ -47,6 +62,7 @@ function Tabbar({
   value,
   defaultValue,
   onValueChange,
+  showLabels = true,
   className,
   children,
   'aria-label': ariaLabel = 'Tabs',
@@ -58,7 +74,7 @@ function Tabbar({
     defaultValue: defaultValue ?? first,
     onChange: onValueChange,
   })
-  const slots = tabbarVariants()
+  const slots = tabbarVariants({ showLabels })
   const itemRefs = useRef(new Map<string, HTMLButtonElement>())
 
   const roving = useRoving({
@@ -84,7 +100,8 @@ function Tabbar({
     >
       {items?.map((item) => {
         const selected = item.value === current
-        const itemSlots = tabbarVariants({ selected })
+        const itemSlots = tabbarVariants({ selected, showLabels })
+        const showPlaceholder = !showLabels && item.icon == null
         return (
           <button
             key={item.value}
@@ -107,6 +124,10 @@ function Tabbar({
                     {item.badge}
                   </span>
                 ) : null}
+              </span>
+            ) : showPlaceholder ? (
+              <span data-slot="tabbar-icon" className={itemSlots.icon()}>
+                <TabbarPlaceholder />
               </span>
             ) : null}
             <span data-slot="tabbar-label" className={itemSlots.label()}>

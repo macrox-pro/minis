@@ -2,6 +2,8 @@ import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import * as catalog from '@macrox-pro/minis'
+
 import { Badge } from './badge'
 import { Tabbar, tabbarVariants } from './tabbar'
 
@@ -65,5 +67,56 @@ describe('Tabbar', () => {
     const { container, getByText } = render(<Tabbar items={items} defaultValue="home" />)
     expect(container.querySelector('[data-slot="tabbar-badge"]')).toHaveTextContent('2')
     expect(getByText('2')).toBeInTheDocument()
+  })
+
+  it('shows labels by default', () => {
+    const { container, getByRole } = render(<Tabbar items={items} defaultValue="home" />)
+    const label = container.querySelector('[data-slot="tabbar-label"]') as HTMLElement
+    expect(label.className).not.toContain('sr-only')
+    expect(getByRole('button', { name: /Home/ })).toHaveTextContent('Home')
+  })
+
+  it('hides labels with sr-only and keeps the accessible name', () => {
+    const { container, getByRole } = render(<Tabbar items={items} defaultValue="home" showLabels={false} />)
+    const labels = [...container.querySelectorAll('[data-slot="tabbar-label"]')] as HTMLElement[]
+    expect(labels).toHaveLength(3)
+    for (const label of labels) {
+      expect(label.className).toContain('sr-only')
+    }
+    expect(getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page')
+    expect(getByRole('button', { name: /Inbox/ })).toBeInTheDocument()
+    expect(container.querySelector('[data-slot="tabbar-icon"] span[aria-hidden="true"]')).toBeNull()
+  })
+
+  it('renders a faded circle when labels are hidden and an item has no icon', () => {
+    const { container, getByRole } = render(
+      <Tabbar
+        items={[
+          { value: 'home', label: 'Home' },
+          { value: 'inbox', label: 'Inbox', icon: <span>I</span> },
+        ]}
+        defaultValue="home"
+        showLabels={false}
+      />,
+    )
+    const home = getByRole('button', { name: 'Home' })
+    const circle = home.querySelector('[data-slot="tabbar-icon"] span[aria-hidden="true"]') as HTMLElement
+    expect(circle).not.toBeNull()
+    expect(circle.className).toContain('rounded-full')
+    expect(circle.className).toContain('bg-current')
+    expect(circle.className).toContain('opacity-disabled')
+    expect(circle.className).toContain('size-icon-lg')
+    const inbox = getByRole('button', { name: /Inbox/ })
+    expect(inbox.querySelector('[data-slot="tabbar-icon"] span[aria-hidden="true"]')).toBeNull()
+    expect(container.querySelectorAll('[data-slot="tabbar-label"]')).toHaveLength(2)
+  })
+
+  it('does not render the circle when labels are shown and an item has no icon', () => {
+    const { container } = render(<Tabbar items={[{ value: 'home', label: 'Home' }]} defaultValue="home" />)
+    expect(container.querySelector('[data-slot="tabbar-icon"]')).toBeNull()
+  })
+
+  it('does not export the placeholder circle from the package barrel', () => {
+    expect('TabbarPlaceholder' in catalog).toBe(false)
   })
 })

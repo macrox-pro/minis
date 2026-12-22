@@ -28,7 +28,7 @@ const desc = (story: string) => ({ docs: { description: { story } } })
 
 function CellRows({ labels }: { labels: string[] }) {
   return (
-    <Surface variant="outlined" className="p-space-2">
+    <Surface variant="subtle" className="p-space-2">
       <List>
         {labels.map((label) => (
           <li key={label}>
@@ -45,7 +45,7 @@ export const Default: Story = {
     header: 'Mail',
     children: <CellRows labels={['Inbox', 'Archive']} />,
   },
-  parameters: desc('A header above a List of Cells on an outlined Surface, so the rows read against the Section fill.'),
+  parameters: desc('A header above a List of Cells on a subtle Surface, so the rows read against the Section fill.'),
 }
 
 export const WithoutHeader: Story = {

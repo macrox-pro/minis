@@ -116,7 +116,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 
 ### Navigation
 - `Tabs` (`div[data-slot=tabs]`) — `items`, `value`/`defaultValue`/`onValueChange(string)`; roving ArrowRight/ArrowLeft/Home/End move selection and focus; per-tab panels. `Navigation/Tabs`.
-- `Tabbar` (`nav[data-slot=tabbar]`) — bottom bar items with label, `icon`, `badge`; `aria-current="page"`; bar shadow; roving keys. `Navigation/Tabbar`.
+- `Tabbar` (`nav[data-slot=tabbar]`) — bottom bar items with label, `icon`, `badge`; `showLabels` (default `true`) hides every label with `sr-only` when `false` and keeps the required `label` as the accessible name; `aria-current="page"`; bar shadow; roving keys. `Navigation/Tabbar`.
 - `SegmentedControl` (`div[data-slot=segmented-control][role=radiogroup]`) — one hidden radio per item under `name`; `id`/`ref` on the first radio; roving arrows (ArrowUp/Down mapped); `onValueChange(string)`. `Navigation/SegmentedControl`.
 - `Breadcrumbs` (`nav[data-slot=breadcrumbs]`) — `items` with the current page, `divider slash | chevron | dot`, optional `separator` node that replaces the default separator wrapper. `Navigation/Breadcrumbs`.
 - `BreadcrumbsSeparator` (`span[data-slot=breadcrumbs-separator][aria-hidden=true]`) — default separator; `divider slash | chevron | dot` (default `chevron`); `children` replaces the glyph.

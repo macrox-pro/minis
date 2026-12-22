@@ -18,7 +18,7 @@ describe('Card', () => {
     expect(el).toHaveTextContent('Body')
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toContain('flex')
-    expect(el.className).toContain('overflow-hidden')
+    expect(el.className).not.toContain('overflow-hidden')
     expect(el.className).toContain('text-muted-foreground')
     expect(ref.current).toBe(el)
   })
@@ -27,12 +27,13 @@ describe('Card', () => {
     const { container } = render(<Card>Body</Card>)
     const root = container.firstElementChild as HTMLElement
     expect(root.className).toContain('flex')
-    expect(root.className).toContain('overflow-hidden')
+    expect(root.className).not.toContain('overflow-hidden')
     expect(root.className).toContain('text-foreground')
     const surface = root.querySelector('[data-slot="surface"]') as HTMLElement
     expect(surface).not.toBeNull()
     expect(surface.className).toContain('bg-surface')
     expect(surface.className).toContain('rounded-surface')
+    expect(surface.className).toContain('overflow-hidden')
     expect(surface.className).toContain('p-space-4')
     for (const token of cardVariants({ padding: 'md' }).split(' ')) {
       expect(surface.className).toContain(token)
