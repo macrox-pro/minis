@@ -9,7 +9,7 @@ const sectionVariants = tv({
 })
 
 /**
- * A titled content section with header, content, and footer slots.
+ * A padded surface block with an optional title rendered as a level-two subheadline above the children.
  */
 type SectionProps = ComponentProps<'section'> & {
   title?: ReactNode

@@ -5,6 +5,14 @@ import { Headline } from './headline'
 const meta: Meta<typeof Headline> = {
   title: 'Typography/Headline',
   component: Headline,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Headline renders the emphasized content heading role in one size on an h5. `weight` picks a weight step, `caps` uppercases, and `plain` (on by default) resets the margin. The color stays with the caller.',
+      },
+    },
+  },
   args: { children: 'Headline' },
   argTypes: {
     weight: { control: 'inline-radio', options: ['1', '2', '3'] },
@@ -18,24 +26,60 @@ export default meta
 
 type Story = StoryObj<typeof Headline>
 
-export const Default: Story = {}
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
 
-export const Weight1: Story = { args: { weight: '1' } }
+const weights = ['1', '2', '3'] as const
 
-export const Weight2: Story = { args: { weight: '2' } }
+export const Default: Story = {
+  parameters: desc('The defaults: an h5 at the regular weight. Size and line height come from the headline tokens.'),
+}
 
-export const Caps: Story = { args: { caps: true } }
+export const Weights: Story = {
+  render: () => (
+    <div className="flex flex-col gap-(--minis-space-2)">
+      {weights.map((weight) => (
+        <Headline key={weight} weight={weight}>
+          Headline weight {weight}
+        </Headline>
+      ))}
+    </div>
+  ),
+  parameters: desc('The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.'),
+}
+
+export const Weight1: Story = {
+  args: { weight: '1' },
+  parameters: desc('Weight 1 is the boldest step.'),
+}
+
+export const Weight2: Story = {
+  args: { weight: '2' },
+  parameters: desc('Weight 2 is the semibold step.'),
+}
+
+export const Caps: Story = {
+  args: { caps: true },
+  parameters: desc('`caps` uppercases the copy; the size and weight stay the same.'),
+}
 
 export const NotPlain: Story = {
   args: { plain: false },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Under Tailwind preflight, plain={false} looks the same as Default because heading margins are already reset.',
-      },
-    },
-  },
+  parameters: desc(
+    '`plain={false}` drops the margin reset. Under the Tailwind preflight the heading margin is already zero, so it looks the same as the default.',
+  ),
 }
 
-export const AsH3: Story = { args: { Component: 'h3' } }
+export const AsH3: Story = {
+  args: { Component: 'h3' },
+  parameters: desc(
+    '`Component` renders the role on another element while the size stays the headline size. Use it to match the document outline.',
+  ),
+}
+
+export const Muted: Story = {
+  args: { className: 'text-muted-foreground' },
+  parameters: desc(
+    'The component sets size, line height, weight, and margin only; the color comes from a caller class.',
+  ),
+}

@@ -25,7 +25,7 @@ type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
   action?: ReactNode
 }
 
-/** The snackbar of the Overlays group; the close control is an icon button named Close. */
+/** The transient status toast; the close control is an icon button named Close. */
 function Snackbar({
   open,
   defaultOpen = false,

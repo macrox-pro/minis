@@ -1,10 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconHome, IconInbox, IconUser } from '@tabler/icons-react'
+import { IconHome, IconInbox, IconSettings, IconUser } from '@tabler/icons-react'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { Badge, FixedBar, Tabbar, Text, Title } from '@macrox-pro/minis'
+import type { TabbarProps } from '@macrox-pro/minis'
 
-const items = [
+type Item = NonNullable<TabbarProps['items']>[number]
+
+const items: Item[] = [
   { value: 'home', label: 'Home', icon: <IconHome aria-hidden="true" /> },
   {
     value: 'inbox',
@@ -19,12 +23,29 @@ const items = [
   { value: 'profile', label: 'Profile', icon: <IconUser aria-hidden="true" /> },
 ]
 
+/** A phone-width frame so the bar sits at the bottom of a realistic column. */
+function Frame({ title, pinned, children }: { title: ReactNode; pinned?: boolean; children: ReactNode }) {
+  const body = (
+    <div className="flex flex-1 flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+      <Title>{title}</Title>
+      <Text>Switch the top-level section from the bottom tabs.</Text>
+    </div>
+  )
+  const bar = children
+  return (
+    <div className="mx-auto flex h-80 w-full max-w-sm flex-col overflow-hidden rounded-surface border border-border">
+      {body}
+      {pinned ? <FixedBar filled={false}>{bar}</FixedBar> : bar}
+    </div>
+  )
+}
+
 const meta: Meta<typeof Tabbar> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`.',
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`.',
       },
     },
   },
@@ -36,35 +57,123 @@ export default meta
 
 type Story = StoryObj<typeof Tabbar>
 
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
+
 export const Default: Story = {
   render: function TabbarStory() {
     const [value, setValue] = useState('home')
     const current = items.find((item) => item.value === value)
     return (
-      <div className="mx-auto flex h-80 w-full max-w-sm flex-col overflow-hidden rounded-surface border border-border">
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <Title>{current?.label}</Title>
-          <Text>Switch the top-level section from the bottom tabs.</Text>
-        </div>
+      <Frame title={current?.label ?? ''}>
         <Tabbar items={items} value={value} onValueChange={setValue} />
-      </div>
+      </Frame>
     )
   },
+  parameters: desc(
+    'Three sections with icons and labels, controlled through `value` and `onValueChange`. The selected item is drawn in the accent color; ArrowLeft and ArrowRight move between the items.',
+  ),
+}
+
+export const LabelsOnly: Story = {
+  render: function LabelsOnlyTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Labels only">
+        <Tabbar
+          items={[
+            { value: 'home', label: 'Home' },
+            { value: 'inbox', label: 'Inbox' },
+            { value: 'profile', label: 'Profile' },
+          ]}
+          value={value}
+          onValueChange={setValue}
+        />
+      </Frame>
+    )
+  },
+  parameters: desc('Without `icon` only the labels render and the items keep the same minimum height.'),
+}
+
+export const WithBadges: Story = {
+  render: function BadgeTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Badges">
+        <Tabbar
+          value={value}
+          onValueChange={setValue}
+          items={[
+            { value: 'home', label: 'Home', icon: <IconHome aria-hidden="true" /> },
+            {
+              value: 'inbox',
+              label: 'Inbox',
+              icon: <IconInbox aria-hidden="true" />,
+              badge: (
+                <Badge mode="prominent" size="sm">
+                  2
+                </Badge>
+              ),
+            },
+            {
+              value: 'settings',
+              label: 'Settings',
+              icon: <IconSettings aria-hidden="true" />,
+              badge: <Badge type="dot" mode="prominent" size="sm" aria-label="Attention" />,
+            },
+          ]}
+        />
+      </Frame>
+    )
+  },
+  parameters: desc(
+    'A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. The badge slot lives inside the icon, so it needs an icon.',
+  ),
+}
+
+export const WithDisabled: Story = {
+  render: function DisabledTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Disabled item">
+        <Tabbar
+          value={value}
+          onValueChange={setValue}
+          items={[
+            { value: 'home', label: 'Home', icon: <IconHome aria-hidden="true" /> },
+            { value: 'inbox', label: 'Inbox', icon: <IconInbox aria-hidden="true" />, disabled: true },
+            { value: 'profile', label: 'Profile', icon: <IconUser aria-hidden="true" /> },
+          ]}
+        />
+      </Frame>
+    )
+  },
+  parameters: desc('A `disabled` item is dimmed and cannot be selected; the arrow keys skip it.'),
+}
+
+export const Uncontrolled: Story = {
+  render: function UncontrolledTabbar() {
+    return (
+      <Frame title="Uncontrolled">
+        <Tabbar items={items} defaultValue="profile" />
+      </Frame>
+    )
+  },
+  parameters: desc(
+    'Without `value` the bar owns its state: `defaultValue` selects the start item and the default is the first item.',
+  ),
 }
 
 export const Pinned: Story = {
   render: function PinnedTabbar() {
     const [value, setValue] = useState('inbox')
     return (
-      <div className="mx-auto flex h-80 w-full max-w-sm flex-col overflow-auto rounded-surface border border-border">
-        <div className="flex-1 p-4">
-          <Title>{items.find((item) => item.value === value)?.label}</Title>
-          <Text>FixedBar keeps the tab bar at the bottom of the frame.</Text>
-        </div>
-        <FixedBar filled={false}>
-          <Tabbar items={items} value={value} onValueChange={setValue} />
-        </FixedBar>
-      </div>
+      <Frame title="Pinned" pinned>
+        <Tabbar items={items} value={value} onValueChange={setValue} />
+      </Frame>
     )
   },
+  parameters: desc(
+    'The usual placement: the bar inside a `FixedBar`, which keeps it at the bottom of the scrolling frame. The bar brings its own top border and bar shadow, so the FixedBar is unfilled here.',
+  ),
 }

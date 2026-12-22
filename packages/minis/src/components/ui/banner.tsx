@@ -28,7 +28,7 @@ type BannerProps = ComponentProps<'div'> &
     onClose?: () => void
   }
 
-/** The banner of the Overlays group; the close control is an icon button named Close. */
+/** A strip with slots and an optional close control; the close control is an icon button named Close. */
 function Banner({
   variant,
   before,

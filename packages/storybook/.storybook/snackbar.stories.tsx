@@ -1,51 +1,153 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCircleCheck, IconInfoCircle } from '@tabler/icons-react'
 import { useState } from 'react'
-import { IconCircleCheck } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
+
 import { Button, Snackbar } from '@macrox-pro/minis'
 
-function SnackbarDemo() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Show snackbar</Button>
-      <Snackbar open={open} onOpenChange={setOpen} duration={4000}>
-        Saved
-      </Snackbar>
-    </>
-  )
+/** The snackbar is fixed to the viewport bottom, so the demos reserve some height. */
+function Stage({ children }: { children: ReactNode }) {
+  return <div className="min-h-48">{children}</div>
 }
 
-const meta: Meta<typeof SnackbarDemo> = {
+const meta: Meta<typeof Snackbar> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It auto-closes after `duration`, takes `before` and `action` slots, and closes through an icon button named Close.',
+          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and always closes through an icon button named Close.',
       },
     },
   },
   title: 'Feedback/Snackbar',
-  component: SnackbarDemo,
+  component: Snackbar,
+  argTypes: {
+    open: { control: false },
+    defaultOpen: { control: false },
+    onOpenChange: { control: false },
+    before: { control: false },
+    action: { control: false },
+    duration: { control: 'number' },
+  },
 }
 
 export default meta
 
-type Story = StoryObj<typeof SnackbarDemo>
+type Story = StoryObj<typeof Snackbar>
 
-export const Default: Story = {}
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
 
-function SnackbarIconDemo() {
-  const [open, setOpen] = useState(true)
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Show snackbar</Button>
-      <Snackbar open={open} onOpenChange={setOpen} duration={0} before={<IconCircleCheck aria-hidden="true" />}>
-        Saved
-      </Snackbar>
-    </>
-  )
+export const Default: Story = {
+  render: function DefaultSnackbar() {
+    const [open, setOpen] = useState(false)
+    return (
+      <Stage>
+        <Button onClick={() => setOpen(true)}>Show snackbar</Button>
+        <Snackbar open={open} onOpenChange={setOpen} duration={4000}>
+          Saved
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'Controlled with `open` and `onOpenChange`. Press the button: the toast slides in at the bottom of the story viewport and closes itself after four seconds.',
+  ),
+}
+
+export const Pinned: Story = {
+  render: function PinnedSnackbar() {
+    const [open, setOpen] = useState(true)
+    return (
+      <Stage>
+        <Button variant="secondary" onClick={() => setOpen(true)}>
+          Show snackbar again
+        </Button>
+        <Snackbar open={open} onOpenChange={setOpen} duration={0}>
+          Three items were removed. This message stays until you close it.
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc(
+    '`duration={0}` disables the auto-close timer: the toast stays until the Close button is pressed. It is open on load, so scroll to the bottom of the story viewport to see it.',
+  ),
+}
+
+export const Uncontrolled: Story = {
+  render: function UncontrolledSnackbar() {
+    const [key, setKey] = useState(0)
+    return (
+      <Stage>
+        <Button onClick={() => setKey((value) => value + 1)}>Show snackbar</Button>
+        {key > 0 ? (
+          <Snackbar key={key} defaultOpen duration={3000}>
+            Draft saved
+          </Snackbar>
+        ) : null}
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'Without `open` the snackbar owns its state: `defaultOpen` opens it on mount and the timer or the Close button closes it. The button remounts it to show it again.',
+  ),
 }
 
 export const WithIcon: Story = {
-  render: () => <SnackbarIconDemo />,
+  render: function IconSnackbar() {
+    const [open, setOpen] = useState(true)
+    return (
+      <Stage>
+        <Button onClick={() => setOpen(true)}>Show snackbar</Button>
+        <Snackbar open={open} onOpenChange={setOpen} duration={0} before={<IconCircleCheck aria-hidden="true" />}>
+          Saved
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc('The `before` slot holds a leading icon sized to the medium icon token.'),
+}
+
+export const WithAction: Story = {
+  render: function ActionSnackbar() {
+    const [open, setOpen] = useState(true)
+    return (
+      <Stage>
+        <Button onClick={() => setOpen(true)}>Show snackbar</Button>
+        <Snackbar
+          open={open}
+          onOpenChange={setOpen}
+          duration={0}
+          before={<IconInfoCircle aria-hidden="true" />}
+          action={
+            <Button variant="outline" size="sm" className="border-current bg-transparent text-current">
+              Undo
+            </Button>
+          }
+        >
+          Item moved to Archive
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'The `action` slot renders a caller-provided control before the Close button. On the dark toast the action carries its own colors through a class.',
+  ),
+}
+
+export const LongText: Story = {
+  render: function LongSnackbar() {
+    const [open, setOpen] = useState(true)
+    return (
+      <Stage>
+        <Button onClick={() => setOpen(true)}>Show snackbar</Button>
+        <Snackbar open={open} onOpenChange={setOpen} duration={0}>
+          The upload was paused because the connection dropped. It resumes automatically when you are back online.
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'Long copy wraps inside the toast; the message column shrinks while the icon, action, and Close button keep their width.',
+  ),
 }

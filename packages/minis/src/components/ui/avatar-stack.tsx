@@ -30,7 +30,7 @@ const avatarStackItemVariants = tv({
 })
 
 /**
- * Overlaps Avatars in a row or column with a leading ring offset.
+ * Overlaps Avatar children in a row; `max` caps the visible count and adds a `+N` Avatar.
  */
 type AvatarStackProps = ComponentProps<'div'> &
   VariantProps<typeof avatarStackVariants> & {

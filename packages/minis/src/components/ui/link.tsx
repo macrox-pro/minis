@@ -7,7 +7,7 @@ const linkVariants = tv({
 })
 
 /**
- * A text link with an optional trailing icon and external-URL handling.
+ * A text link with optional `before` and `after` slots on a native anchor.
  */
 type LinkProps = ComponentProps<'a'> & {
   before?: ReactNode

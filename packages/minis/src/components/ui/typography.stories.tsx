@@ -56,27 +56,50 @@ function WeightsPreview() {
   )
 }
 
-const meta: Meta<typeof HierarchyPreview> = {
+const meta: Meta = {
   parameters: {
     docs: {
       description: {
         component:
-          'The Typography role components map the ten type roles onto any element through `Component`. This overview renders every role at its token sizes for side-by-side review.',
+          'The Typography role components map ten type roles onto any element through `Component`: LargeTitle, three Title levels, Headline, two Subheadline levels, Text, and two Caption levels. Every role reads its size and line height from tokens, picks a weight step, and leaves the color to the caller. This overview renders the roles side by side for review.',
       },
     },
   },
   title: 'Typography/Overview',
-  component: HierarchyPreview,
 }
 
 export default meta
 
-type Story = StoryObj<typeof HierarchyPreview>
+type Story = StoryObj
+
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Hierarchy: Story = {
   render: () => <HierarchyPreview />,
+  parameters: desc('Every role at its default size, from LargeTitle at the top to Caption level 2 at the bottom.'),
 }
 
 export const Weights: Story = {
   render: () => <WeightsPreview />,
+  parameters: desc(
+    'The three weight steps on every role: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.',
+  ),
+}
+
+export const InContext: Story = {
+  render: () => (
+    <article className="flex max-w-md flex-col gap-(--minis-space-2) rounded-surface bg-surface p-(--minis-space-4)">
+      <Caption className="text-muted-foreground">Order 1042</Caption>
+      <LargeTitle>Shipping soon</LargeTitle>
+      <Subheadline className="text-muted-foreground">Packed at the Berlin warehouse</Subheadline>
+      <Text Component="p">The parcel leaves today and arrives at the pick-up point within two business days.</Text>
+      <Caption level="2" className="text-muted-foreground">
+        Updated 5 minutes ago
+      </Caption>
+    </article>
+  ),
+  parameters: desc(
+    'The roles together in one block: a caption label, a large title, a supporting subheadline, body text, and a timestamp caption.',
+  ),
 }
