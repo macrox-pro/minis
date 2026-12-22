@@ -4,15 +4,16 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Surface and Divider.** Catalog pass: `Surface` and `Divider` in Display, Card nests Surface, Section stories place pressable Cells on outlined Surface, overlay stories compose Divider at named group boundaries. In flight. Pull request: https://github.com/macrox-pro/minis/pull/51. Repository paths: `packages/minis/src/components/ui/surface.tsx`, `packages/minis/src/components/ui/divider.tsx`, `packages/minis/src/components/ui/card.tsx`, `packages/storybook/.storybook/surface.stories.tsx`, `packages/storybook/.storybook/divider.stories.tsx`, `packages/storybook/.storybook/section.stories.tsx`.
-- **Cell radius and selected fill.** `Cell` is a rounded row with no bottom divider; selected and hover keep the control radius. List keeps its gap. In flight. Pull request: https://github.com/macrox-pro/minis/pull/49. Repository paths: `packages/minis/src/components/ui/cell.tsx`, `packages/storybook/.storybook/cell.stories.tsx`.
+- **Catalog corrections.** Card root drops `overflow-hidden` so the elevated shadow can paint; Section stories place pressable Cells on subtle Surface; Tabbar gains `showLabels`; Split stories inline the Cell menu with Divider. In flight. Pull request: https://github.com/macrox-pro/minis/pull/52. Repository paths: `packages/minis/src/components/ui/card.tsx`, `packages/minis/src/components/ui/tabbar.tsx`, `packages/storybook/.storybook/section.stories.tsx`, `packages/storybook/.storybook/tabbar.stories.tsx`, `packages/storybook/.storybook/split.stories.tsx`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
-- **Named kit token classes.** Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010. Pull request: https://github.com/macrox-pro/minis/pull/47.
-- **Section header and footer.** `Section` uses `header` and `footer` (`ReactNode`) in place of `title`. Pull request: https://github.com/macrox-pro/minis/pull/48.
-- **Snackbar peek stack.** Several open `Snackbar` mounts form a collapsed peek stack. Pull request: https://github.com/macrox-pro/minis/pull/50.
 
 ## Done
 
+- **Surface and Divider.** Merged in https://github.com/macrox-pro/minis/pull/51. `Surface` and `Divider` landed in Display, Card nests Surface, Section stories place pressable Cells on Surface, and overlay stories compose Divider at named group boundaries.
+- **Snackbar peek stack.** Merged in https://github.com/macrox-pro/minis/pull/50. Several open `Snackbar` mounts form a collapsed peek stack.
+- **Cell radius and selected fill.** Merged in https://github.com/macrox-pro/minis/pull/49. `Cell` is a rounded row with no bottom divider; selected and hover keep the control radius. List keeps its gap.
+- **Section header and footer.** Merged in https://github.com/macrox-pro/minis/pull/48. `Section` uses `header` and `footer` (`ReactNode`) in place of `title`.
+- **Named kit token classes.** Merged in https://github.com/macrox-pro/minis/pull/47. Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010.
 - **Tailwind-variants consistency.** Merged in https://github.com/macrox-pro/minis/pull/46. Catalog UI variants and slots go through `tv` / `defineVariants` recipes. `Breadcrumbs` gains `BreadcrumbsSeparator` and a `separator` prop.
 - **Storybook stories location.** Merged in https://github.com/macrox-pro/minis/pull/45. Every story lives in `packages/storybook/.storybook/`.
 - **Storybook docs pass.** Merged in https://github.com/macrox-pro/minis/pull/44. Story and component descriptions, enum controls, and the `Split` story.
