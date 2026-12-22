@@ -5,8 +5,11 @@ import { render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
 
+import { Avatar } from './avatar'
 import { Skeleton, skeletonVariants } from './skeleton'
-import { Default } from './skeleton.stories'
+import { Stack } from './stack'
+import { Text } from './text'
+import { Title } from './title'
 
 describe('Skeleton', () => {
   it('renders div with data-slot skeleton, className, native props, and ref', () => {
@@ -27,9 +30,30 @@ describe('Skeleton', () => {
   })
 
   it('renders the Storybook Default loading state with avatar, title, and text lines', () => {
-    const renderStory = Default.render
-    expect(renderStory).toBeTypeOf('function')
-    const { container } = render(<>{renderStory?.({}, {} as never)}</>)
+    const { container } = render(
+      <Stack className="max-w-sm rounded-surface bg-background p-4" aria-busy="true" aria-label="Loading profile">
+        <Stack direction="row" align="center">
+          <Avatar fallback={<Skeleton className="size-avatar-md min-h-0 rounded-full" style={{ minHeight: 0 }} />} />
+          <Stack className="min-w-0 flex-1" gap="sm">
+            <Title level="3">
+              <Skeleton className="h-4 w-32" style={{ minHeight: 0 }} />
+            </Title>
+            <Text>
+              <Skeleton className="inline-block h-3 w-48 align-middle" style={{ minHeight: 0 }} />
+            </Text>
+          </Stack>
+        </Stack>
+        <Text className="block">
+          <Skeleton className="h-3 w-full" style={{ minHeight: 0 }} />
+        </Text>
+        <Text className="block">
+          <Skeleton className="h-3 w-full" style={{ minHeight: 0 }} />
+        </Text>
+        <Text className="block">
+          <Skeleton className="h-3 w-2/3" style={{ minHeight: 0 }} />
+        </Text>
+      </Stack>,
+    )
     expect(container.querySelector('[data-slot="avatar"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="title"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-slot="text"]').length).toBeGreaterThan(2)

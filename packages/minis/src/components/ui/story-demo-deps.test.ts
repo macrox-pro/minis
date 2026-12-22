@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(here, '../../../../..')
+const minisSrc = join(here, '../..')
 const storybookDir = join(repoRoot, 'packages/storybook/.storybook')
 const minisPackage = JSON.parse(readFileSync(join(here, '../../../package.json'), 'utf8')) as {
   dependencies?: Record<string, string>
@@ -22,8 +23,15 @@ const storybookPackage = JSON.parse(readFileSync(join(repoRoot, 'packages/storyb
 
 const demoDeps = ['@tanstack/react-table', 'react-hook-form'] as const
 
+function storyFiles(root: string) {
+  return readdirSync(root, { recursive: true })
+    .map((name) => join(root, String(name)))
+    .filter((file) => file.endsWith('.stories.tsx'))
+}
+
 describe('Storybook demo dependencies', () => {
-  it('keeps the integration stories in the Storybook app', () => {
+  it('keeps every story in the Storybook app', () => {
+    expect(storyFiles(minisSrc)).toEqual([])
     expect(existsSync(join(storybookDir, 'table-tanstack.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'form.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'slider.stories.tsx'))).toBe(true)
@@ -31,15 +39,11 @@ describe('Storybook demo dependencies', () => {
     expect(existsSync(join(storybookDir, 'input.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'icon-button.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'tabbar.stories.tsx'))).toBe(true)
-    expect(existsSync(join(here, 'icon-button.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'tabbar.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'button.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'input.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'slider.stories.tsx'))).toBe(false)
+    expect(existsSync(join(storybookDir, 'foundation.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'checkbox.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'table.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'forms-rhf.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'table-tanstack.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'form.stories.tsx'))).toBe(false)
-    expect(existsSync(join(here, 'forms-rhf.stories.tsx'))).toBe(false)
+    expect(storyFiles(storybookDir).length).toBeGreaterThan(0)
   })
 
   it('titles the form stories Forms/Form and keeps the example source in the docs panel', () => {
@@ -75,6 +79,10 @@ describe('Storybook demo dependencies', () => {
     expect(minisPackage.devDependencies?.['@tabler/icons-react']).toBeUndefined()
     expect(minisPackage.peerDependencies?.['@tabler/icons-react']).toBeUndefined()
     expect(storybookPackage.devDependencies?.['@tabler/icons-react']).toBeDefined()
+    expect(minisPackage.dependencies?.['@storybook/react-vite']).toBeUndefined()
+    expect(minisPackage.devDependencies?.['@storybook/react-vite']).toBeUndefined()
+    expect(minisPackage.peerDependencies?.['@storybook/react-vite']).toBeUndefined()
+    expect(storybookPackage.devDependencies?.['@storybook/react-vite']).toBeDefined()
   })
 
   it('matches the installed demo library versions to the Storybook pins', () => {
@@ -96,15 +104,18 @@ describe('Storybook demo dependencies', () => {
   })
 
   it('does not export a Custom Class story', () => {
-    const roots = [here, join(here, '../../primitives'), storybookDir]
-    const files = roots.flatMap((root) =>
-      readdirSync(root, { recursive: true })
-        .map((name) => join(root, String(name)))
-        .filter((file) => file.endsWith('.stories.tsx')),
-    )
+    const files = storyFiles(storybookDir)
     expect(files.length).toBeGreaterThan(0)
     for (const file of files) {
       expect(readFileSync(file, 'utf8'), file).not.toContain('CustomClass')
+    }
+  })
+
+  it('imports catalog components from @macrox-pro/minis', () => {
+    for (const file of storyFiles(storybookDir)) {
+      const source = readFileSync(file, 'utf8')
+      expect(source, file).toContain("from '@macrox-pro/minis'")
+      expect(source, file).not.toMatch(/from '\.\//)
     }
   })
 })

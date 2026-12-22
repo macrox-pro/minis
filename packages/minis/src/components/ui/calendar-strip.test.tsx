@@ -1,9 +1,44 @@
 import { fireEvent, render } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CalendarStrip, calendarStripVariants } from './calendar-strip'
-import { Default, DaysFive, Pins, ScrollOff } from './calendar-strip.stories'
+import { Stack } from './stack'
+import { Text } from './text'
+
+function formatSelected(date: Date, locale?: string) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
+}
+
+function CalendarStripDemo({
+  days,
+  locale,
+  pins,
+  scroll,
+  today,
+}: {
+  days?: number
+  locale?: string
+  pins?: Date[]
+  scroll?: boolean
+  today?: Date
+}) {
+  const [selected, setSelected] = useState(() => new Date(2026, 11, 20))
+  return (
+    <Stack gap="sm">
+      <CalendarStrip
+        date={selected}
+        onChange={setSelected}
+        days={days}
+        locale={locale}
+        pins={pins}
+        scroll={scroll}
+        today={today}
+      />
+      <Text>{formatSelected(selected, locale)}</Text>
+    </Stack>
+  )
+}
 
 const date = new Date(2026, 11, 20)
 
@@ -150,7 +185,7 @@ describe('CalendarStrip', () => {
   })
 
   it('shows the selected date in CalendarStrip stories and updates it after a day press', () => {
-    const view = render(<>{Default.render?.(Default.args ?? {}, {} as never)}</>)
+    const view = render(<CalendarStripDemo locale="en-US" />)
     expect(view.getByText(/December 20, 2026/)).toBeVisible()
     const selected = view.container.querySelector('[aria-pressed="true"]') as HTMLElement
     const next = selected.parentElement?.nextElementSibling?.querySelector(
@@ -160,15 +195,21 @@ describe('CalendarStrip', () => {
     expect(view.getByText(/December 21, 2026/)).toBeVisible()
     view.unmount()
 
-    const five = render(<>{DaysFive.render?.(DaysFive.args ?? {}, {} as never)}</>)
+    const five = render(<CalendarStripDemo days={5} locale="en-US" />)
     expect(five.container.querySelector('[data-slot="text"]')).not.toBeNull()
     five.unmount()
 
-    const pins = render(<>{Pins.render?.(Pins.args ?? {}, {} as never)}</>)
+    const pins = render(
+      <CalendarStripDemo
+        locale="en-US"
+        pins={[new Date(2026, 11, 20), new Date(2026, 11, 22)]}
+        today={new Date(2026, 11, 22)}
+      />,
+    )
     expect(pins.getByText(/December 20, 2026/)).toBeVisible()
     pins.unmount()
 
-    const off = render(<>{ScrollOff.render?.(ScrollOff.args ?? {}, {} as never)}</>)
+    const off = render(<CalendarStripDemo locale="en-US" scroll={false} />)
     expect(off.container.querySelectorAll('[data-slot="calendar-strip-day"]')).toHaveLength(7)
     expect(off.getByText(/December 20, 2026/)).toBeVisible()
   })
