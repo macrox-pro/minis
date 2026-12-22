@@ -1,0 +1,131 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconArchive, IconInbox, IconSettings } from '@tabler/icons-react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+
+import { Cell, Split, Tabbar, Text, Title, useSplit } from '@macrox-pro/minis'
+
+type Section = 'inbox' | 'archive' | 'settings'
+
+const sections = [
+  { value: 'inbox', label: 'Inbox', icon: <IconInbox aria-hidden="true" /> },
+  { value: 'archive', label: 'Archive', icon: <IconArchive aria-hidden="true" /> },
+  { value: 'settings', label: 'Settings', icon: <IconSettings aria-hidden="true" /> },
+] satisfies { value: Section; label: string; icon: ReactNode }[]
+
+/**
+ * The section switch for both layouts. Split exposes its width mode through
+ * `useSplit()`: from the desktop width the menu is a list of Cells with icons,
+ * below it the same items turn into a Tabbar at the bottom.
+ */
+function AdaptiveMenu({ value, onValueChange }: { value: Section; onValueChange: (value: Section) => void }) {
+  const { narrow } = useSplit()
+
+  if (narrow) {
+    return (
+      <Tabbar
+        aria-label="Sections"
+        className="border-t-0"
+        items={sections}
+        value={value}
+        onValueChange={(next) => onValueChange(next as Section)}
+      />
+    )
+  }
+
+  return (
+    <nav aria-label="Sections" className="py-(--minis-space-2)">
+      {sections.map((item) => (
+        <Cell
+          key={item.value}
+          selected={item.value === value}
+          before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
+          onClick={() => onValueChange(item.value)}
+        >
+          {item.label}
+        </Cell>
+      ))}
+    </nav>
+  )
+}
+
+function SplitDemo({ menuPosition = 'start' }: { menuPosition?: 'start' | 'end' }) {
+  const [value, setValue] = useState<Section>('inbox')
+  const current = sections.find((item) => item.value === value)
+  return (
+    <Split
+      menuPosition={menuPosition}
+      className="min-h-80 overflow-hidden rounded-surface border border-border"
+      menu={<AdaptiveMenu value={value} onValueChange={setValue} />}
+      content={
+        <div className="flex flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+          <Title>{current?.label}</Title>
+          <Text>
+            The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The content
+            pane fills the rest.
+          </Text>
+        </div>
+      }
+    />
+  )
+}
+
+const meta: Meta<typeof Split> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Split is the menu-and-content layout. From the `md` width the `menu` pane sits as a fixed-width column beside the flexible `content` pane, on the start or end side through `menuPosition`; below it the panes stack with the menu at the bottom. `useSplit()` reports `menuPosition` and `narrow` so the menu content can adapt to the width.',
+      },
+    },
+  },
+  title: 'Layout/Split',
+  component: Split,
+  argTypes: {
+    menuPosition: { control: 'inline-radio', options: ['start', 'end'] },
+    menu: { control: false },
+    content: { control: false },
+  },
+}
+
+export default meta
+
+type Story = StoryObj<typeof Split>
+
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
+
+export const Default: Story = {
+  render: () => <SplitDemo />,
+  parameters: desc(
+    'Desktop layout: the menu on the left as a list of Cells with icons, the content on the right. Below the `md` width the same menu becomes a Tabbar with icons at the bottom; see the Narrow story.',
+  ),
+}
+
+export const Narrow: Story = {
+  render: () => <SplitDemo />,
+  globals: { viewport: 'mobile2' },
+  parameters: desc(
+    'Mobile layout at the phone viewport. Open the Canvas tab to see it: the Docs page keeps its own width. The panes stack, the content fills the top, and the Tabbar with icons sits at the bottom.',
+  ),
+}
+
+export const MenuEnd: Story = {
+  render: () => <SplitDemo menuPosition="end" />,
+  parameters: desc('`menuPosition="end"` moves the menu column to the right of the content on desktop.'),
+}
+
+export const ContentOnly: Story = {
+  render: () => (
+    <Split
+      className="min-h-40 overflow-hidden rounded-surface border border-border"
+      content={
+        <div className="flex flex-col gap-(--minis-space-2) p-(--minis-space-4)">
+          <Title>Inbox</Title>
+          <Text>Without a `menu` the content pane takes the full width.</Text>
+        </div>
+      }
+    />
+  ),
+  parameters: desc('Without `menu` only the content pane renders and it fills the full width.'),
+}

@@ -136,6 +136,23 @@ return (
   </Form>
 )`
 
+const validationSource = `const { register, handleSubmit, formState: { errors } } = useForm()
+
+<Form className="max-w-md" onSubmit={handleSubmit(() => undefined)} noValidate>
+  <Field label="Email" error={errors.email?.message}>
+    <Input
+      type="email"
+      placeholder="Email"
+      aria-invalid={errors.email ? true : undefined}
+      {...register('email', { required: 'Enter your email.' })}
+    />
+  </Field>
+  <Field label="Plan" error={errors.plan?.message}>
+    <Radio value="free" {...register('plan', { required: 'Pick a plan.' })} />
+  </Field>
+  <Button type="submit">Submit</Button>
+</Form>`
+
 type FormValues = {
   email: string
   notes: string
@@ -147,6 +164,11 @@ type FormValues = {
   period: 'day' | 'week'
   code: string
   alerts: boolean
+}
+
+type ValidationValues = {
+  email: string
+  plan?: 'free' | 'pro'
 }
 
 function FormReactHookForm() {
@@ -240,6 +262,34 @@ function FormReactHookForm() {
   )
 }
 
+function FormValidation() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ValidationValues>()
+
+  return (
+    <Form className="max-w-md" onSubmit={handleSubmit(() => undefined)} noValidate>
+      <Field label="Email" error={errors.email?.message}>
+        <Input
+          type="email"
+          placeholder="Email"
+          aria-invalid={errors.email ? true : undefined}
+          {...register('email', { required: 'Enter your email.' })}
+        />
+      </Field>
+      <Field label="Free plan" error={errors.plan?.message}>
+        <Radio value="free" {...register('plan', { required: 'Pick a plan.' })} />
+      </Field>
+      <Field label="Pro plan">
+        <Radio value="pro" {...register('plan')} />
+      </Field>
+      <Button type="submit">Submit</Button>
+    </Form>
+  )
+}
+
 const meta: Meta = {
   parameters: {
     docs: {
@@ -291,8 +341,28 @@ export const Default: Story = {
   ),
   parameters: {
     docs: {
+      description: {
+        story:
+          'A native form without a form library: every control is uncontrolled and submits through its `name`. Submit is prevented here.',
+      },
       source: {
         code: defaultSource,
+        language: 'tsx',
+      },
+    },
+  },
+}
+
+export const Validation: Story = {
+  render: () => <FormValidation />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Validation with `react-hook-form` rules. Submit the empty form: each invalid field shows its message through `Field error`, the control receives `aria-invalid`, and typing a valid value clears the error.',
+      },
+      source: {
+        code: validationSource,
         language: 'tsx',
       },
     },
@@ -303,6 +373,10 @@ export const ReactHookForm: Story = {
   render: () => <FormReactHookForm />,
   parameters: {
     docs: {
+      description: {
+        story:
+          'Every form control wired to `react-hook-form`: `register` on the native inputs (Input, Textarea, Select, Checkbox, Radio, single Slider, Switch, SegmentedControl) and `Controller` on the pair-based controls (range Slider, PinInput). The recipes live in `docs/forms.md`.',
+      },
       source: {
         code: reactHookFormSource,
         language: 'tsx',

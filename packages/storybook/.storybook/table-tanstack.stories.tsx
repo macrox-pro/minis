@@ -64,4 +64,12 @@ type Story = StoryObj
 
 export const TanStack: Story = {
   render: () => <TableTanStackDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.',
+      },
+    },
+  },
 }

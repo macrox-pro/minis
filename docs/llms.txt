@@ -83,7 +83,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 ### Collections
 - `List` (`ul[data-slot=list]`) — caller composes Cells inside `li` items. `Collections/List`.
 - `Cell` (`div[data-slot=cell]`) — row with `before`, `subtitle`, `after`; `onClick` makes it pressable, `selected` marks it. `Collections/Cell`.
-- `Section` (`section[data-slot=section]`) — titled block with header/content/footer slots. `Collections/Section`.
+- `Section` (`section[data-slot=section]`) — padded surface block; optional `title` renders as a level-two subheadline and sets `aria-labelledby`, content is caller-composed. `Collections/Section`.
 - `Accordion` (`div[data-slot=accordion]`) — `items` with single/multiple expansion through `onValueChange(string | string[])`; panels are the shared `Collapse` (`region` semantics, `inert` when closed). `Collections/Accordion`.
 - `Timeline` (`ol[data-slot=timeline]`) — event rail items with time, title, description, `icon`; markers sit on the connector. `Collections/Timeline`.
 - `Steps` (`ol[data-slot=steps]`) — stage list with `mode all | one | progress`, `current`/`defaultCurrent`/`onCurrentChange(number)`, `marker number | check`. `Collections/Steps`.
@@ -91,7 +91,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 ### Display
 - `Avatar` (`span[data-slot=avatar]`) — circle or square, `size`, `src` with `fallback`. `Display/Avatar`.
 - `AvatarStack` (`div[data-slot=avatar-stack]`) — overlapping Avatars with `max` → `+N`. `Display/AvatarStack`.
-- `Image` (`img[data-slot=image]`) — `shape rectangular | rounded | square | circular`, `fit cover | contain` (default `cover`). `Display/Image`.
+- `Image` (`img[data-slot=image]`) — `shape rectangular | rounded | square | circular`, `fit cover | contain` (the default `fit` value stays unlocked: omitted `fit` adds no object-fit class; the caller sets dimensions). `Display/Image`.
 - `Badge` (`span[data-slot=badge]`) — count pill or `dot`, `mode new | prominent`, `max` clamp. `Display/Badge`.
 - `Tag` (`span[data-slot=tag]`) — chip with `size`, `before`/`after`. `Display/Tag`.
 - `AspectRatio` (`div[data-slot=aspect-ratio]`) — `ratio` (default `1`). `Display/AspectRatio`.
@@ -118,7 +118,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `SegmentedControl` (`div[data-slot=segmented-control][role=radiogroup]`) — one hidden radio per item under `name`; `id`/`ref` on the first radio; roving arrows (ArrowUp/Down mapped); `onValueChange(string)`. `Navigation/SegmentedControl`.
 - `Breadcrumbs` (`nav[data-slot=breadcrumbs]`) — `items` with the current page, `divider slash | chevron | dot`. `Navigation/Breadcrumbs`.
 - `Pagination` (`nav[data-slot=pagination]`) — `page`/`defaultPage`/`pageCount`/`onPageChange(number)` with an ellipsis window. `Navigation/Pagination`.
-- `Link` (`a[data-slot=link]`) — text link with `before`/`after`; external URLs open in a new context. `Navigation/Link`.
+- `Link` (`a[data-slot=link]`) — text link on a native anchor with `before`/`after` slots; all anchor props pass through, so `target`/`rel` stay with the caller. `Navigation/Link`.
 
 ### Layout
 - `Stack` (`div[data-slot=stack]`) — `direction column | row`, `gap none | sm | md | lg` (S2/S3/S4 on the scale), `align`. `Layout/Stack`.

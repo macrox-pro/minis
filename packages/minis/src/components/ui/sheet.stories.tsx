@@ -4,20 +4,7 @@ import { useState } from 'react'
 import { Button } from './button'
 import { Sheet } from './sheet'
 
-function SheetDemo() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open sheet</Button>
-      <Sheet open={open} onOpenChange={setOpen} title="Filters">
-        <p>Sheet content stays usable until dismissed.</p>
-        <Button onClick={() => setOpen(false)}>Apply</Button>
-      </Sheet>
-    </>
-  )
-}
-
-const meta: Meta<typeof SheetDemo> = {
+const meta: Meta<typeof Sheet> = {
   parameters: {
     docs: {
       description: {
@@ -27,11 +14,77 @@ const meta: Meta<typeof SheetDemo> = {
     },
   },
   title: 'Overlays/Sheet',
-  component: SheetDemo,
+  component: Sheet,
+  argTypes: {
+    open: { control: 'boolean' },
+    defaultOpen: { control: 'boolean' },
+    title: { control: 'text' },
+  },
 }
 
 export default meta
 
-type Story = StoryObj<typeof SheetDemo>
+type Story = StoryObj<typeof Sheet>
 
-export const Default: Story = {}
+/** Story-level description rendered under the story title on the Docs page. */
+const desc = (story: string) => ({ docs: { description: { story } } })
+
+export const Default: Story = {
+  args: { title: 'Filters' },
+  render: function SheetStory(args) {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open sheet</Button>
+        <Sheet {...args} open={open} onOpenChange={setOpen}>
+          <p>Sheet content stays usable until dismissed.</p>
+          <Button onClick={() => setOpen(false)}>Apply</Button>
+        </Sheet>
+      </>
+    )
+  },
+  parameters: desc(
+    'Controlled with `open` and `onOpenChange`. The sheet slides in from the bottom edge, covers the full width, and respects the safe-area inset.',
+  ),
+}
+
+export const InitiallyOpen: Story = {
+  args: { title: 'Uncontrolled' },
+  render: function InitiallyOpenStory(args) {
+    const [attempt, setAttempt] = useState(0)
+    return (
+      <>
+        <Button onClick={() => setAttempt((value) => value + 1)}>Reopen sheet</Button>
+        <Sheet key={attempt} {...args} defaultOpen>
+          <p>Opened through `defaultOpen` with no owner state. Close it with Escape or the backdrop.</p>
+        </Sheet>
+      </>
+    )
+  },
+  parameters: desc(
+    '`defaultOpen` opens the sheet on mount. Escape or the backdrop closes it; the button remounts the sheet to open it again.',
+  ),
+}
+
+export const MobileViewport: Story = {
+  args: { title: 'Filters' },
+  globals: { viewport: 'mobile2' },
+  render: function MobileSheetStory(args) {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open sheet</Button>
+        <Sheet {...args} open={open} onOpenChange={setOpen}>
+          <p>
+            The viewport is locked to a large phone (414 px). The sheet keeps the full width and the bottom safe-area
+            padding.
+          </p>
+          <Button onClick={() => setOpen(false)}>Apply</Button>
+        </Sheet>
+      </>
+    )
+  },
+  parameters: desc(
+    'The same sheet on a phone-width viewport. On the Docs page the story renders responsive; open the Canvas tab to see the locked phone viewport.',
+  ),
+}
