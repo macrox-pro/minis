@@ -6,12 +6,12 @@ import type { ReactNode } from 'react'
 import { Badge, Cell, List } from '@macrox-pro/minis'
 
 /**
- * Cell adds no surface of its own: it is a row with a bottom border. The rounded
- * surface below is the story canvas, so the rows read the way they do inside a
- * Section or a Card.
+ * Cell is a rounded row with no divider of its own. List already separates rows
+ * with a gap. The padded surface below is the story canvas, so a selected fill
+ * keeps the row radius inside a rounded container.
  */
 function Canvas({ children }: { children: ReactNode }) {
-  return <div className="max-w-sm rounded-surface bg-surface">{children}</div>
+  return <div className="max-w-sm rounded-surface bg-surface p-space-2">{children}</div>
 }
 
 const meta: Meta<typeof Cell> = {
@@ -19,7 +19,7 @@ const meta: Meta<typeof Cell> = {
     docs: {
       description: {
         component:
-          'Cell is one row of a List: leading and trailing slots around the main copy, an optional subtitle, and selected or pressed states. Passing `onClick` makes the row a pressable button.',
+          'Cell is one rounded row of a List: leading and trailing slots around the main copy, an optional subtitle, and selected or pressed states. The row has no divider; List separates rows with a gap. Passing `onClick` makes the row a pressable button. Selected keeps the control radius.',
       },
     },
   },
@@ -83,7 +83,7 @@ export const Selected: Story = {
     </Canvas>
   ),
   parameters: desc(
-    '`selected` applies the secondary fill to any row. Only a pressable row also reports `aria-pressed="true"`; a static row keeps the fill without the attribute.',
+    '`selected` applies the secondary fill to any row and keeps the control radius. Only a pressable row also reports `aria-pressed="true"`; a static row keeps the fill without the attribute.',
   ),
 }
 

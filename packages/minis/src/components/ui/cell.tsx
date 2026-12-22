@@ -4,7 +4,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import { Caption } from './caption'
 
 const cellVariants = tv({
-  base: 'flex min-h-control-lg w-full items-center gap-space-2 border-b border-border px-space-4 text-left text-size-body leading-text',
+  base: 'flex min-h-control-lg w-full items-center gap-space-2 rounded-control px-space-4 text-left text-size-body leading-text',
   variants: {
     selected: {
       true: 'bg-secondary',
