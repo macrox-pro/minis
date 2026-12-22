@@ -5,76 +5,80 @@ import { describe, expect, it, vi } from 'vitest'
 import { Switch, switchVariants } from './switch'
 
 describe('Switch', () => {
-  it('renders button with data-slot switch, className, native props, and ref', () => {
-    const ref = createRef<HTMLButtonElement>()
-    const { container } = render(
-      <Switch type="button" ref={ref} id="x" className="text-muted-foreground">
-        On
-      </Switch>,
-    )
-    const el = container.firstElementChild as HTMLButtonElement
-    expect(el.tagName).toBe('BUTTON')
-    expect(el).toHaveAttribute('data-slot', 'switch')
-    expect(el).toHaveAttribute('role', 'switch')
-    expect(el).toHaveAttribute('aria-checked', 'false')
-    expect(el).toHaveTextContent('On')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(switchVariants({ className: 'text-muted-foreground' }))
-    expect(el.querySelector('[data-slot="switch-thumb"]')).not.toBeNull()
-    expect(ref.current).toBe(el)
+  it('renders a native checkbox with role switch and the track span', () => {
+    const { container, getByText } = render(<Switch className="text-muted-foreground">On</Switch>)
+    const input = container.querySelector('[data-slot="switch"]') as HTMLInputElement
+    const control = container.querySelector('[data-slot="switch-control"]') as HTMLElement
+
+    expect(input.tagName).toBe('INPUT')
+    expect(input).toHaveAttribute('type', 'checkbox')
+    expect(input).toHaveAttribute('role', 'switch')
+    expect(input.className).toBe('peer sr-only')
+    expect(control).toHaveAttribute('aria-hidden', 'true')
+    expect(control.className).toBe(switchVariants({ checked: false, className: 'text-muted-foreground' }))
+    expect(control.querySelector('[data-slot="switch-thumb"]')).not.toBeNull()
+    expect(getByText('On').className).toContain('sr-only')
+    expect(getByText('On')).toHaveAttribute('data-slot', 'switch-label')
   })
 
-  it('size defaults to md and each size applies its class', () => {
-    const { container: def } = render(<Switch type="button">On</Switch>)
-    expect((def.firstElementChild as HTMLElement).className).toBe(switchVariants({ size: 'md' }))
+  it('puts ref and id on the input', () => {
+    const ref = createRef<HTMLInputElement>()
+    const { container } = render(<Switch ref={ref} id="alerts" name="alerts" />)
+    const input = container.querySelector('[data-slot="switch"]') as HTMLInputElement
+
+    expect(input).toHaveAttribute('id', 'alerts')
+    expect(input).toHaveAttribute('name', 'alerts')
+    expect(ref.current).toBe(input)
+  })
+
+  it('size defaults to md and each size applies its class on the track', () => {
+    const { container: def } = render(<Switch />)
+    const defControl = def.querySelector('[data-slot="switch-control"]') as HTMLElement
+    expect(defControl.className).toBe(switchVariants({ size: 'md', checked: false }))
+
     for (const size of ['sm', 'md', 'lg'] as const) {
-      const { container } = render(
-        <Switch type="button" size={size}>
-          On
-        </Switch>,
-      )
-      expect((container.firstElementChild as HTMLElement).className).toBe(switchVariants({ size }))
+      const { container } = render(<Switch size={size} />)
+      const control = container.querySelector('[data-slot="switch-control"]') as HTMLElement
+      expect(control.className).toBe(switchVariants({ size, checked: false }))
     }
   })
 
   it('uses a track wider than its height', () => {
-    const { container } = render(<Switch type="button">On</Switch>)
-    const el = container.firstElementChild as HTMLElement
-    expect(el.className).toContain('h-control-sm')
-    expect(el.className).toContain('w-control-lg')
-    expect(el.className).not.toContain('h-control-md')
-    expect(el.querySelector('[data-slot="text"]')).toBeNull()
+    const { container } = render(<Switch />)
+    const control = container.querySelector('[data-slot="switch-control"]') as HTMLElement
+
+    expect(control.className).toContain('h-control-sm')
+    expect(control.className).toContain('w-control-lg')
+    expect(control.className).not.toContain('h-control-md')
+    expect(control.querySelector('[data-slot="text"]')).toBeNull()
   })
 
-  it('toggles uncontrolled checked state and reports onCheckedChange', () => {
+  it('click fires onCheckedChange and onChange', () => {
     const onCheckedChange = vi.fn()
+    const onChange = vi.fn()
     const { container } = render(
-      <Switch type="button" defaultChecked={false} onCheckedChange={onCheckedChange}>
-        On
-      </Switch>,
+      <Switch defaultChecked={false} onCheckedChange={onCheckedChange} onChange={onChange} />,
     )
-    const el = container.firstElementChild as HTMLButtonElement
-    fireEvent.click(el)
-    expect(el).toHaveAttribute('aria-checked', 'true')
+    const input = container.querySelector('[data-slot="switch"]') as HTMLInputElement
+
+    fireEvent.click(input)
+
+    expect(input.checked).toBe(true)
     expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 
   it('stays controlled when checked is provided', () => {
     const onCheckedChange = vi.fn()
-    const { container, rerender } = render(
-      <Switch type="button" checked={false} onCheckedChange={onCheckedChange}>
-        On
-      </Switch>,
-    )
-    const el = container.firstElementChild as HTMLButtonElement
-    fireEvent.click(el)
+    const { container, rerender } = render(<Switch checked={false} onCheckedChange={onCheckedChange} />)
+    const input = container.querySelector('[data-slot="switch"]') as HTMLInputElement
+
+    fireEvent.click(input)
+
     expect(onCheckedChange).toHaveBeenCalledWith(true)
-    expect(el).toHaveAttribute('aria-checked', 'false')
-    rerender(
-      <Switch type="button" checked onCheckedChange={onCheckedChange}>
-        On
-      </Switch>,
-    )
-    expect(el).toHaveAttribute('aria-checked', 'true')
+    expect(input.checked).toBe(false)
+
+    rerender(<Switch checked onCheckedChange={onCheckedChange} />)
+    expect(input.checked).toBe(true)
   })
 })

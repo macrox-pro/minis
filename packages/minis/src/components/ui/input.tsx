@@ -2,55 +2,46 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { adornedPad, adornmentClass } from './adornment'
+import { adornedPad } from './adornment'
+import { Adorned } from './adornment'
+import { fieldBase, fieldSizes } from './control'
 
 const inputVariants = tv({
-  base: 'w-full rounded-control border border-border bg-background text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: fieldBase,
   variants: {
-    size: {
-      sm: 'h-control-sm px-(--minis-padding-control-sm)',
-      md: 'h-control-md px-(--minis-padding-control-md)',
-      lg: 'h-control-lg px-(--minis-padding-control-lg)',
-    },
+    size: fieldSizes,
   },
   defaultVariants: { size: 'md' },
 })
 
+/** A native text input carrying the kit field look. `register()` works directly on it. */
 type InputProps = Omit<ComponentProps<'input'>, 'size'> &
   VariantProps<typeof inputVariants> & {
+    /** Content rendered inside the leading padding edge. */
     before?: ReactNode
+    /** Content rendered inside the trailing padding edge. */
     after?: ReactNode
   }
 
+/**
+ * The native text input of the catalog. The input stays the root and keeps the
+ * focusable `ref` unless `before` or `after` is set, in which case an
+ * `input-field` wrapper positions the adornments over the control padding.
+ */
 function Input({ size, className, before, after, ...props }: InputProps) {
   const adorned = before != null || after != null
-  const field = (
-    <input
-      data-slot="input"
-      className={inputVariants({
-        size,
-        className: cn(className, adorned ? adornedPad(size, before != null, after != null) : undefined),
-      })}
-      {...props}
-    />
-  )
-
-  if (!adorned) return field
 
   return (
-    <span data-slot="input-field" className="relative block w-full">
-      {before != null ? (
-        <span data-slot="input-before" className={adornmentClass(size, 'before', 'center')}>
-          {before}
-        </span>
-      ) : null}
-      {field}
-      {after != null ? (
-        <span data-slot="input-after" className={adornmentClass(size, 'after', 'center')}>
-          {after}
-        </span>
-      ) : null}
-    </span>
+    <Adorned slot="input" layout="inset" size={size ?? null} before={before} after={after}>
+      <input
+        data-slot="input"
+        className={inputVariants({
+          size,
+          className: cn(className, adorned ? adornedPad(size, before != null, after != null) : undefined),
+        })}
+        {...props}
+      />
+    </Adorned>
   )
 }
 

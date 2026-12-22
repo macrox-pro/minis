@@ -1,14 +1,16 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
+import { useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { useRoving } from '../../lib/use-roving'
 
 const segmentedControlVariants = tv({
-  base: 'inline-flex gap-(--minis-gap-control-sm) rounded-control bg-secondary p-1',
+  base: 'inline-flex gap-(--minis-space-2) rounded-control bg-secondary p-(--minis-space-1)',
 })
 
 const segmentVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-gap-control-sm) rounded-control px-(--minis-padding-control-sm) py-1 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
+  base: 'inline-flex cursor-pointer items-center gap-(--minis-space-2) rounded-control px-(--minis-space-3) py-(--minis-space-1) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-(--minis-opacity-disabled) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'bg-background text-foreground',
@@ -25,20 +27,44 @@ type SegmentedControlItem = {
   disabled?: boolean
 }
 
-type SegmentedControlProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+/**
+ * A native radio group wearing the kit segmented look. Each item renders a
+ * visually hidden `input[type=radio]` inside its segment label, so
+ * `{...register(name)}` works and the group submits under one `name`. `id` and
+ * `ref` land on the first radio; `onBlur`, `onFocus`, and the aria attributes
+ * apply to every radio. Arrow keys move the selection and the focus; ArrowDown
+ * and ArrowUp act like ArrowRight and ArrowLeft.
+ */
+type SegmentedControlProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'id' | 'ref'> & {
   items?: SegmentedControlItem[]
   value?: string
   defaultValue?: string
+  /** Called with the selected value after a click or a key select. */
   onValueChange?: (value: string) => void
+  /** Submitted with every radio input under one group name. */
+  name?: string
+  /** Applied to the first radio input. */
+  id?: string
+  /** Ref to the first radio input. */
+  ref?: Ref<HTMLInputElement>
 }
 
+/** The kit segmented control: one native radio per segment. */
 function SegmentedControl({
   items,
   value,
   defaultValue,
   onValueChange,
+  onBlur,
+  onFocus,
+  onKeyDown,
+  name,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   className,
   children,
+  id,
+  ref,
   ...props
 }: SegmentedControlProps) {
   const first = items?.[0]?.value ?? ''
@@ -47,16 +73,30 @@ function SegmentedControl({
     defaultValue: defaultValue ?? first,
     onChange: onValueChange,
   })
-  const enabled = items?.filter((item) => !item.disabled) ?? []
+  const inputRefs = useRef(new Map<string, HTMLInputElement>())
 
-  function move(delta: number) {
-    if (enabled.length === 0) return
-    const index = Math.max(
-      0,
-      enabled.findIndex((item) => item.value === current),
-    )
-    const next = enabled[(index + delta + enabled.length) % enabled.length]
-    if (next != null) setCurrent(next.value)
+  const roving = useRoving({
+    values: items?.map((item) => item.value) ?? [],
+    current,
+    onSelect: (next) => {
+      setCurrent(next)
+      inputRefs.current.get(next)?.focus()
+    },
+    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
+  })
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    onKeyDown?.(event)
+    if (event.defaultPrevented) return
+    if (event.key === 'ArrowDown') {
+      roving({ key: 'ArrowRight', preventDefault: () => event.preventDefault() } as KeyboardEvent<HTMLDivElement>)
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      roving({ key: 'ArrowLeft', preventDefault: () => event.preventDefault() } as KeyboardEvent<HTMLDivElement>)
+      return
+    }
+    roving(event)
   }
 
   return (
@@ -65,39 +105,42 @@ function SegmentedControl({
       data-slot="segmented-control"
       className={segmentedControlVariants({ className })}
       {...props}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        props.onKeyDown?.(event)
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-          event.preventDefault()
-          move(1)
-        }
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-          event.preventDefault()
-          move(-1)
-        }
-      }}
+      onKeyDown={handleKeyDown}
     >
-      {items?.map((item) => {
+      {items?.map((item, index) => {
         const selected = item.value === current
         return (
-          <button
-            key={item.value}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
-            disabled={item.disabled}
-            data-slot="segmented-control-item"
-            className={segmentVariants({ selected })}
-            onClick={() => setCurrent(item.value)}
-          >
+          <label key={item.value} data-slot="segmented-control-item" className={segmentVariants({ selected })}>
+            <input
+              ref={(node) => {
+                if (node == null) inputRefs.current.delete(item.value)
+                else inputRefs.current.set(item.value, node)
+                if (index === 0) {
+                  if (typeof ref === 'function') ref(node)
+                  else if (ref != null) ref.current = node
+                }
+              }}
+              type="radio"
+              name={name}
+              value={item.value}
+              checked={selected}
+              disabled={item.disabled}
+              id={index === 0 ? id : undefined}
+              data-slot="segmented-control-input"
+              className="sr-only"
+              onBlur={onBlur}
+              onFocus={onFocus}
+              aria-describedby={ariaDescribedBy}
+              aria-invalid={ariaInvalid}
+              onChange={() => setCurrent(item.value)}
+            />
             {item.icon != null ? (
               <span data-slot="segmented-control-icon" className="inline-flex shrink-0">
                 {item.icon}
               </span>
             ) : null}
             {item.label}
-          </button>
+          </label>
         )
       })}
       {items == null ? children : null}

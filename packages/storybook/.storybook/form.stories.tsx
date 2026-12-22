@@ -1,7 +1,20 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Button, Checkbox, Field, Form, Input, Radio, Select, Slider, Switch, Textarea } from '@macrox-pro/minis'
+import {
+  Button,
+  Checkbox,
+  Field,
+  Form,
+  Input,
+  PinInput,
+  Radio,
+  SegmentedControl,
+  Select,
+  Slider,
+  Switch,
+  Textarea,
+} from '@macrox-pro/minis'
 
 const defaultSource = `<Form className="max-w-md" onSubmit={(event) => event.preventDefault()}>
   <Field label="Email">
@@ -26,7 +39,7 @@ const defaultSource = `<Form className="max-w-md" onSubmit={(event) => event.pre
     </Select>
   </Field>
   <Field label="Volume">
-    <Slider name="volume" defaultValue="40" />
+    <Slider name="volume" defaultValue={40} min={0} max={100} />
   </Field>
   <Field label="Alerts">
     <Switch defaultChecked={false}>Alerts</Switch>
@@ -41,7 +54,10 @@ const reactHookFormSource = `const { register, handleSubmit, control } = useForm
     subscribe: false,
     plan: 'free',
     city: 'msk',
-    volume: '40',
+    volume: 40,
+    price: [20, 80],
+    period: 'day',
+    code: '',
     alerts: false,
   },
 })
@@ -70,18 +86,51 @@ return (
       </Select>
     </Field>
     <Field label="Volume">
-      <Slider {...register('volume')} />
+      <Slider {...register('volume')} min={0} max={100} />
     </Field>
-    <Field label="Alerts">
+    <Field label="Price">
       <Controller
-        name="alerts"
+        name="price"
         control={control}
         render={({ field }) => (
-          <Switch checked={field.value} onCheckedChange={field.onChange}>
-            Alerts
-          </Switch>
+          <Slider
+            name={field.name}
+            ref={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            min={0}
+            max={100}
+          />
         )}
       />
+    </Field>
+    <Field label="Period">
+      <SegmentedControl
+        items={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+        ]}
+        {...register('period')}
+      />
+    </Field>
+    <Field label="Code">
+      <Controller
+        name="code"
+        control={control}
+        render={({ field }) => (
+          <PinInput
+            name={field.name}
+            ref={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+          />
+        )}
+      />
+    </Field>
+    <Field label="Alerts">
+      <Switch {...register('alerts')}>Alerts</Switch>
     </Field>
     <Button type="submit">Submit</Button>
   </Form>
@@ -93,7 +142,10 @@ type FormValues = {
   subscribe: boolean
   plan: 'free' | 'pro'
   city: string
-  volume: string
+  volume: number
+  price: [number, number]
+  period: 'day' | 'week'
+  code: string
   alerts: boolean
 }
 
@@ -105,7 +157,10 @@ function FormReactHookForm() {
       subscribe: false,
       plan: 'free',
       city: 'msk',
-      volume: '40',
+      volume: 40,
+      price: [20, 80],
+      period: 'day',
+      code: '',
       alerts: false,
     },
   })
@@ -134,18 +189,51 @@ function FormReactHookForm() {
         </Select>
       </Field>
       <Field label="Volume">
-        <Slider {...register('volume')} />
+        <Slider {...register('volume')} min={0} max={100} />
       </Field>
-      <Field label="Alerts">
+      <Field label="Price">
         <Controller
-          name="alerts"
+          name="price"
           control={control}
           render={({ field }) => (
-            <Switch checked={field.value} onCheckedChange={field.onChange}>
-              Alerts
-            </Switch>
+            <Slider
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              min={0}
+              max={100}
+            />
           )}
         />
+      </Field>
+      <Field label="Period">
+        <SegmentedControl
+          items={[
+            { value: 'day', label: 'Day' },
+            { value: 'week', label: 'Week' },
+          ]}
+          {...register('period')}
+        />
+      </Field>
+      <Field label="Code">
+        <Controller
+          name="code"
+          control={control}
+          render={({ field }) => (
+            <PinInput
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          )}
+        />
+      </Field>
+      <Field label="Alerts">
+        <Switch {...register('alerts')}>Alerts</Switch>
       </Field>
       <Button type="submit">Submit</Button>
     </Form>
@@ -185,7 +273,7 @@ export const Default: Story = {
         </Select>
       </Field>
       <Field label="Volume">
-        <Slider name="volume" defaultValue="40" />
+        <Slider name="volume" defaultValue={40} min={0} max={100} />
       </Field>
       <Field label="Alerts">
         <Switch defaultChecked={false}>Alerts</Switch>

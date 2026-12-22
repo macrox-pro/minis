@@ -60,7 +60,7 @@ interface AdornedProps {
   slot: string
   fieldSlot?: string
   layout: 'inset' | 'inline'
-  size?: ControlSize
+  size?: ControlSize | null
   before?: ReactNode
   after?: ReactNode
   align?: 'center' | 'start'

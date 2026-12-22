@@ -4,9 +4,12 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Checkbox } from './checkbox'
 import { Input } from './input'
+import { PinInput } from './pin-input'
 import { Radio } from './radio'
+import { SegmentedControl } from './segmented-control'
 import { Select } from './select'
 import { Slider } from './slider'
+import { Switch } from './switch'
 import { Textarea } from './textarea'
 
 describe('Forms native compatibility', () => {
@@ -17,6 +20,9 @@ describe('Forms native compatibility', () => {
     const radioRef = createRef<HTMLInputElement>()
     const selectRef = createRef<HTMLSelectElement>()
     const sliderRef = createRef<HTMLInputElement>()
+    const switchRef = createRef<HTMLInputElement>()
+    const segmentedRef = createRef<HTMLInputElement>()
+    const pinRef = createRef<HTMLInputElement>()
 
     render(
       <>
@@ -28,6 +34,15 @@ describe('Forms native compatibility', () => {
           <option value="one">One</option>
         </Select>
         <Slider ref={sliderRef} aria-label="Slider" />
+        <Switch ref={switchRef} aria-label="Switch" />
+        <SegmentedControl
+          items={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+          ref={segmentedRef}
+        />
+        <PinInput ref={pinRef} />
       </>,
     )
 
@@ -37,6 +52,9 @@ describe('Forms native compatibility', () => {
     expect(radioRef.current).toBeInstanceOf(HTMLInputElement)
     expect(selectRef.current).toBeInstanceOf(HTMLSelectElement)
     expect(sliderRef.current).toBeInstanceOf(HTMLInputElement)
+    expect(switchRef.current).toBeInstanceOf(HTMLInputElement)
+    expect(segmentedRef.current?.getAttribute('type')).toBe('radio')
+    expect(pinRef.current?.getAttribute('data-slot')).toBe('pin-input-cell')
   })
 
   it('keeps the native ref on adorned form controls', () => {
@@ -104,5 +122,35 @@ describe('Forms native compatibility', () => {
     expect(getByLabelText('Subscribe')).toBeChecked()
     expect(onSubscribe).toHaveBeenCalled()
     expect(getByLabelText('Locked')).toBeDisabled()
+  })
+
+  it('keeps name, disabled, and blur on the composite control inputs', () => {
+    const onAlerts = vi.fn()
+    const { getByLabelText } = render(
+      <>
+        <SegmentedControl
+          items={[
+            { value: 'day', label: 'Day' },
+            { value: 'week', label: 'Week' },
+          ]}
+          name="period"
+          onBlur={() => {}}
+          aria-describedby="hint"
+        />
+        <Switch name="alerts" onChange={onAlerts} aria-describedby="hint">
+          Alerts
+        </Switch>
+        <PinInput name="code" disabled />
+      </>,
+    )
+
+    fireEvent.click(getByLabelText('Week'))
+    fireEvent.click(getByLabelText('Alerts'))
+
+    expect(getByLabelText('Week')).toHaveAttribute('name', 'period')
+    expect(getByLabelText('Week')).toHaveAttribute('aria-describedby', 'hint')
+    expect(getByLabelText('Alerts')).toBeChecked()
+    expect(onAlerts).toHaveBeenCalled()
+    expect(document.querySelector('input[type="hidden"][name="code"]')).not.toBeNull()
   })
 })

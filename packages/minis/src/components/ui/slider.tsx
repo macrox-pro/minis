@@ -1,10 +1,9 @@
-import type { ComponentProps, ReactNode, Ref } from 'react'
-import { useState } from 'react'
+import type { ChangeEventHandler, ComponentProps, FocusEvent, KeyboardEvent, ReactElement, ReactNode, Ref } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
-import { iconSize } from './adornment'
+import { Adorned } from './adornment'
 
 const sliderVariants = tv({
   base: 'relative flex w-full items-center text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)',
@@ -37,16 +36,37 @@ const sliderThumbVariants = tv({
   defaultVariants: { range: false },
 })
 
+/** The `[start, end]` pair that switches `Slider` into range mode. */
 type SliderRangeValue = readonly [number, number]
 
-type SliderProps = Omit<ComponentProps<'input'>, 'size' | 'value' | 'defaultValue'> &
+/** Props shared by the single and range `Slider` modes. */
+type SliderBaseProps = Omit<ComponentProps<'input'>, 'size' | 'value' | 'defaultValue' | 'onChange'> &
   VariantProps<typeof sliderVariants> & {
-    value?: string | number | readonly string[] | SliderRangeValue
-    defaultValue?: string | number | readonly string[] | SliderRangeValue
-    onValueChange?: (value: [number, number]) => void
+    /** Content rendered before the track, sized to the control step. */
     before?: ReactNode
+    /** Content rendered after the track, sized to the control step. */
     after?: ReactNode
   }
+
+/** Single-thumb `Slider` props: `value` and `defaultValue` are numbers, and `onValueChange` receives a number. */
+type SliderSingleProps = SliderBaseProps & {
+  value?: number
+  defaultValue?: number
+  /** Native change handler, forwarded from the range input. */
+  onChange?: ChangeEventHandler<HTMLInputElement>
+  /** Called with the clamped number on every value change. */
+  onValueChange?: (value: number) => void
+}
+
+/** Range `Slider` props: `value` and `defaultValue` are `[start, end]` pairs, and `onValueChange` receives the pair. */
+type SliderRangeProps = SliderBaseProps & {
+  value?: SliderRangeValue
+  defaultValue?: SliderRangeValue
+  /** Called with the clamped `[start, end]` pair on every thumb change. */
+  onValueChange?: (value: [number, number]) => void
+}
+
+type SliderProps = SliderSingleProps | SliderRangeProps
 
 function isSliderRangeValue(value: unknown): value is SliderRangeValue {
   return (
@@ -92,6 +112,11 @@ function SliderChrome({ startPercent, endPercent }: { startPercent: number; endP
   )
 }
 
+/**
+ * The single-thumb mode. The native input stays the form control: it keeps
+ * `id`, `ref`, `name`, `disabled`, and the aria attributes, and forwards the
+ * native `onChange` event while `onValueChange` receives the clamped number.
+ */
 function SliderSingle({
   size,
   className,
@@ -100,20 +125,18 @@ function SliderSingle({
   min: minProp,
   max: maxProp,
   onChange,
+  onValueChange,
   ref,
   ...props
-}: SliderProps & { ref?: Ref<HTMLInputElement> }) {
+}: SliderSingleProps & { ref?: Ref<HTMLInputElement> }) {
   const min = toNumber(minProp, 0)
   const max = toNumber(maxProp, 100)
   const midpoint = min + (max - min) / 2
-  const fallback = clamp(
-    toNumber(isSliderRangeValue(defaultValue) ? undefined : (defaultValue as string | number | undefined), midpoint),
-    min,
-    max,
-  )
-  const controlled = value !== undefined && !isSliderRangeValue(value)
-  const [uncontrolled, setUncontrolled] = useState(fallback)
-  const current = controlled ? clamp(toNumber(value as string | number, fallback), min, max) : uncontrolled
+  const [current, setCurrent] = useControllableState<number>({
+    value: value !== undefined ? clamp(value, min, max) : undefined,
+    defaultValue: clamp(toNumber(defaultValue, midpoint), min, max),
+    onChange: onValueChange,
+  })
   const endPercent = percentOf(current, min, max)
 
   return (
@@ -126,12 +149,10 @@ function SliderSingle({
         data-slot="slider-thumb"
         min={minProp}
         max={maxProp}
-        {...(controlled
-          ? { value: value as string | number }
-          : { defaultValue: defaultValue as string | number | undefined })}
+        value={current}
         className={sliderThumbVariants({ range: false })}
         onChange={(event) => {
-          if (!controlled) setUncontrolled(clamp(Number(event.target.value), min, max))
+          setCurrent(clamp(Number(event.target.value), min, max))
           onChange?.(event)
         }}
       />
@@ -139,12 +160,21 @@ function SliderSingle({
   )
 }
 
+/**
+ * The range mode. Two native thumbs share `name` and receive `onBlur`,
+ * `onFocus`, and `onKeyDown`; there is no single native value, so `onChange`,
+ * `form`, and `required` are not forwarded — wire the pair through
+ * `Controller` with `onValueChange`.
+ */
 function SliderRange({
   size,
   className,
   value,
   defaultValue,
   onValueChange,
+  onBlur,
+  onFocus,
+  onKeyDown,
   min: minProp,
   max: maxProp,
   step,
@@ -156,7 +186,7 @@ function SliderRange({
   'aria-labelledby': ariaLabelledBy,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
-}: SliderProps & { ref?: Ref<HTMLInputElement> }) {
+}: SliderRangeProps & { ref?: Ref<HTMLInputElement> }) {
   const min = toNumber(minProp, 0)
   const max = toNumber(maxProp, 100)
   const pairDefault = isSliderRangeValue(defaultValue) ? defaultValue : ([min, max] as const)
@@ -178,6 +208,16 @@ function SliderRange({
       else next[1] = next[0]
     }
     setCurrent(next)
+  }
+
+  function forwardBlur(event: FocusEvent<HTMLInputElement>) {
+    onBlur?.(event)
+  }
+  function forwardFocus(event: FocusEvent<HTMLInputElement>) {
+    onFocus?.(event)
+  }
+  function forwardKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    onKeyDown?.(event)
   }
 
   return (
@@ -204,6 +244,9 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} minimum` : 'Minimum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
+        onBlur={forwardBlur}
+        onFocus={forwardFocus}
+        onKeyDown={forwardKeyDown}
         className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-20' : 'z-10')}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
@@ -219,6 +262,9 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} maximum` : 'Maximum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
+        onBlur={forwardBlur}
+        onFocus={forwardFocus}
+        onKeyDown={forwardKeyDown}
         className={cn(sliderThumbVariants({ range: true }), startOnTop ? 'z-10' : 'z-20')}
         onChange={(event) => commit(1, Number(event.target.value))}
       />
@@ -226,52 +272,33 @@ function SliderRange({
   )
 }
 
-function Slider({
-  size,
-  className,
-  before,
-  after,
-  value,
-  defaultValue,
-  onValueChange,
-  ref,
-  ...props
-}: SliderProps & { ref?: Ref<HTMLInputElement> }) {
+/**
+ * A native range input wearing the kit track. A number (or scalar) value renders
+ * one thumb and reports `onValueChange(value)` plus the native `onChange` event;
+ * a `[start, end]` pair renders two thumbs that share `name` and reports the
+ * pair through `onValueChange`. The focusable input owns `id` and `ref`.
+ */
+function Slider(props: SliderSingleProps & { ref?: Ref<HTMLInputElement> }): ReactElement
+function Slider(props: SliderRangeProps & { ref?: Ref<HTMLInputElement> }): ReactElement
+function Slider(props: SliderProps & { ref?: Ref<HTMLInputElement> }): ReactElement {
+  const { before, after, ...rest } = props
+  const { value, defaultValue } = rest as {
+    value?: number | SliderRangeValue
+    defaultValue?: number | SliderRangeValue
+  }
   const range = isSliderRangeValue(value) || isSliderRangeValue(defaultValue)
   const field = range ? (
-    <SliderRange
-      size={size}
-      className={className}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={onValueChange}
-      ref={ref}
-      {...props}
-    />
+    <SliderRange {...(rest as SliderRangeProps & { ref?: Ref<HTMLInputElement> })} />
   ) : (
-    <SliderSingle size={size} className={className} value={value} defaultValue={defaultValue} ref={ref} {...props} />
+    <SliderSingle {...(rest as SliderSingleProps & { ref?: Ref<HTMLInputElement> })} />
   )
 
-  if (before == null && after == null) return field
-
-  const step = size ?? 'md'
-
   return (
-    <span data-slot="slider-field" className="flex w-full items-center gap-(--minis-gap-control-md)">
-      {before != null ? (
-        <span data-slot="slider-before" className={`shrink-0 text-muted-foreground ${iconSize[step]}`}>
-          {before}
-        </span>
-      ) : null}
+    <Adorned slot="slider" layout="inline" size={rest.size ?? null} before={before} after={after}>
       {field}
-      {after != null ? (
-        <span data-slot="slider-after" className={`shrink-0 text-muted-foreground ${iconSize[step]}`}>
-          {after}
-        </span>
-      ) : null}
-    </span>
+    </Adorned>
   )
 }
 
 export { Slider, sliderVariants }
-export type { SliderProps, SliderRangeValue }
+export type { SliderProps, SliderRangeProps, SliderRangeValue, SliderSingleProps }

@@ -18,6 +18,16 @@ function mockStripMetrics(scroller: HTMLDivElement, clientWidth = 280) {
 }
 
 describe('CalendarStrip', () => {
+  it('offsets the focus ring from the today ring', () => {
+    const { container } = render(<CalendarStrip date={date} onChange={() => undefined} today={date} />)
+    const day = container.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement
+    const classes = day.className.split(/\s+/)
+
+    expect(classes).toContain('focus-visible:ring-2')
+    expect(classes).toContain('focus-visible:ring-offset-2')
+    expect(classes).toContain('focus-visible:ring-offset-background')
+  })
+
   it('renders a horizontal date strip with weekday and day-of-month', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(<CalendarStrip date={date} onChange={() => undefined} ref={ref} locale="en-US" />)

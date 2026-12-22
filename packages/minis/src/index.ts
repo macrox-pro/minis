@@ -167,6 +167,8 @@ export type {
   RadioProps,
   SelectProps,
   SliderProps,
+  SliderRangeProps,
+  SliderSingleProps,
   SwitchProps,
   TextareaProps,
   AccordionProps,

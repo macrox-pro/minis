@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Button } from './button'
 import { ButtonGroup } from './button-group'
 import { Cell } from './cell'
+import { fieldBase } from './control'
 import { Field } from './field'
 import { Input } from './input'
 import { List } from './list'
@@ -11,10 +12,32 @@ import { Card } from './card'
 import { Prose } from './prose'
 import { ProseList } from './prose-list'
 import { Section } from './section'
+import { Select } from './select'
 import { Stack } from './stack'
+import { Textarea } from './textarea'
 import { Timeline } from './timeline'
 
 describe('Public composition', () => {
+  it('renders the shared field base on Input, Select, and Textarea', () => {
+    const { container } = render(
+      <>
+        <Input aria-label="Email" />
+        <Select aria-label="City" />
+        <Textarea aria-label="Notes" />
+      </>,
+    )
+    const classes = [
+      ...container.querySelectorAll('[data-slot="input"], [data-slot="select"], [data-slot="textarea"]'),
+    ].map((el) => el.className.split(' '))
+
+    expect(classes).toHaveLength(3)
+    for (const base of fieldBase.split(' ')) {
+      for (const parts of classes) {
+        expect(parts).toContain(base)
+      }
+    }
+  })
+
   it('lets the caller place Cell inside List without List rendering Cell', () => {
     const { container } = render(
       <List>

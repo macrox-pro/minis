@@ -1,4 +1,5 @@
-import type { ComponentProps, KeyboardEvent, Ref, UIEvent } from 'react'
+import { useMergeRefs } from '@floating-ui/react'
+import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
@@ -8,9 +9,9 @@ import { Text } from './text'
 
 const calendarStripRecipe = defineVariants({
   slots: {
-    base: 'relative flex w-full gap-(--minis-gap-control-sm)',
-    cell: 'flex shrink-0 flex-col items-center gap-1',
-    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-(--minis-padding-control-sm) focus-visible:ring-2 focus-visible:ring-ring',
+    base: 'relative flex w-full gap-(--minis-space-2)',
+    cell: 'flex shrink-0 flex-col items-center gap-(--minis-space-1)',
+    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-(--minis-space-3) focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     pin: 'flex h-2 items-center justify-center',
   },
   variants: {
@@ -32,19 +33,27 @@ const calendarStripRecipe = defineVariants({
 
 const calendarStripVariants = tv(calendarStripRecipe)
 
+/**
+ * A controlled horizontal date strip: exactly one selected day, a recycling
+ * native-scroll window, and swipe-to-browse. `ArrowLeft`/`ArrowRight` move the
+ * selection; swiping scrolls without committing. The value contract is
+ * `Controller`-based: map `date={field.value}` and `onChange={field.onChange}`.
+ */
 type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
+  /** The selected day. */
   date: Date
+  /** Called with the newly selected day on press or Arrow keys. */
   onChange: (date: Date) => void
+  /** Visible day count, default 7. */
   days?: number
+  /** BCP 47 locale for the weekday and day labels. */
   locale?: string
+  /** Days that render a dot under the cell. */
   pins?: Date[]
+  /** Long scrolling window when true (default), exactly `days` dates when false. */
   scroll?: boolean
+  /** The day that renders the today ring; defaults to the current date. */
   today?: Date
-}
-
-function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
-  if (typeof ref === 'function') ref(value)
-  else if (ref != null) ref.current = value
 }
 
 function startOfDay(value: Date) {
@@ -89,6 +98,7 @@ function selectedIndex(dates: Date[], value: Date) {
   return index >= 0 ? index : Math.floor(dates.length / 2)
 }
 
+/** The horizontal date strip of the Forms group. */
 function CalendarStrip({
   date,
   onChange,
@@ -190,14 +200,11 @@ function CalendarStrip({
   }
 
   const slots = calendarStripVariants({ scroll })
-  const cellBasis = `calc((100% - ${(visible - 1) * 0.5}rem) / ${visible})`
+  const cellBasis = `calc((100% - (var(--minis-space-2) * ${visible - 1})) / ${visible})`
 
   return (
     <div
-      ref={(node) => {
-        scrollerRef.current = node
-        assignRef(ref, node)
-      }}
+      ref={useMergeRefs([scrollerRef, ref])}
       data-slot="calendar-strip"
       tabIndex={0}
       className={slots.base({ className })}
