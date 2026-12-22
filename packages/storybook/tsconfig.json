@@ -2,7 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@macrox-pro/minis": ["../minis/src/index.ts"],
+      "@macrox-pro/minis/router-tanstack": ["../minis/src/navigation/tanstack.tsx"]
+    }
   },
   "include": [".storybook/**/*.ts", ".storybook/**/*.tsx"]
 }

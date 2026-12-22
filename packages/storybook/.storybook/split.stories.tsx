@@ -3,7 +3,7 @@ import { IconArchive, IconInbox, IconSettings } from '@tabler/icons-react'
 import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Cell, Divider, Split, Tabbar, Text, Title, useSplit } from '@macrox-pro/minis'
+import { Cell, Divider, Split, Tabbar, Text, Title, List, useSplit } from '@macrox-pro/minis'
 
 type Section = 'inbox' | 'archive' | 'settings'
 
@@ -36,18 +36,20 @@ function Menu({ value, onValueChange }: { value: Section; onValueChange: (value:
 
   return (
     <nav aria-label="Sections" className="flex flex-col p-space-2">
-      {sections.map((item, index) => (
-        <Fragment key={item.value}>
-          {index > 0 ? <Divider /> : null}
-          <Cell
-            selected={item.value === value}
-            before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
-            onClick={() => onValueChange(item.value)}
-          >
-            {item.label}
-          </Cell>
-        </Fragment>
-      ))}
+        <List>
+            {sections.map((item, index) => (
+                <Fragment key={item.value}>
+                {index > 0 ? <Divider /> : null}
+                <Cell
+                    selected={item.value === value}
+                    before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
+                    onClick={() => onValueChange(item.value)}
+                >
+                    {item.label}
+                </Cell>
+                </Fragment>
+            ))}
+        </List>
     </nav>
   )
 }
@@ -88,18 +90,20 @@ function Menu({ value, onValueChange }) {
 
   return (
     <nav aria-label="Sections" className="flex flex-col p-space-2">
-      {sections.map((item, index) => (
-        <Fragment key={item.value}>
-          {index > 0 ? <Divider /> : null}
-          <Cell
-            selected={item.value === value}
-            before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
-            onClick={() => onValueChange(item.value)}
-          >
-            {item.label}
-          </Cell>
-        </Fragment>
-      ))}
+        <List>
+            {sections.map((item, index) => (
+                <Fragment key={item.value}>
+                    {index > 0 ? <Divider /> : null}
+                    <Cell
+                        selected={item.value === value}
+                        before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
+                        onClick={() => onValueChange(item.value)}
+                    >
+                        {item.label}
+                    </Cell>
+                </Fragment>
+            ))}
+        </List>
     </nav>
   )
 }`

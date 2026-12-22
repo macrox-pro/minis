@@ -15,7 +15,7 @@ Plan (Spec) -> Implement -> Format -> Lint -> Build Packages -> Typecheck -> Tes
 | Format                 | `prettier --check .`       | Style drift and Tailwind class order ([ADR 0007](../decisions/0007-prettier-tailwind.md); fix with `yarn format`, never manually) |
 | Lint                   | `oxlint --deny-warnings .` | Correctness bugs, `consistent-type-imports`, stray `console` or `any`                                                             |
 | Build Packages         | `yarn build:packages`      | Vite 8 Rolldown library bundling, CSS copy, `tsc --emitDeclarationOnly` `.d.ts` output                                            |
-| Typecheck              | `yarn typecheck`           | Cross-workspace type errors against built `dist/types`                                                                            |
+| Typecheck              | `yarn typecheck`           | Type errors in the library and Storybook sources, and in the playground against built `dist/types`                                |
 | Unit & Component Tests | `vitest run`               | Runtime logic, theme/token propagation, portal mounting, navigation & Unibridge integration                                       |
 | Storybook Build        | `storybook build`          | Broken stories, invalid docgen metadata, Tailwind v4 CSS integration in Storybook                                                 |
 | Playground Build       | `yarn build:apps`          | Real consumer Tailwind v4 `@source` resolution, Vite 8 + PWA + `@unibridge/core/vite` builds                                      |

@@ -4,11 +4,11 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Catalog corrections.** Card root drops `overflow-hidden` so the elevated shadow can paint; Section stories place pressable Cells on subtle Surface; Tabbar gains `showLabels`; Split stories inline the Cell menu with Divider. In flight. Pull request: https://github.com/macrox-pro/minis/pull/52. Repository paths: `packages/minis/src/components/ui/card.tsx`, `packages/minis/src/components/ui/tabbar.tsx`, `packages/storybook/.storybook/section.stories.tsx`, `packages/storybook/.storybook/tabbar.stories.tsx`, `packages/storybook/.storybook/split.stories.tsx`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
 
+- **Catalog corrections.** Merged in https://github.com/macrox-pro/minis/pull/52. Card no longer clips its elevated shadow, Section stories show pressable Cells on Surface, Tabbar gains `showLabels`, and Split stories compose Cells with Divider.
 - **Surface and Divider.** Merged in https://github.com/macrox-pro/minis/pull/51. `Surface` and `Divider` landed in Display, Card nests Surface, Section stories place pressable Cells on Surface, and overlay stories compose Divider at named group boundaries.
 - **Snackbar peek stack.** Merged in https://github.com/macrox-pro/minis/pull/50. Several open `Snackbar` mounts form a collapsed peek stack.
 - **Cell radius and selected fill.** Merged in https://github.com/macrox-pro/minis/pull/49. `Cell` is a rounded row with no bottom divider; selected and hover keep the control radius. List keeps its gap.

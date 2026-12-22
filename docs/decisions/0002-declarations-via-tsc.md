@@ -17,6 +17,7 @@ back to the default `docgenServer: true` once TypeScript `7.1` is `latest`.
 
 Alternatives rejected: `vite-plugin-dts` (no TypeScript 7 support).
 
-Consequences: Dependents typecheck against built output, so `yarn verify` builds packages
-before typecheck. Storybook Controls and Docs work on TypeScript `7.0.x`, with a one-line
-path back to the default docgen server.
+Consequences: Package consumers such as the playground typecheck against built output,
+so `yarn verify` builds packages before typecheck. The Storybook workbench typechecks
+against the source entry points it already loads through Vite. Storybook Controls and
+Docs work on TypeScript `7.0.x`, with a one-line path back to the default docgen server.

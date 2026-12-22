@@ -1,6 +1,6 @@
+import { Fragment } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-
-import { Button, Caption, Cell, Field, Input, List, Section, Stack, Surface, Text } from '@macrox-pro/minis'
+import { Divider, Button, Caption, Cell, Field, Input, List, Section, Stack, Surface, Text } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Section> = {
   parameters: {
@@ -30,10 +30,13 @@ function CellRows({ labels }: { labels: string[] }) {
   return (
     <Surface variant="subtle" className="p-space-2">
       <List>
-        {labels.map((label) => (
-          <li key={label}>
-            <Cell onClick={() => {}}>{label}</Cell>
-          </li>
+        {labels.map((label, index) => (
+          <Fragment key={label}>
+            {index > 0 ? <Divider /> : null}
+            <li >
+                <Cell onClick={() => {}}>{label}</Cell>            
+            </li>            
+          </Fragment>
         ))}
       </List>
     </Surface>
