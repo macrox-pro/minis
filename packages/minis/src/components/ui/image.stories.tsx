@@ -20,8 +20,6 @@ type Story = StoryObj<typeof Image>
 
 export const Default: Story = {}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
-
 export const Rounded: Story = { args: { shape: 'rounded' } }
 
 export const Square: Story = { args: { shape: 'square', width: 160, height: 160 } }

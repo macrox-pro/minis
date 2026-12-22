@@ -21,15 +21,6 @@ export const Default: Story = {
   ),
 }
 
-export const CustomClass: Story = {
-  render: (args) => (
-    <label className="inline-flex items-center gap-2">
-      <Checkbox {...args} className="text-muted-foreground" />
-      Custom class
-    </label>
-  ),
-}
-
 export const SizeSm: Story = {
   render: (args) => (
     <label className="inline-flex items-center gap-2">

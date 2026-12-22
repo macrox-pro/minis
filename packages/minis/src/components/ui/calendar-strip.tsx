@@ -1,28 +1,39 @@
-import type { ComponentProps, KeyboardEvent, Ref } from 'react'
-import { useMemo, useRef } from 'react'
+import type { ComponentProps, KeyboardEvent, Ref, UIEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
+import { Badge } from './badge'
+import { Caption } from './caption'
+import { Text } from './text'
 
-const calendarStripVariants = tv({
-  base: 'flex gap-(--minis-gap-control-sm) overflow-x-auto',
-})
-
-const dayVariants = tv({
-  base: 'inline-flex h-control-lg min-w-control-lg shrink-0 flex-col items-center justify-center rounded-control px-(--minis-padding-control-sm) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring',
+const calendarStripRecipe = defineVariants({
+  slots: {
+    base: 'relative flex w-full snap-x snap-mandatory gap-(--minis-gap-control-sm) overflow-x-auto',
+    cell: 'flex shrink-0 snap-center flex-col items-center gap-1',
+    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-(--minis-padding-control-sm) focus-visible:ring-2 focus-visible:ring-ring',
+    pin: 'flex h-2 items-center justify-center',
+  },
   variants: {
     selected: {
-      true: 'bg-primary text-primary-foreground',
-      false: 'bg-secondary text-foreground',
+      true: { day: 'border border-transparent bg-primary text-primary-foreground' },
+      false: { day: 'border border-border bg-background text-foreground' },
+    },
+    pinned: {
+      true: { day: 'ring-2 ring-ring' },
+      false: {},
     },
   },
-  defaultVariants: { selected: false },
+  defaultVariants: { selected: false, pinned: false },
 })
+
+const calendarStripVariants = tv(calendarStripRecipe)
 
 type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   date: Date
   onChange: (date: Date) => void
   days?: number
   locale?: string
+  pins?: Date[]
 }
 
 function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
@@ -48,27 +59,96 @@ function sameDay(left: Date, right: Date) {
   )
 }
 
+function windowLength(days: number) {
+  return Math.max(31, days * 7)
+}
+
+function calcDates(pivot: Date, days: number) {
+  const length = windowLength(days)
+  const mid = Math.floor(length / 2)
+  return Array.from({ length }, (_, index) => addDays(pivot, index - mid))
+}
+
+function dayKey(value: Date) {
+  return `${value.getFullYear()}-${value.getMonth()}-${value.getDate()}`
+}
+
+function selectedIndex(dates: Date[], value: Date) {
+  const index = dates.findIndex((day) => sameDay(day, value))
+  return index >= 0 ? index : Math.floor(dates.length / 2)
+}
+
 function CalendarStrip({
   date,
   onChange,
   days = 7,
   locale,
+  pins,
   className,
   ref,
-  onPointerDown,
-  onPointerMove,
-  onPointerUp,
   onKeyDown,
+  onScroll,
   ...props
 }: CalendarStripProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
-  const swipeRef = useRef({ active: false, startX: 0, startScroll: 0, moved: false })
+  const swipeRef = useRef({ moved: false, startX: 0 })
+  const selectedRef = useRef(startOfDay(date))
+  const recyclingRef = useRef(false)
+  const visible = Math.max(1, days)
   const selected = startOfDay(date)
-  const visibleDays = useMemo(() => {
-    const count = Math.max(1, days)
-    const lead = Math.floor((count - 1) / 2)
-    return Array.from({ length: count }, (_, index) => addDays(selected, index - lead))
-  }, [days, selected])
+  const [windowDates, setWindowDates] = useState(() => calcDates(selected, visible))
+  const pinKeys = useMemo(() => new Set((pins ?? []).map((pin) => dayKey(startOfDay(pin)))), [pins])
+
+  function centerIndex(index: number) {
+    const scroller = scrollerRef.current
+    const cell = scroller?.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')[index]
+    if (scroller == null || cell == null) return
+    const left = cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2
+    scroller.scrollLeft = Math.max(0, left)
+  }
+
+  useEffect(() => {
+    if (sameDay(selectedRef.current, selected)) return
+    selectedRef.current = selected
+    setWindowDates(calcDates(selected, visible))
+  }, [selected, visible])
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current
+    const cell = scroller?.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')[
+      selectedIndex(windowDates, selected)
+    ]
+    if (scroller == null || cell == null) return
+    const left = cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2
+    scroller.scrollLeft = Math.max(0, left)
+  }, [selected, windowDates])
+
+  function recycleIfNeeded() {
+    const scroller = scrollerRef.current
+    if (scroller == null || recyclingRef.current) return
+    const cells = scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')
+    if (cells.length === 0) return
+    const mid = scroller.scrollLeft + scroller.clientWidth / 2
+    let active = 0
+    let best = Number.POSITIVE_INFINITY
+    cells.forEach((cell, index) => {
+      const center = cell.offsetLeft + cell.offsetWidth / 2
+      const distance = Math.abs(center - mid)
+      if (distance < best) {
+        best = distance
+        active = index
+      }
+    })
+    if (active < visible || active > windowDates.length - 1 - visible) {
+      const pivot = windowDates[active]
+      if (pivot == null) return
+      recyclingRef.current = true
+      setWindowDates(calcDates(pivot, visible))
+    }
+  }
+
+  const slots = calendarStripVariants()
+  const cellBasis = `calc((100% - ${(visible - 1) * 0.5}rem) / ${visible})`
 
   return (
     <div
@@ -78,7 +158,7 @@ function CalendarStrip({
       }}
       data-slot="calendar-strip"
       tabIndex={0}
-      className={calendarStripVariants({ className })}
+      className={slots.base({ className })}
       {...props}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
@@ -92,50 +172,55 @@ function CalendarStrip({
         }
       }}
       onPointerDown={(event) => {
-        onPointerDown?.(event)
-        const node = scrollerRef.current
-        if (node == null) return
-        swipeRef.current = {
-          active: true,
-          startX: event.clientX,
-          startScroll: node.scrollLeft,
-          moved: false,
-        }
+        swipeRef.current = { moved: false, startX: event.clientX }
       }}
       onPointerMove={(event) => {
-        onPointerMove?.(event)
-        const node = scrollerRef.current
-        const swipe = swipeRef.current
-        if (node == null || !swipe.active) return
-        const delta = event.clientX - swipe.startX
-        if (Math.abs(delta) < 4) return
-        swipe.moved = true
-        node.scrollLeft = swipe.startScroll - delta
+        if (Math.abs(event.clientX - swipeRef.current.startX) >= 4) swipeRef.current.moved = true
       }}
-      onPointerUp={(event) => {
-        onPointerUp?.(event)
-        swipeRef.current.active = false
+      onScroll={(event: UIEvent<HTMLDivElement>) => {
+        onScroll?.(event)
+        recycleIfNeeded()
+        recyclingRef.current = false
       }}
     >
-      {visibleDays.map((day) => {
+      {windowDates.map((day) => {
         const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(day)
         const dayOfMonth = new Intl.DateTimeFormat(locale, { day: 'numeric' }).format(day)
         const isSelected = sameDay(day, selected)
+        const isPinned = pinKeys.has(dayKey(day))
+        const daySlots = calendarStripVariants({ selected: isSelected, pinned: isPinned })
         return (
-          <button
-            key={`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`}
-            type="button"
-            data-slot="calendar-strip-day"
-            aria-pressed={isSelected}
-            className={dayVariants({ selected: isSelected })}
-            onClick={() => {
-              if (swipeRef.current.moved) return
-              onChange(day)
-            }}
+          <div
+            key={dayKey(day)}
+            data-slot="calendar-strip-cell"
+            className={daySlots.cell()}
+            style={{ flexBasis: cellBasis, width: cellBasis }}
           >
-            <span data-slot="calendar-strip-weekday">{weekday}</span>
-            <span data-slot="calendar-strip-date">{dayOfMonth}</span>
-          </button>
+            <button
+              type="button"
+              data-slot="calendar-strip-day"
+              aria-pressed={isSelected}
+              data-pinned={isPinned ? 'true' : undefined}
+              className={daySlots.day()}
+              onClick={() => {
+                if (swipeRef.current.moved) return
+                selectedRef.current = day
+                onChange(day)
+                const index = windowDates.findIndex((entry) => sameDay(entry, day))
+                if (index >= 0) centerIndex(index)
+              }}
+            >
+              <span data-slot="calendar-strip-weekday">
+                <Caption>{weekday}</Caption>
+              </span>
+              <span data-slot="calendar-strip-date">
+                <Text weight="2">{dayOfMonth}</Text>
+              </span>
+            </button>
+            <span data-slot="calendar-strip-pin" className={daySlots.pin()}>
+              {isPinned ? <Badge type="dot" size="sm" /> : null}
+            </span>
+          </div>
         )
       })}
     </div>

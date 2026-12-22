@@ -49,6 +49,8 @@
   --minis-default-link: #2563eb;
   --minis-default-destructive: #dc2626;
   --minis-default-destructive-foreground: #ffffff;
+  --minis-default-success: #16a34a;
+  --minis-default-success-foreground: #ffffff;
   --minis-default-border: #e4e4e7;
 
   /* Radius and size defaults (scheme-independent) */
@@ -125,6 +127,8 @@
   --minis-default-link: #60a5fa;
   --minis-default-destructive: #ef4444;
   --minis-default-destructive-foreground: #ffffff;
+  --minis-default-success: #22c55e;
+  --minis-default-success-foreground: #052e16;
   --minis-default-border: #27272a;
   --minis-default-pressed-brightness: 1.08;
 }
@@ -177,6 +181,8 @@
     --minis-override-destructive-foreground,
     var(--minis-default-destructive-foreground)
   );
+  --minis-success: var(--minis-override-success, var(--minis-default-success));
+  --minis-success-foreground: var(--minis-override-success-foreground, var(--minis-default-success-foreground));
   --minis-border: var(--minis-override-border, var(--ub-theme-separator, var(--minis-default-border)));
   --minis-ring: var(--minis-override-ring, var(--minis-accent));
 
@@ -282,6 +288,8 @@
   --color-link: var(--minis-link);
   --color-destructive: var(--minis-destructive);
   --color-destructive-foreground: var(--minis-destructive-foreground);
+  --color-success: var(--minis-success);
+  --color-success-foreground: var(--minis-success-foreground);
   --color-border: var(--minis-border);
   --color-ring: var(--minis-ring);
 

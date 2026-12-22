@@ -31,5 +31,3 @@ export const AsParagraph: Story = {
     children: 'First sentence of body copy. Second sentence continues the paragraph.',
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

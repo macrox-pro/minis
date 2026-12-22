@@ -31,5 +31,3 @@ export const Multiple: Story = {
     ],
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

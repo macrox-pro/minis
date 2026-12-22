@@ -23,5 +23,3 @@ export const Default: Story = {
     </Prose>
   ),
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

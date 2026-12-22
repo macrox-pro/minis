@@ -22,6 +22,8 @@ export interface MinisThemeOverrides {
   link?: string
   destructive?: string
   destructiveForeground?: string
+  success?: string
+  successForeground?: string
   border?: string
   ring?: string
 }
@@ -80,6 +82,8 @@ const THEME_OVERRIDE_CSS_VARS: Readonly<Record<keyof MinisThemeOverrides, string
   link: '--minis-override-link',
   destructive: '--minis-override-destructive',
   destructiveForeground: '--minis-override-destructive-foreground',
+  success: '--minis-override-success',
+  successForeground: '--minis-override-success-foreground',
   border: '--minis-override-border',
   ring: '--minis-override-ring',
 })

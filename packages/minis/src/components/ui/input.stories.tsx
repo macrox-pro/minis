@@ -14,8 +14,6 @@ type Story = StoryObj<typeof Input>
 
 export const Default: Story = {}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
-
 export const SizeSm: Story = { args: { size: 'sm' } }
 
 export const SizeLg: Story = { args: { size: 'lg' } }

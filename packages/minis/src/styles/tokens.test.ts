@@ -67,7 +67,7 @@ describe('tokens.css contract', () => {
     }
   })
 
-  it('keeps accent-foreground, destructive-foreground, and ring outside --ub-theme-*', () => {
+  it('keeps accent-foreground, destructive-foreground, success, success-foreground, and ring outside --ub-theme-*', () => {
     const accentFg = readDeclaration('--minis-accent-foreground')
     expect(accentFg).toContain('--minis-override-accent-foreground')
     expect(accentFg).toContain('--minis-default-accent-foreground')
@@ -77,6 +77,16 @@ describe('tokens.css contract', () => {
     expect(destructiveFg).toContain('--minis-override-destructive-foreground')
     expect(destructiveFg).toContain('--minis-default-destructive-foreground')
     expect(destructiveFg).not.toContain('--ub-theme-')
+
+    const success = readDeclaration('--minis-success')
+    expect(success).toContain('--minis-override-success')
+    expect(success).toContain('--minis-default-success')
+    expect(success).not.toContain('--ub-theme-')
+
+    const successFg = readDeclaration('--minis-success-foreground')
+    expect(successFg).toContain('--minis-override-success-foreground')
+    expect(successFg).toContain('--minis-default-success-foreground')
+    expect(successFg).not.toContain('--ub-theme-')
 
     expect(readDeclaration('--minis-ring')).toBe('var(--minis-override-ring, var(--minis-accent))')
   })
@@ -111,6 +121,8 @@ describe('tokens.css contract', () => {
     expect(tokensCss).toContain('--color-link: var(--minis-link);')
     expect(tokensCss).toContain('--color-destructive: var(--minis-destructive);')
     expect(tokensCss).toContain('--color-destructive-foreground: var(--minis-destructive-foreground);')
+    expect(tokensCss).toContain('--color-success: var(--minis-success);')
+    expect(tokensCss).toContain('--color-success-foreground: var(--minis-success-foreground);')
     expect(tokensCss).toContain('--color-border: var(--minis-border);')
     expect(tokensCss).toContain('--color-ring: var(--minis-ring);')
     expect(tokensCss).toContain('--spacing-safe-top: var(--minis-safe-top);')

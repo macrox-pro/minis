@@ -27,5 +27,3 @@ export const Error: Story = {
     children: <Input name="email" placeholder="Email" />,
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

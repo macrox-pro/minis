@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { StepsItem } from './steps'
 
 import {
   Button,
@@ -34,8 +35,8 @@ import {
   Tag,
   Empty,
   Placeholder,
-  Step,
   Progress,
+  Steps,
   Skeleton,
   Snackbar,
   Spinner,
@@ -92,8 +93,8 @@ import {
   tagVariants,
   emptyVariants,
   placeholderVariants,
-  stepVariants,
   progressVariants,
+  stepsVariants,
   skeletonVariants,
   snackbarVariants,
   spinnerVariants,
@@ -154,8 +155,8 @@ describe('ui barrel root exports', () => {
     expect(typeof Tag).toBe('function')
     expect(typeof Empty).toBe('function')
     expect(typeof Placeholder).toBe('function')
-    expect(typeof Step).toBe('function')
     expect(typeof Progress).toBe('function')
+    expect(typeof Steps).toBe('function')
     expect(typeof Skeleton).toBe('function')
     expect(typeof Snackbar).toBe('function')
     expect(typeof Spinner).toBe('function')
@@ -179,6 +180,8 @@ describe('ui barrel root exports', () => {
     expect(typeof Stack).toBe('function')
     expect(typeof FixedBar).toBe('function')
     expect(typeof Split).toBe('function')
+    const item: StepsItem = { value: 'cart', title: 'Cart' }
+    expect(item.value).toBe('cart')
     expect(typeof buttonVariants).toBe('function')
     expect(typeof buttonGroupVariants).toBe('function')
     expect(typeof captionVariants).toBe('function')
@@ -212,8 +215,8 @@ describe('ui barrel root exports', () => {
     expect(typeof tagVariants).toBe('function')
     expect(typeof emptyVariants).toBe('function')
     expect(typeof placeholderVariants).toBe('function')
-    expect(typeof stepVariants).toBe('function')
     expect(typeof progressVariants).toBe('function')
+    expect(typeof stepsVariants).toBe('function')
     expect(typeof skeletonVariants).toBe('function')
     expect(typeof snackbarVariants).toBe('function')
     expect(typeof spinnerVariants).toBe('function')

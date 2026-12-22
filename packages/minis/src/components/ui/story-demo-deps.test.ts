@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,14 +25,29 @@ const demoDeps = ['@tanstack/react-table', 'react-hook-form'] as const
 describe('Storybook demo dependencies', () => {
   it('keeps the integration stories in the Storybook app', () => {
     expect(existsSync(join(storybookDir, 'table-tanstack.stories.tsx'))).toBe(true)
-    expect(existsSync(join(storybookDir, 'forms-rhf.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'form.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'forms-rhf.stories.tsx'))).toBe(false)
     expect(existsSync(join(here, 'table-tanstack.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'form.stories.tsx'))).toBe(false)
     expect(existsSync(join(here, 'forms-rhf.stories.tsx'))).toBe(false)
+  })
+
+  it('titles the form stories Forms/Form and keeps the example source in the docs panel', () => {
+    const source = readFileSync(join(storybookDir, 'form.stories.tsx'), 'utf8')
+    expect(source).toContain("title: 'Forms/Form'")
+    expect(source).toContain('export const Default')
+    expect(source).toContain('export const ReactHookForm')
+    expect(source).toContain('<form')
+    expect(source).toContain('docs:')
+    expect(source).toContain('code: defaultSource')
+    expect(source).toContain('code: reactHookFormSource')
+    expect(source).not.toContain('FormsRhfDemo')
+    expect(source).not.toContain("title: 'Forms/ReactHookForm'")
   })
 
   it('resolves TanStack Table and react-hook-form from the Storybook stories', () => {
     const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
-    const formsRequire = createRequire(join(storybookDir, 'forms-rhf.stories.tsx'))
+    const formsRequire = createRequire(join(storybookDir, 'form.stories.tsx'))
 
     expect(tableRequire.resolve('@tanstack/react-table')).toContain('@tanstack/react-table')
     expect(formsRequire.resolve('react-hook-form')).toContain('react-hook-form')
@@ -50,7 +65,7 @@ describe('Storybook demo dependencies', () => {
 
   it('matches the installed demo library versions to the Storybook pins', () => {
     const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
-    const formsRequire = createRequire(join(storybookDir, 'forms-rhf.stories.tsx'))
+    const formsRequire = createRequire(join(storybookDir, 'form.stories.tsx'))
     const tableVersion = (
       JSON.parse(readFileSync(tableRequire.resolve('@tanstack/react-table/package.json'), 'utf8')) as {
         version: string
@@ -64,5 +79,18 @@ describe('Storybook demo dependencies', () => {
 
     expect(tableVersion).toBe(storybookPackage.devDependencies?.['@tanstack/react-table'])
     expect(formsVersion).toBe(storybookPackage.devDependencies?.['react-hook-form'])
+  })
+
+  it('does not export a Custom Class story', () => {
+    const roots = [here, join(here, '../../primitives'), storybookDir]
+    const files = roots.flatMap((root) =>
+      readdirSync(root, { recursive: true })
+        .map((name) => join(root, String(name)))
+        .filter((file) => file.endsWith('.stories.tsx')),
+    )
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) {
+      expect(readFileSync(file, 'utf8'), file).not.toContain('CustomClass')
+    }
   })
 })
