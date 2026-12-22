@@ -45,7 +45,7 @@ const meta: Meta<typeof Tabbar> = {
     docs: {
       description: {
         component:
-          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`.',
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name.',
       },
     },
   },
@@ -72,6 +72,35 @@ export const Default: Story = {
   },
   parameters: desc(
     'Three sections with icons and labels, controlled through `value` and `onValueChange`. The selected item is drawn in the accent color; ArrowLeft and ArrowRight move between the items.',
+  ),
+}
+
+export const HiddenLabels: Story = {
+  render: function HiddenLabelsTabbar() {
+    const [value, setValue] = useState('home')
+    const [plain, setPlain] = useState('home')
+    return (
+      <div className="flex flex-col gap-space-4">
+        <Frame title="Icons only">
+          <Tabbar items={items} value={value} onValueChange={setValue} showLabels={false} />
+        </Frame>
+        <Frame title="No icons">
+          <Tabbar
+            items={[
+              { value: 'home', label: 'Home' },
+              { value: 'inbox', label: 'Inbox' },
+              { value: 'profile', label: 'Profile' },
+            ]}
+            value={plain}
+            onValueChange={setPlain}
+            showLabels={false}
+          />
+        </Frame>
+      </div>
+    )
+  },
+  parameters: desc(
+    '`showLabels={false}` hides every visible label. With icons the bar shows the glyphs alone. Without an icon the item shows a faded translucent circle. Each item still requires `label`, which stays in the button as `sr-only` text so the control keeps its accessible name.',
   ),
 }
 

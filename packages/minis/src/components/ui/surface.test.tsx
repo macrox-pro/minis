@@ -19,6 +19,7 @@ describe('Surface', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(surfaceVariants({ className: 'text-muted-foreground' }))
     expect(el.className).toContain('rounded-surface')
+    expect(el.className).not.toContain('overflow-hidden')
     expect(ref.current).toBe(el)
   })
 

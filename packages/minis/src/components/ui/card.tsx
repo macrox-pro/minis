@@ -6,7 +6,7 @@ import { Surface } from './surface'
 import type { SurfaceProps } from './surface'
 
 const cardRootVariants = tv({
-  base: 'flex flex-col overflow-hidden text-foreground',
+  base: 'flex flex-col text-foreground',
 })
 
 const cardVariants = tv({
