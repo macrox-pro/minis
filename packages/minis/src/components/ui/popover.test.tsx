@@ -1,19 +1,50 @@
 import { fireEvent, render, waitFor } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Popover } from './popover'
 
 describe('Popover', () => {
-  it('opens from the trigger and closes on Escape', async () => {
-    const { getByRole, queryByRole } = render(<Popover trigger={<button type="button">Open</button>}>Panel</Popover>)
+  it('opens and closes once from the trigger, Escape, and outside press', async () => {
+    const onOpenChange = vi.fn()
+    const { getByRole, queryByRole } = render(
+      <Popover trigger={<button type="button">Open</button>} onOpenChange={onOpenChange}>
+        Panel
+      </Popover>,
+    )
     expect(queryByRole('dialog')).toBeNull()
+
     fireEvent.click(getByRole('button', { name: 'Open' }))
-    await waitFor(() => {
-      expect(getByRole('dialog')).toHaveAttribute('data-slot', 'popover')
-    })
+    await waitFor(() => expect(getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
+
     fireEvent.keyDown(document, { key: 'Escape' })
-    await waitFor(() => {
-      expect(queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(getByRole('button', { name: 'Open' }))
+    await waitFor(() => expect(getByRole('dialog')).toBeInTheDocument())
+    fireEvent.pointerDown(document.body)
+    await waitFor(() => expect(queryByRole('dialog')).toBeNull())
+
+    expect(onOpenChange).toHaveBeenCalledTimes(4)
+    expect(onOpenChange).toHaveBeenNthCalledWith(1, true)
+    expect(onOpenChange).toHaveBeenNthCalledWith(2, false)
+  })
+
+  it('keeps the positioning transform on the outer element', async () => {
+    const { getByRole } = render(
+      <Popover trigger={<button type="button">Open</button>} placement="top">
+        Panel
+      </Popover>,
+    )
+    fireEvent.click(getByRole('button', { name: 'Open' }))
+    const popover = await waitFor(() => {
+      const el = getByRole('dialog')
+      expect(el).toBeInTheDocument()
+      return el as HTMLElement
     })
+
+    expect(popover.getAttribute('data-slot')).toBe('popover')
+    expect(popover.style.transform).toMatch(/translate/)
+    expect(popover.getAttribute('data-placement')).toBe('top')
+    expect(popover.querySelector('[data-slot="popover-content"]')?.className).toContain('minis-motion-float')
   })
 })

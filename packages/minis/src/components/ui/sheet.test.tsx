@@ -1,18 +1,53 @@
-import { fireEvent, render } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Sheet } from './sheet'
 
 describe('Sheet', () => {
-  it('opens a dialog and closes from the backdrop', () => {
+  it('closes on Escape once', async () => {
     const onOpenChange = vi.fn()
     const { getByRole } = render(
       <Sheet defaultOpen onOpenChange={onOpenChange} title="Filters">
         Body
       </Sheet>,
     )
-    expect(getByRole('dialog')).toHaveAttribute('data-slot', 'sheet')
-    fireEvent.click(document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement)
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    const dialog = getByRole('dialog')
+    expect(dialog).toHaveAttribute('data-slot', 'sheet')
+    await waitFor(() => expect(dialog).toHaveFocus())
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(onOpenChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes on backdrop press and locks body scroll', async () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = render(
+      <Sheet defaultOpen onOpenChange={onOpenChange} title="Filters">
+        Body
+      </Sheet>,
+    )
+    await waitFor(() => expect(getByRole('dialog')).not.toBeNull())
+    expect(document.body.style.overflow).toBe('hidden')
+
+    const backdrop = document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement
+    fireEvent.mouseDown(backdrop)
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+  })
+
+  it('traps focus inside', async () => {
+    const { getByRole, getByText } = render(
+      <Sheet defaultOpen title="Filters">
+        <button type="button">Apply</button>
+      </Sheet>,
+    )
+    const dialog = getByRole('dialog')
+    await waitFor(() => expect(getByText('Apply')).toHaveFocus())
+
+    fireEvent.keyDown(document.activeElement ?? dialog, { key: 'Tab' })
+
+    expect(dialog.contains(document.activeElement)).toBe(true)
   })
 })
