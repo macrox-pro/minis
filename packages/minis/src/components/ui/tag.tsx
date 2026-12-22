@@ -1,7 +1,8 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
-import { tv } from '../../lib/cn'
+import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { iconSize } from './adornment'
 
 const tagVariants = tv({
   base: 'inline-flex items-center rounded-control border border-border bg-background px-(--minis-padding-control-sm) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) font-(weight:--minis-font-weight-2) text-foreground',
@@ -15,10 +16,30 @@ const tagVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
-type TagProps = ComponentProps<'span'> & VariantProps<typeof tagVariants>
+type TagProps = ComponentProps<'span'> &
+  VariantProps<typeof tagVariants> & {
+    before?: ReactNode
+    after?: ReactNode
+  }
 
-function Tag({ size, className, ...props }: TagProps) {
-  return <span data-slot="tag" className={tagVariants({ size, className })} {...props} />
+function Tag({ size, className, before, after, children, ...props }: TagProps) {
+  const adorned = before != null || after != null
+  const step = size ?? 'md'
+
+  return (
+    <span
+      data-slot="tag"
+      className={tagVariants({
+        size,
+        className: cn(className, adorned ? `gap-(--minis-gap-control-sm) ${iconSize[step]}` : undefined),
+      })}
+      {...props}
+    >
+      {before != null ? <span data-slot="tag-before">{before}</span> : null}
+      {children}
+      {after != null ? <span data-slot="tag-after">{after}</span> : null}
+    </span>
+  )
 }
 
 export { Tag, tagVariants }

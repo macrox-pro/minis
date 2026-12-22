@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Button, Checkbox, Field, Input, Radio, Select, Slider, Switch, Textarea } from '@macrox-pro/minis'
+import { Button, Checkbox, Field, Form, Input, Radio, Select, Slider, Switch, Textarea } from '@macrox-pro/minis'
 
-const defaultSource = `<form className="flex max-w-md flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+const defaultSource = `<Form className="max-w-md" onSubmit={(event) => event.preventDefault()}>
   <Field label="Email">
     <Input name="email" type="email" placeholder="Email" />
   </Field>
@@ -32,7 +32,7 @@ const defaultSource = `<form className="flex max-w-md flex-col gap-4" onSubmit={
     <Switch defaultChecked={false}>Alerts</Switch>
   </Field>
   <Button type="submit">Submit</Button>
-</form>`
+</Form>`
 
 const reactHookFormSource = `const { register, handleSubmit, control } = useForm({
   defaultValues: {
@@ -47,7 +47,7 @@ const reactHookFormSource = `const { register, handleSubmit, control } = useForm
 })
 
 return (
-  <form className="flex max-w-md flex-col gap-4" onSubmit={handleSubmit(() => undefined)}>
+  <Form className="max-w-md" onSubmit={handleSubmit(() => undefined)}>
     <Field label="Email">
       <Input placeholder="Email" {...register('email')} />
     </Field>
@@ -84,7 +84,7 @@ return (
       />
     </Field>
     <Button type="submit">Submit</Button>
-  </form>
+  </Form>
 )`
 
 type FormValues = {
@@ -111,7 +111,7 @@ function FormReactHookForm() {
   })
 
   return (
-    <form className="flex max-w-md flex-col gap-4" onSubmit={handleSubmit(() => undefined)}>
+    <Form className="max-w-md" onSubmit={handleSubmit(() => undefined)}>
       <Field label="Email">
         <Input placeholder="Email" {...register('email')} />
       </Field>
@@ -148,7 +148,7 @@ function FormReactHookForm() {
         />
       </Field>
       <Button type="submit">Submit</Button>
-    </form>
+    </Form>
   )
 }
 
@@ -162,7 +162,7 @@ type Story = StoryObj
 
 export const Default: Story = {
   render: () => (
-    <form className="flex max-w-md flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
+    <Form className="max-w-md" onSubmit={(event) => event.preventDefault()}>
       <Field label="Email">
         <Input name="email" type="email" placeholder="Email" />
       </Field>
@@ -191,7 +191,7 @@ export const Default: Story = {
         <Switch defaultChecked={false}>Alerts</Switch>
       </Field>
       <Button type="submit">Submit</Button>
-    </form>
+    </Form>
   ),
   parameters: {
     docs: {

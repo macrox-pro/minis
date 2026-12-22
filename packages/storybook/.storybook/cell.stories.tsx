@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+import { IconChevronRight, IconInbox } from '@tabler/icons-react'
 
-import { Cell } from './cell'
+import { Cell } from '@macrox-pro/minis'
 
 function CellDemo() {
   const [selected, setSelected] = useState(false)
@@ -22,3 +23,15 @@ export default meta
 type Story = StoryObj<typeof CellDemo>
 
 export const Default: Story = {}
+
+export const WithIcons: Story = {
+  render: () => (
+    <Cell
+      subtitle="Unread"
+      before={<IconInbox aria-hidden="true" className="size-icon-md" />}
+      after={<IconChevronRight aria-hidden="true" className="size-icon-md" />}
+    >
+      Inbox
+    </Cell>
+  ),
+}

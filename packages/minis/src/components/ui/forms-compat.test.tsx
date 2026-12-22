@@ -39,6 +39,29 @@ describe('Forms native compatibility', () => {
     expect(sliderRef.current).toBeInstanceOf(HTMLInputElement)
   })
 
+  it('keeps the native ref on adorned form controls', () => {
+    const inputRef = createRef<HTMLInputElement>()
+    const textareaRef = createRef<HTMLTextAreaElement>()
+    const selectRef = createRef<HTMLSelectElement>()
+    const sliderRef = createRef<HTMLInputElement>()
+
+    render(
+      <>
+        <Input ref={inputRef} aria-label="Input" before="Find" />
+        <Textarea ref={textareaRef} aria-label="Textarea" before="Edit" />
+        <Select ref={selectRef} aria-label="Select" before="Pin">
+          <option value="one">One</option>
+        </Select>
+        <Slider ref={sliderRef} aria-label="Slider" before="Quiet" />
+      </>,
+    )
+
+    expect(inputRef.current).toBeInstanceOf(HTMLInputElement)
+    expect(textareaRef.current).toBeInstanceOf(HTMLTextAreaElement)
+    expect(selectRef.current).toBeInstanceOf(HTMLSelectElement)
+    expect(sliderRef.current).toBeInstanceOf(HTMLInputElement)
+  })
+
   it('stays uncontrolled when value or checked is omitted', () => {
     const { getByLabelText } = render(
       <>

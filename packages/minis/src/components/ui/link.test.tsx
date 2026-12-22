@@ -20,4 +20,14 @@ describe('Link', () => {
     expect(el.className).toBe(linkVariants({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
+
+  it('renders before and after slots', () => {
+    const { container } = render(
+      <Link href="#docs" before="Doc" after="Out">
+        Docs
+      </Link>,
+    )
+    expect(container.querySelector('[data-slot="link-before"]')).toHaveTextContent('Doc')
+    expect(container.querySelector('[data-slot="link-after"]')).toHaveTextContent('Out')
+  })
 })

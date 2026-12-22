@@ -1533,6 +1533,7 @@ __metadata:
     "@storybook/addon-a11y": "npm:^11.0.5"
     "@storybook/addon-docs": "npm:^11.0.5"
     "@storybook/react-vite": "npm:^11.0.5"
+    "@tabler/icons-react": "npm:3.60.0"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-table": "npm:8.21.3"
     "@types/react": "npm:^19.3.4"
@@ -2509,6 +2510,24 @@ __metadata:
   version: 0.5.24
   resolution: "@swc/helpers@npm:0.5.24"
   checksum: 10c0/f982741dae2aa3bf0aad07d547d57bfca31beb2dae34c0008317c08ddf4e0e61fc6778d78b5e0f675e8be9a66520254aedadba75aede0953d720208b9b25e76c
+  languageName: node
+  linkType: hard
+
+"@tabler/icons-react@npm:3.60.0":
+  version: 3.60.0
+  resolution: "@tabler/icons-react@npm:3.60.0"
+  dependencies:
+    "@tabler/icons": "npm:3.60.0"
+  peerDependencies:
+    react: ">= 16"
+  checksum: 10c0/c7237475905dd63c4a6e376a830f8621622a53adcad96352151ec04f96a6071800cac1585ec248b5b7ff7eccb1beed7f7394067f86c8df75d44b695f4f902026
+  languageName: node
+  linkType: hard
+
+"@tabler/icons@npm:3.60.0":
+  version: 3.60.0
+  resolution: "@tabler/icons@npm:3.60.0"
+  checksum: 10c0/1936ff4fe95b515022783f318abd621a17236410de9d8057984cd50e1a9f010efd9265d56e15ed949e9cb883e3e5a8820be225c6852628b2578d4071029fbf91
   languageName: node
   linkType: hard
 

@@ -1,33 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconHome, IconInbox, IconUser } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { Badge } from './badge'
-import { FixedBar } from './fixed-bar'
-import { Tabbar } from './tabbar'
-import { Text } from './text'
-import { Title } from './title'
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  )
-}
+import { Badge, FixedBar, Tabbar, Text, Title } from '@macrox-pro/minis'
 
 const items = [
-  { value: 'home', label: 'Home', icon: <Icon d="M4 10.5 12 4l8 6.5V20H4z" /> },
+  { value: 'home', label: 'Home', icon: <IconHome aria-hidden="true" /> },
   {
     value: 'inbox',
     label: 'Inbox',
-    icon: <Icon d="M4 6h16v12H4z" />,
+    icon: <IconInbox aria-hidden="true" />,
     badge: (
       <Badge mode="prominent" size="sm">
         2
       </Badge>
     ),
   },
-  { value: 'profile', label: 'Profile', icon: <Icon d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-7 8a7 7 0 0 1 14 0" /> },
+  { value: 'profile', label: 'Profile', icon: <IconUser aria-hidden="true" /> },
 ]
 
 const meta: Meta<typeof Tabbar> = {

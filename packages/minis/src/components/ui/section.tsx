@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 
 import { tv } from '../../lib/cn'
+import { Subheadline } from './subheadline'
 
 const sectionVariants = tv({
   base: 'flex flex-col gap-(--minis-gap-control-sm) rounded-surface bg-surface p-(--minis-padding-control-md)',
@@ -21,13 +22,11 @@ function Section({ title, className, children, ...props }: SectionProps) {
       {...props}
     >
       {title != null ? (
-        <h2
-          data-slot="section-title"
-          id={titleId}
-          className="m-0 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) font-(weight:--minis-font-weight-2) text-section-header"
-        >
-          {title}
-        </h2>
+        <div data-slot="section-title" id={titleId}>
+          <Subheadline Component="h2" weight="2" className="text-section-header">
+            {title}
+          </Subheadline>
+        </div>
       ) : null}
       {children}
     </section>

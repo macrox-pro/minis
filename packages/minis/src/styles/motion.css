@@ -184,6 +184,20 @@
   transition: transform 160ms ease;
 }
 
+@keyframes minis-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.minis-motion-skeleton {
+  animation: minis-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .minis-motion-backdrop,
   .minis-motion-dialog,
@@ -192,7 +206,8 @@
   .minis-motion-snackbar,
   .minis-motion-accordion,
   .minis-motion-progress,
-  .minis-motion-switch-thumb {
+  .minis-motion-switch-thumb,
+  .minis-motion-skeleton {
     animation: none !important;
     transition: none !important;
   }

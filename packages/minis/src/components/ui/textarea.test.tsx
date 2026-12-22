@@ -28,4 +28,17 @@ describe('Textarea', () => {
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })
+
+  it('renders before and after and keeps the native ref on the textarea', () => {
+    const ref = createRef<HTMLTextAreaElement>()
+    const { container, getByLabelText } = render(
+      <Textarea ref={ref} aria-label="Notes" before="Edit" after="More">
+        Notes
+      </Textarea>,
+    )
+    expect(container.querySelector('[data-slot="textarea-field"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="textarea-before"]')).toHaveTextContent('Edit')
+    expect(container.querySelector('[data-slot="textarea-after"]')).toHaveTextContent('More')
+    expect(ref.current).toBe(getByLabelText('Notes'))
+  })
 })

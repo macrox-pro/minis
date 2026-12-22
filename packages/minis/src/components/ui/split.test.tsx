@@ -1,8 +1,39 @@
 import { render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { Split, splitVariants } from './split'
+import { Split, splitVariants, useSplit } from './split'
+import { Tabbar } from './tabbar'
+
+function stubMatchMedia(matchesMd: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: query.includes('48rem') ? matchesMd : false,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+        onchange: null,
+      }) as MediaQueryList,
+  )
+}
+
+function SplitProbe() {
+  const { menuPosition, narrow } = useSplit()
+  return (
+    <span data-slot="split-probe">
+      {menuPosition}:{narrow ? 'narrow' : 'wide'}
+    </span>
+  )
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('Split', () => {
   it('renders div with data-slot split, className, native props, and ref', () => {
@@ -25,12 +56,41 @@ describe('Split', () => {
     expect(getByText('Inbox')).toBeInTheDocument()
   })
 
-  it('stacks by default and becomes a row from the md width', () => {
+  it('defaults menuPosition to start and places the menu at the bottom below md', () => {
     const { container } = render(<Split menu="Menu" content="Content" />)
     const root = container.firstElementChild as HTMLElement
-    expect(root.className).toContain('flex-col')
+    expect(root.className).toContain('flex-col-reverse')
     expect(root.className).toContain('md:flex-row')
+    expect(root.className).not.toContain('flex-col ')
     expect(container.querySelector('[data-slot="split-menu"]')?.className).toContain('md:w-56')
     expect(container.querySelector('[data-slot="split-menu"]')?.className).toContain('bg-background')
+    expect(container.querySelector('[data-slot="tabbar"]')).toBeNull()
+    expect(container.querySelector('[data-slot="fixed-bar"]')).toBeNull()
+  })
+
+  it('places the menu at the end from md when menuPosition is end', () => {
+    const { container } = render(<Split menu="Menu" content="Content" menuPosition="end" />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.className).toContain('md:flex-row-reverse')
+    expect(container.querySelector('[data-slot="split-menu"]')?.className).toContain('md:border-l')
+  })
+
+  it('places a caller Tabbar and does not mount Tabbar or FixedBar itself', () => {
+    const { container } = render(
+      <Split menu={<Tabbar items={[{ value: 'inbox', label: 'Inbox' }]} defaultValue="inbox" />} content="Message" />,
+    )
+    expect(container.querySelector('[data-slot="split-menu"] [data-slot="tabbar"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="fixed-bar"]')).toBeNull()
+  })
+
+  it('lets children read menuPosition and the narrow flag through useSplit', () => {
+    stubMatchMedia(true)
+    const wide = render(<Split menu="Menu" content={<SplitProbe />} menuPosition="end" />)
+    expect(wide.getByText('end:wide')).toBeInTheDocument()
+    wide.unmount()
+
+    stubMatchMedia(false)
+    const narrow = render(<Split menu="Menu" content={<SplitProbe />} />)
+    expect(narrow.getByText('start:narrow')).toBeInTheDocument()
   })
 })

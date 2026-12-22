@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { Field } from './field'
 import { Radio } from './radio'
+import { Stack } from './stack'
 
 const meta: Meta<typeof Radio> = {
   title: 'Forms/Radio',
@@ -14,42 +16,37 @@ type Story = StoryObj<typeof Radio>
 
 export const Default: Story = {
   render: (args) => (
-    <div className="flex flex-col gap-2">
-      <label className="inline-flex items-center gap-2">
+    <Stack gap="sm">
+      <Field label="Free plan">
         <Radio {...args} defaultChecked />
-        Free plan
-      </label>
-      <label className="inline-flex items-center gap-2">
+      </Field>
+      <Field label="Pro plan">
         <Radio {...args} value="pro" />
-        Pro plan
-      </label>
-    </div>
+      </Field>
+    </Stack>
   ),
 }
 
 export const SizeSm: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Small radio">
       <Radio {...args} size="sm" />
-      Small radio
-    </label>
+    </Field>
   ),
 }
 
 export const SizeLg: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Large radio">
       <Radio {...args} size="lg" />
-      Large radio
-    </label>
+    </Field>
   ),
 }
 
 export const Disabled: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Disabled plan">
       <Radio {...args} disabled defaultChecked />
-      Disabled plan
-    </label>
+    </Field>
   ),
 }

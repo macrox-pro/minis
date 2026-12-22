@@ -29,4 +29,14 @@ describe('Tag', () => {
       expect((container.firstElementChild as HTMLElement).className).toBe(tagVariants({ size }))
     }
   })
+
+  it('renders before and after slots', () => {
+    const { container } = render(
+      <Tag before="Tag" after="Close">
+        News
+      </Tag>,
+    )
+    expect(container.querySelector('[data-slot="tag-before"]')).toHaveTextContent('Tag')
+    expect(container.querySelector('[data-slot="tag-after"]')).toHaveTextContent('Close')
+  })
 })

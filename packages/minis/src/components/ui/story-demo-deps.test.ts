@@ -26,6 +26,16 @@ describe('Storybook demo dependencies', () => {
   it('keeps the integration stories in the Storybook app', () => {
     expect(existsSync(join(storybookDir, 'table-tanstack.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'form.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'slider.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'button.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'input.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'icon-button.stories.tsx'))).toBe(true)
+    expect(existsSync(join(storybookDir, 'tabbar.stories.tsx'))).toBe(true)
+    expect(existsSync(join(here, 'icon-button.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'tabbar.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'button.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'input.stories.tsx'))).toBe(false)
+    expect(existsSync(join(here, 'slider.stories.tsx'))).toBe(false)
     expect(existsSync(join(storybookDir, 'forms-rhf.stories.tsx'))).toBe(false)
     expect(existsSync(join(here, 'table-tanstack.stories.tsx'))).toBe(false)
     expect(existsSync(join(here, 'form.stories.tsx'))).toBe(false)
@@ -37,7 +47,7 @@ describe('Storybook demo dependencies', () => {
     expect(source).toContain("title: 'Forms/Form'")
     expect(source).toContain('export const Default')
     expect(source).toContain('export const ReactHookForm')
-    expect(source).toContain('<form')
+    expect(source).toContain('<Form')
     expect(source).toContain('docs:')
     expect(source).toContain('code: defaultSource')
     expect(source).toContain('code: reactHookFormSource')
@@ -61,6 +71,10 @@ describe('Storybook demo dependencies', () => {
       expect(storybookPackage.devDependencies?.[name]).toBeDefined()
       expect(rootPackage.devDependencies?.[name]).toBeUndefined()
     }
+    expect(minisPackage.dependencies?.['@tabler/icons-react']).toBeUndefined()
+    expect(minisPackage.devDependencies?.['@tabler/icons-react']).toBeUndefined()
+    expect(minisPackage.peerDependencies?.['@tabler/icons-react']).toBeUndefined()
+    expect(storybookPackage.devDependencies?.['@tabler/icons-react']).toBeDefined()
   })
 
   it('matches the installed demo library versions to the Storybook pins', () => {

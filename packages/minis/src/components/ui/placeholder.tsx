@@ -1,6 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
+import { Text } from './text'
+import { Title } from './title'
 
 const placeholderVariants = tv({
   base: 'flex flex-col items-center gap-(--minis-gap-control-md) px-(--minis-padding-control-lg) py-(--minis-padding-control-lg) text-center',
@@ -23,19 +25,15 @@ function Placeholder({ header, description, action, className, children, ...prop
       {header != null || description != null ? (
         <div data-slot="placeholder-copy" className="flex max-w-sm flex-col gap-(--minis-gap-control-sm)">
           {header != null ? (
-            <div
-              data-slot="placeholder-header"
-              className="text-(length:--minis-font-size-title-3) leading-(--minis-line-height-title-3) font-(weight:--minis-font-weight-2) text-foreground"
-            >
-              {header}
+            <div data-slot="placeholder-header" className="text-foreground">
+              <Title level="3" weight="2">
+                {header}
+              </Title>
             </div>
           ) : null}
           {description != null ? (
-            <div
-              data-slot="placeholder-description"
-              className="text-(length:--minis-font-size-text) leading-(--minis-line-height-text) text-muted-foreground"
-            >
-              {description}
+            <div data-slot="placeholder-description" className="text-muted-foreground">
+              <Text>{description}</Text>
             </div>
           ) : null}
         </div>

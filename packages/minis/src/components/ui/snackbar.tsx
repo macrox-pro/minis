@@ -15,6 +15,7 @@ type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   duration?: number
+  before?: ReactNode
   action?: ReactNode
 }
 
@@ -23,6 +24,7 @@ function Snackbar({
   defaultOpen = false,
   onOpenChange,
   duration = 4000,
+  before,
   action,
   className,
   children,
@@ -46,6 +48,11 @@ function Snackbar({
   return (
     <MinisPortal>
       <div role="status" data-slot="snackbar" data-state={state} className={snackbarVariants({ className })} {...props}>
+        {before != null ? (
+          <div data-slot="snackbar-before" className="shrink-0 [&_svg]:size-icon-md">
+            {before}
+          </div>
+        ) : null}
         <div data-slot="snackbar-content" className="min-w-0 flex-1">
           {children}
         </div>

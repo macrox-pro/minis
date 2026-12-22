@@ -32,4 +32,29 @@ describe('Input', () => {
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })
+
+  it('keeps the native input as the root when before and after are omitted', () => {
+    const { container } = render(<Input aria-label="Email" />)
+    expect(container.firstElementChild).toHaveAttribute('data-slot', 'input')
+    expect(container.querySelector('[data-slot="input-before"]')).toBeNull()
+    expect(container.querySelector('[data-slot="input-after"]')).toBeNull()
+  })
+
+  it('renders before and after and keeps the native ref on the input', () => {
+    const ref = createRef<HTMLInputElement>()
+    const { container, getByLabelText } = render(<Input ref={ref} aria-label="Search" before="Find" after="Clear" />)
+    const field = container.querySelector('[data-slot="input-field"]')
+    const input = getByLabelText('Search')
+    expect(field).not.toBeNull()
+    expect(container.querySelector('[data-slot="input-before"]')).toHaveTextContent('Find')
+    expect(container.querySelector('[data-slot="input-after"]')).toHaveTextContent('Clear')
+    expect(input.tagName).toBe('INPUT')
+    expect(ref.current).toBe(input)
+    expect(input.className).toContain(
+      'ps-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
+    )
+    expect(input.className).toContain(
+      'pe-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md))]',
+    )
+  })
 })

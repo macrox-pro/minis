@@ -33,4 +33,13 @@ describe('SegmentedControl', () => {
     expect(getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true')
     expect(onValueChange).toHaveBeenCalledWith('week')
   })
+
+  it('renders an item icon', () => {
+    const { getByRole } = render(
+      <SegmentedControl defaultValue="day" items={[{ value: 'day', label: 'Day', icon: 'Sun' }]} />,
+    )
+    expect(getByRole('radio', { name: /Day/ }).querySelector('[data-slot="segmented-control-icon"]')).toHaveTextContent(
+      'Sun',
+    )
+  })
 })

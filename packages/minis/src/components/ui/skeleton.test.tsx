@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -36,5 +39,15 @@ describe('Skeleton', () => {
       (node as HTMLElement).className.includes('h-4'),
     ) as HTMLElement
     expect(line.style.minHeight).toBe('0px')
+    const pulses = [...container.querySelectorAll('[data-slot="skeleton"]')]
+    expect(pulses.length).toBeGreaterThan(3)
+    for (const pulse of pulses) {
+      expect(pulse.className).toContain('minis-motion-skeleton')
+      expect(pulse.className).not.toContain('animate-pulse')
+    }
+    const motionCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../styles/motion.css'), 'utf8')
+    expect(motionCss).toContain('.minis-motion-skeleton')
+    expect(motionCss).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(motionCss).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.minis-motion-skeleton/)
   })
 })

@@ -80,7 +80,11 @@ function Button({
       {...props}
     >
       {loading ? (
-        <Spinner size={spinnerSize} aria-hidden="true" className="absolute size-icon-md text-current" />
+        <Spinner
+          size={spinnerSize}
+          aria-hidden="true"
+          className="absolute size-icon-md text-current [&_svg]:size-icon-md"
+        />
       ) : null}
       {before != null ? (
         <span data-slot="button-before" className={loading ? 'invisible' : undefined}>

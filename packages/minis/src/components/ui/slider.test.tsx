@@ -25,11 +25,28 @@ describe('Slider', () => {
     }
   })
 
+  it('forwards the native step attribute', () => {
+    const { container } = render(<Slider type="range" step={10} defaultValue={40} min={0} max={100} />)
+    expect(container.firstElementChild).toHaveAttribute('step', '10')
+    expect(container.firstElementChild).toHaveAttribute('value', '40')
+  })
+
   it('applies typography tokens on the root and mounts no Typography slot', () => {
     const { container } = render(<Slider type="range" />)
     const el = container.firstElementChild as HTMLElement
     expect(el.className).toContain('text-(length:--minis-font-size-text)')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
+  })
+
+  it('renders before and after and keeps the native ref on the range input', () => {
+    const ref = createRef<HTMLInputElement>()
+    const { container, getByLabelText } = render(
+      <Slider ref={ref} aria-label="Volume" before="Quiet" after="Loud" defaultValue={40} />,
+    )
+    expect(container.querySelector('[data-slot="slider-field"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="slider-before"]')).toHaveTextContent('Quiet')
+    expect(container.querySelector('[data-slot="slider-after"]')).toHaveTextContent('Loud')
+    expect(ref.current).toBe(getByLabelText('Volume'))
   })
 })

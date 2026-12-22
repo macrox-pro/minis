@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconQuote } from '@tabler/icons-react'
 
-import { Blockquote } from './blockquote'
+import { Blockquote } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Blockquote> = {
   title: 'Typography/Blockquote',
@@ -16,3 +17,11 @@ export default meta
 type Story = StoryObj<typeof Blockquote>
 
 export const Default: Story = {}
+
+export const WithIcon: Story = {
+  args: {
+    icon: <IconQuote aria-hidden="true" className="size-icon-sm" />,
+    cite: 'Catalog review',
+    children: 'A short quotation that keeps the source readable.',
+  },
+}

@@ -49,4 +49,17 @@ describe('Select', () => {
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })
+
+  it('renders before and after and keeps the native ref on the select', () => {
+    const ref = createRef<HTMLSelectElement>()
+    const { container, getByLabelText } = render(
+      <Select ref={ref} aria-label="City" before="Pin" after="More">
+        <option>One</option>
+      </Select>,
+    )
+    expect(container.querySelector('[data-slot="select-field"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="select-before"]')).toHaveTextContent('Pin')
+    expect(container.querySelector('[data-slot="select-after"]')).toHaveTextContent('More')
+    expect(ref.current).toBe(getByLabelText('City'))
+  })
 })

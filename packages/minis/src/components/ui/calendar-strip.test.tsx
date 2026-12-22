@@ -3,8 +3,19 @@ import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CalendarStrip, calendarStripVariants } from './calendar-strip'
+import { Default, DaysFive, Pins, ScrollOff } from './calendar-strip.stories'
 
 const date = new Date(2026, 11, 20)
+
+function mockStripMetrics(scroller: HTMLDivElement, clientWidth = 280) {
+  Object.defineProperty(scroller, 'clientWidth', { configurable: true, value: clientWidth })
+  const cells = [...scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')]
+  cells.forEach((cell, index) => {
+    Object.defineProperty(cell, 'offsetLeft', { configurable: true, value: index * 48 })
+    Object.defineProperty(cell, 'offsetWidth', { configurable: true, value: 40 })
+  })
+  Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: cells.length * 48 })
+}
 
 describe('CalendarStrip', () => {
   it('renders a horizontal date strip with weekday and day-of-month', () => {
@@ -19,6 +30,7 @@ describe('CalendarStrip', () => {
     expect(el.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('20')
     expect(el.querySelector('[data-slot="calendar-strip-weekday"] [data-slot="caption"]')).not.toBeNull()
     expect(el.className).toContain('overflow-x-auto')
+    expect(el.className).toContain('scrollbar-none')
   })
 
   it('commits the pressed day through onChange', () => {
@@ -29,6 +41,17 @@ describe('CalendarStrip', () => {
       '[data-slot="calendar-strip-day"]',
     ) as HTMLElement
     fireEvent.click(next)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    const value = onChange.mock.calls[0]?.[0] as Date
+    expect(value.getDate()).toBe(21)
+  })
+
+  it('keeps the catalog selection callback named onChange', () => {
+    const onChange = vi.fn()
+    render(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
+    expect(onChange).not.toHaveBeenCalled()
+    const strip = document.querySelector('[data-slot="calendar-strip"]') as HTMLElement
+    fireEvent.keyDown(strip, { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledTimes(1)
     const value = onChange.mock.calls[0]?.[0] as Date
     expect(value.getDate()).toBe(21)
@@ -52,14 +75,91 @@ describe('CalendarStrip', () => {
     expect(next.getDate()).toBe(21)
   })
 
-  it('marks caller pins, including today, without treating a pin as selection', () => {
+  it('marks caller pins as a dot and today as a ring, including a shared day', () => {
     const today = new Date(2026, 11, 22)
     const { container } = render(
-      <CalendarStrip date={date} onChange={() => undefined} locale="en-US" pins={[date, today]} />,
+      <CalendarStrip date={date} onChange={() => undefined} locale="en-US" pins={[date, today]} today={today} />,
     )
     const pinned = container.querySelectorAll('[data-slot="calendar-strip-day"][data-pinned="true"]')
     expect(pinned).toHaveLength(2)
     expect(container.querySelector('[aria-pressed="true"]')).toHaveAttribute('data-pinned', 'true')
     expect(container.querySelectorAll('[data-slot="calendar-strip-pin"] [data-slot="badge"]')).toHaveLength(2)
+    for (const day of pinned) {
+      if (day.getAttribute('data-today') === 'true') continue
+      expect(day.className.split(/\s+/)).not.toContain('ring-2')
+    }
+    const todayButton = container.querySelector('[data-today="true"]') as HTMLElement
+    expect(todayButton.className.split(/\s+/)).toContain('ring-2')
+    expect(todayButton).toHaveAttribute('data-pinned', 'true')
+    expect(todayButton.parentElement?.querySelector('[data-slot="badge"]')).not.toBeNull()
+    expect(container.querySelector('[aria-pressed="true"]')).not.toHaveAttribute('data-today')
+  })
+
+  it('marks the current date when today is omitted and moves the ring when today changes', () => {
+    const current = new Date()
+    const view = render(<CalendarStrip date={current} onChange={() => undefined} locale="en-US" />)
+    expect(view.container.querySelector('[data-today="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent(
+      String(current.getDate()),
+    )
+    view.rerender(<CalendarStrip date={current} onChange={() => undefined} locale="en-US" today={date} />)
+    expect(view.container.querySelector('[data-today="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent(
+      '20',
+    )
+  })
+
+  it('defaults scroll to true and shows exactly days dates when scroll is false', () => {
+    const scrolling = render(<CalendarStrip date={date} onChange={() => undefined} locale="en-US" days={5} />)
+    expect(scrolling.container.querySelectorAll('[data-slot="calendar-strip-day"]').length).toBeGreaterThan(5)
+    scrolling.unmount()
+
+    const fixed = render(
+      <CalendarStrip date={date} onChange={() => undefined} locale="en-US" days={5} scroll={false} />,
+    )
+    const days = fixed.container.querySelectorAll('[data-slot="calendar-strip-day"]')
+    expect(days).toHaveLength(5)
+    expect(fixed.container.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent(
+      '20',
+    )
+    expect((fixed.container.firstElementChild as HTMLElement).className).toContain('overflow-x-hidden')
+    expect((fixed.container.firstElementChild as HTMLElement).className).not.toContain('overflow-x-auto')
+    const labels = [...days].map((day) => day.querySelector('[data-slot="calendar-strip-date"]')?.textContent)
+    expect(labels).toEqual(['18', '19', '20', '21', '22'])
+  })
+
+  it('does not snap browse position back after scrolling to the window edge', () => {
+    const { container } = render(<CalendarStrip date={date} onChange={() => undefined} locale="en-US" />)
+    const scroller = container.firstElementChild as HTMLDivElement
+    mockStripMetrics(scroller)
+    const maxScroll = Math.max(0, scroller.scrollWidth - scroller.clientWidth)
+    scroller.scrollLeft = maxScroll
+    fireEvent.scroll(scroller)
+    mockStripMetrics(scroller)
+    expect(scroller.scrollLeft).toBeGreaterThan(0)
+    const selected = scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')
+    expect(selected).toHaveTextContent('20')
+  })
+
+  it('shows the selected date in CalendarStrip stories and updates it after a day press', () => {
+    const view = render(<>{Default.render?.(Default.args ?? {}, {} as never)}</>)
+    expect(view.getByText(/December 20, 2026/)).toBeVisible()
+    const selected = view.container.querySelector('[aria-pressed="true"]') as HTMLElement
+    const next = selected.parentElement?.nextElementSibling?.querySelector(
+      '[data-slot="calendar-strip-day"]',
+    ) as HTMLElement
+    fireEvent.click(next)
+    expect(view.getByText(/December 21, 2026/)).toBeVisible()
+    view.unmount()
+
+    const five = render(<>{DaysFive.render?.(DaysFive.args ?? {}, {} as never)}</>)
+    expect(five.container.querySelector('[data-slot="text"]')).not.toBeNull()
+    five.unmount()
+
+    const pins = render(<>{Pins.render?.(Pins.args ?? {}, {} as never)}</>)
+    expect(pins.getByText(/December 20, 2026/)).toBeVisible()
+    pins.unmount()
+
+    const off = render(<>{ScrollOff.render?.(ScrollOff.args ?? {}, {} as never)}</>)
+    expect(off.container.querySelectorAll('[data-slot="calendar-strip-day"]')).toHaveLength(7)
+    expect(off.getByText(/December 20, 2026/)).toBeVisible()
   })
 })

@@ -1,9 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+import { IconBell } from '@tabler/icons-react'
 
-import { Avatar } from './avatar'
-import { Banner } from './banner'
-import { Button } from './button'
+import { Avatar, Banner, Button } from '@macrox-pro/minis'
 
 function DismissibleBanner() {
   const [open, setOpen] = useState(true)
@@ -45,4 +44,14 @@ export const Promo: Story = {
 
 export const Dismissible: Story = {
   render: () => <DismissibleBanner />,
+}
+
+export const WithIcon: Story = {
+  args: {
+    variant: 'promo',
+    before: <IconBell aria-hidden="true" className="size-icon-lg" />,
+    header: 'Upgrade',
+    description: 'Promo message with a call to action.',
+    children: <Button size="sm">See plans</Button>,
+  },
 }

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconPhoto } from '@tabler/icons-react'
 
-import { Button } from './button'
-import { Placeholder } from './placeholder'
+import { Button, Placeholder } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Placeholder> = {
   title: 'Feedback/Placeholder',
@@ -22,5 +22,14 @@ export const Default: Story = {
         <circle cx="24" cy="24" r="18" fill="currentColor" opacity="0.2" />
       </svg>
     ),
+  },
+}
+
+export const WithIcon: Story = {
+  args: {
+    header: 'No saved items',
+    description: 'Items you save will appear here.',
+    action: <Button size="sm">Browse catalog</Button>,
+    children: <IconPhoto aria-hidden="true" className="size-avatar-lg" />,
   },
 }

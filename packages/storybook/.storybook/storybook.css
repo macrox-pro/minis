@@ -1,2 +1,12 @@
 @import 'tailwindcss';
 @import '../../minis/src/styles/minis.css';
+
+/* Storybook canvas only. Light fill is the locked #e4e4e7 value, not a public theme token. */
+[data-minis-root] {
+  background-color: #e4e4e7;
+}
+
+[data-minis-root].dark,
+[data-minis-root][data-minis-theme='dark'] {
+  background-color: var(--minis-background);
+}

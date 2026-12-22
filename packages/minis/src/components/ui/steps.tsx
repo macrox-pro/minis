@@ -17,8 +17,7 @@ const stepsRecipe = defineVariants({
     body: 'flex min-w-0 flex-1 flex-col pb-(--minis-gap-control-md)',
     title: '',
     description: 'text-muted-foreground',
-    trigger:
-      'flex min-h-control-lg w-full items-start rounded-control text-left focus-visible:ring-2 focus-visible:ring-ring',
+    trigger: 'flex w-full items-start rounded-control text-left focus-visible:ring-2 focus-visible:ring-ring',
   },
   variants: {
     state: {

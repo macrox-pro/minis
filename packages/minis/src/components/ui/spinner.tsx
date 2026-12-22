@@ -4,15 +4,22 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const spinnerVariants = tv({
-  base: 'inline-flex items-center justify-center text-muted-foreground',
+  base: 'inline-flex items-center justify-center',
   variants: {
     size: {
       sm: 'size-control-sm [&_svg]:size-icon-sm',
-      md: 'size-control-md [&_svg]:size-icon-md',
+      md: 'size-control-md [&_svg]:size-icon-lg',
       lg: 'size-control-lg [&_svg]:size-icon-lg',
     },
+    color: {
+      accent: 'text-accent',
+      primary: 'text-primary',
+      muted: 'text-muted-foreground',
+      destructive: 'text-destructive',
+      success: 'text-success',
+    },
   },
-  defaultVariants: { size: 'md' },
+  defaultVariants: { size: 'md', color: 'accent' },
 })
 
 const ring = (
@@ -24,14 +31,14 @@ const ring = (
 
 type SpinnerProps = ComponentProps<'span'> & VariantProps<typeof spinnerVariants>
 
-function Spinner({ size, className, children, ...props }: SpinnerProps) {
+function Spinner({ size, color, className, children, ...props }: SpinnerProps) {
   return (
     <span
       role="status"
       aria-live="polite"
       aria-label={children == null ? 'Loading' : undefined}
       data-slot="spinner"
-      className={spinnerVariants({ size, className })}
+      className={spinnerVariants({ size, color, className })}
       {...props}
     >
       {children ?? ring}

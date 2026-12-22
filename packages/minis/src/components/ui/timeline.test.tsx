@@ -43,7 +43,10 @@ describe('Timeline', () => {
     expect(container.querySelector('[data-slot="timeline-description"] [data-slot="subheadline"]')).toHaveTextContent(
       'Warehouse note that is long enough to wrap onto another line in the text column.',
     )
-    expect(container.querySelector('[data-slot="timeline-marker"]')).not.toBeNull()
+    const marker = container.querySelector('[data-slot="timeline-marker"]') as HTMLElement
+    expect(marker).not.toBeNull()
+    expect(marker.className).toContain('size-2')
+    expect(marker.querySelector('[data-slot="badge"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="timeline-connector"]')).not.toBeNull()
     expect(container.querySelectorAll('[data-slot="timeline-connector"]')).toHaveLength(1)
     expect(container.querySelector('[data-slot="timeline-item"]')).toHaveClass('text-muted-foreground')
@@ -54,5 +57,8 @@ describe('Timeline', () => {
       <Timeline items={[{ title: 'Packed', icon: <svg data-testid="mark" viewBox="0 0 16 16" /> }]} />,
     )
     expect(container.querySelector('[data-slot="timeline-marker"] svg')).not.toBeNull()
+    expect((container.querySelector('[data-slot="timeline-marker"]') as HTMLElement).className).toContain(
+      'size-icon-md',
+    )
   })
 })
