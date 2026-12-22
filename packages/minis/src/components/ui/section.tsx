@@ -10,37 +10,48 @@ const sectionVariants = tv({
 
 const sectionRecipe = defineVariants({
   slots: {
-    title: 'text-section-header',
+    header: 'text-section-header',
   },
 })
 
 const sectionSlotVariants = tv(sectionRecipe)
 
-/**
- * A padded surface block with an optional title rendered as a level-two subheadline above the children.
- */
-type SectionProps = ComponentProps<'section'> & {
-  title?: ReactNode
+function isTextSlot(node: ReactNode): node is string | number {
+  return typeof node === 'string' || typeof node === 'number'
 }
 
-function Section({ title, className, children, ...props }: SectionProps) {
-  const titleId = useId()
+/**
+ * A padded surface block with optional `header` and `footer` slots.
+ * Text `header` renders as a level-two subheadline above the children.
+ */
+type SectionProps = ComponentProps<'section'> & {
+  header?: ReactNode
+  footer?: ReactNode
+}
+
+function Section({ header, footer, className, children, ...props }: SectionProps) {
+  const headerId = useId()
   const slots = sectionSlotVariants()
   return (
     <section
       data-slot="section"
-      aria-labelledby={title != null ? titleId : undefined}
+      aria-labelledby={header != null ? headerId : undefined}
       className={sectionVariants({ className })}
       {...props}
     >
-      {title != null ? (
-        <div data-slot="section-title" id={titleId}>
-          <Subheadline Component="h2" weight="2" className={slots.title()}>
-            {title}
-          </Subheadline>
+      {header != null ? (
+        <div data-slot="section-header" id={headerId}>
+          {isTextSlot(header) ? (
+            <Subheadline Component="h2" weight="2" className={slots.header()}>
+              {header}
+            </Subheadline>
+          ) : (
+            header
+          )}
         </div>
       ) : null}
       {children}
+      {footer != null ? <div data-slot="section-footer">{footer}</div> : null}
     </section>
   )
 }
