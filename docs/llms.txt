@@ -103,7 +103,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `Spinner` (`span[data-slot=spinner]`) — `size`, `color accent | primary | muted | destructive | success`. `Feedback/Spinner`.
 - `Progress` (`div[data-slot=progress][role=progressbar]`) — `value`/`max`, `variant steps` segments, success completion color. `Feedback/Progress`.
 - `Skeleton` (`div[data-slot=skeleton]`) — pulse placeholder. `Feedback/Skeleton`.
-- `Snackbar` (`div[data-slot=snackbar][role=status]`) — `open`/`onOpenChange`, `duration` (default `4000`), `before`, `action`; closes through an icon button named Close. `Feedback/Snackbar`.
+- `Snackbar` (`div[data-slot=snackbar][role=status]`) — `open`/`onOpenChange`, `duration` (default `4000`), `before`, `action`; closes through an icon button named Close. Several open snackbars form a collapsed peek stack: newest in front, older cards scaled and peeking, behind content hidden, at most three visible. `Feedback/Snackbar`.
 - `Empty` (`div[data-slot=empty]`) — `before`/`title`/`description`/`action` slots. `Feedback/Empty`.
 - `Placeholder` (`div[data-slot=placeholder]`) — visual `children`, `header`, `description`, `action`. `Feedback/Placeholder`.
 

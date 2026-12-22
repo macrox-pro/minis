@@ -15,7 +15,7 @@ const meta: Meta<typeof Snackbar> = {
     docs: {
       description: {
         component:
-          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and always closes through an icon button named Close.',
+          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and always closes through an icon button named Close. Several open snackbars form a collapsed peek stack: the newest stays in front with its message visible, and up to two older cards scale down and peek behind it with their content hidden.',
       },
     },
   },
@@ -149,5 +149,29 @@ export const LongText: Story = {
   },
   parameters: desc(
     'Long copy wraps inside the toast; the message column shrinks while the icon, action, and Close button keep their width.',
+  ),
+}
+
+export const Stacked: Story = {
+  render: function StackedSnackbars() {
+    const [open, setOpen] = useState([true, true, true])
+    return (
+      <Stage>
+        <Button onClick={() => setOpen([true, true, true])}>Show three snackbars</Button>
+        {open.map((isOpen, index) => (
+          <Snackbar
+            key={index}
+            open={isOpen}
+            duration={0}
+            onOpenChange={(next) => setOpen((current) => current.map((value, item) => (item === index ? next : value)))}
+          >
+            {`Stacked message ${index + 1}`}
+          </Snackbar>
+        ))}
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front.',
   ),
 }

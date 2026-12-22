@@ -153,6 +153,32 @@
   animation: minis-snackbar-out 160ms ease both;
 }
 
+[data-slot='snackbar'] {
+  --snackbar-index: 0;
+  transform-origin: center bottom;
+  transition:
+    transform 200ms ease,
+    height 200ms ease,
+    opacity 200ms ease;
+}
+
+[data-slot='snackbar'][data-front='false'] {
+  height: var(--snackbar-front-height, auto);
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(calc(-1 * var(--snackbar-index) * var(--minis-space-3)))
+    scale(calc(1 - 0.05 * var(--snackbar-index)));
+}
+
+[data-slot='snackbar'][data-front='false'] [data-slot='snackbar-body'] {
+  opacity: 0;
+}
+
+[data-slot='snackbar'][data-visible='false'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 [data-slot='checkbox']:checked {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
   background-position: center;
@@ -207,6 +233,8 @@
   .minis-motion-sheet,
   .minis-motion-float,
   .minis-motion-snackbar,
+  [data-slot='snackbar'],
+  [data-slot='snackbar'] [data-slot='snackbar-body'],
   .minis-motion-accordion,
   .minis-motion-progress,
   .minis-motion-switch-thumb,
