@@ -3,6 +3,8 @@ import { useId } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { ChevronDownIcon } from './icons'
+import { Collapse } from './collapse'
 import { Subheadline } from './subheadline'
 
 const accordionVariants = tv({
@@ -17,6 +19,9 @@ type AccordionItem = {
   disabled?: boolean
 }
 
+/**
+ * A collapsible set of items; single or multiple expansion through onValueChange.
+ */
 type AccordionProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
   items?: AccordionItem[]
   type?: 'single' | 'multiple'
@@ -60,7 +65,7 @@ function Accordion({
         const triggerId = `${baseId}-${item.value}-trigger`
         const panelId = `${baseId}-${item.value}-panel`
         return (
-          <div key={item.value} data-slot="accordion-item" className="px-(--minis-padding-control-md)">
+          <div key={item.value} data-slot="accordion-item" className="px-(--minis-space-4)">
             <button
               type="button"
               id={triggerId}
@@ -68,7 +73,7 @@ function Accordion({
               aria-expanded={expanded}
               aria-controls={panelId}
               disabled={item.disabled}
-              className="flex w-full items-center justify-between gap-(--minis-gap-control-sm) py-(--minis-padding-control-md) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)"
+              className="flex w-full items-center justify-between gap-(--minis-space-2) py-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)"
               onClick={() => toggle(item.value)}
               onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -77,7 +82,7 @@ function Accordion({
                 }
               }}
             >
-              <span className="flex min-w-0 items-center gap-(--minis-gap-control-sm)">
+              <span className="flex min-w-0 items-center gap-(--minis-space-2)">
                 {item.icon != null ? (
                   <span data-slot="accordion-icon" className="inline-flex shrink-0 [&_svg]:size-icon-md">
                     {item.icon}
@@ -85,33 +90,18 @@ function Accordion({
                 ) : null}
                 {item.title}
               </span>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
+              <ChevronDownIcon
                 className={cn(
-                  'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+                  'size-icon-sm text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
                   expanded && 'rotate-180',
                 )}
-              >
-                <path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
+              />
             </button>
-            <div
-              id={panelId}
-              role="region"
-              aria-labelledby={triggerId}
-              aria-hidden={!expanded}
-              inert={!expanded ? true : undefined}
-              data-slot="accordion-content"
-              data-state={expanded ? 'open' : 'closed'}
-              className="minis-motion-accordion"
-            >
-              <div className="min-h-0 overflow-hidden">
-                <div className="pb-(--minis-padding-control-md)">
-                  <Subheadline className="text-muted-foreground">{item.content}</Subheadline>
-                </div>
+            <Collapse id={panelId} slot="accordion-content" role="region" labelledBy={triggerId} open={expanded}>
+              <div className="pb-(--minis-space-4)">
+                <Subheadline className="text-muted-foreground">{item.content}</Subheadline>
               </div>
-            </div>
+            </Collapse>
           </div>
         )
       })}

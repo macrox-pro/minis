@@ -20,6 +20,9 @@ const subheadlineVariants = tv({
   defaultVariants: { level: '1', weight: '3', plain: true },
 })
 
+/**
+ * The supporting copy role with two levels.
+ */
 type SubheadlineProps = ComponentProps<'h6'> & VariantProps<typeof subheadlineVariants> & { Component?: ElementType }
 
 function Subheadline({ level, weight, caps, plain, Component = 'h6', className, ...props }: SubheadlineProps) {

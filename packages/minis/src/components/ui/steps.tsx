@@ -3,18 +3,20 @@ import { useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { CheckIcon } from './icons'
+import { Collapse } from './collapse'
 import { Subheadline } from './subheadline'
 import { Text } from './text'
 
 const stepsRecipe = defineVariants({
   slots: {
     base: 'm-0 flex list-none flex-col p-0',
-    item: 'flex gap-(--minis-gap-control-md)',
+    item: 'flex gap-(--minis-space-2)',
     rail: 'flex w-icon-md shrink-0 flex-col items-center',
     marker:
       'relative z-10 flex size-icon-md shrink-0 items-center justify-center rounded-full text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2) font-(weight:--minis-font-weight-2) [&_svg]:size-icon-sm',
     connector: 'w-0.5 flex-1 bg-border',
-    body: 'flex min-w-0 flex-1 flex-col pb-(--minis-gap-control-md)',
+    body: 'flex min-w-0 flex-1 flex-col pb-(--minis-space-2)',
     title: '',
     description: 'text-muted-foreground',
     trigger: 'flex w-full items-start rounded-control text-left focus-visible:ring-2 focus-visible:ring-ring',
@@ -41,6 +43,9 @@ type StepsItem = {
   description?: ReactNode
 }
 
+/**
+ * A numbered or checked stage rail; mode controls which descriptions stay open.
+ */
 type StepsProps = Omit<ComponentProps<'ol'>, 'defaultValue' | 'onChange'> & {
   items: StepsItem[]
   mode?: 'all' | 'one' | 'progress'
@@ -53,14 +58,6 @@ type StepsProps = Omit<ComponentProps<'ol'>, 'defaultValue' | 'onChange'> & {
 function clampCurrent(value: number, length: number) {
   if (length <= 0) return 0
   return Math.min(length - 1, Math.max(0, value))
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16">
-      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
 }
 
 function Steps({
@@ -153,20 +150,11 @@ function Steps({
                 </div>
               ) : null}
               {showBody && mode !== 'all' ? (
-                <div
-                  id={panelId}
-                  data-slot="steps-description"
-                  data-state={openBody ? 'open' : 'closed'}
-                  aria-hidden={!openBody}
-                  inert={!openBody ? true : undefined}
-                  className="minis-motion-accordion"
-                >
-                  <div className="min-h-0 overflow-hidden">
-                    <Subheadline level="2" className={itemSlots.description()}>
-                      {item.description}
-                    </Subheadline>
-                  </div>
-                </div>
+                <Collapse id={panelId} slot="steps-description" open={openBody}>
+                  <Subheadline level="2" className={itemSlots.description()}>
+                    {item.description}
+                  </Subheadline>
+                </Collapse>
               ) : null}
             </div>
           </li>

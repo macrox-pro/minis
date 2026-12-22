@@ -20,6 +20,9 @@ const captionVariants = tv({
   defaultVariants: { level: '1', weight: '3' },
 })
 
+/**
+ * The small annotation role with two levels.
+ */
 type CaptionProps = ComponentProps<'span'> & VariantProps<typeof captionVariants> & { Component?: ElementType }
 
 function Caption({ level, weight, caps, Component = 'span', className, ...props }: CaptionProps) {

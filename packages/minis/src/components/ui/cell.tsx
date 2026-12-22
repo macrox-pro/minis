@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { Caption } from './caption'
 
 const cellVariants = tv({
-  base: 'flex min-h-control-lg w-full items-center gap-(--minis-gap-control-md) border-b border-border px-(--minis-padding-control-md) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
+  base: 'flex min-h-control-lg w-full items-center gap-(--minis-space-2) border-b border-border px-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
   variants: {
     selected: {
       true: 'bg-secondary',
@@ -18,6 +18,9 @@ const cellVariants = tv({
   defaultVariants: { selected: false, pressable: false },
 })
 
+/**
+ * One row of a List: leading and trailing slots around the main copy.
+ */
 type CellProps = ComponentProps<'div'> & {
   before?: ReactNode
   after?: ReactNode

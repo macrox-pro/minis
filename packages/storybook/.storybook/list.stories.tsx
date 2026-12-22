@@ -21,16 +21,18 @@ function ListDemo() {
   )
 }
 
-const meta: Meta<typeof ListDemo> = {
+const meta: Meta<typeof List> = {
   title: 'Collections/List',
-  component: ListDemo,
+  component: List,
 }
 
 export default meta
 
-type Story = StoryObj<typeof ListDemo>
+type Story = StoryObj<typeof List>
 
-export const Default: Story = {}
+export const Default: Story = {
+  render: () => <ListDemo />,
+}
 
 function ListIconsDemo() {
   const [selected, setSelected] = useState('inbox')

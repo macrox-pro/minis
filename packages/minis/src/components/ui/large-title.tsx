@@ -17,6 +17,9 @@ const largeTitleVariants = tv({
   defaultVariants: { weight: '3', plain: true },
 })
 
+/**
+ * The largest display heading role.
+ */
 type LargeTitleProps = ComponentProps<'h1'> & VariantProps<typeof largeTitleVariants> & { Component?: ElementType }
 
 function LargeTitle({ weight, caps, plain, Component = 'h1', className, ...props }: LargeTitleProps) {
