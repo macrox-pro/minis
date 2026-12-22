@@ -29,5 +29,3 @@ export const Ordered: Story = {
     </ProseList>
   ),
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground', children: <li>Item</li> } }

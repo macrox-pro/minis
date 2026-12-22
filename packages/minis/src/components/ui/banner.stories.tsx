@@ -46,5 +46,3 @@ export const Promo: Story = {
 export const Dismissible: Story = {
   render: () => <DismissibleBanner />,
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground', children: 'Banner' } }

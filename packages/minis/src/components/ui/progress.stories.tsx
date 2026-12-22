@@ -14,8 +14,6 @@ type Story = StoryObj<typeof Progress>
 
 export const Default: Story = {}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
-
 export const Complete: Story = { args: { value: 100 } }
 
 export const CompleteColor: Story = { args: { value: 100, color: '#15803d' } }

@@ -47,5 +47,3 @@ export const WithMedia: Story = {
     body: <div className="px-4 pb-4">Header, media, body, and footer slots.</div>,
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground', children: 'Card' } }

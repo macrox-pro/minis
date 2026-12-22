@@ -14,6 +14,4 @@ type Story = StoryObj<typeof Textarea>
 
 export const Default: Story = {}
 
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
-
 export const Disabled: Story = { args: { disabled: true, defaultValue: 'Saved notes' } }

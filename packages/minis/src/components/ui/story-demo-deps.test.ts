@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -79,5 +79,18 @@ describe('Storybook demo dependencies', () => {
 
     expect(tableVersion).toBe(storybookPackage.devDependencies?.['@tanstack/react-table'])
     expect(formsVersion).toBe(storybookPackage.devDependencies?.['react-hook-form'])
+  })
+
+  it('does not export a Custom Class story', () => {
+    const roots = [here, join(here, '../../primitives'), storybookDir]
+    const files = roots.flatMap((root) =>
+      readdirSync(root, { recursive: true })
+        .map((name) => join(root, String(name)))
+        .filter((file) => file.endsWith('.stories.tsx')),
+    )
+    expect(files.length).toBeGreaterThan(0)
+    for (const file of files) {
+      expect(readFileSync(file, 'utf8'), file).not.toContain('CustomClass')
+    }
   })
 })
