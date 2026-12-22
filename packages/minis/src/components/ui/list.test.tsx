@@ -18,6 +18,7 @@ describe('List', () => {
     expect(el).toHaveTextContent('Item')
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(listVariants({ className: 'text-muted-foreground' }))
+    expect(el.className).toContain('gap-space-2')
     expect(ref.current).toBe(el)
   })
 })

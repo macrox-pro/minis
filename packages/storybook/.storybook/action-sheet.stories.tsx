@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { ActionSheet, Button } from '@macrox-pro/minis'
+import { ActionSheet, Button, Divider } from '@macrox-pro/minis'
 
 const meta: Meta<typeof ActionSheet> = {
   parameters: {
@@ -42,6 +42,7 @@ export const Default: Story = {
           <Button variant="destructive" onClick={() => setOpen(false)}>
             Delete
           </Button>
+          <Divider />
           <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>
@@ -67,6 +68,7 @@ export const WithoutTitle: Story = {
           <Button variant="secondary" onClick={() => setOpen(false)}>
             Choose from gallery
           </Button>
+          <Divider />
           <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
           </Button>

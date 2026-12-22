@@ -111,6 +111,37 @@ describe('Storybook demo dependencies', () => {
     }
   })
 
+  it('shows Surface and Divider stories and the named story compositions', () => {
+    const surface = readFileSync(join(storybookDir, 'surface.stories.tsx'), 'utf8')
+    const divider = readFileSync(join(storybookDir, 'divider.stories.tsx'), 'utf8')
+    const section = readFileSync(join(storybookDir, 'section.stories.tsx'), 'utf8')
+    const actionSheet = readFileSync(join(storybookDir, 'action-sheet.stories.tsx'), 'utf8')
+    const popover = readFileSync(join(storybookDir, 'popover.stories.tsx'), 'utf8')
+    const split = readFileSync(join(storybookDir, 'split.stories.tsx'), 'utf8')
+    const list = readFileSync(join(storybookDir, 'list.stories.tsx'), 'utf8')
+    const cell = readFileSync(join(storybookDir, 'cell.stories.tsx'), 'utf8')
+
+    expect(surface).toContain("title: 'Display/Surface'")
+    expect(surface).toContain('export const Default')
+    expect(surface).toContain('export const Variants')
+    expect(surface).toContain("'surface'")
+    expect(surface).toContain("'outlined'")
+    expect(surface).toContain("'elevated'")
+    expect(surface).toContain("'subtle'")
+    expect(divider).toContain("title: 'Display/Divider'")
+    expect(divider).toContain('export const Default')
+    expect(divider).toContain('export const Vertical')
+    expect(divider).toContain('export const DecorativeAndSemantic')
+    expect(section).toContain('<Surface variant="outlined" className="p-space-2">')
+    expect(section).toContain('onClick={() => {}}')
+    expect(actionSheet).toContain('<Divider />')
+    expect(actionSheet.split('export const InitiallyOpen')[1]).not.toContain('Divider')
+    expect(popover).toContain('<Divider />')
+    expect(split).not.toContain('Divider')
+    expect(list).toContain('rounded-surface bg-surface p-space-2')
+    expect(cell).toContain('rounded-surface bg-surface p-space-2')
+  })
+
   it('imports catalog components from @macrox-pro/minis', () => {
     for (const file of storyFiles(storybookDir)) {
       const source = readFileSync(file, 'utf8')

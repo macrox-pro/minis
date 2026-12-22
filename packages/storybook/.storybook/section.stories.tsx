@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Caption, Cell, Field, Input, List, Section, Stack, Text } from '@macrox-pro/minis'
+import { Button, Caption, Cell, Field, Input, List, Section, Stack, Surface, Text } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Section> = {
   parameters: {
@@ -26,35 +26,31 @@ type Story = StoryObj<typeof Section>
 /** Story-level description rendered under the story title on the Docs page. */
 const desc = (story: string) => ({ docs: { description: { story } } })
 
+function CellRows({ labels }: { labels: string[] }) {
+  return (
+    <Surface variant="outlined" className="p-space-2">
+      <List>
+        {labels.map((label) => (
+          <li key={label}>
+            <Cell onClick={() => {}}>{label}</Cell>
+          </li>
+        ))}
+      </List>
+    </Surface>
+  )
+}
+
 export const Default: Story = {
   args: {
     header: 'Mail',
-    children: (
-      <List>
-        <li>
-          <Cell>Inbox</Cell>
-        </li>
-        <li>
-          <Cell>Archive</Cell>
-        </li>
-      </List>
-    ),
+    children: <CellRows labels={['Inbox', 'Archive']} />,
   },
-  parameters: desc('A header above a List of Cells: the common section shape.'),
+  parameters: desc('A header above a List of Cells on an outlined Surface, so the rows read against the Section fill.'),
 }
 
 export const WithoutHeader: Story = {
   args: {
-    children: (
-      <List>
-        <li>
-          <Cell>Inbox</Cell>
-        </li>
-        <li>
-          <Cell>Archive</Cell>
-        </li>
-      </List>
-    ),
+    children: <CellRows labels={['Inbox', 'Archive']} />,
   },
   parameters: desc(
     'Without `header` nothing renders above the content and the section sets no `aria-labelledby`. Pass `aria-label` yourself when the block still needs an accessible name.',
@@ -65,16 +61,7 @@ export const WithFooter: Story = {
   args: {
     header: 'Mail',
     footer: 'Unread messages stay in Inbox until you open them.',
-    children: (
-      <List>
-        <li>
-          <Cell>Inbox</Cell>
-        </li>
-        <li>
-          <Cell>Archive</Cell>
-        </li>
-      </List>
-    ),
+    children: <CellRows labels={['Inbox', 'Archive']} />,
   },
   parameters: desc('A text `footer` after the list. The caller owns the footer copy.'),
 }
@@ -93,14 +80,7 @@ export const WithComponentSlots: Story = {
       }
       footer={<Caption className="text-muted-foreground">Unread messages stay in Inbox until you open them.</Caption>}
     >
-      <List>
-        <li>
-          <Cell>Inbox</Cell>
-        </li>
-        <li>
-          <Cell>Archive</Cell>
-        </li>
-      </List>
+      <CellRows labels={['Inbox', 'Archive']} />
     </Section>
   ),
   parameters: desc(
@@ -144,11 +124,7 @@ export const AllStates: Story = {
   render: () => (
     <Stack gap="md" className="max-w-sm">
       <Section header="Mail">
-        <List>
-          <li>
-            <Cell>Inbox</Cell>
-          </li>
-        </List>
+        <CellRows labels={['Inbox']} />
       </Section>
       <Section header="Notifications" footer="You can change this later." className="p-space-5">
         <Text>You are subscribed to order updates.</Text>
