@@ -1,18 +1,22 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Cell, Field, Input, List, Section, Stack, Text } from '@macrox-pro/minis'
+import { Button, Caption, Cell, Field, Input, List, Section, Stack, Text } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Section> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Section is a padded, rounded surface block. An optional `title` renders as a level-two subheadline above the children and names the section through `aria-labelledby`; the content is composed by the caller.',
+          'Section is a padded, rounded surface block. An optional `header` names the section through `aria-labelledby`: text renders as a level-two subheadline, and a component renders as given. An optional `footer` sits after the children. The content is composed by the caller.',
       },
     },
   },
   title: 'Collections/Section',
   component: Section,
+  argTypes: {
+    header: { control: 'text' },
+    footer: { control: 'text' },
+  },
 }
 
 export default meta
@@ -24,7 +28,7 @@ const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {
-    title: 'Mail',
+    header: 'Mail',
     children: (
       <List>
         <li>
@@ -36,10 +40,10 @@ export const Default: Story = {
       </List>
     ),
   },
-  parameters: desc('A title above a List of Cells: the common section shape.'),
+  parameters: desc('A header above a List of Cells: the common section shape.'),
 }
 
-export const WithoutTitle: Story = {
+export const WithoutHeader: Story = {
   args: {
     children: (
       <List>
@@ -53,13 +57,60 @@ export const WithoutTitle: Story = {
     ),
   },
   parameters: desc(
-    'Without `title` nothing renders above the content and the section sets no `aria-labelledby`. Pass `aria-label` yourself when the block still needs an accessible name.',
+    'Without `header` nothing renders above the content and the section sets no `aria-labelledby`. Pass `aria-label` yourself when the block still needs an accessible name.',
+  ),
+}
+
+export const WithFooter: Story = {
+  args: {
+    header: 'Mail',
+    footer: 'Unread messages stay in Inbox until you open them.',
+    children: (
+      <List>
+        <li>
+          <Cell>Inbox</Cell>
+        </li>
+        <li>
+          <Cell>Archive</Cell>
+        </li>
+      </List>
+    ),
+  },
+  parameters: desc('A text `footer` after the list. The caller owns the footer copy.'),
+}
+
+export const WithComponentSlots: Story = {
+  render: () => (
+    <Section
+      className="max-w-sm"
+      header={
+        <div className="flex items-center justify-between gap-space-2">
+          <Text weight="2">Mail</Text>
+          <Button size="sm" variant="ghost">
+            Edit
+          </Button>
+        </div>
+      }
+      footer={<Caption className="text-muted-foreground">Unread messages stay in Inbox until you open them.</Caption>}
+    >
+      <List>
+        <li>
+          <Cell>Inbox</Cell>
+        </li>
+        <li>
+          <Cell>Archive</Cell>
+        </li>
+      </List>
+    </Section>
+  ),
+  parameters: desc(
+    '`header` and `footer` accept components as well as text. Here the header is a row with a Button, and the footer is a Caption.',
   ),
 }
 
 export const WithControls: Story = {
   render: () => (
-    <Section title="Shipping address" className="max-w-sm">
+    <Section header="Shipping address" className="max-w-sm">
       <Stack gap="sm">
         <Field label="City">
           <Input name="city" placeholder="City" />
@@ -76,7 +127,7 @@ export const WithControls: Story = {
 
 export const WithText: Story = {
   render: () => (
-    <Section title="About" className="max-w-md">
+    <Section header="About" className="max-w-md">
       <Stack gap="sm">
         <Text>
           Orders ship within two business days. The tracking number appears here as soon as the carrier scans the
@@ -92,14 +143,14 @@ export const WithText: Story = {
 export const AllStates: Story = {
   render: () => (
     <Stack gap="md" className="max-w-sm">
-      <Section title="Mail">
+      <Section header="Mail">
         <List>
           <li>
             <Cell>Inbox</Cell>
           </li>
         </List>
       </Section>
-      <Section title="Notifications" className="p-space-5">
+      <Section header="Notifications" footer="You can change this later." className="p-space-5">
         <Text>You are subscribed to order updates.</Text>
       </Section>
       <Section aria-label="Storage" className="p-space-3">
@@ -108,6 +159,6 @@ export const AllStates: Story = {
     </Stack>
   ),
   parameters: desc(
-    'Every shape in one place: the default padding, a section with wider padding, and an untitled compact section named through `aria-label`. Padding comes from the base class, so a `className` can tighten or widen it.',
+    'Every shape in one place: the default padding, a section with wider padding and a footer, and a compact section named through `aria-label`. Padding comes from the base class, so a `className` can tighten or widen it.',
   ),
 }
