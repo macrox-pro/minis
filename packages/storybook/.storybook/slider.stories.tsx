@@ -43,6 +43,22 @@ export const RangeSlider: Story = {
   args: { 'aria-label': 'Price', name: 'price', defaultValue: [20, 80], min: 0, max: 100 },
 }
 
+export const RangeWithIcons: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Slider
+        aria-label="Price"
+        name="price"
+        defaultValue={[20, 80]}
+        min={0}
+        max={100}
+        before={<IconVolumeOff aria-hidden="true" />}
+        after={<IconVolume aria-hidden="true" />}
+      />
+    </div>
+  ),
+}
+
 export const SteppedRangeSlider: Story = {
   args: { 'aria-label': 'Price', name: 'price', defaultValue: [20, 80], min: 0, max: 100, step: 10 },
 }

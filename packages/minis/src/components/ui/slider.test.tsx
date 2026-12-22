@@ -1,19 +1,59 @@
 import { fireEvent, render } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Slider, sliderVariants } from './slider'
 
+const storybookSliderStories = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../../../../storybook/.storybook/slider.stories.tsx'),
+  'utf8',
+)
+
+function expectSharedLook(container: HTMLElement) {
+  const root = container.querySelector('[data-slot="slider"]') as HTMLElement
+  const track = container.querySelector('[data-slot="slider-track"]') as HTMLElement
+  const fill = container.querySelector('[data-slot="slider-range"]') as HTMLElement
+  const thumbs = [...container.querySelectorAll('[data-slot="slider-thumb"]')] as HTMLInputElement[]
+
+  expect(root).not.toBeNull()
+  expect(root.tagName).toBe('SPAN')
+  expect(track).not.toBeNull()
+  expect(track.className).toContain('h-1')
+  expect(track.className).toContain('rounded-full')
+  expect(track.className).toContain('bg-secondary')
+  expect(fill).not.toBeNull()
+  expect(fill.className).toContain('h-1')
+  expect(fill.className).toContain('rounded-full')
+  expect(fill.className).toContain('bg-primary')
+  expect(thumbs.length).toBeGreaterThan(0)
+  for (const thumb of thumbs) {
+    expect(thumb.tagName).toBe('INPUT')
+    expect(thumb).toHaveAttribute('type', 'range')
+    expect(thumb.className).toContain('appearance-none')
+    expect(thumb.className).toContain('outline-none')
+    expect(thumb.className).toContain('focus-visible:ring-2')
+    expect(thumb.className).toContain('focus-visible:ring-ring')
+    expect(thumb.className).toContain('[&::-webkit-slider-thumb]:size-icon-md')
+    expect(thumb.className).toContain('[&::-moz-range-thumb]:size-icon-md')
+    expect(thumb.className).toContain('[&::-webkit-slider-runnable-track]:bg-transparent')
+    expect(thumb.className).not.toContain('accent-primary')
+  }
+}
+
 describe('Slider', () => {
-  it('renders input with data-slot slider, className, native props, and ref', () => {
+  it('renders the custom slider root, className, native props, and ref', () => {
     const ref = createRef<HTMLInputElement>()
     const { container } = render(<Slider type="range" ref={ref} id="x" className="text-muted-foreground" />)
-    const el = container.firstElementChild as HTMLInputElement
-    expect(el.tagName).toBe('INPUT')
-    expect(el).toHaveAttribute('data-slot', 'slider')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(sliderVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
+    const root = container.firstElementChild as HTMLElement
+    const thumb = container.querySelector('[data-slot="slider-thumb"]') as HTMLInputElement
+    expect(root.tagName).toBe('SPAN')
+    expect(root).toHaveAttribute('data-slot', 'slider')
+    expect(root.className).toBe(sliderVariants({ className: 'text-muted-foreground' }))
+    expect(thumb).toHaveAttribute('id', 'x')
+    expect(ref.current).toBe(thumb)
   })
 
   it('size defaults to md and each size applies its class', () => {
@@ -26,9 +66,9 @@ describe('Slider', () => {
   })
 
   it('forwards the native step attribute', () => {
-    const { container } = render(<Slider type="range" step={10} defaultValue={40} min={0} max={100} />)
-    expect(container.firstElementChild).toHaveAttribute('step', '10')
-    expect(container.firstElementChild).toHaveAttribute('value', '40')
+    const { getByRole } = render(<Slider type="range" step={10} defaultValue={40} min={0} max={100} />)
+    expect(getByRole('slider')).toHaveAttribute('step', '10')
+    expect(getByRole('slider')).toHaveValue('40')
   })
 
   it('applies typography tokens on the root and mounts no Typography slot', () => {
@@ -57,11 +97,37 @@ describe('Slider', () => {
     )
     const el = getByLabelText('Volume') as HTMLInputElement
     expect(el.tagName).toBe('INPUT')
-    expect(el).toHaveAttribute('data-slot', 'slider')
-    expect(container.querySelectorAll('[data-slot="slider-thumb"]')).toHaveLength(0)
+    expect(el).toHaveAttribute('data-slot', 'slider-thumb')
+    expect(container.querySelector('[data-slot="slider"]')).not.toHaveAttribute('data-range')
+    expect(container.querySelectorAll('[data-slot="slider-thumb"]')).toHaveLength(1)
     fireEvent.change(el, { target: { value: '55' } })
     expect(onChange).toHaveBeenCalled()
     expect(el).toHaveValue('55')
+    expect(container.querySelector('[data-slot="slider-range"]')).toHaveStyle({ width: '55%' })
+  })
+
+  it('paints the same track, thumb, and focus treatment for single and range', () => {
+    const single = render(<Slider aria-label="Volume" defaultValue={40} min={0} max={100} />)
+    expectSharedLook(single.container)
+    expect(single.container.querySelectorAll('[data-slot="slider-thumb"]')).toHaveLength(1)
+    single.unmount()
+
+    const range = render(<Slider aria-label="Price" defaultValue={[20, 80]} min={0} max={100} />)
+    expectSharedLook(range.container)
+    expect(range.container.querySelectorAll('[data-slot="slider-thumb"]')).toHaveLength(2)
+    expect(range.container.querySelector('[data-slot="slider-range"]')).toHaveStyle({
+      left: '20%',
+      width: '60%',
+    })
+  })
+
+  it('keeps the native range input keyboard-focusable', () => {
+    const { getByLabelText } = render(<Slider aria-label="Volume" defaultValue={40} min={0} max={100} />)
+    const el = getByLabelText('Volume') as HTMLInputElement
+    el.focus()
+    expect(el).toHaveFocus()
+    fireEvent.keyDown(el, { key: 'ArrowRight' })
+    expect(el).toHaveAttribute('type', 'range')
   })
 
   it('renders two thumbs when defaultValue is a pair', () => {
@@ -116,5 +182,36 @@ describe('Slider', () => {
       <Slider ref={ref} aria-label="Price" defaultValue={[20, 80]} before="Low" after="High" />,
     )
     expect(ref.current).toBe(getByLabelText('Price minimum'))
+  })
+
+  it('wraps a range Slider with before and after and reports pair changes', () => {
+    const onValueChange = vi.fn()
+    const { container, getByLabelText } = render(
+      <Slider
+        aria-label="Price"
+        defaultValue={[20, 80]}
+        min={0}
+        max={100}
+        before="Low"
+        after="High"
+        onValueChange={onValueChange}
+      />,
+    )
+    expect(container.querySelector('[data-slot="slider-field"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="slider-before"]')).toHaveTextContent('Low')
+    expect(container.querySelector('[data-slot="slider-after"]')).toHaveTextContent('High')
+    expect(container.querySelectorAll('[data-slot="slider-thumb"]')).toHaveLength(2)
+    expectSharedLook(container)
+    fireEvent.change(getByLabelText('Price maximum'), { target: { value: '70' } })
+    expect(onValueChange).toHaveBeenLastCalledWith([20, 70])
+    expect(getByLabelText('Price maximum')).toHaveValue('70')
+  })
+
+  it('keeps the RangeWithIcons story on the pair API with Storybook-only icons', () => {
+    expect(storybookSliderStories).toContain('export const RangeWithIcons')
+    expect(storybookSliderStories).toContain('defaultValue={[20, 80]}')
+    expect(storybookSliderStories).toContain("from '@tabler/icons-react'")
+    expect(storybookSliderStories).toContain('before={<IconVolumeOff aria-hidden="true" />}')
+    expect(storybookSliderStories).toContain('after={<IconVolume aria-hidden="true" />}')
   })
 })
