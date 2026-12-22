@@ -4,6 +4,7 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Tailwind-variants consistency.** Catalog UI variants and slots go through `tv` / `defineVariants` recipes. `Breadcrumbs` gains `BreadcrumbsSeparator` and a `separator` prop that replaces the default separator wrapper. In flight in https://github.com/macrox-pro/minis/pull/46. Repository paths: `packages/minis/src/components/ui/`, `packages/storybook/.storybook/breadcrumbs.stories.tsx`, `docs/llms.txt`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done

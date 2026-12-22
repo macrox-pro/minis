@@ -47,6 +47,7 @@ import {
   Sheet,
   Tooltip,
   Breadcrumbs,
+  BreadcrumbsSeparator,
   Link,
   Pagination,
   SegmentedControl,
@@ -170,6 +171,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Sheet).toBe('function')
     expect(typeof Tooltip).toBe('function')
     expect(typeof Breadcrumbs).toBe('function')
+    expect(typeof BreadcrumbsSeparator).toBe('function')
     expect(typeof Link).toBe('function')
     expect(typeof Pagination).toBe('function')
     expect(typeof SegmentedControl).toBe('function')

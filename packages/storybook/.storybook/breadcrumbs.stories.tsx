@@ -92,3 +92,11 @@ export const WithoutLinks: Story = {
     'Items without an `href` are plain muted text, for trails that reflect a path the user cannot click.',
   ),
 }
+
+export const OverridableSeparator: Story = {
+  args: {
+    items: trail,
+    separator: <span aria-hidden="true">→</span>,
+  },
+  parameters: desc('A `separator` node replaces the default separator wrapper entirely, including its span.'),
+}

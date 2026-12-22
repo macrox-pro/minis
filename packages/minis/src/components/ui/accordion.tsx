@@ -1,7 +1,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { useId } from 'react'
 
-import { cn, tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { ChevronDownIcon } from './icons'
 import { Collapse } from './collapse'
@@ -10,6 +10,28 @@ import { Subheadline } from './subheadline'
 const accordionVariants = tv({
   base: 'flex w-full flex-col divide-y divide-border rounded-surface border border-border bg-surface',
 })
+
+const accordionRecipe = defineVariants({
+  slots: {
+    item: 'px-(--minis-space-4)',
+    trigger:
+      'flex w-full items-center justify-between gap-(--minis-space-2) py-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+    heading: 'flex min-w-0 items-center gap-(--minis-space-2)',
+    icon: 'inline-flex shrink-0 [&_svg]:size-icon-md',
+    chevron: 'size-icon-sm text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+    content: 'pb-(--minis-space-4)',
+    body: 'text-muted-foreground',
+  },
+  variants: {
+    expanded: {
+      true: { chevron: 'rotate-180' },
+      false: {},
+    },
+  },
+  defaultVariants: { expanded: false },
+})
+
+const accordionSlotVariants = tv(accordionRecipe)
 
 type AccordionItem = {
   value: string
@@ -64,8 +86,9 @@ function Accordion({
         const expanded = current.includes(item.value)
         const triggerId = `${baseId}-${item.value}-trigger`
         const panelId = `${baseId}-${item.value}-panel`
+        const slots = accordionSlotVariants({ expanded })
         return (
-          <div key={item.value} data-slot="accordion-item" className="px-(--minis-space-4)">
+          <div key={item.value} data-slot="accordion-item" className={slots.item()}>
             <button
               type="button"
               id={triggerId}
@@ -73,7 +96,7 @@ function Accordion({
               aria-expanded={expanded}
               aria-controls={panelId}
               disabled={item.disabled}
-              className="flex w-full items-center justify-between gap-(--minis-space-2) py-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)"
+              className={slots.trigger()}
               onClick={() => toggle(item.value)}
               onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -82,24 +105,19 @@ function Accordion({
                 }
               }}
             >
-              <span className="flex min-w-0 items-center gap-(--minis-space-2)">
+              <span className={slots.heading()}>
                 {item.icon != null ? (
-                  <span data-slot="accordion-icon" className="inline-flex shrink-0 [&_svg]:size-icon-md">
+                  <span data-slot="accordion-icon" className={slots.icon()}>
                     {item.icon}
                   </span>
                 ) : null}
                 {item.title}
               </span>
-              <ChevronDownIcon
-                className={cn(
-                  'size-icon-sm text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-                  expanded && 'rotate-180',
-                )}
-              />
+              <ChevronDownIcon className={slots.chevron()} />
             </button>
             <Collapse id={panelId} slot="accordion-content" role="region" labelledBy={triggerId} open={expanded}>
-              <div className="pb-(--minis-space-4)">
-                <Subheadline className="text-muted-foreground">{item.content}</Subheadline>
+              <div className={slots.content()}>
+                <Subheadline className={slots.body()}>{item.content}</Subheadline>
               </div>
             </Collapse>
           </div>

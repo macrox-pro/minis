@@ -1,8 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import { cn, tv } from '../../lib/cn'
+import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { iconSize } from './adornment'
 
 const tagVariants = tv({
   base: 'inline-flex items-center rounded-control border border-border bg-background px-(--minis-padding-control-sm) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) font-(weight:--minis-font-weight-2) text-foreground',
@@ -12,34 +11,30 @@ const tagVariants = tv({
       md: 'h-control-md',
       lg: 'h-control-lg',
     },
+    adorned: {
+      true: '',
+      false: '',
+    },
   },
-  defaultVariants: { size: 'md' },
+  compoundVariants: [
+    { adorned: true, size: 'sm', class: 'gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm' },
+    { adorned: true, size: 'md', class: 'gap-(--minis-gap-control-md) [&_svg]:size-icon-md' },
+    { adorned: true, size: 'lg', class: 'gap-(--minis-gap-control-lg) [&_svg]:size-icon-lg' },
+  ],
+  defaultVariants: { size: 'md', adorned: false },
 })
 
 type TagProps = ComponentProps<'span'> &
-  VariantProps<typeof tagVariants> & {
+  Omit<VariantProps<typeof tagVariants>, 'adorned'> & {
     before?: ReactNode
     after?: ReactNode
   }
 
 function Tag({ size, className, before, after, children, ...props }: TagProps) {
   const adorned = before != null || after != null
-  const step = size ?? 'md'
-  const gapBySize = {
-    sm: 'gap-(--minis-gap-control-sm)',
-    md: 'gap-(--minis-gap-control-md)',
-    lg: 'gap-(--minis-gap-control-lg)',
-  } as const
 
   return (
-    <span
-      data-slot="tag"
-      className={tagVariants({
-        size,
-        className: cn(className, adorned ? `${gapBySize[step]} ${iconSize[step]}` : undefined),
-      })}
-      {...props}
-    >
+    <span data-slot="tag" className={tagVariants({ size, adorned, className })} {...props}>
       {before != null ? <span data-slot="tag-before">{before}</span> : null}
       {children}
       {after != null ? <span data-slot="tag-after">{after}</span> : null}

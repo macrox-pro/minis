@@ -1,7 +1,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useRef } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { useRoving } from '../../lib/use-roving'
 
@@ -19,6 +19,15 @@ const segmentVariants = tv({
   },
   defaultVariants: { selected: false },
 })
+
+const segmentedControlRecipe = defineVariants({
+  slots: {
+    input: 'sr-only',
+    icon: 'inline-flex shrink-0',
+  },
+})
+
+const segmentedControlSlotVariants = tv(segmentedControlRecipe)
 
 type SegmentedControlItem = {
   value: string
@@ -74,6 +83,7 @@ function SegmentedControl({
     onChange: onValueChange,
   })
   const inputRefs = useRef(new Map<string, HTMLInputElement>())
+  const slots = segmentedControlSlotVariants()
 
   const roving = useRoving({
     values: items?.map((item) => item.value) ?? [],
@@ -127,7 +137,7 @@ function SegmentedControl({
               disabled={item.disabled}
               id={index === 0 ? id : undefined}
               data-slot="segmented-control-input"
-              className="sr-only"
+              className={slots.input()}
               onBlur={onBlur}
               onFocus={onFocus}
               aria-describedby={ariaDescribedBy}
@@ -135,7 +145,7 @@ function SegmentedControl({
               onChange={() => setCurrent(item.value)}
             />
             {item.icon != null ? (
-              <span data-slot="segmented-control-icon" className="inline-flex shrink-0">
+              <span data-slot="segmented-control-icon" className={slots.icon()}>
                 {item.icon}
               </span>
             ) : null}

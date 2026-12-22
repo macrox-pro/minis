@@ -1,11 +1,20 @@
 import type { ComponentProps } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 
 const paginationVariants = tv({
   base: 'flex flex-wrap items-center gap-(--minis-space-2)',
 })
+
+const paginationRecipe = defineVariants({
+  slots: {
+    group: 'inline-flex items-center gap-(--minis-space-2)',
+    ellipsis: 'px-(--minis-space-1) text-muted-foreground',
+  },
+})
+
+const paginationSlotVariants = tv(paginationRecipe)
 
 const pageButtonVariants = tv({
   base: 'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control px-(--minis-space-3) text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
@@ -54,6 +63,7 @@ function Pagination({
   })
   const count = pageCount ?? 0
   const visible = count > 0 ? pageWindow(current, count, siblingCount) : []
+  const slots = paginationSlotVariants()
 
   function go(next: number) {
     if (count < 1) return
@@ -77,13 +87,9 @@ function Pagination({
             const previous = visible[index - 1]
             const showEllipsis = previous != null && value - previous > 1
             return (
-              <span key={value} className="inline-flex items-center gap-(--minis-space-2)">
+              <span key={value} className={slots.group()}>
                 {showEllipsis ? (
-                  <span
-                    data-slot="pagination-ellipsis"
-                    aria-hidden="true"
-                    className="px-(--minis-space-1) text-muted-foreground"
-                  >
+                  <span data-slot="pagination-ellipsis" aria-hidden="true" className={slots.ellipsis()}>
                     …
                   </span>
                 ) : null}

@@ -1,7 +1,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { useId, useRef } from 'react'
 
-import { tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { useRoving } from '../../lib/use-roving'
 
@@ -23,6 +23,14 @@ const tabVariants = tv({
   },
   defaultVariants: { selected: false },
 })
+
+const tabsRecipe = defineVariants({
+  slots: {
+    icon: 'inline-flex shrink-0',
+  },
+})
+
+const tabsSlotVariants = tv(tabsRecipe)
 
 type TabsItem = {
   value: string
@@ -53,6 +61,7 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
     onChange: onValueChange,
   })
   const tabRefs = useRef(new Map<string, HTMLButtonElement>())
+  const slots = tabsSlotVariants()
 
   const roving = useRoving({
     values: items?.map((item) => item.value) ?? [],
@@ -94,7 +103,7 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
                   onClick={() => setCurrent(item.value)}
                 >
                   {item.icon != null ? (
-                    <span data-slot="tabs-icon" className="inline-flex shrink-0">
+                    <span data-slot="tabs-icon" className={slots.icon()}>
                       {item.icon}
                     </span>
                   ) : null}
