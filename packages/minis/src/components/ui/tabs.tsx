@@ -6,15 +6,15 @@ import { useControllableState } from '../../lib/controllable-state'
 import { useRoving } from '../../lib/use-roving'
 
 const tabsVariants = tv({
-  base: 'flex flex-col gap-(--minis-space-2)',
+  base: 'flex flex-col gap-space-2',
 })
 
 const tabListVariants = tv({
-  base: 'flex gap-(--minis-space-2) border-b border-border',
+  base: 'flex gap-space-2 border-b border-border',
 })
 
 const tabVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-space-2) border-b-2 border-transparent px-(--minis-space-3) py-(--minis-space-2) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
+  base: 'inline-flex items-center gap-space-2 border-b-2 border-transparent px-space-3 py-space-2 text-size-subheadline-1 leading-subheadline-1 text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'border-primary text-foreground',

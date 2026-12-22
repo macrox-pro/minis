@@ -19,7 +19,7 @@ const adornedRecipe = defineVariants({
         after: 'absolute text-muted-foreground',
       },
       inline: {
-        field: 'flex w-full items-center gap-(--minis-space-2)',
+        field: 'flex w-full items-center gap-space-2',
         before: 'shrink-0 text-muted-foreground',
         after: 'shrink-0 text-muted-foreground',
       },
@@ -64,24 +64,24 @@ const adornedRecipe = defineVariants({
       layout: 'inset',
       size: 'sm',
       class: {
-        before: 'left-(--minis-padding-control-sm)',
-        after: 'right-(--minis-padding-control-sm)',
+        before: 'left-padding-control-sm',
+        after: 'right-padding-control-sm',
       },
     },
     {
       layout: 'inset',
       size: 'md',
       class: {
-        before: 'left-(--minis-padding-control-md)',
-        after: 'right-(--minis-padding-control-md)',
+        before: 'left-padding-control-md',
+        after: 'right-padding-control-md',
       },
     },
     {
       layout: 'inset',
       size: 'lg',
       class: {
-        before: 'left-(--minis-padding-control-lg)',
-        after: 'right-(--minis-padding-control-lg)',
+        before: 'left-padding-control-lg',
+        after: 'right-padding-control-lg',
       },
     },
     {
@@ -111,8 +111,8 @@ const adornedRecipe = defineVariants({
       layout: 'inset',
       align: 'start',
       class: {
-        before: 'top-(--minis-padding-control-sm)',
-        after: 'top-(--minis-padding-control-sm)',
+        before: 'top-padding-control-sm',
+        after: 'top-padding-control-sm',
       },
     },
     {

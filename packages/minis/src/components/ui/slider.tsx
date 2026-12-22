@@ -6,7 +6,7 @@ import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
 const sliderVariants = tv({
-  base: 'relative flex w-full items-center text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3)',
+  base: 'relative flex w-full items-center text-size-body leading-text font-weight-3',
   variants: {
     size: {
       sm: 'h-control-sm',
@@ -26,7 +26,7 @@ const sliderFillVariants = tv({
 })
 
 const sliderThumbVariants = tv({
-  base: 'absolute inset-0 m-0 w-full appearance-none bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&::-moz-range-thumb]:size-icon-md [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:size-icon-md [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary',
+  base: 'absolute inset-0 m-0 w-full appearance-none bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled [&::-moz-range-thumb]:size-icon-md [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:size-icon-md [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-0 [&::-webkit-slider-thumb]:bg-primary',
   variants: {
     range: {
       true: 'pointer-events-none [&::-moz-range-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:pointer-events-auto',

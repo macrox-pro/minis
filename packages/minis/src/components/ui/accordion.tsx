@@ -13,13 +13,13 @@ const accordionVariants = tv({
 
 const accordionRecipe = defineVariants({
   slots: {
-    item: 'px-(--minis-space-4)',
+    item: 'px-space-4',
     trigger:
-      'flex w-full items-center justify-between gap-(--minis-space-2) py-(--minis-space-4) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-2) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
-    heading: 'flex min-w-0 items-center gap-(--minis-space-2)',
+      'flex w-full items-center justify-between gap-space-2 py-space-4 text-left text-size-body leading-text font-weight-2 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
+    heading: 'flex min-w-0 items-center gap-space-2',
     icon: 'inline-flex shrink-0 [&_svg]:size-icon-md',
     chevron: 'size-icon-sm text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-    content: 'pb-(--minis-space-4)',
+    content: 'pb-space-4',
     body: 'text-muted-foreground',
   },
   variants: {

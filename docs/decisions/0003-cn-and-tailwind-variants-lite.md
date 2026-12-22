@@ -11,7 +11,9 @@ ships no UI kit.
 
 Decision:
 
-- Import runtime `{ cn, twMerge }` from `'cn'`. Never run `cn build` in `packages/minis`.
+- Build runtime `cn` and `twMerge` with `createCn` / `createTwMerge` from `'cn/config'`,
+  registering the named kit class groups in [ADR 0010](0010-named-kit-token-classes.md).
+  Never run `cn build` in `packages/minis`.
 - Import `{ createTV, defineVariants, type VariantProps }` only from
   `'tailwind-variants/lite'` in `packages/minis/src/lib/cn.ts`, and export
   `tv = createTV({ twMerge })`.

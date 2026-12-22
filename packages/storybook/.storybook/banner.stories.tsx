@@ -140,7 +140,7 @@ export const WithBackground: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex max-w-md flex-col gap-(--minis-space-4)">
+    <div className="flex max-w-md flex-col gap-space-4">
       <Banner header={<Title>Header only</Title>} />
       <Banner variant="promo" header={<Title>Promo</Title>} onClose={() => {}}>
         <Text className="text-muted-foreground">Promo variant with a close button and no action.</Text>

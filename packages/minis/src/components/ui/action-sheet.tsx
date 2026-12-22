@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { DialogSurface } from './dialog'
 
 const actionSheetVariants = tv({
-  base: 'flex flex-col gap-(--minis-space-2) rounded-t-surface border border-border bg-surface p-(--minis-space-4) shadow-(--minis-shadow-overlay) outline-none',
+  base: 'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface p-space-4 shadow-overlay outline-none',
 })
 
 /** A bottom action sheet with a denser `S4` padding. */

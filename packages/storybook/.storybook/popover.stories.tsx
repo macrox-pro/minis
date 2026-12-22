@@ -62,7 +62,7 @@ export const WithActions: Story = {
   render: () => (
     <Popover trigger={<Button variant="outline">Share</Button>}>
       <div className="flex flex-col gap-2">
-        <p className="m-0 text-(length:--minis-font-size-subheadline-1)">Send a copy of this document.</p>
+        <p className="m-0 text-size-subheadline-1">Send a copy of this document.</p>
         <div className="flex gap-2">
           <Button size="sm">Copy link</Button>
           <Button size="sm" variant="ghost">

@@ -4,11 +4,12 @@ In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Tailwind-variants consistency.** Catalog UI variants and slots go through `tv` / `defineVariants` recipes. `Breadcrumbs` gains `BreadcrumbsSeparator` and a `separator` prop that replaces the default separator wrapper. In flight in https://github.com/macrox-pro/minis/pull/46. Repository paths: `packages/minis/src/components/ui/`, `packages/storybook/.storybook/breadcrumbs.stories.tsx`, `docs/llms.txt`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
+- **Named kit token classes.** Arbitrary CSS-variable classes become named kit utilities. CSS variables `--minis-*` stay. ADR 0010.
 
 ## Done
 
+- **Tailwind-variants consistency.** Merged in https://github.com/macrox-pro/minis/pull/46. Catalog UI variants and slots go through `tv` / `defineVariants` recipes. `Breadcrumbs` gains `BreadcrumbsSeparator` and a `separator` prop.
 - **Storybook stories location.** Merged in https://github.com/macrox-pro/minis/pull/45. Every story lives in `packages/storybook/.storybook/`.
 - **Storybook docs pass.** Merged in https://github.com/macrox-pro/minis/pull/44. Story and component descriptions, enum controls, and the `Split` story.
 - **Catalog consistency pass.** Merged in https://github.com/macrox-pro/minis/pull/43. Forms contract (ADR 0009), overlay recipes, spacing and elevation tokens (ADR 0008).

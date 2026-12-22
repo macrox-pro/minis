@@ -5,7 +5,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const switchVariants = tv({
-  base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-(--minis-opacity-disabled) motion-reduce:transition-none',
+  base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-disabled motion-reduce:transition-none',
   variants: {
     size: {
       sm: 'h-icon-lg w-control-md',

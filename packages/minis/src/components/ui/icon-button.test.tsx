@@ -37,7 +37,7 @@ describe('IconButton', () => {
   it('applies typography tokens on the root and mounts no Typography slot', () => {
     const { container } = render(<IconButton type="button">★</IconButton>)
     const el = container.firstElementChild as HTMLElement
-    expect(el.className).toContain('text-(length:--minis-font-size-text)')
+    expect(el.className).toContain('text-size-body')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
   })

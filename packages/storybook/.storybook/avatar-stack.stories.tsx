@@ -64,7 +64,7 @@ export const Overflow: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-4)">
+    <div className="flex flex-col gap-space-4">
       <AvatarStack size="sm">
         <Avatar fallback="AG" />
         <Avatar fallback="MK" />

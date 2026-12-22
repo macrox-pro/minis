@@ -12,7 +12,7 @@
 ## Root Exports (`@macrox-pro/minis`)
 
 ### Styling & Variants (`src/lib/cn.ts`)
-- `cn(...inputs)` — Runtime Tailwind v4 class merger from `cn` (`shadcn-ui/cn`). Never run `cn build` in the library.
+- `cn(...inputs)` — Runtime Tailwind v4 class merger from `cn/config`, extended with the named kit class groups. Never run `cn build` in the library.
 - `tv(options, config?)` — `createTV({ twMerge })` from `tailwind-variants/lite` bound to `cn`'s `twMerge`.
 - `defineVariants`, `type ClassValue`, `type VariantProps`
 
@@ -47,10 +47,10 @@ Radius, size, typography, spacing, elevation, padding, gap, hover mix, and disab
 - **Safe areas:** `pt-safe-top`, `pr-safe-right`, `pb-safe-bottom`, `pl-safe-left` (via `--spacing-safe-*` → `--ub-safe-*` → `env(safe-area-inset-*)`)
 - **Radius:** `rounded-control`, `rounded-surface` (via `--radius-*` → `--minis-radius-*`). Circles: Tailwind `rounded-full`, no token.
 - **Size:** `h-control-sm`, `h-control-md`, `h-control-lg`, `size-avatar-sm`, `size-avatar-md`, `size-avatar-lg`, `size-icon-sm`, `size-icon-md`, `size-icon-lg` (via `--spacing-<family>-<step>` → `--minis-size-<family>-<step>`). Default step `md`. Checkbox and Radio glyphs use `size-icon-*`.
-- **Typography:** `text-(length:--minis-font-size-<role>)`, `leading-(--minis-line-height-<role>)` for roles `large-title`, `title-1`, `title-2`, `title-3`, `headline`, `text`, `subheadline-1`, `subheadline-2`, `caption-1`, `caption-2`; `font-(weight:--minis-font-weight-<step>)` for steps `1`, `2`, `3` (700, 600, 400; default 3). No @theme keys; never a custom `text-<role>` class.
-- **Spacing:** the six-step layout scale `--minis-space-1..6` (defaults `0.25rem` … `1.5rem`), consumed with `gap-(--minis-space-<n>)`, `p-(--minis-space-<n>)`, and the other spacing utilities. Layout spacing only; the control padding and gap tokens stay the geometry of Button, Input, Select, Textarea, Tag, and `adornment` (ADR 0008). No @theme keys.
-- **Elevation:** `shadow-(--minis-shadow-elevated)` (raised cards), `shadow-(--minis-shadow-overlay)` (floating surfaces), `shadow-(--minis-shadow-bar)` (full-width chrome), with light and dark defaults (ADR 0008). No @theme keys.
-- **Control state:** `px-(--minis-padding-control-<step>)`, `gap-(--minis-gap-control-<step>)`, `disabled:opacity-(--minis-opacity-disabled)`, `aria-disabled:opacity-(--minis-opacity-disabled)`, `active:brightness-(--minis-pressed-brightness)`. Hover fills use `color-mix(in oklch, ...)` with `--minis-hover-fill-mix` (80%) or `--minis-hover-secondary-mix` (5%). No @theme keys.
+- **Typography:** `text-size-<role>` and `leading-<role>` for roles `large-title`, `title-1`, `title-2`, `title-3`, `headline`, `subheadline-1`, `subheadline-2`, `caption-1`, `caption-2`. The `text` role uses `text-size-body` and `leading-text` (`--minis-font-size-text` stays). `font-weight-<step>` for steps `1`, `2`, `3` (700, 600, 400; default 3). Theme keys: `--text-size-*`, `--leading-*`, `--font-weight-weight-*`. Never a `text-<role>` class.
+- **Spacing:** the six-step layout scale `--minis-space-1..6` (defaults `0.25rem` … `1.5rem`), mapped to `--spacing-space-1..6` and consumed with `gap-space-<n>`, `p-space-<n>`, and the other spacing utilities. Layout spacing only; the control padding and gap tokens stay the geometry of Button, Input, Select, Textarea, Tag, and `adornment` (ADR 0008, ADR 0010). Built-in `py-4` stays on the Tailwind `--spacing` multiplier.
+- **Elevation:** `shadow-elevated` (raised cards), `shadow-overlay` (floating surfaces), `shadow-bar` (full-width chrome), with light and dark defaults (ADR 0008, ADR 0010). Theme keys: `--shadow-elevated`, `--shadow-overlay`, `--shadow-bar`.
+- **Control state:** `px-padding-control-<step>` (and the other padding utilities), `gap-gap-control-<step>`, `disabled:opacity-disabled`, `aria-disabled:opacity-disabled`, `active:brightness-pressed`. Padding and gap map to `--spacing-padding-control-*` and `--spacing-gap-control-*`, not `--spacing-control-*`. Hover fills use `color-mix(in oklch, ...)` with `--minis-hover-fill-mix` (80%) or `--minis-hover-secondary-mix` (5%).
 
 ## UI Components (`src/components/ui/`)
 
@@ -151,3 +151,4 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
   - `0007-prettier-tailwind.md` — Prettier + `prettier-plugin-tailwindcss`
   - `0008-spacing-and-elevation-tokens.md` — the six-step spacing scale and the elevation roles
   - `0009-forms-value-contract.md` — the forms value contract (native inputs own refs; Controller recipes)
+  - `0010-named-kit-token-classes.md` — named kit utilities for spacing, elevation, type, and control state

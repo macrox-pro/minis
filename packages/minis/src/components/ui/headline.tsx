@@ -4,12 +4,12 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const headlineVariants = tv({
-  base: 'text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline)',
+  base: 'text-size-headline leading-headline',
   variants: {
     weight: {
-      '1': 'font-(weight:--minis-font-weight-1)',
-      '2': 'font-(weight:--minis-font-weight-2)',
-      '3': 'font-(weight:--minis-font-weight-3)',
+      '1': 'font-weight-1',
+      '2': 'font-weight-2',
+      '3': 'font-weight-3',
     },
     caps: { true: 'uppercase' },
     plain: { true: 'm-0' },

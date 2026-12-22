@@ -1,6 +1,6 @@
 # ADR 0008: Spacing scale and elevation tokens
 
-Status: accepted
+Status: accepted. Class consumption is superseded by [ADR 0010](0010-named-kit-token-classes.md). Token names, values, and precedence stay.
 
 Context: The catalog had no layout spacing scale and no elevation token. Components
 laid out with the Button control tokens (`--minis-gap-control-*`,
@@ -30,4 +30,5 @@ Consequences: Layout spacing moves off the Button tokens across the catalog, whi
 changes computed paddings and gaps (each component names its new step in the catalog
 consistency pass). Shadows become overridable per role for hosts that need flatter or
 stronger elevation. `.cursor/rules/styling-and-tokens.mdc` documents the consumption
-syntax.
+syntax. ADR 0010 replaces the arbitrary-value class syntax with named kit utilities
+and keeps the `--minis-*` variables.

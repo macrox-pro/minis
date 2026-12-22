@@ -40,7 +40,7 @@ export const Default: Story = {
 
 export const Levels: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-2)">
+    <div className="flex flex-col gap-space-2">
       <Title level="1">Title level 1</Title>
       <Title level="2">Title level 2</Title>
       <Title level="3">Title level 3</Title>
@@ -67,7 +67,7 @@ export const Level3: Story = {
 
 export const Weights: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-2)">
+    <div className="flex flex-col gap-space-2">
       {weights.map((weight) => (
         <Title key={weight} weight={weight}>
           Title weight {weight}

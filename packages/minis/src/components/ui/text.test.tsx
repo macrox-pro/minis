@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { Text, textVariants } from './text'
 
 const v = textVariants
-const S8 = 'text-(length:--minis-font-size-text) leading-(--minis-line-height-text)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S8 = 'text-size-body leading-text'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 const WEIGHT_CLASSES = [W1, W2, W3] as const
 

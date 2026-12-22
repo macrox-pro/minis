@@ -61,7 +61,7 @@ export const Dot: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex items-center gap-space-4">
       <Badge size="sm">3</Badge>
       <Badge size="md">3</Badge>
       <Badge size="lg">3</Badge>
@@ -84,7 +84,7 @@ export const SizeLg: Story = {
 
 export const Modes: Story = {
   render: () => (
-    <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex items-center gap-space-4">
       <Badge mode="new">3</Badge>
       <Badge mode="prominent">3</Badge>
       <Badge type="dot" mode="new" aria-label="New" />
@@ -98,7 +98,7 @@ export const Modes: Story = {
 
 export const DotSizes: Story = {
   render: () => (
-    <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex items-center gap-space-4">
       <Badge type="dot" size="sm" aria-label="Small" />
       <Badge type="dot" size="md" aria-label="Medium" />
       <Badge type="dot" size="lg" aria-label="Large" />
@@ -114,15 +114,15 @@ export const BesideRow: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-4)">
-      <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex flex-col gap-space-4">
+      <div className="flex items-center gap-space-4">
         <Badge>3</Badge>
         <Badge mode="prominent">8</Badge>
         <Badge max={99}>120</Badge>
         <Badge>New</Badge>
         <Badge type="dot" aria-label="Unread" />
       </div>
-      <div className="flex items-center gap-(--minis-space-4)">
+      <div className="flex items-center gap-space-4">
         <Badge size="sm">3</Badge>
         <Badge size="lg">3</Badge>
         <Badge type="dot" size="lg" mode="prominent" aria-label="Alert" />

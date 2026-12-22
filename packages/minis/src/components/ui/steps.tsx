@@ -11,12 +11,12 @@ import { Text } from './text'
 const stepsRecipe = defineVariants({
   slots: {
     base: 'm-0 flex list-none flex-col p-0',
-    item: 'flex gap-(--minis-space-2)',
+    item: 'flex gap-space-2',
     rail: 'flex w-icon-md shrink-0 flex-col items-center',
     marker:
-      'relative z-10 flex size-icon-md shrink-0 items-center justify-center rounded-full text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2) font-(weight:--minis-font-weight-2) [&_svg]:size-icon-sm',
+      'relative z-10 flex size-icon-md shrink-0 items-center justify-center rounded-full text-size-caption-2 leading-caption-2 font-weight-2 [&_svg]:size-icon-sm',
     connector: 'w-0.5 flex-1 bg-border',
-    body: 'flex min-w-0 flex-1 flex-col pb-(--minis-space-2)',
+    body: 'flex min-w-0 flex-1 flex-col pb-space-2',
     title: '',
     description: 'text-muted-foreground',
     trigger: 'flex w-full items-start rounded-control text-left focus-visible:ring-2 focus-visible:ring-ring',

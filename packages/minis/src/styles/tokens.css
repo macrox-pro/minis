@@ -11,8 +11,11 @@
  * Radius, size, and typography tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host
  * (`--ub-theme-*`) tier; defaults are the same in light and dark.
  *
- * Typography tokens have no `@theme inline` keys. Components read them with `text-(length:--minis-font-size-<role>)`,
- * `leading-(--minis-line-height-<role>)`, and `font-(weight:--minis-font-weight-<step>)` (steps 1, 2, 3).
+ * Typography tokens map into `@theme inline`. Components read font size with `text-size-<role>`, except the
+ * `text` role, which uses `text-size-body`. Line height is `leading-<role>`. Font weight is
+ * `font-weight-<step>` for steps 1, 2, and 3. The CSS variables stay `--minis-font-size-*`,
+ * `--minis-line-height-*`, and `--minis-font-weight-*`. Do not add `text-<role>` classes: `cn` treats an
+ * unknown `text-<name>` as a color.
  *
  * Padding, gap, hover-mix, and disabled-opacity tokens resolve `--minis-override-*` then `--minis-default-*`;
  * there is no host (`--ub-theme-*`) tier; defaults are the same in light and dark.
@@ -21,18 +24,21 @@
  * The light default is `0.92`. The dark default is `1.08`.
  *
  * Spacing tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier; defaults are
- * the same in light and dark. They have no `@theme inline` keys: components read the six-step layout scale
- * with `gap-(--minis-space-<n>)`, `p-(--minis-space-<n>)`, and the other spacing utilities.
+ * the same in light and dark. `@theme inline` maps `--spacing-space-1` … `--spacing-space-6` to
+ * `--minis-space-1` … `--minis-space-6`. Components read the six-step layout scale with `gap-space-<n>`,
+ * `p-space-<n>`, and the other spacing utilities. Built-in Tailwind names such as `py-4` stay on the
+ * `--spacing` multiplier.
  *
- * Elevation tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier. They have
- * no `@theme inline` keys: components read the role shadows with `shadow-(--minis-shadow-<role>)` for
- * `elevated` cards, `overlay` surfaces, and `bar` chrome.
+ * Elevation tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier.
+ * `@theme inline` maps `--shadow-elevated`, `--shadow-overlay`, and `--shadow-bar`. Components read the
+ * role shadows with `shadow-elevated`, `shadow-overlay`, and `shadow-bar`.
  *
- * Control state tokens have no `@theme inline` keys. Components read padding, gap, disabled opacity, and
- * pressed brightness with `px-(--minis-padding-control-<step>)`, `gap-(--minis-gap-control-<step>)`,
- * `disabled:opacity-(--minis-opacity-disabled)`, `aria-disabled:opacity-(--minis-opacity-disabled)`,
- * and `active:brightness-(--minis-pressed-brightness)`. Hover fills read `--minis-hover-fill-mix` and
- * `--minis-hover-secondary-mix` inside `color-mix(in oklch, ...)`.
+ * Control padding and gap map onto `--spacing-padding-control-*` and `--spacing-gap-control-*`, not onto
+ * `--spacing-control-*` (that key is the control size). Components read padding with
+ * `px-padding-control-<step>` and the other padding utilities, and gap with `gap-gap-control-<step>`.
+ * Disabled opacity is `opacity-disabled`, including `disabled:`, `aria-disabled:`, `peer-disabled:`, and
+ * `has-[:disabled]:`. Pressed brightness is `active:brightness-pressed`. Hover fills read
+ * `--minis-hover-fill-mix` and `--minis-hover-secondary-mix` inside `color-mix(in oklch, ...)`.
  */
 
 :root {
@@ -349,4 +355,51 @@
   --spacing-icon-sm: var(--minis-size-icon-sm);
   --spacing-icon-md: var(--minis-size-icon-md);
   --spacing-icon-lg: var(--minis-size-icon-lg);
+
+  --spacing-space-1: var(--minis-space-1);
+  --spacing-space-2: var(--minis-space-2);
+  --spacing-space-3: var(--minis-space-3);
+  --spacing-space-4: var(--minis-space-4);
+  --spacing-space-5: var(--minis-space-5);
+  --spacing-space-6: var(--minis-space-6);
+
+  --spacing-padding-control-sm: var(--minis-padding-control-sm);
+  --spacing-padding-control-md: var(--minis-padding-control-md);
+  --spacing-padding-control-lg: var(--minis-padding-control-lg);
+  --spacing-gap-control-sm: var(--minis-gap-control-sm);
+  --spacing-gap-control-md: var(--minis-gap-control-md);
+  --spacing-gap-control-lg: var(--minis-gap-control-lg);
+
+  --shadow-elevated: var(--minis-shadow-elevated);
+  --shadow-overlay: var(--minis-shadow-overlay);
+  --shadow-bar: var(--minis-shadow-bar);
+
+  --text-size-large-title: var(--minis-font-size-large-title);
+  --text-size-title-1: var(--minis-font-size-title-1);
+  --text-size-title-2: var(--minis-font-size-title-2);
+  --text-size-title-3: var(--minis-font-size-title-3);
+  --text-size-headline: var(--minis-font-size-headline);
+  --text-size-body: var(--minis-font-size-text);
+  --text-size-subheadline-1: var(--minis-font-size-subheadline-1);
+  --text-size-subheadline-2: var(--minis-font-size-subheadline-2);
+  --text-size-caption-1: var(--minis-font-size-caption-1);
+  --text-size-caption-2: var(--minis-font-size-caption-2);
+
+  --leading-large-title: var(--minis-line-height-large-title);
+  --leading-title-1: var(--minis-line-height-title-1);
+  --leading-title-2: var(--minis-line-height-title-2);
+  --leading-title-3: var(--minis-line-height-title-3);
+  --leading-headline: var(--minis-line-height-headline);
+  --leading-text: var(--minis-line-height-text);
+  --leading-subheadline-1: var(--minis-line-height-subheadline-1);
+  --leading-subheadline-2: var(--minis-line-height-subheadline-2);
+  --leading-caption-1: var(--minis-line-height-caption-1);
+  --leading-caption-2: var(--minis-line-height-caption-2);
+
+  --font-weight-weight-1: var(--minis-font-weight-1);
+  --font-weight-weight-2: var(--minis-font-weight-2);
+  --font-weight-weight-3: var(--minis-font-weight-3);
+
+  --opacity-disabled: var(--minis-opacity-disabled);
+  --brightness-pressed: var(--minis-pressed-brightness);
 }

@@ -58,7 +58,7 @@ export const Children: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex items-center gap-space-4">
       <Avatar size="sm" src={PHOTO} alt="Small" />
       <Avatar size="md" src={PHOTO} alt="Medium" />
       <Avatar size="lg" src={PHOTO} alt="Large" />
@@ -76,15 +76,15 @@ export const Square: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex flex-col gap-(--minis-space-4)">
-      <div className="flex items-center gap-(--minis-space-4)">
+    <div className="flex flex-col gap-space-4">
+      <div className="flex items-center gap-space-4">
         <Avatar fallback="AG" />
         <Avatar src={PHOTO} alt="Ada" />
         <Avatar shape="square" fallback="MK" />
         <Avatar shape="square" src={PHOTO} alt="Ada" />
         <Avatar aria-label="No fallback" />
       </div>
-      <div className="flex items-center gap-(--minis-space-4)">
+      <div className="flex items-center gap-space-4">
         <Avatar size="sm" src={PHOTO} alt="Small" />
         <Avatar size="md" src={PHOTO} alt="Medium" />
         <Avatar size="lg" src={PHOTO} alt="Large" />

@@ -7,11 +7,10 @@ import { useRoving } from '../../lib/use-roving'
 
 const tabbarRecipe = defineVariants({
   slots: {
-    base: 'flex w-full border-t border-border bg-bottom-bar shadow-(--minis-shadow-bar)',
-    item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-(--minis-space-1) px-(--minis-space-2) focus-visible:ring-2 focus-visible:ring-ring active:brightness-(--minis-pressed-brightness) disabled:opacity-(--minis-opacity-disabled)',
+    base: 'flex w-full border-t border-border bg-bottom-bar shadow-bar',
+    item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-space-1 px-space-2 focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
     icon: 'relative inline-flex size-icon-lg items-center justify-center [&_svg]:size-icon-lg',
-    label:
-      'max-w-full truncate text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2) font-(weight:--minis-font-weight-2)',
+    label: 'max-w-full truncate text-size-caption-2 leading-caption-2 font-weight-2',
     badge: 'absolute -top-1 -right-2',
   },
   variants: {

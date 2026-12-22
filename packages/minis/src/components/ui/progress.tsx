@@ -12,7 +12,7 @@ const progressRecipe = defineVariants({
   variants: {
     variant: {
       bar: { base: 'relative h-1 overflow-hidden rounded-full bg-border' },
-      steps: { base: 'flex items-center gap-(--minis-space-2)' },
+      steps: { base: 'flex items-center gap-space-2' },
     },
     complete: {
       true: { fill: 'bg-success', step: 'bg-success' },

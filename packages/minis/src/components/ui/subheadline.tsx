@@ -6,13 +6,13 @@ import type { VariantProps } from '../../lib/cn'
 const subheadlineVariants = tv({
   variants: {
     level: {
-      '1': 'text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)',
-      '2': 'text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)',
+      '1': 'text-size-subheadline-1 leading-subheadline-1',
+      '2': 'text-size-subheadline-2 leading-subheadline-2',
     },
     weight: {
-      '1': 'font-(weight:--minis-font-weight-1)',
-      '2': 'font-(weight:--minis-font-weight-2)',
-      '3': 'font-(weight:--minis-font-weight-3)',
+      '1': 'font-weight-1',
+      '2': 'font-weight-2',
+      '3': 'font-weight-3',
     },
     caps: { true: 'uppercase' },
     plain: { true: 'm-0' },

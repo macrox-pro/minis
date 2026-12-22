@@ -104,11 +104,11 @@ Owner decision 2026-12-22 (ADR 0008). Elevation is role-based, with three roles 
 | `overlay`  | Floating surfaces (`Modal`, `Sheet`, `ActionSheet`, `Popover`, `Snackbar`) |
 | `bar`      | Full-width chrome (`FixedBar` filled, `Tabbar`)                            |
 
-Utilities: `shadow-(--minis-shadow-elevated)`, `shadow-(--minis-shadow-overlay)`, `shadow-(--minis-shadow-bar)`. Light and dark defaults differ. Values live in `tokens.css`, not in this catalog.
+Utilities: `shadow-elevated`, `shadow-overlay`, `shadow-bar`. Light and dark defaults differ. Values live in `tokens.css`, not in this catalog. Class names: ADR 0010.
 
 ### Spacing
 
-Owner decision 2026-12-22 (ADR 0008). Layout spacing uses the six-step scale `--minis-space-1..6` (defaults `0.25rem` through `1.5rem`), consumed with the arbitrary-value syntax (`gap-(--minis-space-2)`, `p-(--minis-space-4)`). The scale is for layout spacing between blocks and inside containers. The control padding and gap tokens (`padding-control-*`, `gap-control-*`) remain the geometry of Button, Input, Select, Textarea, Tag, and the adornment helper only.
+Owner decision 2026-12-22 (ADR 0008, named classes in ADR 0010). Layout spacing uses the six-step scale `--minis-space-1..6` (defaults `0.25rem` through `1.5rem`), consumed with the named kit classes (`gap-space-2`, `p-space-4`). Built-in Tailwind names such as `py-4` stay on the `--spacing` multiplier. The scale is for layout spacing between blocks and inside containers. The control padding and gap tokens (`padding-control-*`, `gap-control-*`) remain the geometry of Button, Input, Select, Textarea, Tag, and the adornment helper only, consumed as `px-padding-control-md` and `gap-gap-control-md`.
 
 ### Radius
 

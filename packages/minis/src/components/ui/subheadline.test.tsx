@@ -5,11 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { Subheadline, subheadlineVariants } from './subheadline'
 
 const v = subheadlineVariants
-const S6 = 'text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)'
-const S7 = 'text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)'
-const W1 = 'font-(weight:--minis-font-weight-1)'
-const W2 = 'font-(weight:--minis-font-weight-2)'
-const W3 = 'font-(weight:--minis-font-weight-3)'
+const S6 = 'text-size-subheadline-1 leading-subheadline-1'
+const S7 = 'text-size-subheadline-2 leading-subheadline-2'
+const W1 = 'font-weight-1'
+const W2 = 'font-weight-2'
+const W3 = 'font-weight-3'
 
 const WEIGHT_CLASSES = [W1, W2, W3] as const
 

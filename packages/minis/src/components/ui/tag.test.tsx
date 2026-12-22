@@ -42,9 +42,9 @@ describe('Tag', () => {
 
   it('applies the adorned gap and icon size classes per size from the recipe', () => {
     const gaps = {
-      sm: 'gap-(--minis-gap-control-sm)',
-      md: 'gap-(--minis-gap-control-md)',
-      lg: 'gap-(--minis-gap-control-lg)',
+      sm: 'gap-gap-control-sm',
+      md: 'gap-gap-control-md',
+      lg: 'gap-gap-control-lg',
     } as const
     const icons = {
       sm: '[&_svg]:size-icon-sm',

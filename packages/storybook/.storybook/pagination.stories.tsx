@@ -14,7 +14,7 @@ function PaginationDemo({
 }) {
   const [page, setPage] = useState(initialPage)
   return (
-    <div className="flex max-w-md flex-col gap-(--minis-space-2)">
+    <div className="flex max-w-md flex-col gap-space-2">
       <Pagination page={page} pageCount={pageCount} siblingCount={siblingCount} onPageChange={setPage} />
       <p className="m-0 text-muted-foreground">Page: {page}</p>
     </div>
@@ -89,7 +89,7 @@ export const WithoutPageCount: Story = {
   render: () => (
     <div className="max-w-md">
       <Pagination>
-        <button type="button" className="h-control-sm rounded-control bg-secondary px-(--minis-space-3)">
+        <button type="button" className="h-control-sm rounded-control bg-secondary px-space-3">
           Load more
         </button>
       </Pagination>

@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const proseListVariants = tv({
-  base: 'my-0 ps-(--minis-space-6) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) font-(weight:--minis-font-weight-3) [&_li]:my-(--minis-space-1)',
+  base: 'my-0 ps-space-6 text-size-body leading-text font-weight-3 [&_li]:my-space-1',
   variants: {
     ordered: {
       true: 'list-decimal',

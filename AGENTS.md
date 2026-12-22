@@ -14,7 +14,7 @@ Keep this file short and high-signal. Add a rule only after a real failure; dele
 - **No Unrequested Components:** Never invent, scaffold, or sneak in UI components, variants, design tokens, APIs, or names. Delivery is **catalog-first refinement**: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved specification before it is built. Plan files stay out of git.
 - **Stop and Ask:** If visual references, variant names/values, token semantics, platform UX behavior, or external APIs are missing or ambiguous, stop and ask the human before writing code.
 - **Verify Before Claiming:** Never guess package versions, APIs, or configs. Verify against installed `node_modules` types, official docs/`llms.txt`, or live command output.
-- **No `cn build` in Library:** `packages/minis` uses runtime `import { cn, twMerge } from 'cn'` and `createTV({ twMerge })` from `'tailwind-variants/lite'`. Never run `cn build` inside the library package.
+- **No `cn build` in Library:** `packages/minis` uses runtime `createCn` / `createTwMerge` from `'cn/config'` (named kit class groups) and `createTV({ twMerge })` from `'tailwind-variants/lite'`. Never run `cn build` inside the library package.
 
 ## Commands
 

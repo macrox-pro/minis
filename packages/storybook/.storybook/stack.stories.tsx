@@ -100,8 +100,8 @@ export const Alignments: Story = {
 
 export const Nested: Story = {
   render: () => (
-    <Stack gap="md" className="max-w-sm rounded-surface bg-surface p-(--minis-space-4)">
-      <span className="font-(weight:--minis-font-weight-2)">Shipping address</span>
+    <Stack gap="md" className="max-w-sm rounded-surface bg-surface p-space-4">
+      <span className="font-weight-2">Shipping address</span>
       <Stack direction="row" gap="sm" align="center">
         <Button size="sm">Save</Button>
         <Button size="sm" variant="ghost">

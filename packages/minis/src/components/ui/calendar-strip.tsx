@@ -9,9 +9,9 @@ import { Text } from './text'
 
 const calendarStripRecipe = defineVariants({
   slots: {
-    base: 'relative flex w-full gap-(--minis-space-2)',
-    cell: 'flex shrink-0 flex-col items-center gap-(--minis-space-1)',
-    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-(--minis-space-3) focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    base: 'relative flex w-full gap-space-2',
+    cell: 'flex shrink-0 flex-col items-center gap-space-1',
+    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-space-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     pin: 'flex h-2 items-center justify-center',
   },
   variants: {

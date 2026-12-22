@@ -106,8 +106,8 @@ describe('Field', () => {
     )
     const label = container.querySelector('[data-slot="field-label"]') as HTMLLabelElement
 
-    expect(label.className).toContain('text-(length:--minis-font-size-subheadline-1)')
-    expect(label.className).toContain('leading-(--minis-line-height-subheadline-1)')
-    expect(label.className).toContain('font-(weight:--minis-font-weight-2)')
+    expect(label.className).toContain('text-size-subheadline-1')
+    expect(label.className).toContain('leading-subheadline-1')
+    expect(label.className).toContain('font-weight-2')
   })
 })

@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const tagVariants = tv({
-  base: 'inline-flex items-center rounded-control border border-border bg-background px-(--minis-padding-control-sm) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) font-(weight:--minis-font-weight-2) text-foreground',
+  base: 'inline-flex items-center rounded-control border border-border bg-background px-padding-control-sm text-size-caption-1 leading-caption-1 font-weight-2 text-foreground',
   variants: {
     size: {
       sm: 'h-control-sm',
@@ -17,9 +17,9 @@ const tagVariants = tv({
     },
   },
   compoundVariants: [
-    { adorned: true, size: 'sm', class: 'gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm' },
-    { adorned: true, size: 'md', class: 'gap-(--minis-gap-control-md) [&_svg]:size-icon-md' },
-    { adorned: true, size: 'lg', class: 'gap-(--minis-gap-control-lg) [&_svg]:size-icon-lg' },
+    { adorned: true, size: 'sm', class: 'gap-gap-control-sm [&_svg]:size-icon-sm' },
+    { adorned: true, size: 'md', class: 'gap-gap-control-md [&_svg]:size-icon-md' },
+    { adorned: true, size: 'lg', class: 'gap-gap-control-lg [&_svg]:size-icon-lg' },
   ],
   defaultVariants: { size: 'md', adorned: false },
 })

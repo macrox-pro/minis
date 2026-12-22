@@ -11,8 +11,8 @@ describe('Stack', () => {
     const smallClass = (small.container.firstElementChild as HTMLElement).className
     const mediumClass = (medium.container.firstElementChild as HTMLElement).className
 
-    expect(smallClass).toContain('gap-(--minis-space-2)')
-    expect(mediumClass).toContain('gap-(--minis-space-3)')
+    expect(smallClass).toContain('gap-space-2')
+    expect(mediumClass).toContain('gap-space-3')
     expect(smallClass).not.toBe(mediumClass)
   })
 

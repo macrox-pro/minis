@@ -9,14 +9,14 @@ const cardVariants = tv({
     variant: {
       surface: 'border border-border bg-surface',
       outlined: 'border border-border bg-transparent',
-      elevated: 'bg-surface shadow-(--minis-shadow-elevated)',
+      elevated: 'bg-surface shadow-elevated',
       subtle: 'border border-transparent bg-secondary',
     },
     padding: {
       none: 'gap-0 p-0',
-      sm: 'gap-(--minis-space-2) p-(--minis-space-3)',
-      md: 'gap-(--minis-space-2) p-(--minis-space-4)',
-      lg: 'gap-(--minis-space-3) p-(--minis-space-5)',
+      sm: 'gap-space-2 p-space-3',
+      md: 'gap-space-2 p-space-4',
+      lg: 'gap-space-3 p-space-5',
     },
   },
   defaultVariants: { variant: 'surface', padding: 'md' },

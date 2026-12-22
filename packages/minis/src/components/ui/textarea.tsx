@@ -6,7 +6,7 @@ import { Adorned } from './adornment'
 import { fieldBase } from './control'
 
 const textareaVariants = tv({
-  base: cn('min-h-control-lg px-(--minis-padding-control-md) py-(--minis-padding-control-sm)', fieldBase),
+  base: cn('min-h-control-lg px-padding-control-md py-padding-control-sm', fieldBase),
 })
 
 /** A native textarea carrying the kit field look. `register()` works directly on it. */

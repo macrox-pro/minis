@@ -16,9 +16,9 @@ const TOKEN_SWATCHES = [
 ] as const
 
 const SHADOWS = [
-  { label: 'elevated', cls: 'shadow-(--minis-shadow-elevated)' },
-  { label: 'overlay', cls: 'shadow-(--minis-shadow-overlay)' },
-  { label: 'bar', cls: 'shadow-(--minis-shadow-bar)' },
+  { label: 'elevated', cls: 'shadow-elevated' },
+  { label: 'overlay', cls: 'shadow-overlay' },
+  { label: 'bar', cls: 'shadow-bar' },
 ] as const
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -110,12 +110,12 @@ function ElevationSamples() {
 function SpacingSamples() {
   return (
     <div className="flex flex-col items-start gap-2">
-      <div className="h-(--minis-space-1) w-24 rounded-full bg-primary" />
-      <div className="h-(--minis-space-2) w-24 rounded-full bg-primary" />
-      <div className="h-(--minis-space-3) w-24 rounded-full bg-primary" />
-      <div className="h-(--minis-space-4) w-24 rounded-full bg-primary" />
-      <div className="h-(--minis-space-5) w-24 rounded-full bg-primary" />
-      <div className="h-(--minis-space-6) w-24 rounded-full bg-primary" />
+      <div className="h-space-1 w-24 rounded-full bg-primary" />
+      <div className="h-space-2 w-24 rounded-full bg-primary" />
+      <div className="h-space-3 w-24 rounded-full bg-primary" />
+      <div className="h-space-4 w-24 rounded-full bg-primary" />
+      <div className="h-space-5 w-24 rounded-full bg-primary" />
+      <div className="h-space-6 w-24 rounded-full bg-primary" />
     </div>
   )
 }

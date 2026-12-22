@@ -80,7 +80,7 @@ export const HeaderOnly: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="grid max-w-2xl grid-cols-2 gap-(--minis-space-4)">
+    <div className="grid max-w-2xl grid-cols-2 gap-space-4">
       <Placeholder className="rounded-surface bg-surface" header="Header only" />
       <Placeholder
         className="rounded-surface bg-surface"

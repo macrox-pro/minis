@@ -7,11 +7,11 @@ import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
 const pinInputVariants = tv({
-  base: 'inline-flex items-center gap-(--minis-space-2)',
+  base: 'inline-flex items-center gap-space-2',
 })
 
 const pinCellVariants = tv({
-  base: 'rounded-control border border-border bg-background text-center text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline) font-(weight:--minis-font-weight-2) text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'rounded-control border border-border bg-background text-center text-size-headline leading-headline font-weight-2 text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
   variants: {
     size: {
       sm: 'size-control-sm',

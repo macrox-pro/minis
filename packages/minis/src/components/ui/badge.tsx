@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const badgeVariants = tv({
-  base: 'inline-flex shrink-0 items-center justify-center rounded-full font-(weight:--minis-font-weight-2) tabular-nums',
+  base: 'inline-flex shrink-0 items-center justify-center rounded-full font-weight-2 tabular-nums',
   variants: {
     mode: {
       new: 'bg-primary text-primary-foreground',
@@ -24,20 +24,17 @@ const badgeVariants = tv({
     {
       type: 'count',
       size: 'sm',
-      class:
-        'h-icon-sm min-w-icon-sm px-(--minis-space-1) text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
+      class: 'h-icon-sm min-w-icon-sm px-space-1 text-size-caption-2 leading-caption-2',
     },
     {
       type: 'count',
       size: 'md',
-      class:
-        'h-icon-md min-w-icon-md px-(--minis-space-1) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+      class: 'h-icon-md min-w-icon-md px-space-1 text-size-caption-1 leading-caption-1',
     },
     {
       type: 'count',
       size: 'lg',
-      class:
-        'h-icon-lg min-w-icon-lg px-(--minis-space-1) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+      class: 'h-icon-lg min-w-icon-lg px-space-1 text-size-caption-1 leading-caption-1',
     },
     { type: 'dot', size: 'sm', class: 'size-1.5' },
     { type: 'dot', size: 'md', class: 'size-2' },

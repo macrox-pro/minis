@@ -24,7 +24,7 @@ describe('Tabbar', () => {
     )
     const nav = container.querySelector('[data-slot="tabbar"]') as HTMLElement
 
-    expect(nav.className).toContain('shadow-(--minis-shadow-bar)')
+    expect(nav.className).toContain('shadow-bar')
   })
 
   it('renders nav with data-slot tabbar, className, native props, and ref', () => {

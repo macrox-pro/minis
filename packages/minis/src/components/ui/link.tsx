@@ -21,10 +21,7 @@ function Link({ className, before, after, children, ...props }: LinkProps) {
     <a
       data-slot="link"
       className={linkVariants({
-        className: cn(
-          className,
-          adorned ? 'inline-flex items-center gap-(--minis-space-2) [&_svg]:size-icon-sm' : undefined,
-        ),
+        className: cn(className, adorned ? 'inline-flex items-center gap-space-2 [&_svg]:size-icon-sm' : undefined),
       })}
       {...props}
     >

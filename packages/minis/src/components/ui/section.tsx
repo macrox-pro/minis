@@ -5,7 +5,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import { Subheadline } from './subheadline'
 
 const sectionVariants = tv({
-  base: 'flex flex-col gap-(--minis-space-2) rounded-surface bg-surface p-(--minis-space-4)',
+  base: 'flex flex-col gap-space-2 rounded-surface bg-surface p-space-4',
 })
 
 const sectionRecipe = defineVariants({

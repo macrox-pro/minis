@@ -5,7 +5,7 @@ import { tv } from '../../lib/cn'
 import { FloatingSurface } from './floating'
 
 const popoverVariants = tv({
-  base: 'rounded-surface border border-border bg-surface p-(--minis-space-4) shadow-(--minis-shadow-overlay)',
+  base: 'rounded-surface border border-border bg-surface p-space-4 shadow-overlay',
 })
 
 /**

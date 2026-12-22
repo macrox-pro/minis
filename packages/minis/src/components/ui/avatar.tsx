@@ -5,7 +5,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const avatarVariants = tv({
-  base: 'inline-flex items-center justify-center overflow-hidden bg-secondary text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) font-(weight:--minis-font-weight-2) text-foreground',
+  base: 'inline-flex items-center justify-center overflow-hidden bg-secondary text-size-caption-1 leading-caption-1 font-weight-2 text-foreground',
   variants: {
     size: {
       sm: 'size-avatar-sm',

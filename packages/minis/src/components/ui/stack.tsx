@@ -12,9 +12,9 @@ const stackVariants = tv({
     },
     gap: {
       none: 'gap-0',
-      sm: 'gap-(--minis-space-2)',
-      md: 'gap-(--minis-space-3)',
-      lg: 'gap-(--minis-space-4)',
+      sm: 'gap-space-2',
+      md: 'gap-space-3',
+      lg: 'gap-space-4',
     },
     align: {
       start: 'items-start',

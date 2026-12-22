@@ -70,12 +70,8 @@ function VariantRow({ canvas }: { canvas: string }) {
     <div className={`flex gap-4 ${canvas}`}>
       {(['surface', 'outlined', 'elevated', 'subtle'] as const).map((variant) => (
         <Card key={variant} variant={variant} className="max-w-48">
-          <span className="text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)">
-            {variant}
-          </span>
-          <p className="text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) text-muted-foreground">
-            Card copy.
-          </p>
+          <span className="text-size-caption-1 leading-caption-1">{variant}</span>
+          <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Card copy.</p>
         </Card>
       ))}
     </div>
@@ -96,9 +92,9 @@ export const OnSurface: Story = {
 
 export const Paddings: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-(--minis-space-4)">
+    <div className="flex flex-wrap gap-space-4">
       <Card variant="outlined" padding="none" className="w-40" media={<Image alt="Cover" src={PHOTO} />}>
-        <span className="px-(--minis-space-4) py-(--minis-space-3)">none</span>
+        <span className="px-space-4 py-space-3">none</span>
       </Card>
       {(['sm', 'md', 'lg'] as const).map((padding) => (
         <Card key={padding} variant="outlined" padding={padding} className="w-40">
@@ -124,8 +120,8 @@ export const WithMedia: Story = {
   render: (args) => (
     <Card
       {...args}
-      header={<div className="px-(--minis-space-4) pt-(--minis-space-4)">{args.header}</div>}
-      body={<div className="px-(--minis-space-4) pb-(--minis-space-4)">{args.body}</div>}
+      header={<div className="px-space-4 pt-space-4">{args.header}</div>}
+      body={<div className="px-space-4 pb-space-4">{args.body}</div>}
     />
   ),
   parameters: desc(
@@ -164,7 +160,7 @@ export const FooterRow: Story = {
       header="Card title"
       body="Two actions in the footer sit in a caller-made row."
       footer={
-        <div className="flex justify-end gap-(--minis-space-2)">
+        <div className="flex justify-end gap-space-2">
           <Button variant="secondary" size="sm">
             Cancel
           </Button>

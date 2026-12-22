@@ -4,14 +4,14 @@ import { defineVariants, tv } from '../../lib/cn'
 import { Caption } from './caption'
 
 const blockquoteVariants = tv({
-  base: 'relative rounded-surface border-l-2 border-accent bg-secondary/80 py-(--minis-space-4) pr-(--minis-space-5) pl-(--minis-space-4) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) text-foreground',
+  base: 'relative rounded-surface border-l-2 border-accent bg-secondary/80 py-space-4 pr-space-5 pl-space-4 text-size-body leading-text text-foreground',
 })
 
 const blockquoteRecipe = defineVariants({
   slots: {
-    cite: 'mt-(--minis-space-2)',
+    cite: 'mt-space-2',
     caption: 'text-muted-foreground',
-    icon: 'absolute top-(--minis-space-2) right-(--minis-space-2) text-accent',
+    icon: 'absolute top-space-2 right-space-2 text-accent',
     glyph: 'size-icon-sm',
   },
 })

@@ -393,7 +393,7 @@ Analyst proposals only — **not final** until the owner confirms (then record t
 | Q3  | Element prop is `Component?: ElementType`.                                                                                                                                                                                                                                                                                                                                                     |
 | Q4  | Telegram levels: `LargeTitle` h1; `Title` `'1' \| '2' \| '3'`, default `'2'`, tags h2 / h3 / h4; `Headline` h5; `Subheadline` `'1' \| '2'`, default `'1'`, always h6; `Caption` `'1' \| '2'`, default `'1'`, always span.                                                                                                                                                                      |
 | Q5  | `Text` default element `span`.                                                                                                                                                                                                                                                                                                                                                                 |
-| Q6  | Typography tokens shipped first (PR 14). Components use `cn`-safe arbitrary-value classes, never custom `text-<name>` keys.                                                                                                                                                                                                                                                                    |
+| Q6  | Typography tokens shipped first (PR 14). Components use named kit classes `text-size-<role>` (`text-size-body` for the `text` role), `leading-<role>`, and `font-weight-<step>`. Never a `text-<role>` class: `cn` treats an unknown `text-<name>` as a color (ADR 0010).                                                                                                                      |
 | Q7  | Telegram UI props: `weight: '1' \| '2' \| '3'`, `caps`, `plain`.                                                                                                                                                                                                                                                                                                                               |
 | Q8  | Color is inherited (`currentColor`). No color class. Callers override with `className`.                                                                                                                                                                                                                                                                                                        |
 | Q9  | No margin, rely on preflight.                                                                                                                                                                                                                                                                                                                                                                  |
@@ -402,26 +402,26 @@ Analyst proposals only — **not final** until the owner confirms (then record t
 
 **S rows: size and line height.**
 
-| Id  | Role / level                  | Role id         | Classes                                                                                     |
-| --- | ----------------------------- | --------------- | ------------------------------------------------------------------------------------------- |
-| S1  | `LargeTitle`                  | `large-title`   | `text-(length:--minis-font-size-large-title) leading-(--minis-line-height-large-title)`     |
-| S2  | `Title` level `'1'`           | `title-1`       | `text-(length:--minis-font-size-title-1) leading-(--minis-line-height-title-1)`             |
-| S3  | `Title` level `'2'` (default) | `title-2`       | `text-(length:--minis-font-size-title-2) leading-(--minis-line-height-title-2)`             |
-| S4  | `Title` level `'3'`           | `title-3`       | `text-(length:--minis-font-size-title-3) leading-(--minis-line-height-title-3)`             |
-| S5  | `Headline`                    | `headline`      | `text-(length:--minis-font-size-headline) leading-(--minis-line-height-headline)`           |
-| S6  | `Subheadline` level `'1'`     | `subheadline-1` | `text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1)` |
-| S7  | `Subheadline` level `'2'`     | `subheadline-2` | `text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2)` |
-| S8  | `Text`                        | `text`          | `text-(length:--minis-font-size-text) leading-(--minis-line-height-text)`                   |
-| S9  | `Caption` level `'1'`         | `caption-1`     | `text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)`         |
-| S10 | `Caption` level `'2'`         | `caption-2`     | `text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)`         |
+| Id  | Role / level                  | Role id         | Classes                                         |
+| --- | ----------------------------- | --------------- | ----------------------------------------------- |
+| S1  | `LargeTitle`                  | `large-title`   | `text-size-large-title leading-large-title`     |
+| S2  | `Title` level `'1'`           | `title-1`       | `text-size-title-1 leading-title-1`             |
+| S3  | `Title` level `'2'` (default) | `title-2`       | `text-size-title-2 leading-title-2`             |
+| S4  | `Title` level `'3'`           | `title-3`       | `text-size-title-3 leading-title-3`             |
+| S5  | `Headline`                    | `headline`      | `text-size-headline leading-headline`           |
+| S6  | `Subheadline` level `'1'`     | `subheadline-1` | `text-size-subheadline-1 leading-subheadline-1` |
+| S7  | `Subheadline` level `'2'`     | `subheadline-2` | `text-size-subheadline-2 leading-subheadline-2` |
+| S8  | `Text`                        | `text`          | `text-size-body leading-text`                   |
+| S9  | `Caption` level `'1'`         | `caption-1`     | `text-size-caption-1 leading-caption-1`         |
+| S10 | `Caption` level `'2'`         | `caption-2`     | `text-size-caption-2 leading-caption-2`         |
 
 **W rows: weight.**
 
-| Id  | `weight`        | Step token              | Class                                 |
-| --- | --------------- | ----------------------- | ------------------------------------- |
-| W1  | `'1'`           | `--minis-font-weight-1` | `font-(weight:--minis-font-weight-1)` |
-| W2  | `'2'`           | `--minis-font-weight-2` | `font-(weight:--minis-font-weight-2)` |
-| W3  | `'3'` (default) | `--minis-font-weight-3` | `font-(weight:--minis-font-weight-3)` |
+| Id  | `weight`        | Step token              | Class           |
+| --- | --------------- | ----------------------- | --------------- |
+| W1  | `'1'`           | `--minis-font-weight-1` | `font-weight-1` |
+| W2  | `'2'`           | `--minis-font-weight-2` | `font-weight-2` |
+| W3  | `'3'` (default) | `--minis-font-weight-3` | `font-weight-3` |
 
 ---
 
