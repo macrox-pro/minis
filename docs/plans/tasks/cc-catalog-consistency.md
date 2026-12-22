@@ -153,7 +153,7 @@ One row per todo. `State`: pending | done | open. Evidence quotes the named test
 
 ## Evaluation log
 
-- Verdict: PASS pending merge. Evidence: every todo has an evidence row; final `yarn verify` exit 0 with 72 files and 400 tests; the MR is opened from the `catalog-consistency` integration branch.
+- Verdict: PASS pending merge. Evidence: every todo has an evidence row; final `yarn verify` exit 0 with 72 files and 400 tests; the MR is https://github.com/macrox-pro/minis/pull/43.
 
 After merge/acceptance with `yarn verify` green, delete this file (see
 `docs/agents/workflow.md` → Task file cleanup).
