@@ -20,6 +20,14 @@ type SliderArgs = Omit<SliderSingleProps, 'value' | 'defaultValue' | 'onValueCha
 const sliderComponent = Slider as unknown as ComponentType<SliderArgs>
 
 const meta: Meta<SliderArgs> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Slider draws the kit track over native range inputs. A scalar value renders one thumb reporting `onValueChange` with a number plus the native `onChange`; a `[start, end]` pair renders two thumbs sharing `name` and reports the pair, wired through `Controller`.',
+      },
+    },
+  },
   title: 'Forms/Slider',
   component: sliderComponent,
   args: { 'aria-label': 'Volume', name: 'volume', defaultValue: 40, min: 0, max: 100 },

@@ -40,6 +40,14 @@ function CalendarStripDemo({
 }
 
 const meta: Meta<typeof CalendarStripDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'CalendarStrip is a controlled horizontal date strip with a recycling scroll window. `date` and `onChange` carry the selection, the Arrow keys move it, `pins` draws dots under days, and `today` draws the today ring.',
+      },
+    },
+  },
   title: 'Forms/CalendarStrip',
   component: CalendarStripDemo,
 }

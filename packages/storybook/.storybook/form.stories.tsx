@@ -241,6 +241,14 @@ function FormReactHookForm() {
 }
 
 const meta: Meta = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Form is a native form wrapping a vertical Stack with gap lg; width stays with the caller and `onSubmit`, `action`, `method`, and `noValidate` pass through. The ReactHookForm story wires every control per the forms rule in docs/forms.md.',
+      },
+    },
+  },
   title: 'Forms/Form',
 }
 

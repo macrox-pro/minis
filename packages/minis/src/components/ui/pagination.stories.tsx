@@ -9,6 +9,14 @@ function PaginationDemo() {
 }
 
 const meta: Meta<typeof Pagination> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Pagination is a page navigator with Previous and Next buttons, an ellipsis window, and the locked `onPageChange` callback. Without `pageCount` it renders caller children instead.',
+      },
+    },
+  },
   title: 'Navigation/Pagination',
   component: Pagination,
 }

@@ -4,6 +4,14 @@ import { Button } from './button'
 import { Popover } from './popover'
 
 const meta: Meta<typeof Popover> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Popover is a click-open surface following the Floating UI popover recipe: it opens on trigger press, closes on Escape and an outside press, and traps focus non-modally. `placement` defaults to `bottom-start`, and the content animates inside the positioned element.',
+      },
+    },
+  },
   title: 'Overlays/Popover',
   component: Popover,
 }

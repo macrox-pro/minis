@@ -4,6 +4,14 @@ import { Checkbox } from './checkbox'
 import { Field } from './field'
 
 const meta: Meta<typeof Checkbox> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Checkbox is a native checkbox with square icon sizing and a four-pixel radius so the mark stays square. It stays uncontrolled without `checked` and works with `register()`.',
+      },
+    },
+  },
   title: 'Forms/Checkbox',
   component: Checkbox,
   args: { name: 'subscribe' },

@@ -4,6 +4,13 @@ import { IconStar } from '@tabler/icons-react'
 import { IconButton } from '@macrox-pro/minis'
 
 const meta: Meta<typeof IconButton> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'IconButton is a square icon-only button with the secondary fill and control sizes.',
+      },
+    },
+  },
   title: 'Actions/IconButton',
   component: IconButton,
   args: { children: <IconStar aria-hidden="true" />, 'aria-label': 'Favorite' },

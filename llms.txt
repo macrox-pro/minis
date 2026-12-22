@@ -1,0 +1,6 @@
+# @macrox-pro/minis
+
+TypeScript + React UI kit and SDK for Mini Apps (mobile + desktop/PWA) built on `@unibridge/react`: a locked nine-group component catalog, Tailwind CSS v4 semantic tokens, and a router-agnostic navigation contract.
+
+- [docs/llms.txt](docs/llms.txt) — Compact machine-readable index of all SDK exports, tokens, components, and docs.
+- [AGENTS.md](AGENTS.md) — Repository rules, commands, and the `yarn verify` done-gate.

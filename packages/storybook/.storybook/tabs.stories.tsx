@@ -4,6 +4,14 @@ import { IconActivity, IconHome } from '@tabler/icons-react'
 import { Tabs } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Tabs> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Tabs is a tablist with roving arrow-key navigation and per-tab panels. Items carry label, icon, content, and disabled; `onValueChange` reports the selected value.',
+      },
+    },
+  },
   title: 'Navigation/Tabs',
   component: Tabs,
 }

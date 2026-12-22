@@ -4,6 +4,14 @@ import { IconDownload, IconPlus } from '@tabler/icons-react'
 import { Button } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Button> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Button is the Actions group control with five variants and three sizes. `outline` is a transparent bordered fill, `loading` swaps the label for a spinner, and `Component` or `href` renders links.',
+      },
+    },
+  },
   title: 'Actions/Button',
   component: Button,
   args: { children: 'Button' },

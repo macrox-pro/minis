@@ -3,6 +3,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ProseList } from './prose-list'
 
 const meta: Meta<typeof ProseList> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'ProseList is the article list role for Prose with its own list rhythm and markers.',
+      },
+    },
+  },
   title: 'Typography/ProseList',
   component: ProseList,
 }

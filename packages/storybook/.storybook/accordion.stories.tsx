@@ -4,6 +4,14 @@ import { IconInfoCircle, IconTruck } from '@tabler/icons-react'
 import { Accordion } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Accordion> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Accordion is a collapsible item set with single or multiple expansion reported through `onValueChange`. Panels share the Collapse markup with region semantics, and the chevron rotates with the state.',
+      },
+    },
+  },
   title: 'Collections/Accordion',
   component: Accordion,
 }

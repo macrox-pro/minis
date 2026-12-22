@@ -4,6 +4,14 @@ import { IconCalendar, IconLayoutGrid, IconSun } from '@tabler/icons-react'
 import { SegmentedControl } from '@macrox-pro/minis'
 
 const meta: Meta<typeof SegmentedControl> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'SegmentedControl is a native radio group wearing the segmented look: one visually hidden radio per item, id and ref on the first radio, arrow-key selection through the shared roving handler, and `onValueChange` reporting the value.',
+      },
+    },
+  },
   title: 'Navigation/SegmentedControl',
   component: SegmentedControl,
 }

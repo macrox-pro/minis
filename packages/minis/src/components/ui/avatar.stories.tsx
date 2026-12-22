@@ -9,6 +9,14 @@ const PHOTO =
   )
 
 const meta: Meta<typeof Avatar> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Avatar renders a circular identity image with size steps sm, md, and lg. When the image fails to load it falls back to initials or the caller icon.',
+      },
+    },
+  },
   title: 'Display/Avatar',
   component: Avatar,
   args: { fallback: 'AG' },

@@ -45,6 +45,14 @@ function TableTanStackDemo() {
 }
 
 const meta: Meta = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Table composed with TanStack Table for rows and headers. The core stays table-library-agnostic; this story lives in the Storybook app because `@tanstack/react-table` is a demo-only dependency.',
+      },
+    },
+  },
   title: 'Display/Table',
   component: Table,
   tags: ['!autodocs'],

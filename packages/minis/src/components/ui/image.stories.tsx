@@ -9,6 +9,14 @@ const PHOTO =
   )
 
 const meta: Meta<typeof Image> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Image locks one of four shapes, rectangular, rounded, square, or circle, with cover fit and renders a native img element.',
+      },
+    },
+  },
   title: 'Display/Image',
   component: Image,
   args: { alt: 'Photo', src: PHOTO, width: 240, height: 135 },

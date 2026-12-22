@@ -3,6 +3,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Table } from './table'
 
 const meta: Meta<typeof Table> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Table styles a native table with border rows, S3 cell padding, and a muted caption. The element stays a plain table; the caller composes rows and headers.',
+      },
+    },
+  },
   title: 'Display/Table',
   component: Table,
 }

@@ -13,6 +13,14 @@ const shortItems: StepsItem[] = [
 ]
 
 const meta: Meta<typeof Steps> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Steps renders a stage rail with numbered or checked markers. The mode controls which descriptions stay open, all, one (pressable), or progress, and `onCurrentChange` reports the stage.',
+      },
+    },
+  },
   title: 'Collections/Steps',
   component: Steps,
 }

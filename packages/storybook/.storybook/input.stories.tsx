@@ -4,6 +4,14 @@ import { IconMail, IconSearch, IconX } from '@tabler/icons-react'
 import { Input } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Input> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Input is the native text input with the shared field look and sizes. It keeps the focusable ref, stays uncontrolled without `value`, and takes `before` and `after` adornments inside its padding.',
+      },
+    },
+  },
   title: 'Forms/Input',
   component: Input,
   args: { 'aria-label': 'Email', placeholder: 'Email', name: 'email' },

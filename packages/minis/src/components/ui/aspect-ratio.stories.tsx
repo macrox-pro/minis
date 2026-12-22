@@ -10,6 +10,14 @@ const PHOTO =
   )
 
 const meta: Meta<typeof AspectRatio> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'AspectRatio locks its child to a fixed width/height ratio and covers it. The wrapper is a div with data-slot aspect-ratio, and the `ratio` prop takes any positive number.',
+      },
+    },
+  },
   title: 'Display/AspectRatio',
   component: AspectRatio,
 }

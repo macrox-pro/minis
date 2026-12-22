@@ -4,6 +4,14 @@ import { Badge } from './badge'
 import { Cell } from './cell'
 
 const meta: Meta<typeof Badge> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Badge is a small count or dot marker with the new and prominent modes. Counts clamp through `max` and render in three sizes; the dot type hides the text.',
+      },
+    },
+  },
   title: 'Display/Badge',
   component: Badge,
   args: { children: 3 },

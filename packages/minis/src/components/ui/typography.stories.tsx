@@ -57,6 +57,14 @@ function WeightsPreview() {
 }
 
 const meta: Meta<typeof HierarchyPreview> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The Typography role components map the ten type roles onto any element through `Component`. This overview renders every role at its token sizes for side-by-side review.',
+      },
+    },
+  },
   title: 'Typography/Overview',
   component: HierarchyPreview,
 }

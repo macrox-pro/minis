@@ -4,6 +4,13 @@ import { IconInbox } from '@tabler/icons-react'
 import { Button, Empty } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Empty> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Empty is the empty-state block with icon, header, copy, and action slots on the spacing scale.',
+      },
+    },
+  },
   title: 'Feedback/Empty',
   component: Empty,
 }

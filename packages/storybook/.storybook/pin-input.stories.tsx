@@ -16,6 +16,14 @@ function PinInputDemo() {
 }
 
 const meta: Meta<typeof PinInputDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'PinInput renders native digit cells acting as one field. `id` and `ref` sit on the first cell, `aria-describedby` and `aria-invalid` apply to every cell, the group blurs once, and the value flows through `Controller` with `onValueChange`.',
+      },
+    },
+  },
   title: 'Forms/PinInput',
   component: PinInputDemo,
 }

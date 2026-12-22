@@ -4,6 +4,14 @@ import { IconMapPin } from '@tabler/icons-react'
 import { Select } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Select> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Select is the native select with the shared field look and sizes. It keeps the focusable ref and takes `before` and `after` adornments.',
+      },
+    },
+  },
   title: 'Forms/Select',
   component: Select,
   args: { 'aria-label': 'City', name: 'city', defaultValue: 'msk' },

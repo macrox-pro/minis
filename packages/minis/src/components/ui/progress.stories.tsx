@@ -3,6 +3,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Progress } from './progress'
 
 const meta: Meta<typeof Progress> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Progress renders a determinate bar with a value and optional step markers.',
+      },
+    },
+  },
   title: 'Feedback/Progress',
   component: Progress,
   args: { 'aria-label': 'Upload', value: 40, max: 100 },

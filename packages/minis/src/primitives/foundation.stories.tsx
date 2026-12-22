@@ -98,6 +98,14 @@ function FoundationPreview() {
 const meta: Meta<typeof FoundationPreview> = {
   title: 'Foundation/Tokens & Portal',
   component: FoundationPreview,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The Foundation probe renders the semantic color swatches, the link and accent text tokens, the portal propagation check, the three elevation roles, and the six spacing steps. Switch the Theme and Accent toolbar globals to verify token and portal propagation.',
+      },
+    },
+  },
 }
 
 export default meta

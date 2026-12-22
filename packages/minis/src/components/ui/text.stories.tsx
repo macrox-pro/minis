@@ -3,6 +3,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Text } from './text'
 
 const meta: Meta<typeof Text> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Text renders the body text role with weight steps on any element through `Component`.',
+      },
+    },
+  },
   title: 'Typography/Text',
   component: Text,
   args: { children: 'Body text' },

@@ -22,6 +22,13 @@ function ListDemo() {
 }
 
 const meta: Meta<typeof List> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'List is the Collections row container; the caller composes Cells inside its li items.',
+      },
+    },
+  },
   title: 'Collections/List',
   component: List,
 }

@@ -5,6 +5,14 @@ import { List } from './list'
 import { Section } from './section'
 
 const meta: Meta<typeof Section> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Section is a titled content block with header, content, and footer slots inside a padded section element.',
+      },
+    },
+  },
   title: 'Collections/Section',
   component: Section,
 }

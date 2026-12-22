@@ -18,6 +18,14 @@ function ModalDemo() {
 }
 
 const meta: Meta<typeof ModalDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Modal is the centered dialog with the overlay elevation. It shares one DialogSurface: the backdrop closes on a direct mousedown, Escape closes exactly once, focus is trapped and returned, and body scroll is locked while open.',
+      },
+    },
+  },
   title: 'Overlays/Modal',
   component: ModalDemo,
 }

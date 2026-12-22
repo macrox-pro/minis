@@ -7,6 +7,13 @@ import { Text } from './text'
 import { Title } from './title'
 
 const meta: Meta<typeof Skeleton> = {
+  parameters: {
+    docs: {
+      description: {
+        component: 'Skeleton renders a pulse placeholder block with rounded-control corners.',
+      },
+    },
+  },
   title: 'Feedback/Skeleton',
   component: Skeleton,
 }

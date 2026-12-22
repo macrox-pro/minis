@@ -16,6 +16,14 @@ function SnackbarDemo() {
 }
 
 const meta: Meta<typeof SnackbarDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It auto-closes after `duration`, takes `before` and `action` slots, and closes through an icon button named Close.',
+      },
+    },
+  },
   title: 'Feedback/Snackbar',
   component: SnackbarDemo,
 }
