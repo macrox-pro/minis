@@ -25,5 +25,3 @@ export const Default: Story = {
     children: <Image alt="Photo" src={PHOTO} />,
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

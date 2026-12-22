@@ -17,13 +17,42 @@ describe('Timeline', () => {
     expect(el).toHaveAttribute('data-slot', 'timeline')
     expect(el).toHaveTextContent('Event')
     expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(timelineVariants({ className: 'text-muted-foreground' }))
+    expect(el.className).toBe(timelineVariants().base({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
   })
 
-  it('renders ordered items', () => {
-    const { container } = render(<Timeline items={[{ title: 'Packed', description: 'Warehouse', time: '10:00' }]} />)
-    expect(container.querySelector('[data-slot="timeline-title"]')).toHaveTextContent('Packed')
-    expect(container.querySelector('[data-slot="timeline-time"]')).toHaveTextContent('10:00')
+  it('renders ordered items with catalog type, centered markers, and wrapping copy', () => {
+    const { container } = render(
+      <Timeline
+        items={[
+          {
+            title: 'Packed with a long title that should wrap',
+            description: 'Warehouse note that is long enough to wrap onto another line in the text column.',
+            time: '10:00',
+            className: 'text-muted-foreground',
+          },
+          { title: 'Shipped' },
+        ]}
+      />,
+    )
+    expect(container.querySelector('[data-slot="timeline-title"]')).toHaveTextContent(
+      'Packed with a long title that should wrap',
+    )
+    expect(container.querySelector('[data-slot="timeline-title"] [data-slot="text"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="timeline-time"] [data-slot="caption"]')).toHaveTextContent('10:00')
+    expect(container.querySelector('[data-slot="timeline-description"] [data-slot="subheadline"]')).toHaveTextContent(
+      'Warehouse note that is long enough to wrap onto another line in the text column.',
+    )
+    expect(container.querySelector('[data-slot="timeline-marker"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="timeline-connector"]')).not.toBeNull()
+    expect(container.querySelectorAll('[data-slot="timeline-connector"]')).toHaveLength(1)
+    expect(container.querySelector('[data-slot="timeline-item"]')).toHaveClass('text-muted-foreground')
+  })
+
+  it('places an icon inside the marker', () => {
+    const { container } = render(
+      <Timeline items={[{ title: 'Packed', icon: <svg data-testid="mark" viewBox="0 0 16 16" /> }]} />,
+    )
+    expect(container.querySelector('[data-slot="timeline-marker"] svg')).not.toBeNull()
   })
 })

@@ -34,5 +34,3 @@ export const Default: Story = {
     </Table>
   ),
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

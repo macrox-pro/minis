@@ -30,5 +30,3 @@ export const Default: Story = {
 export const Row: Story = { ...Default, args: { direction: 'row' } }
 
 export const GapSm: Story = { ...Default, args: { gap: 'sm' } }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

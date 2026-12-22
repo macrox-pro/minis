@@ -100,6 +100,12 @@ describe('theme helpers', () => {
     })
   })
 
+  it('maps a success theme override onto --minis-override-success', () => {
+    expect(resolveMinisThemeCssVars({ theme: { success: '#15803d' } })).toEqual({
+      '--minis-override-success': '#15803d',
+    })
+  })
+
   it('omits a non-string Telegram ThemeParams field', () => {
     expect(fromTelegramThemeParams({ bg_color: 1 as never })).toEqual({})
   })

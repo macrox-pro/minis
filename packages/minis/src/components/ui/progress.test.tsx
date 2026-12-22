@@ -16,8 +16,36 @@ describe('Progress', () => {
     expect(el).toHaveAttribute('role', 'progressbar')
     expect(el).toHaveAttribute('aria-valuenow', '40')
     expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(progressVariants({ className: 'text-muted-foreground' }))
+    expect(el.className).toBe(progressVariants().base({ className: 'text-muted-foreground' }))
     expect(el.querySelector('[data-slot="progress-fill"]')).toHaveStyle({ width: '40%' })
     expect(ref.current).toBe(el)
+  })
+
+  it('uses the success color when the bar is complete and accepts an explicit color', () => {
+    const complete = render(<Progress value={100} max={100} aria-label="Upload" />)
+    expect(complete.container.querySelector('[data-slot="progress-fill"]')).toHaveClass('bg-success')
+    complete.unmount()
+    const custom = render(<Progress value={100} max={100} color="#15803d" aria-label="Upload" />)
+    expect(custom.container.querySelector('[data-slot="progress-fill"]')).toHaveStyle({
+      backgroundColor: '#15803d',
+    })
+  })
+
+  it('renders segmented steps from value and max and paints every segment when complete', () => {
+    const partial = render(<Progress variant="steps" value={2} max={4} aria-label="Checkout" />)
+    const root = partial.container.firstElementChild as HTMLDivElement
+    expect(root).toHaveAttribute('aria-valuemax', '4')
+    expect(root).toHaveAttribute('aria-valuenow', '2')
+    const steps = root.querySelectorAll('[data-slot="progress-step"]')
+    expect(steps).toHaveLength(4)
+    expect(steps[0]).toHaveClass('bg-primary')
+    expect(steps[1]).toHaveClass('bg-primary')
+    expect(steps[2]).toHaveClass('bg-border')
+    partial.unmount()
+
+    const done = render(<Progress variant="steps" value={4} max={4} aria-label="Checkout" />)
+    for (const step of done.container.querySelectorAll('[data-slot="progress-step"]')) {
+      expect(step).toHaveClass('bg-success')
+    }
   })
 })

@@ -45,7 +45,7 @@ function TableTanStackDemo() {
 }
 
 const meta: Meta<typeof TableTanStackDemo> = {
-  title: 'Display/TableTanStack',
+  title: 'Display/Table',
   component: TableTanStackDemo,
 }
 
@@ -53,4 +53,4 @@ export default meta
 
 type Story = StoryObj<typeof TableTanStackDemo>
 
-export const CoreRowModel: Story = {}
+export const TanStack: Story = {}

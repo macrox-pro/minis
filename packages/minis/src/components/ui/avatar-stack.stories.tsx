@@ -33,5 +33,3 @@ export const Overflow: Story = {
     </AvatarStack>
   ),
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

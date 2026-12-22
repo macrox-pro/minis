@@ -19,5 +19,3 @@ export const Default: Story = {
     action: <Button size="sm">Refresh</Button>,
   },
 }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }

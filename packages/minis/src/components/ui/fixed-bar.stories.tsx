@@ -41,5 +41,3 @@ export const Top: Story = {
 }
 
 export const Unfilled: Story = { ...Default, args: { filled: false } }
-
-export const CustomClass: Story = { args: { className: 'text-muted-foreground' } }
