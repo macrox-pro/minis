@@ -37,4 +37,14 @@ describe('Tabs', () => {
     expect(getByText('Activity panel')).toBeInTheDocument()
     expect(onValueChange).toHaveBeenCalledWith('activity')
   })
+
+  it('renders an item icon', () => {
+    const { getByRole } = render(
+      <Tabs
+        defaultValue="overview"
+        items={[{ value: 'overview', label: 'Overview', icon: 'Icon', content: 'Overview panel' }]}
+      />,
+    )
+    expect(getByRole('tab', { name: /Overview/ }).querySelector('[data-slot="tabs-icon"]')).toHaveTextContent('Icon')
+  })
 })

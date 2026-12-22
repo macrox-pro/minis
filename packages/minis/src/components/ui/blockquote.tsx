@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
+import { Caption } from './caption'
 
 const blockquoteVariants = tv({
   base: 'relative rounded-surface border-l-2 border-accent bg-secondary/80 py-(--minis-padding-control-md) pr-(--minis-padding-control-lg) pl-(--minis-padding-control-md) text-(length:--minis-font-size-text) leading-(--minis-line-height-text) text-foreground',
@@ -16,11 +17,8 @@ function Blockquote({ cite, icon, className, children, ...props }: BlockquotePro
     <blockquote data-slot="blockquote" cite={cite} className={blockquoteVariants({ className })} {...props}>
       <div data-slot="blockquote-content">{children}</div>
       {cite != null ? (
-        <footer
-          data-slot="blockquote-cite"
-          className="mt-(--minis-gap-control-sm) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) text-muted-foreground"
-        >
-          {cite}
+        <footer data-slot="blockquote-cite" className="mt-(--minis-gap-control-sm)">
+          <Caption className="text-muted-foreground">{cite}</Caption>
         </footer>
       ) : null}
       <span data-slot="blockquote-icon" aria-hidden="true" className="absolute top-2 right-2 text-accent">

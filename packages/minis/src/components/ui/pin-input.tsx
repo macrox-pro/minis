@@ -1,9 +1,10 @@
-import type { ClipboardEvent, ComponentProps, KeyboardEvent } from 'react'
+import type { ClipboardEvent, ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { useId, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { iconSize } from './adornment'
 
 const pinInputVariants = tv({
   base: 'inline-flex items-center gap-(--minis-gap-control-sm)',
@@ -30,6 +31,8 @@ type PinInputProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
     mask?: boolean
     disabled?: boolean
     name?: string
+    before?: ReactNode
+    after?: ReactNode
   }
 
 function digitsOnly(value: string, length: number) {
@@ -45,6 +48,8 @@ function PinInput({
   mask = false,
   disabled,
   name,
+  before,
+  after,
   className,
   ...props
 }: PinInputProps) {
@@ -98,6 +103,11 @@ function PinInput({
 
   return (
     <div data-slot="pin-input" className={pinInputVariants({ className })} {...props}>
+      {before != null ? (
+        <span data-slot="pin-input-before" className={`shrink-0 text-muted-foreground ${iconSize[size ?? 'md']}`}>
+          {before}
+        </span>
+      ) : null}
       {name != null ? <input type="hidden" name={name} value={current} /> : null}
       {Array.from({ length: count }, (_, index) => {
         const filled = current[index] ?? ''
@@ -122,6 +132,11 @@ function PinInput({
           />
         )
       })}
+      {after != null ? (
+        <span data-slot="pin-input-after" className={`shrink-0 text-muted-foreground ${iconSize[size ?? 'md']}`}>
+          {after}
+        </span>
+      ) : null}
     </div>
   )
 }

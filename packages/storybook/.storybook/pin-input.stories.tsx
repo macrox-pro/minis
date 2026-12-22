@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
+import { IconLock } from '@tabler/icons-react'
 
-import { PinInput } from './pin-input'
+import { PinInput } from '@macrox-pro/minis'
 
 function PinInputDemo() {
   const [value, setValue] = useState('')
@@ -27,4 +28,8 @@ export const Default: Story = {}
 
 export const Masked: Story = {
   render: () => <PinInput defaultValue="12" mask />,
+}
+
+export const Before: Story = {
+  render: () => <PinInput before={<IconLock aria-hidden="true" />} />,
 }

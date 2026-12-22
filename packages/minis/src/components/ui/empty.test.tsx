@@ -26,5 +26,14 @@ describe('Empty', () => {
     expect(getByText('No mail')).toBeInTheDocument()
     expect(getByText('New messages land here')).toBeInTheDocument()
     expect(getByText('Refresh')).toBeInTheDocument()
+    expect(getByText('No mail')).toHaveAttribute('data-slot', 'subheadline')
+    expect(getByText('New messages land here')).toHaveAttribute('data-slot', 'caption')
+  })
+
+  it('renders the before slot above the title', () => {
+    const { container, getByText } = render(<Empty before="Inbox" title="No mail" />)
+    const before = container.querySelector('[data-slot="empty-before"]')
+    expect(before).toHaveTextContent('Inbox')
+    expect(before?.compareDocumentPosition(getByText('No mail'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 })

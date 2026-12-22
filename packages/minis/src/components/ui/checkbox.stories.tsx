@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Checkbox } from './checkbox'
+import { Field } from './field'
 
 const meta: Meta<typeof Checkbox> = {
   title: 'Forms/Checkbox',
@@ -14,45 +15,40 @@ type Story = StoryObj<typeof Checkbox>
 
 export const Default: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Subscribe to updates">
       <Checkbox {...args} />
-      Subscribe to updates
-    </label>
+    </Field>
   ),
 }
 
 export const SizeSm: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Small checkbox">
       <Checkbox {...args} size="sm" />
-      Small checkbox
-    </label>
+    </Field>
   ),
 }
 
 export const SizeLg: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Large checkbox">
       <Checkbox {...args} size="lg" />
-      Large checkbox
-    </label>
+    </Field>
   ),
 }
 
 export const Checked: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Already subscribed">
       <Checkbox {...args} defaultChecked />
-      Already subscribed
-    </label>
+    </Field>
   ),
 }
 
 export const Disabled: Story = {
   render: (args) => (
-    <label className="inline-flex items-center gap-2">
+    <Field label="Disabled option">
       <Checkbox {...args} disabled defaultChecked />
-      Disabled option
-    </label>
+    </Field>
   ),
 }

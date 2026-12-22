@@ -1,6 +1,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
+import { Caption } from './caption'
 
 const cellVariants = tv({
   base: 'flex min-h-control-lg w-full items-center gap-(--minis-gap-control-md) border-b border-border px-(--minis-padding-control-md) text-left text-(length:--minis-font-size-text) leading-(--minis-line-height-text)',
@@ -63,11 +64,8 @@ function Cell({
       <span data-slot="cell-content" className="flex min-w-0 flex-1 flex-col">
         <span data-slot="cell-title">{children}</span>
         {subtitle != null ? (
-          <span
-            data-slot="cell-subtitle"
-            className="text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) text-muted-foreground"
-          >
-            {subtitle}
+          <span data-slot="cell-subtitle">
+            <Caption className="text-muted-foreground">{subtitle}</Caption>
           </span>
         ) : null}
       </span>

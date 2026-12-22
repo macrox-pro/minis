@@ -30,5 +30,8 @@ describe('Cell', () => {
     )
     fireEvent.click(getByRole('button', { name: /Inbox/ }))
     expect(onClick).toHaveBeenCalledTimes(1)
+    expect(
+      getByRole('button', { name: /Inbox/ }).querySelector('[data-slot="cell-subtitle"] [data-slot="caption"]'),
+    ).toHaveTextContent('Unread')
   })
 })

@@ -13,7 +13,7 @@ const tabListVariants = tv({
 })
 
 const tabVariants = tv({
-  base: 'border-b-2 border-transparent px-(--minis-padding-control-sm) py-2 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'inline-flex items-center gap-(--minis-gap-control-sm) border-b-2 border-transparent px-(--minis-padding-control-sm) py-2 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'border-primary text-foreground',
@@ -26,6 +26,7 @@ const tabVariants = tv({
 type TabsItem = {
   value: string
   label: ReactNode
+  icon?: ReactNode
   content?: ReactNode
   disabled?: boolean
 }
@@ -102,6 +103,11 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
                   className={tabVariants({ selected })}
                   onClick={() => setCurrent(item.value)}
                 >
+                  {item.icon != null ? (
+                    <span data-slot="tabs-icon" className="inline-flex shrink-0">
+                      {item.icon}
+                    </span>
+                  ) : null}
                   {item.label}
                 </button>
               )

@@ -19,4 +19,10 @@ describe('PinInput', () => {
     fireEvent.paste(getByLabelText('Digit 1 of 4'), { clipboardData: { getData: () => '98a76' } })
     expect(onValueChange).toHaveBeenCalledWith('9876')
   })
+
+  it('renders before and after beside the digit cells', () => {
+    const { container } = render(<PinInput before="Lock" after="Help" />)
+    expect(container.querySelector('[data-slot="pin-input-before"]')).toHaveTextContent('Lock')
+    expect(container.querySelector('[data-slot="pin-input-after"]')).toHaveTextContent('Help')
+  })
 })

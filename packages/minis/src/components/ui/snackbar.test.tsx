@@ -16,4 +16,13 @@ describe('Snackbar', () => {
     fireEvent.click(getByRole('button', { name: 'Close' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
+
+  it('renders the before slot', () => {
+    const { getByRole } = render(
+      <Snackbar defaultOpen duration={0} before="Done">
+        Saved
+      </Snackbar>,
+    )
+    expect(getByRole('status').querySelector('[data-slot="snackbar-before"]')).toHaveTextContent('Done')
+  })
 })

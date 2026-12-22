@@ -36,6 +36,16 @@ describe('Accordion', () => {
     expect(onValueChange).toHaveBeenCalledWith('details')
     fireEvent.click(getByRole('button', { name: 'Details' }))
     expect(queryByText('Body copy')?.closest('[data-slot="accordion-content"]')).toHaveAttribute('data-state', 'closed')
-    expect(queryByText('Body copy')?.parentElement).toHaveClass('min-h-0')
+    expect(queryByText('Body copy')?.closest('.min-h-0')).toHaveClass('min-h-0')
+    expect(queryByText('Body copy')).toHaveAttribute('data-slot', 'subheadline')
+  })
+
+  it('renders an item icon', () => {
+    const { getByRole } = render(
+      <Accordion items={[{ value: 'details', title: 'Details', icon: 'Info', content: 'Body copy' }]} />,
+    )
+    expect(getByRole('button', { name: /Details/ }).querySelector('[data-slot="accordion-icon"]')).toHaveTextContent(
+      'Info',
+    )
   })
 })

@@ -23,6 +23,7 @@ describe('Section', () => {
 
   it('labels the section from title', () => {
     const { getByRole } = render(<Section title="Mail">Inbox</Section>)
-    expect(getByRole('heading', { name: 'Mail' })).toHaveAttribute('data-slot', 'section-title')
+    expect(getByRole('heading', { name: 'Mail' })).toHaveAttribute('data-slot', 'subheadline')
+    expect(getByRole('heading', { name: 'Mail' }).closest('[data-slot="section-title"]')).not.toBeNull()
   })
 })

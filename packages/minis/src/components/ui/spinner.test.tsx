@@ -35,4 +35,18 @@ describe('Spinner', () => {
     expect(container.querySelector('[data-slot="spinner"] svg')).not.toBeNull()
     expect(container.querySelector('[data-slot="spinner"]')).toHaveAttribute('role', 'status')
   })
+
+  it('defaults color to accent, paints each color, and draws the md ring at size-icon-lg', () => {
+    const def = render(<Spinner />)
+    expect((def.container.firstElementChild as HTMLElement).className).toBe(
+      spinnerVariants({ size: 'md', color: 'accent' }),
+    )
+    expect((def.container.firstElementChild as HTMLElement).className).toContain('text-accent')
+    expect((def.container.firstElementChild as HTMLElement).className).toContain('[&_svg]:size-icon-lg')
+    def.unmount()
+    for (const color of ['accent', 'primary', 'muted', 'destructive', 'success'] as const) {
+      const { container } = render(<Spinner color={color} />)
+      expect((container.firstElementChild as HTMLElement).className).toBe(spinnerVariants({ color }))
+    }
+  })
 })

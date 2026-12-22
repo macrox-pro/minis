@@ -10,6 +10,7 @@ describe('motion.css', () => {
     expect(motionCss).toContain('.minis-motion-backdrop')
     expect(motionCss).toContain('.minis-motion-dialog')
     expect(motionCss).toContain('.minis-motion-accordion')
+    expect(motionCss).toContain('.minis-motion-skeleton')
     expect(motionCss).toContain("[data-slot='checkbox']:checked")
     expect(motionCss).toContain('min-height: 0')
     expect(motionCss).toContain('@media (prefers-reduced-motion: reduce)')

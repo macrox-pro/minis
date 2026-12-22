@@ -19,6 +19,7 @@ describe('Blockquote', () => {
     expect(el.className).toBe(blockquoteVariants({ className: 'text-muted-foreground' }))
     expect(getByText('Quoted text')).toBeInTheDocument()
     expect(getByText('Ada')).toBeInTheDocument()
+    expect(getByText('Ada')).toHaveAttribute('data-slot', 'caption')
     expect(el.querySelector('[data-slot="blockquote-icon"]')).not.toBeNull()
     expect(ref.current).toBe(el)
   })

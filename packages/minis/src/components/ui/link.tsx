@@ -1,15 +1,35 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
-import { tv } from '../../lib/cn'
+import { cn, tv } from '../../lib/cn'
 
 const linkVariants = tv({
   base: 'text-link underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring',
 })
 
-type LinkProps = ComponentProps<'a'>
+type LinkProps = ComponentProps<'a'> & {
+  before?: ReactNode
+  after?: ReactNode
+}
 
-function Link({ className, ...props }: LinkProps) {
-  return <a data-slot="link" className={linkVariants({ className })} {...props} />
+function Link({ className, before, after, children, ...props }: LinkProps) {
+  const adorned = before != null || after != null
+
+  return (
+    <a
+      data-slot="link"
+      className={linkVariants({
+        className: cn(
+          className,
+          adorned ? 'inline-flex items-center gap-(--minis-gap-control-sm) [&_svg]:size-icon-sm' : undefined,
+        ),
+      })}
+      {...props}
+    >
+      {before != null ? <span data-slot="link-before">{before}</span> : null}
+      {children}
+      {after != null ? <span data-slot="link-after">{after}</span> : null}
+    </a>
+  )
 }
 
 export { Link, linkVariants }

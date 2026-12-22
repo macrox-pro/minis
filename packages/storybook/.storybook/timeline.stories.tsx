@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCheck } from '@tabler/icons-react'
 
-import { Timeline } from './timeline'
+import { Timeline } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Timeline> = {
   title: 'Collections/Timeline',
@@ -10,14 +11,6 @@ const meta: Meta<typeof Timeline> = {
 export default meta
 
 type Story = StoryObj<typeof Timeline>
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16">
-      <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
-  )
-}
 
 export const Default: Story = {
   args: {
@@ -47,8 +40,13 @@ export const LongText: Story = {
 export const Icons: Story = {
   args: {
     items: [
-      { time: '09:00', title: 'Order placed', description: 'Payment confirmed', icon: <CheckIcon /> },
-      { time: '11:20', title: 'Packed', description: 'Warehouse', icon: <CheckIcon /> },
+      {
+        time: '09:00',
+        title: 'Order placed',
+        description: 'Payment confirmed',
+        icon: <IconCheck aria-hidden="true" />,
+      },
+      { time: '11:20', title: 'Packed', description: 'Warehouse', icon: <IconCheck aria-hidden="true" /> },
       { time: '18:05', title: 'Shipped', description: 'Carrier pickup' },
     ],
   },

@@ -2,15 +2,30 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cloneElement, isValidElement, useId } from 'react'
 
 import { tv } from '../../lib/cn'
+import { Caption } from './caption'
+import { Checkbox } from './checkbox'
+import { Radio } from './radio'
+import { Switch } from './switch'
 
 const fieldVariants = tv({
   base: 'flex flex-col gap-(--minis-gap-control-sm)',
+  variants: {
+    checker: {
+      true: '',
+      false: '',
+    },
+  },
+  defaultVariants: { checker: false },
 })
 
 type FieldProps = ComponentProps<'div'> & {
   label?: ReactNode
   description?: ReactNode
   error?: ReactNode
+}
+
+function isChecker(child: ReactNode): child is ReactElement {
+  return isValidElement(child) && (child.type === Checkbox || child.type === Radio || child.type === Switch)
 }
 
 function Field({ label, description, error, className, children, ...props }: FieldProps) {
@@ -21,6 +36,7 @@ function Field({ label, description, error, className, children, ...props }: Fie
   const describedBy = [description != null ? descriptionId : null, error != null ? errorId : null]
     .filter(Boolean)
     .join(' ')
+  const checker = isChecker(children)
 
   const childId = isValidElement(children) ? ((children.props as { id?: string }).id ?? controlId) : controlId
   const control =
@@ -32,32 +48,55 @@ function Field({ label, description, error, className, children, ...props }: Fie
         })
       : children
 
-  return (
-    <div data-slot="field" className={fieldVariants({ className })} {...props}>
+  const copy = (
+    <>
       {label != null ? (
         <label data-slot="field-label" htmlFor={childId}>
           {label}
         </label>
       ) : null}
-      {control}
       {description != null ? (
-        <p
-          data-slot="field-description"
-          id={descriptionId}
-          className="m-0 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) text-muted-foreground"
-        >
+        <Caption Component="p" id={descriptionId} className="text-muted-foreground" data-slot="field-description">
           {description}
-        </p>
+        </Caption>
       ) : null}
       {error != null ? (
-        <p
-          data-slot="field-error"
-          id={errorId}
-          className="m-0 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1) text-destructive"
-        >
+        <Caption Component="p" id={errorId} className="text-destructive" data-slot="field-error">
           {error}
-        </p>
+        </Caption>
       ) : null}
+    </>
+  )
+
+  return (
+    <div data-slot="field" className={fieldVariants({ checker, className })} {...props}>
+      {checker ? (
+        <div data-slot="field-checker" className="flex items-start gap-(--minis-gap-control-sm)">
+          {control}
+          <div data-slot="field-copy" className="flex min-w-0 flex-1 flex-col gap-(--minis-gap-control-sm)">
+            {copy}
+          </div>
+        </div>
+      ) : (
+        <>
+          {label != null ? (
+            <label data-slot="field-label" htmlFor={childId}>
+              {label}
+            </label>
+          ) : null}
+          {control}
+          {description != null ? (
+            <Caption data-slot="field-description" Component="p" id={descriptionId} className="text-muted-foreground">
+              {description}
+            </Caption>
+          ) : null}
+          {error != null ? (
+            <Caption data-slot="field-error" Component="p" id={errorId} className="text-destructive">
+              {error}
+            </Caption>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

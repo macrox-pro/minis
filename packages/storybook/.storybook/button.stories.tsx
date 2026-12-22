@@ -1,12 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconDownload, IconPlus } from '@tabler/icons-react'
 
-import { Button } from './button'
-
-const icon = (
-  <svg aria-hidden="true" viewBox="0 0 16 16">
-    <circle cx="8" cy="8" r="6" fill="currentColor" />
-  </svg>
-)
+import { Button } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Button> = {
   title: 'Actions/Button',
@@ -37,10 +32,6 @@ export const SizeSm: Story = { args: { size: 'sm' } }
 
 export const SizeLg: Story = { args: { size: 'lg' } }
 
-export const Before: Story = { args: { before: icon } }
-
-export const After: Story = { args: { after: icon } }
-
 export const Disabled: Story = { args: { disabled: true } }
 
 export const AsAnchor: Story = { args: { Component: 'a', href: '#button' } }
@@ -50,3 +41,11 @@ export const DisabledAnchor: Story = { args: { Component: 'a', href: '#button', 
 export const Stretched: Story = { args: { stretched: true } }
 
 export const Loading: Story = { args: { loading: true } }
+
+export const Before: Story = {
+  args: { before: <IconPlus aria-hidden="true" />, children: 'Create' },
+}
+
+export const After: Story = {
+  args: { after: <IconDownload aria-hidden="true" />, children: 'Download' },
+}

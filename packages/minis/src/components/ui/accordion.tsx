@@ -3,6 +3,7 @@ import { useId } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { Subheadline } from './subheadline'
 
 const accordionVariants = tv({
   base: 'flex w-full flex-col divide-y divide-border rounded-surface border border-border bg-surface',
@@ -11,6 +12,7 @@ const accordionVariants = tv({
 type AccordionItem = {
   value: string
   title: ReactNode
+  icon?: ReactNode
   content: ReactNode
   disabled?: boolean
 }
@@ -75,7 +77,14 @@ function Accordion({
                 }
               }}
             >
-              {item.title}
+              <span className="flex min-w-0 items-center gap-(--minis-gap-control-sm)">
+                {item.icon != null ? (
+                  <span data-slot="accordion-icon" className="inline-flex shrink-0 [&_svg]:size-icon-md">
+                    {item.icon}
+                  </span>
+                ) : null}
+                {item.title}
+              </span>
               <svg
                 aria-hidden="true"
                 viewBox="0 0 16 16"
@@ -98,8 +107,8 @@ function Accordion({
               className="minis-motion-accordion"
             >
               <div className="min-h-0 overflow-hidden">
-                <div className="pb-(--minis-padding-control-md) text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) text-muted-foreground">
-                  {item.content}
+                <div className="pb-(--minis-padding-control-md)">
+                  <Subheadline className="text-muted-foreground">{item.content}</Subheadline>
                 </div>
               </div>
             </div>

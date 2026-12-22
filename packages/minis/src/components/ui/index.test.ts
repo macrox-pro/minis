@@ -16,6 +16,7 @@ import {
   Title,
   Checkbox,
   Field,
+  Form,
   PinInput,
   Input,
   Radio,
@@ -60,6 +61,7 @@ import {
   Stack,
   FixedBar,
   Split,
+  useSplit,
   buttonVariants,
   buttonGroupVariants,
   captionVariants,
@@ -74,6 +76,7 @@ import {
   titleVariants,
   checkboxVariants,
   fieldVariants,
+  formVariants,
   pinInputVariants,
   inputVariants,
   radioVariants,
@@ -136,6 +139,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Title).toBe('function')
     expect(typeof Checkbox).toBe('function')
     expect(typeof Field).toBe('function')
+    expect(typeof Form).toBe('function')
     expect(typeof PinInput).toBe('function')
     expect(typeof Input).toBe('function')
     expect(typeof Radio).toBe('function')
@@ -180,6 +184,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Stack).toBe('function')
     expect(typeof FixedBar).toBe('function')
     expect(typeof Split).toBe('function')
+    expect(typeof useSplit).toBe('function')
     const item: StepsItem = { value: 'cart', title: 'Cart' }
     expect(item.value).toBe('cart')
     expect(typeof buttonVariants).toBe('function')
@@ -196,6 +201,7 @@ describe('ui barrel root exports', () => {
     expect(typeof titleVariants).toBe('function')
     expect(typeof checkboxVariants).toBe('function')
     expect(typeof fieldVariants).toBe('function')
+    expect(typeof formVariants).toBe('function')
     expect(typeof pinInputVariants).toBe('function')
     expect(typeof inputVariants).toBe('function')
     expect(typeof radioVariants).toBe('function')

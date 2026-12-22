@@ -196,6 +196,11 @@ describe('Steps', () => {
       'data-state',
       'open',
     )
+    expect(one.getByRole('button', { name: 'Cart' }).className).not.toContain('min-h-control-lg')
+    expect(one.getByText('Review the items in the order.').closest('[data-slot="steps-description"]')).toHaveAttribute(
+      'data-state',
+      'closed',
+    )
     one.unmount()
 
     const progress = render(<Steps mode="progress" current={1} items={items} />)

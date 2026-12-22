@@ -121,7 +121,11 @@ describe('Button', () => {
     const el = container.firstElementChild as HTMLButtonElement
     expect(el).toBeDisabled()
     expect(el).toHaveAttribute('aria-busy', 'true')
-    expect(el.querySelector('[data-slot="spinner"]')).not.toBeNull()
+    const spinner = el.querySelector('[data-slot="spinner"]') as HTMLElement
+    expect(spinner).not.toBeNull()
+    expect(spinner.className).toContain('size-icon-md')
+    expect(spinner.className).toContain('text-current')
+    expect(spinner.className).toContain('[&_svg]:size-icon-md')
     fireEvent.click(el)
     expect(onClick).not.toHaveBeenCalled()
   })

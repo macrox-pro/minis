@@ -8,7 +8,7 @@ const segmentedControlVariants = tv({
 })
 
 const segmentVariants = tv({
-  base: 'rounded-control px-(--minis-padding-control-sm) py-1 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled)',
+  base: 'inline-flex items-center gap-(--minis-gap-control-sm) rounded-control px-(--minis-padding-control-sm) py-1 text-(length:--minis-font-size-subheadline-1) leading-(--minis-line-height-subheadline-1) focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-(--minis-opacity-disabled) [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'bg-background text-foreground',
@@ -21,6 +21,7 @@ const segmentVariants = tv({
 type SegmentedControlItem = {
   value: string
   label: ReactNode
+  icon?: ReactNode
   disabled?: boolean
 }
 
@@ -90,6 +91,11 @@ function SegmentedControl({
             className={segmentVariants({ selected })}
             onClick={() => setCurrent(item.value)}
           >
+            {item.icon != null ? (
+              <span data-slot="segmented-control-icon" className="inline-flex shrink-0">
+                {item.icon}
+              </span>
+            ) : null}
             {item.label}
           </button>
         )

@@ -26,6 +26,8 @@ describe('Placeholder', () => {
     expect(getByText('Items you save will appear here.')).toBeInTheDocument()
     expect(getByText('Visual')).toBeInTheDocument()
     expect(getByText('Browse')).toBeInTheDocument()
+    expect(getByText('No saved items')).toHaveAttribute('data-slot', 'title')
+    expect(getByText('Items you save will appear here.')).toHaveAttribute('data-slot', 'text')
     expect(ref.current).toBe(el)
   })
 })
