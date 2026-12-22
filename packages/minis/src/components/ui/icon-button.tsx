@@ -15,6 +15,9 @@ const iconButtonVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
+/**
+ * A square icon-only button with the secondary fill and control sizing.
+ */
 type IconButtonProps = ComponentProps<'button'> & VariantProps<typeof iconButtonVariants>
 
 function IconButton({ size, className, ...props }: IconButtonProps) {

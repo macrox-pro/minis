@@ -44,13 +44,16 @@ function TableTanStackDemo() {
   )
 }
 
-const meta: Meta<typeof TableTanStackDemo> = {
+const meta: Meta = {
   title: 'Display/Table',
-  component: TableTanStackDemo,
+  component: Table,
+  tags: ['!autodocs'],
 }
 
 export default meta
 
-type Story = StoryObj<typeof TableTanStackDemo>
+type Story = StoryObj
 
-export const TanStack: Story = {}
+export const TanStack: Story = {
+  render: () => <TableTanStackDemo />,
+}

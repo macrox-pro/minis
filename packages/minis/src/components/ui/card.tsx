@@ -8,20 +8,27 @@ const cardVariants = tv({
   variants: {
     variant: {
       surface: 'border border-border bg-surface',
-      outlined: 'border border-border bg-surface',
-      elevated: 'border border-border bg-surface',
+      outlined: 'border border-border bg-transparent',
+      elevated: 'bg-surface shadow-(--minis-shadow-elevated)',
       subtle: 'border border-transparent bg-secondary',
     },
     padding: {
       none: 'gap-0 p-0',
-      sm: 'gap-(--minis-gap-control-sm) p-(--minis-padding-control-sm)',
-      md: 'gap-(--minis-gap-control-md) p-(--minis-padding-control-md)',
-      lg: 'gap-(--minis-gap-control-lg) p-(--minis-padding-control-lg)',
+      sm: 'gap-(--minis-space-2) p-(--minis-space-3)',
+      md: 'gap-(--minis-space-2) p-(--minis-space-4)',
+      lg: 'gap-(--minis-space-3) p-(--minis-space-5)',
     },
   },
   defaultVariants: { variant: 'surface', padding: 'md' },
 })
 
+/**
+ * The card of the Display group. Variants carry distinct semantics:
+ * `surface` is the bordered fill, `outlined` is a border without fill,
+ * `elevated` is a borderless fill with the `elevated` shadow, and `subtle`
+ * is a secondary fill without a border. Slot content renders media, header,
+ * body, and footer in that order; `body` replaces `children`.
+ */
 type CardProps = ComponentProps<'div'> &
   VariantProps<typeof cardVariants> & {
     header?: ReactNode

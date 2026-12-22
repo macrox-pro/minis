@@ -20,6 +20,9 @@ const imageVariants = tv({
   defaultVariants: { shape: 'rectangular' },
 })
 
+/**
+ * A locked image shape: rectangular, rounded, square, or circle with cover fit.
+ */
 type ImageProps = ComponentProps<'img'> & VariantProps<typeof imageVariants>
 
 function Image({ shape, fit, className, ...props }: ImageProps) {

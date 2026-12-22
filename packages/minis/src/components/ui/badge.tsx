@@ -25,19 +25,19 @@ const badgeVariants = tv({
       type: 'count',
       size: 'sm',
       class:
-        'h-icon-sm min-w-icon-sm px-1 text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
+        'h-icon-sm min-w-icon-sm px-(--minis-space-1) text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2)',
     },
     {
       type: 'count',
       size: 'md',
       class:
-        'h-icon-md min-w-icon-md px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+        'h-icon-md min-w-icon-md px-(--minis-space-1) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
     },
     {
       type: 'count',
       size: 'lg',
       class:
-        'h-icon-lg min-w-icon-lg px-1.5 text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
+        'h-icon-lg min-w-icon-lg px-(--minis-space-1) text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)',
     },
     { type: 'dot', size: 'sm', class: 'size-1.5' },
     { type: 'dot', size: 'md', class: 'size-2' },

@@ -47,3 +47,37 @@ export const WithMedia: Story = {
     body: <div className="px-4 pb-4">Header, media, body, and footer slots.</div>,
   },
 }
+
+function VariantRow({ canvas }: { canvas: string }) {
+  return (
+    <div className={`flex gap-4 ${canvas}`}>
+      {(['surface', 'outlined', 'elevated', 'subtle'] as const).map((variant) => (
+        <Card key={variant} variant={variant} className="max-w-48">
+          <span className="text-(length:--minis-font-size-caption-1) leading-(--minis-line-height-caption-1)">
+            {variant}
+          </span>
+          <p className="text-(length:--minis-font-size-subheadline-2) leading-(--minis-line-height-subheadline-2) text-muted-foreground">
+            Card copy.
+          </p>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+export const OnSurface: Story = {
+  render: () => (
+    <div className="space-y-4">
+      <VariantRow canvas="rounded-surface bg-background p-4" />
+      <VariantRow canvas="rounded-surface bg-secondary p-4" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The four variants against the two page canvases: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.',
+      },
+    },
+  },
+}

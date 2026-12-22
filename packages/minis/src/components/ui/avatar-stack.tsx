@@ -29,6 +29,9 @@ const avatarStackItemVariants = tv({
   defaultVariants: { shape: 'circle' },
 })
 
+/**
+ * Overlaps Avatars in a row or column with a leading ring offset.
+ */
 type AvatarStackProps = ComponentProps<'div'> &
   VariantProps<typeof avatarStackVariants> & {
     max?: number
