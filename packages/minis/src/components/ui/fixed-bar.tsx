@@ -20,12 +20,15 @@ const fixedBarVariants = tv({
     },
   },
   compoundVariants: [
-    { side: 'top', filled: true, class: 'border-b border-border bg-header' },
-    { side: 'bottom', filled: true, class: 'border-t border-border bg-bottom-bar' },
+    { side: 'top', filled: true, class: 'border-b border-border bg-header shadow-(--minis-shadow-bar)' },
+    { side: 'bottom', filled: true, class: 'border-t border-border bg-bottom-bar shadow-(--minis-shadow-bar)' },
   ],
   defaultVariants: { side: 'bottom', position: 'sticky', filled: true },
 })
 
+/**
+ * A sticky or fixed bar pinned to the top or bottom edge with safe-area padding.
+ */
 type FixedBarProps = ComponentProps<'div'> & VariantProps<typeof fixedBarVariants>
 
 function FixedBar({ side, position, filled, className, ...props }: FixedBarProps) {

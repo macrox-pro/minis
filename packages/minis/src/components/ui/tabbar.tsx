@@ -1,12 +1,14 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import { useRef } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { useRoving } from '../../lib/use-roving'
 
 const tabbarRecipe = defineVariants({
   slots: {
-    base: 'flex w-full border-t border-border bg-bottom-bar',
-    item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 focus-visible:ring-2 focus-visible:ring-ring active:brightness-(--minis-pressed-brightness) disabled:opacity-(--minis-opacity-disabled)',
+    base: 'flex w-full border-t border-border bg-bottom-bar shadow-(--minis-shadow-bar)',
+    item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-(--minis-space-1) px-(--minis-space-2) focus-visible:ring-2 focus-visible:ring-ring active:brightness-(--minis-pressed-brightness) disabled:opacity-(--minis-opacity-disabled)',
     icon: 'relative inline-flex size-icon-lg items-center justify-center [&_svg]:size-icon-lg',
     label:
       'max-w-full truncate text-(length:--minis-font-size-caption-2) leading-(--minis-line-height-caption-2) font-(weight:--minis-font-weight-2)',
@@ -31,6 +33,9 @@ type TabbarItem = {
   disabled?: boolean
 }
 
+/**
+ * The bottom navigation bar with icons, labels, and badges.
+ */
 type TabbarProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> & {
   items?: TabbarItem[]
   value?: string
@@ -54,18 +59,18 @@ function Tabbar({
     defaultValue: defaultValue ?? first,
     onChange: onValueChange,
   })
-  const enabled = items?.filter((item) => !item.disabled) ?? []
   const slots = tabbarVariants()
+  const itemRefs = useRef(new Map<string, HTMLButtonElement>())
 
-  function move(delta: number) {
-    if (enabled.length === 0) return
-    const index = Math.max(
-      0,
-      enabled.findIndex((item) => item.value === current),
-    )
-    const next = enabled[(index + delta + enabled.length) % enabled.length]
-    if (next != null) setCurrent(next.value)
-  }
+  const roving = useRoving({
+    values: items?.map((item) => item.value) ?? [],
+    current,
+    onSelect: (next) => {
+      setCurrent(next)
+      itemRefs.current.get(next)?.focus()
+    },
+    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
+  })
 
   return (
     <nav
@@ -75,24 +80,7 @@ function Tabbar({
       {...props}
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
         props.onKeyDown?.(event)
-        if (event.key === 'ArrowRight') {
-          event.preventDefault()
-          move(1)
-        }
-        if (event.key === 'ArrowLeft') {
-          event.preventDefault()
-          move(-1)
-        }
-        if (event.key === 'Home') {
-          event.preventDefault()
-          const firstEnabled = enabled[0]
-          if (firstEnabled != null) setCurrent(firstEnabled.value)
-        }
-        if (event.key === 'End') {
-          event.preventDefault()
-          const lastEnabled = enabled[enabled.length - 1]
-          if (lastEnabled != null) setCurrent(lastEnabled.value)
-        }
+        roving(event)
       }}
     >
       {items?.map((item) => {
@@ -101,6 +89,10 @@ function Tabbar({
         return (
           <button
             key={item.value}
+            ref={(node) => {
+              if (node == null) itemRefs.current.delete(item.value)
+              else itemRefs.current.set(item.value, node)
+            }}
             type="button"
             aria-current={selected ? 'page' : undefined}
             disabled={item.disabled}

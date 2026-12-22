@@ -5,6 +5,17 @@ import { describe, expect, it } from 'vitest'
 import { Stack, stackVariants } from './stack'
 
 describe('Stack', () => {
+  it('sm and md gaps differ', () => {
+    const small = render(<Stack gap="sm" />)
+    const medium = render(<Stack gap="md" />)
+    const smallClass = (small.container.firstElementChild as HTMLElement).className
+    const mediumClass = (medium.container.firstElementChild as HTMLElement).className
+
+    expect(smallClass).toContain('gap-(--minis-space-2)')
+    expect(mediumClass).toContain('gap-(--minis-space-3)')
+    expect(smallClass).not.toBe(mediumClass)
+  })
+
   it('renders div with data-slot stack, className, native props, and ref', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(

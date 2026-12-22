@@ -12,9 +12,9 @@ const stackVariants = tv({
     },
     gap: {
       none: 'gap-0',
-      sm: 'gap-(--minis-gap-control-sm)',
-      md: 'gap-(--minis-gap-control-md)',
-      lg: 'gap-(--minis-gap-control-lg)',
+      sm: 'gap-(--minis-space-2)',
+      md: 'gap-(--minis-space-3)',
+      lg: 'gap-(--minis-space-4)',
     },
     align: {
       start: 'items-start',
@@ -26,6 +26,9 @@ const stackVariants = tv({
   defaultVariants: { direction: 'column', gap: 'md', align: 'stretch' },
 })
 
+/**
+ * The layout stack: direction, four gap steps, and alignment.
+ */
 type StackProps = ComponentProps<'div'> & VariantProps<typeof stackVariants>
 
 function Stack({ direction, gap, align, className, ...props }: StackProps) {

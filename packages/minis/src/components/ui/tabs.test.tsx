@@ -10,6 +10,29 @@ const items = [
 ]
 
 describe('Tabs', () => {
+  it('moves selection and focus with arrow keys', () => {
+    const onValueChange = vi.fn()
+    const { container, getByRole, getByText, getAllByRole } = render(
+      <Tabs items={items} defaultValue="overview" onValueChange={onValueChange} />,
+    )
+    const list = container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const tabs = getAllByRole('tab')
+
+    expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    expect(getByText('Overview panel')).toBeInTheDocument()
+
+    fireEvent.keyDown(list, { key: 'ArrowRight' })
+
+    expect(onValueChange).toHaveBeenCalledWith('activity')
+    expect(getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
+    expect(tabs[1]).toHaveFocus()
+
+    fireEvent.keyDown(list, { key: 'Home' })
+
+    expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    expect(tabs[0]).toHaveFocus()
+  })
+
   it('renders div with data-slot tabs, className, native props, and ref', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(

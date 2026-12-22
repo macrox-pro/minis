@@ -29,6 +29,9 @@ const ring = (
   </svg>
 )
 
+/**
+ * An indeterminate activity indicator sized to the control steps.
+ */
 type SpinnerProps = ComponentProps<'span'> & VariantProps<typeof spinnerVariants>
 
 function Spinner({ size, color, className, children, ...props }: SpinnerProps) {
