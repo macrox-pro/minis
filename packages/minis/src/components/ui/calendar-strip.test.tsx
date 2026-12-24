@@ -107,9 +107,51 @@ describe('CalendarStrip', () => {
     const { container } = render(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
     const el = container.firstElementChild as HTMLDivElement
     fireEvent.pointerDown(el, { clientX: 80 })
+    fireEvent.pointerMove(el, { clientX: 20, buttons: 1 })
+    fireEvent.click(el.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement, { detail: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('accepts a keyboard click after a pointer hover', () => {
+    const onChange = vi.fn()
+    const { container } = render(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
+    const el = container.firstElementChild as HTMLDivElement
     fireEvent.pointerMove(el, { clientX: 20 })
     fireEvent.click(el.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement)
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the browse position across a re-render with the same selected day', () => {
+    const onChange = vi.fn()
+    const { container, rerender } = render(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
+    const scroller = container.firstElementChild as HTMLDivElement
+    mockStripMetrics(scroller)
+    scroller.scrollLeft = 1000
+
+    rerender(<CalendarStrip date={date} onChange={onChange} locale="en-US" />)
+
+    expect(scroller.scrollLeft).toBe(1000)
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('forwards the caller pointer handlers', () => {
+    const onPointerDown = vi.fn()
+    const onPointerMove = vi.fn()
+    const { container } = render(
+      <CalendarStrip
+        date={date}
+        onChange={() => undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+      />,
+    )
+    const el = container.firstElementChild as HTMLDivElement
+
+    fireEvent.pointerDown(el, { clientX: 10 })
+    fireEvent.pointerMove(el, { clientX: 30 })
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+    expect(onPointerMove).toHaveBeenCalledTimes(1)
   })
 
   it('moves the selected date with arrow keys', () => {

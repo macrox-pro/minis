@@ -3,6 +3,7 @@ import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Cell, cellVariants } from './cell'
+import { Switch } from './switch'
 
 describe('Cell', () => {
   it('renders div with data-slot cell, className, native props, and ref', () => {
@@ -44,5 +45,33 @@ describe('Cell', () => {
     expect(
       getByRole('button', { name: /Inbox/ }).querySelector('[data-slot="cell-subtitle"] [data-slot="caption"]'),
     ).toHaveTextContent('Unread')
+  })
+
+  it('ignores Enter and Space pressed on a nested control', () => {
+    const onClick = vi.fn()
+    const { getByLabelText } = render(
+      <Cell onClick={onClick} after={<Switch aria-label="Notifications" />}>
+        Inbox
+      </Cell>,
+    )
+    const toggle = getByLabelText('Notifications')
+
+    fireEvent.keyDown(toggle, { key: ' ' })
+    fireEvent.keyDown(toggle, { key: 'Enter' })
+
+    expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('does not press when the caller prevents the key', () => {
+    const onClick = vi.fn()
+    const { getByRole } = render(
+      <Cell onClick={onClick} onKeyDown={(event) => event.preventDefault()}>
+        Inbox
+      </Cell>,
+    )
+
+    fireEvent.keyDown(getByRole('button', { name: /Inbox/ }), { key: 'Enter' })
+
+    expect(onClick).not.toHaveBeenCalled()
   })
 })

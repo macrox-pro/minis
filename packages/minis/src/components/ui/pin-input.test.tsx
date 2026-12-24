@@ -50,4 +50,36 @@ describe('PinInput', () => {
     fireEvent.blur(second)
     expect(onBlur).toHaveBeenCalledTimes(1)
   })
+
+  it('does not submit a disabled PinInput', () => {
+    const { container } = render(
+      <form>
+        <PinInput name="pin" length={4} defaultValue="1234" disabled />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+
+    expect(document.querySelector('input[type="hidden"][name="pin"]')).toBeDisabled()
+    expect(Array.from(new FormData(form))).toEqual([])
+  })
+
+  it('submits only the visible digits after the length shrinks', () => {
+    const { container, rerender } = render(
+      <form>
+        <PinInput name="pin" length={4} defaultValue="1234" />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    expect(Array.from(new FormData(form))).toEqual([['pin', '1234']])
+
+    rerender(
+      <form>
+        <PinInput name="pin" length={2} defaultValue="1234" />
+      </form>,
+    )
+
+    const cells = [...container.querySelectorAll('[data-slot="pin-input-cell"]')] as HTMLInputElement[]
+    expect(cells.map((cell) => cell.value)).toEqual(['1', '2'])
+    expect(Array.from(new FormData(form))).toEqual([['pin', '12']])
+  })
 })

@@ -64,8 +64,9 @@ function Cell({
       onClick={onClick}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
+        if (event.defaultPrevented) return
         if (!pressable) return
-        if (event.key === 'Enter' || event.key === ' ') {
+        if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
           event.preventDefault()
           event.currentTarget.click()
         }

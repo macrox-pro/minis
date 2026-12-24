@@ -90,9 +90,12 @@ function Breadcrumbs({
   children,
   ...props
 }: BreadcrumbsProps) {
+  // A collapse needs the first item, an ellipsis, and the current page, so
+  // `maxItems` below three behaves as three.
+  const max = Math.max(3, maxItems)
   const first = items?.[0]
-  const collapsed = items != null && first != null && items.length > maxItems
-  const visible = collapsed ? [first, ...items.slice(items.length - (maxItems - 2))] : items
+  const collapsed = items != null && first != null && items.length > max
+  const visible = collapsed ? [first, ...items.slice(items.length - (max - 2))] : items
   const ellipsisIndex = collapsed ? 1 : -1
   const slots = breadcrumbsSlotVariants()
 

@@ -1,5 +1,6 @@
+import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
-import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
@@ -40,7 +41,6 @@ type SnackbarStackState = {
 }
 
 const stackListeners = new Set<() => void>()
-const exitSnapshots = new Map<string, SnackbarStackState>()
 let stackEntries: SnackbarStackEntry[] = []
 let stackOrder = 0
 let stackVersion = 0
@@ -69,6 +69,16 @@ function snackbarPortalRoot(container: HTMLElement | null) {
 
 function snackbarsOnRoot(root: Element) {
   return stackEntries.filter((entry) => entry.root === root).toSorted((left, right) => right.order - left.order)
+}
+
+function sameStack(left: SnackbarStackState | null, right: SnackbarStackState) {
+  return (
+    left != null &&
+    left.index === right.index &&
+    left.front === right.front &&
+    left.visible === right.visible &&
+    left.frontHeight === right.frontHeight
+  )
 }
 
 function readSnackbarStack(id: string, root: Element | null): SnackbarStackState {
@@ -108,13 +118,8 @@ function setSnackbarNode(id: string, node: HTMLElement | null) {
 function unregisterSnackbar(id: string) {
   const current = stackEntries.find((entry) => entry.id === id)
   if (!current) return
-  exitSnapshots.set(id, readSnackbarStack(id, current.root))
   stackEntries = stackEntries.filter((entry) => entry.id !== id)
   emitSnackbarStack()
-}
-
-function clearSnackbarExit(id: string) {
-  exitSnapshots.delete(id)
 }
 
 /** A transient status toast pinned to the viewport bottom with an `overlay` elevation. */
@@ -141,6 +146,7 @@ function Snackbar({
   className,
   children,
   style,
+  ref,
   ...props
 }: SnackbarProps) {
   const [isOpen, setIsOpen] = useControllableState({
@@ -152,10 +158,16 @@ function Snackbar({
   const slots = snackbarSlotVariants()
   const id = useId()
   const nodeRef = useRef<HTMLDivElement | null>(null)
+  const mergedRef = useMergeRefs([nodeRef, ref])
   const portalRoot = snackbarPortalRoot(usePortalContainer())
   useSyncExternalStore(subscribeSnackbarStack, getSnackbarStackVersion, getSnackbarStackVersion)
   const liveStack = readSnackbarStack(id, portalRoot)
-  const stack = isOpen ? liveStack : (exitSnapshots.get(id) ?? liveStack)
+  // The stack position while the card animates out: adjusted during render at
+  // the last open state, so the exit keeps its place in the peek stack and the
+  // snapshot dies with the instance.
+  const [exitStack, setExitStack] = useState<SnackbarStackState | null>(null)
+  if (isOpen && !sameStack(exitStack, liveStack)) setExitStack(liveStack)
+  const stack = isOpen ? liveStack : (exitStack ?? liveStack)
 
   useEffect(() => {
     if (!isOpen || duration <= 0) return
@@ -166,16 +178,10 @@ function Snackbar({
   useLayoutEffect(() => {
     if (!mounted || !portalRoot) return
     if (isOpen) {
-      clearSnackbarExit(id)
       registerSnackbar(id, portalRoot, nodeRef.current)
     } else unregisterSnackbar(id)
     return () => unregisterSnackbar(id)
   }, [id, isOpen, mounted, portalRoot])
-
-  useLayoutEffect(() => {
-    if (mounted) return
-    clearSnackbarExit(id)
-  }, [id, mounted])
 
   useLayoutEffect(() => {
     if (!isOpen) return
@@ -217,7 +223,7 @@ function Snackbar({
         data-stack-index={stack.index}
         aria-hidden={stack.front ? undefined : true}
         inert={stack.front ? undefined : true}
-        ref={nodeRef}
+        ref={mergedRef}
         className={snackbarVariants({ className })}
         style={stackStyle}
         {...props}

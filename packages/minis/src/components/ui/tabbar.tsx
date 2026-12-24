@@ -1,9 +1,7 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
-import { useRef } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
-import { useControllableState } from '../../lib/controllable-state'
-import { useRoving } from '../../lib/use-roving'
+import { useSelection } from '../../lib/use-selection'
 
 const tabbarRecipe = defineVariants({
   slots: {
@@ -68,24 +66,8 @@ function Tabbar({
   'aria-label': ariaLabel = 'Tabs',
   ...props
 }: TabbarProps) {
-  const first = items?.[0]?.value ?? ''
-  const [current, setCurrent] = useControllableState({
-    value,
-    defaultValue: defaultValue ?? first,
-    onChange: onValueChange,
-  })
+  const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const slots = tabbarVariants({ showLabels })
-  const itemRefs = useRef(new Map<string, HTMLButtonElement>())
-
-  const roving = useRoving({
-    values: items?.map((item) => item.value) ?? [],
-    current,
-    onSelect: (next) => {
-      setCurrent(next)
-      itemRefs.current.get(next)?.focus()
-    },
-    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
-  })
 
   return (
     <nav
@@ -93,28 +75,26 @@ function Tabbar({
       aria-label={ariaLabel}
       className={slots.base({ className })}
       {...props}
-      onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+      onKeyDown={(event) => {
         props.onKeyDown?.(event)
-        roving(event)
+        if (event.defaultPrevented) return
+        selection.onKeyDown(event)
       }}
     >
       {items?.map((item) => {
-        const selected = item.value === current
+        const selected = item.value === selection.selected
         const itemSlots = tabbarVariants({ selected, showLabels })
         const showPlaceholder = !showLabels && item.icon == null
         return (
           <button
             key={item.value}
-            ref={(node) => {
-              if (node == null) itemRefs.current.delete(item.value)
-              else itemRefs.current.set(item.value, node)
-            }}
+            ref={(node) => selection.register(item.value, node)}
             type="button"
             aria-current={selected ? 'page' : undefined}
             disabled={item.disabled}
             data-slot="tabbar-item"
             className={itemSlots.item()}
-            onClick={() => setCurrent(item.value)}
+            onClick={() => selection.setCurrent(item.value)}
           >
             {item.icon != null ? (
               <span data-slot="tabbar-icon" className={itemSlots.icon()}>

@@ -18,8 +18,15 @@ function useRoving({ values, current, onSelect, isDisabled }: RovingOptions) {
     const enabled = values.filter((value) => !isDisabled?.(value))
     const index = enabled.indexOf(current)
     let next: string | undefined
-    if (event.key === 'ArrowRight') next = enabled[(index + 1 + enabled.length) % enabled.length]
-    if (event.key === 'ArrowLeft') next = enabled[(index - 1 + enabled.length) % enabled.length]
+    if (index < 0) {
+      // `current` is not among the enabled values (disabled or removed): step
+      // from the enabled ends so a hidden selection stays keyboard reachable.
+      if (event.key === 'ArrowRight') next = enabled[0]
+      if (event.key === 'ArrowLeft') next = enabled[enabled.length - 1]
+    } else {
+      if (event.key === 'ArrowRight') next = enabled[(index + 1) % enabled.length]
+      if (event.key === 'ArrowLeft') next = enabled[(index - 1 + enabled.length) % enabled.length]
+    }
     if (event.key === 'Home') next = enabled[0]
     if (event.key === 'End') next = enabled[enabled.length - 1]
     if (next === undefined || next === current) return

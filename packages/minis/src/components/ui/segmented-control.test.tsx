@@ -86,4 +86,41 @@ describe('SegmentedControl', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('day')
     expect(radios[0]).toHaveFocus()
   })
+
+  it('checks the first enabled segment by default', () => {
+    const onValueChange = vi.fn()
+    const disabledFirst = [
+      { value: 'a', label: 'A', disabled: true },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C' },
+    ]
+    const { getAllByRole } = render(
+      <SegmentedControl items={disabledFirst} name="period" onValueChange={onValueChange} />,
+    )
+    const radios = getAllByRole('radio') as HTMLInputElement[]
+
+    expect(radios[0]).not.toBeChecked()
+    expect(radios[1]).toBeChecked()
+    expect(radios[2]).not.toBeChecked()
+    expect(radios[0]).not.toHaveAttribute('tabindex')
+    expect(radios[1]).not.toHaveAttribute('tabindex')
+    expect(radios[2]).not.toHaveAttribute('tabindex')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the owner value and moves the tab stop to the first enabled radio', () => {
+    const disabledFirst = [
+      { value: 'a', label: 'A', disabled: true },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C' },
+    ]
+    const { getAllByRole } = render(<SegmentedControl items={disabledFirst} name="period" value="a" />)
+    const radios = getAllByRole('radio') as HTMLInputElement[]
+
+    expect(radios[0]).toBeChecked()
+    expect(radios[1]).not.toBeChecked()
+    expect(radios[0]).toHaveAttribute('tabindex', '-1')
+    expect(radios[1]).toHaveAttribute('tabindex', '0')
+    expect(radios[2]).toHaveAttribute('tabindex', '-1')
+  })
 })

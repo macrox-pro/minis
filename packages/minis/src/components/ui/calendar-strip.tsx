@@ -111,11 +111,12 @@ function CalendarStrip({
   ref,
   onKeyDown,
   onScroll,
+  onPointerDown,
+  onPointerMove,
   ...props
 }: CalendarStripProps) {
   const scrollerRef = useRef<HTMLDivElement>(null)
   const swipeRef = useRef({ moved: false, startX: 0 })
-  const selectedRef = useRef(startOfDay(date))
   const recyclingRef = useRef(false)
   const restoreRef = useRef<{ key: string; offset: number } | null>(null)
   const visible = Math.max(1, days)
@@ -128,6 +129,9 @@ function CalendarStrip({
     scroll ? calcDates(selected, visible) : calcFixedDates(selected, visible),
   )
   const pinKeys = useMemo(() => new Set((pins ?? []).map((pin) => dayKey(startOfDay(pin)))), [pins])
+  // A stable index for the centering effect: it changes only when the selected
+  // day or the window really changes, so parent re-renders keep the scroll.
+  const selectedCellIndex = selectedIndex(windowDates, selected)
 
   function centerIndex(index: number) {
     const scroller = scrollerRef.current
@@ -141,7 +145,6 @@ function CalendarStrip({
     const applied = appliedRef.current
     if (applied.key === selectedKey && applied.visible === visible && applied.scroll === scroll) return
     appliedRef.current = { key: selectedKey, visible, scroll }
-    selectedRef.current = selected
     restoreRef.current = null
     recyclingRef.current = false
     setWindowDates(scroll ? calcDates(selected, visible) : calcFixedDates(selected, visible))
@@ -164,13 +167,15 @@ function CalendarStrip({
       return
     }
     if (recyclingRef.current) return
-    const cell = scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')[
-      selectedIndex(windowDates, selected)
-    ]
+    const selectedDay = windowDates[selectedCellIndex]
+    if (selectedDay == null) return
+    const cell = [...scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')].find(
+      (entry) => entry.dataset.day === dayKey(selectedDay),
+    )
     if (cell == null) return
     const left = cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2
     scroller.scrollLeft = Math.max(0, left)
-  }, [selected, windowDates, scroll])
+  }, [scroll, selectedCellIndex, windowDates])
 
   function recycleIfNeeded() {
     if (!scroll) return
@@ -221,9 +226,13 @@ function CalendarStrip({
         }
       }}
       onPointerDown={(event) => {
+        onPointerDown?.(event)
         swipeRef.current = { moved: false, startX: event.clientX }
       }}
       onPointerMove={(event) => {
+        onPointerMove?.(event)
+        // Hover moves carry no pressed button and never count as a swipe.
+        if (event.buttons === 0) return
         if (Math.abs(event.clientX - swipeRef.current.startX) >= 4) swipeRef.current.moved = true
       }}
       onScroll={(event: UIEvent<HTMLDivElement>) => {
@@ -253,9 +262,10 @@ function CalendarStrip({
               data-pinned={isPinned ? 'true' : undefined}
               data-today={isToday ? 'true' : undefined}
               className={daySlots.day()}
-              onClick={() => {
-                if (swipeRef.current.moved) return
-                selectedRef.current = day
+              onClick={(event) => {
+                // A keyboard-activated click carries `detail: 0` and is never
+                // treated as the end of a swipe.
+                if (event.detail > 0 && swipeRef.current.moved) return
                 onChange(day)
                 const index = windowDates.findIndex((entry) => sameDay(entry, day))
                 if (index >= 0) centerIndex(index)

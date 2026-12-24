@@ -76,11 +76,14 @@ function PinInput({
   ...props
 }: PinInputProps) {
   const count = Math.max(2, length)
-  const [current, setCurrent] = useControllableState({
+  const [stored, setCurrent] = useControllableState({
     value: value !== undefined ? digitsOnly(value, count) : undefined,
     defaultValue: digitsOnly(defaultValue, count),
     onChange: onValueChange,
   })
+  // Derived so a shrinking `length` keeps the hidden value equal to the
+  // visible cells.
+  const current = digitsOnly(stored, count)
   const refs = useRef<Array<HTMLInputElement | null>>([])
   const groupId = useId()
 
@@ -131,7 +134,7 @@ function PinInput({
     <div data-slot="pin-input" className={pinInputVariants({ className })} {...props} onBlur={handleGroupBlur}>
       <Adorned slot="pin-input" layout="inline" size={size ?? null} before={before} after={after}>
         <>
-          {name != null ? <input type="hidden" name={name} value={current} /> : null}
+          {name != null ? <input type="hidden" name={name} value={current} disabled={disabled} /> : null}
           {Array.from({ length: count }, (_, index) => {
             const filled = current[index] ?? ''
             const first = index === 0

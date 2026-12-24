@@ -1,0 +1,97 @@
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { useSelection } from './use-selection'
+
+const items = [{ value: 'a', disabled: true }, { value: 'b' }, { value: 'c' }]
+
+function Probe({
+  items: probeItems,
+  value,
+  defaultValue,
+  onChange,
+}: {
+  items: { value: string; disabled?: boolean }[]
+  value?: string
+  defaultValue?: string
+  onChange?: (value: string) => void
+}) {
+  const selection = useSelection({ items: probeItems, value, defaultValue, onChange })
+  return (
+    <div data-slot="probe" onKeyDown={selection.onKeyDown}>
+      {probeItems.map((item) => (
+        <button
+          key={item.value}
+          type="button"
+          ref={(node) => selection.register(item.value, node)}
+          data-value={item.value}
+          data-selected={item.value === selection.selected || undefined}
+          tabIndex={item.value === selection.tabStop ? 0 : -1}
+          onClick={() => selection.setCurrent(item.value)}
+        >
+          {item.value}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+describe('useSelection', () => {
+  it('selects the first enabled item when no value is given', () => {
+    const onChange = vi.fn()
+    const { getAllByRole } = render(<Probe items={items} onChange={onChange} />)
+    const [a, b, c] = getAllByRole('button')
+
+    expect(a).not.toHaveAttribute('data-selected')
+    expect(b).toHaveAttribute('data-selected', 'true')
+    expect(c).not.toHaveAttribute('data-selected')
+    expect(a).toHaveAttribute('tabindex', '-1')
+    expect(b).toHaveAttribute('tabindex', '0')
+    expect(c).toHaveAttribute('tabindex', '-1')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the owner value and moves the tab stop to the first enabled item', () => {
+    const onChange = vi.fn()
+    const { getAllByRole } = render(<Probe items={items} value="a" onChange={onChange} />)
+    const [a, b, c] = getAllByRole('button')
+
+    expect(a).toHaveAttribute('data-selected', 'true')
+    expect(b).not.toHaveAttribute('data-selected')
+    expect(b).toHaveAttribute('tabindex', '0')
+    expect(c).toHaveAttribute('tabindex', '-1')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('shows the first enabled item again when the selected item is removed without reporting a change', () => {
+    const onChange = vi.fn()
+    const two = [{ value: 'b' }, { value: 'c' }]
+    const { getAllByRole, rerender } = render(<Probe items={two} defaultValue="b" onChange={onChange} />)
+    expect(getAllByRole('button')[0]).toHaveAttribute('data-selected', 'true')
+
+    rerender(<Probe items={[{ value: 'c' }]} defaultValue="b" onChange={onChange} />)
+    expect(getAllByRole('button')[0]).toHaveAttribute('data-value', 'c')
+    expect(getAllByRole('button')[0]).toHaveAttribute('data-selected', 'true')
+    expect(onChange).not.toHaveBeenCalled()
+
+    rerender(<Probe items={two} defaultValue="b" onChange={onChange} />)
+    expect(getAllByRole('button')[0]).toHaveAttribute('data-value', 'b')
+    expect(getAllByRole('button')[0]).toHaveAttribute('data-selected', 'true')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('moves the selection from the tab stop when the selected item is disabled', () => {
+    const onChange = vi.fn()
+    const { container, getAllByRole } = render(<Probe items={items} defaultValue="a" onChange={onChange} />)
+    const [, b, c] = getAllByRole('button')
+
+    expect(b).toHaveAttribute('data-selected', 'true')
+
+    fireEvent.keyDown(container.querySelector('[data-slot="probe"]') as HTMLElement, { key: 'ArrowRight' })
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith('c')
+    expect(c).toHaveAttribute('data-selected', 'true')
+    expect(document.activeElement).toBe(c)
+  })
+})

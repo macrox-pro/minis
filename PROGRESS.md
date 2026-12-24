@@ -4,10 +4,13 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Agent documentation.** Shared rules, local planning and scoped checks are under review in https://github.com/macrox-pro/minis/pull/53. See `AGENTS.md` and `docs/agents/workflow.md`.
+- **UI catalog refactor.** Fixing confirmed catalog bugs (selection fallback with disabled or removed items, slider bounds, snackbar stack refs and timer, calendar strip browse position, pagination and breadcrumbs clamps) and correcting the forms contract: Switch, Slider, and SegmentedControl are wired through `Controller` per ADR 0009. Under review in https://github.com/macrox-pro/minis/pull/54.
+- **Build warning cleanup.** Separate task to remove the three baseline `yarn verify` warnings (Storybook docgen deprecation, shared `display-table` id, playground chunk size); the catalog refactor stays unfinished until it lands.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **Agent documentation.** Merged in https://github.com/macrox-pro/minis/pull/53. Shared agent rules across editors, local planning in `.agent-runs/plans/`, and scoped verification checks.
 
 - **Catalog corrections.** Merged in https://github.com/macrox-pro/minis/pull/52. Card no longer clips its elevated shadow, Section stories show pressable Cells on Surface, Tabbar gains `showLabels`, and Split stories compose Cells with Divider.
 - **Surface and Divider.** Merged in https://github.com/macrox-pro/minis/pull/51. `Surface` and `Divider` landed in Display, Card nests Surface, Section stories place pressable Cells on Surface, and overlay stories compose Divider at named group boundaries.

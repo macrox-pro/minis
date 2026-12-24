@@ -9,6 +9,12 @@ const items = [
   { value: 'activity', label: 'Activity', content: 'Activity panel' },
 ]
 
+const disabledFirst = [
+  { value: 'a', label: 'A', disabled: true },
+  { value: 'b', label: 'B', content: 'B panel' },
+  { value: 'c', label: 'C', content: 'C panel' },
+]
+
 describe('Tabs', () => {
   it('moves selection and focus with arrow keys', () => {
     const onValueChange = vi.fn()
@@ -69,5 +75,53 @@ describe('Tabs', () => {
       />,
     )
     expect(getByRole('tab', { name: /Overview/ }).querySelector('[data-slot="tabs-icon"]')).toHaveTextContent('Icon')
+  })
+
+  it('selects the first enabled tab by default and keeps it as the tab stop', () => {
+    const onValueChange = vi.fn()
+    const { getAllByRole, getByText } = render(<Tabs items={disabledFirst} onValueChange={onValueChange} />)
+    const tabs = getAllByRole('tab')
+
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'false')
+    expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+    expect(getByText('B panel')).toBeInTheDocument()
+    expect(tabs[0]).toHaveAttribute('tabindex', '-1')
+    expect(tabs[1]).toHaveAttribute('tabindex', '0')
+    expect(tabs[2]).toHaveAttribute('tabindex', '-1')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the owner value on a disabled tab and stays keyboard reachable', () => {
+    const onValueChange = vi.fn()
+    const { container, getAllByRole, rerender } = render(
+      <Tabs items={disabledFirst} value="a" onValueChange={onValueChange} />,
+    )
+    const tabs = getAllByRole('tab')
+
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    expect(tabs[1]).toHaveAttribute('tabindex', '0')
+
+    fireEvent.keyDown(container.querySelector('[data-slot="tabs-list"]') as HTMLElement, { key: 'ArrowRight' })
+
+    expect(onValueChange).toHaveBeenCalledWith('c')
+    expect(tabs[2]).toHaveFocus()
+
+    rerender(<Tabs items={disabledFirst} value="c" onValueChange={onValueChange} />)
+    expect(getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('shows the first enabled tab when the selected item is removed', () => {
+    const onValueChange = vi.fn()
+    const two = [
+      { value: 'a', label: 'A', content: 'A panel' },
+      { value: 'b', label: 'B', content: 'B panel' },
+    ]
+    const { getByText, rerender } = render(<Tabs items={two} defaultValue="b" onValueChange={onValueChange} />)
+    expect(getByText('B panel')).toBeInTheDocument()
+
+    rerender(<Tabs items={[{ value: 'a', label: 'A', content: 'A panel' }]} onValueChange={onValueChange} />)
+
+    expect(getByText('A panel')).toBeInTheDocument()
+    expect(onValueChange).not.toHaveBeenCalled()
   })
 })
