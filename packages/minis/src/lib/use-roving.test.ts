@@ -87,4 +87,13 @@ describe('useRoving', () => {
 
     expect(onSelect).toHaveBeenLastCalledWith('a')
   })
+
+  it('selects the last enabled value on ArrowLeft when current is not in the list', () => {
+    const onSelect = vi.fn()
+    const handler = useRoving({ values: ['a', 'b', 'c'], current: 'z', onSelect })
+
+    handler(keyOf('ArrowLeft'))
+
+    expect(onSelect).toHaveBeenLastCalledWith('c')
+  })
 })

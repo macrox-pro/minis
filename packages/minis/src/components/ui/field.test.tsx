@@ -53,6 +53,32 @@ describe('Field', () => {
     expect(label.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('keeps the caller aria-describedby beside the description and error', () => {
+    const { getByLabelText, getByText } = render(
+      <Field label="Email" description="Work address" error="Required">
+        <Input aria-describedby="ext" />
+      </Field>,
+    )
+    const input = getByLabelText('Email')
+    const described = input.getAttribute('aria-describedby') as string
+
+    expect(described.startsWith('ext')).toBe(true)
+    expect(described).toContain(getByText('Work address').id)
+    expect(described).toContain(getByText('Required').id)
+  })
+
+  it('keeps the caller aria-invalid when no error is given', () => {
+    const { getByLabelText } = render(
+      <Field label="Email">
+        <Input aria-invalid={true} aria-describedby="ext" />
+      </Field>,
+    )
+    const input = getByLabelText('Email')
+
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAttribute('aria-describedby', 'ext')
+  })
+
   it('puts Checkbox, Radio, and Switch labels to the right with description and error under the label', () => {
     const checkbox = render(
       <Field label="Subscribe" description="Weekly mail" error="Required">

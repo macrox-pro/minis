@@ -50,4 +50,25 @@ describe('useControllableState', () => {
 
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('keeps one setter identity across renders and reports through the latest callback', () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    const { result, rerender } = renderHook(
+      ({ onChange }: { onChange?: (value: string) => void }) => useControllableState({ defaultValue: 'a', onChange }),
+      { initialProps: { onChange: first as ((value: string) => void) | undefined } },
+    )
+
+    const setter = result.current[1]
+    rerender({ onChange: second })
+
+    expect(result.current[1]).toBe(setter)
+
+    act(() => result.current[1]('b'))
+
+    expect(second).toHaveBeenCalledTimes(1)
+    expect(second).toHaveBeenCalledWith('b')
+    expect(first).not.toHaveBeenCalled()
+    expect(result.current[0]).toBe('b')
+  })
 })

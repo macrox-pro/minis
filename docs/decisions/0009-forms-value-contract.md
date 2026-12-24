@@ -34,3 +34,17 @@ and tests that assumed a `button` root; recipes live in `docs/forms.md`. Native 
 submission gains the values for free (checkbox, radios under one `name`, and range
 thumbs under one `name` submit two entries). `PinInput` blurs once for the whole
 group instead of per cell.
+
+## Update (2026-12-25)
+
+`register()` no longer claims Switch, single Slider, and SegmentedControl. The
+native inputs stay (submission and the attribute contract are unchanged), but the
+value wiring fails: these controls hold their visual state in component state, so
+`defaultValues` and `reset()` are not reflected in the UI and `getValues()`
+diverges from what is rendered. On `SegmentedControl` the `register()` `onChange`
+lands on the root `div` while `react-hook-form` sees only the first radio through
+`ref`, so selecting another segment reports `null`. The documented and
+storybook-demonstrated wiring for Switch, Slider (single and range),
+SegmentedControl, PinInput, and CalendarStrip is `Controller` with the value-first
+callback, with `Field` placed inside `render` so the label reaches the control.
+No public API changed.

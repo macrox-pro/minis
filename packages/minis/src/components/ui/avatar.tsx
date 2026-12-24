@@ -40,6 +40,12 @@ type AvatarProps = ComponentProps<'span'> &
 
 function Avatar({ size, shape, src, alt, fallback, className, children, ...props }: AvatarProps) {
   const [failed, setFailed] = useState(false)
+  const [lastSrc, setLastSrc] = useState(src)
+  // A new `src` clears the previous load failure so the image is tried again.
+  if (src !== lastSrc) {
+    setLastSrc(src)
+    setFailed(false)
+  }
   const showImage = src != null && src !== '' && !failed
   const slots = avatarSlotVariants()
 

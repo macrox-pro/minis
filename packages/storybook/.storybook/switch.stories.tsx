@@ -8,7 +8,7 @@ const meta: Meta<typeof Switch> = {
     docs: {
       description: {
         component:
-          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes so `register()` works; `onCheckedChange` reports the boolean, and the focus and disabled visuals follow the input.',
+          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes; wire the value through `Controller` with `checked` and `onCheckedChange`, and the focus and disabled visuals follow the input.',
       },
     },
   },

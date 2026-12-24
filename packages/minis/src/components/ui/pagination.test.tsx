@@ -36,4 +36,28 @@ describe('Pagination', () => {
     expect(queryByRole('button', { name: '8' })).toBeNull()
     expect(container.querySelector('[data-slot="pagination-ellipsis"]')).not.toBeNull()
   })
+
+  it('shows the nearest page when pageCount shrinks', () => {
+    const onPageChange = vi.fn()
+    const { container, getAllByRole, rerender } = render(
+      <Pagination pageCount={10} defaultPage={9} onPageChange={onPageChange} />,
+    )
+
+    rerender(<Pagination pageCount={3} defaultPage={9} onPageChange={onPageChange} />)
+
+    const pages = getAllByRole('button').filter((button) => button.getAttribute('data-slot') === 'pagination-page')
+    expect(pages.map((button) => button.textContent)).toEqual(['1', '2', '3'])
+    expect(pages[2]).toHaveAttribute('aria-current', 'page')
+    expect(container.querySelector('[data-slot="pagination-prev"]')).toBeEnabled()
+    expect(container.querySelector('[data-slot="pagination-next"]')).toBeDisabled()
+    expect(onPageChange).not.toHaveBeenCalled()
+  })
+
+  it('disables both arrows when there are no pages', () => {
+    const { container } = render(<Pagination pageCount={0} defaultPage={9} />)
+
+    expect(container.querySelector('[data-slot="pagination-prev"]')).toBeDisabled()
+    expect(container.querySelector('[data-slot="pagination-next"]')).toBeDisabled()
+    expect(container.querySelectorAll('[data-slot="pagination-page"]')).toHaveLength(0)
+  })
 })

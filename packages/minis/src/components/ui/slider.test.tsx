@@ -256,4 +256,45 @@ describe('Slider', () => {
     expect(onFocus).toHaveBeenCalledTimes(2)
     expect(onBlur).toHaveBeenCalledTimes(2)
   })
+
+  it('keeps an uncontrolled value inside the current bounds', () => {
+    const { container, getByLabelText, rerender } = render(
+      <Slider aria-label="Volume" defaultValue={80} min={0} max={100} />,
+    )
+    expect(getByLabelText('Volume')).toHaveValue('80')
+
+    rerender(<Slider aria-label="Volume" defaultValue={80} min={0} max={50} />)
+
+    expect(getByLabelText('Volume')).toHaveValue('50')
+    expect((container.querySelector('[data-slot="slider-range"]') as HTMLElement).style.width).toBe('100%')
+  })
+
+  it('keeps an uncontrolled pair inside the current bounds', () => {
+    const { container, getByLabelText, rerender } = render(
+      <Slider aria-label="Price" defaultValue={[60, 80]} min={0} max={100} />,
+    )
+    expect(getByLabelText('Price minimum')).toHaveValue('60')
+
+    rerender(<Slider aria-label="Price" defaultValue={[60, 80]} min={0} max={50} />)
+
+    expect(getByLabelText('Price minimum')).toHaveValue('50')
+    expect(getByLabelText('Price maximum')).toHaveValue('50')
+    const fill = container.querySelector('[data-slot="slider-range"]') as HTMLElement
+    expect(fill.style.left).toBe('100%')
+    expect(fill.style.width).toBe('0%')
+  })
+
+  it('does not report a blocked move that leaves the pair unchanged', () => {
+    const onValueChange = vi.fn()
+    const { getByLabelText } = render(
+      <Slider aria-label="Price" defaultValue={[40, 40]} min={0} max={100} onValueChange={onValueChange} />,
+    )
+
+    fireEvent.change(getByLabelText('Price minimum'), { target: { value: '52' } })
+    fireEvent.change(getByLabelText('Price minimum'), { target: { value: '60' } })
+
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(getByLabelText('Price minimum')).toHaveValue('40')
+    expect(getByLabelText('Price maximum')).toHaveValue('40')
+  })
 })

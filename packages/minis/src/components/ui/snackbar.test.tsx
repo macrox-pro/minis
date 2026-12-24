@@ -1,5 +1,5 @@
-import { fireEvent, render } from '@testing-library/react'
-import { useState } from 'react'
+import { act, fireEvent, render } from '@testing-library/react'
+import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Snackbar } from './snackbar'
@@ -123,5 +123,94 @@ describe('Snackbar', () => {
     expect(older).toHaveAttribute('aria-hidden', 'true')
     expect(older).toHaveAttribute('inert')
     expect(older?.style.getPropertyValue('--snackbar-index')).toBe('1')
+  })
+
+  it('keeps the closing snackbar at its stack position while it exits', () => {
+    render(<SnackbarStack count={3} />)
+    const front = snackbars().find((item) => item.textContent?.includes('Message 3')) as HTMLElement
+    fireEvent.click(front.querySelector('[data-slot="snackbar-close"]') as HTMLElement)
+
+    const exiting = snackbars().find((item) => item.textContent?.includes('Message 3')) as HTMLElement
+    expect(exiting).toBeInTheDocument()
+    expect(exiting).toHaveAttribute('data-state', 'closed')
+    expect(exiting).toHaveAttribute('data-front', 'true')
+    expect(exiting).toHaveAttribute('data-stack-index', '0')
+  })
+
+  it('keeps stack height tracking when the caller passes a ref', () => {
+    const originalObserver = global.ResizeObserver
+    let observed = 0
+    class StubObserver {
+      observe() {
+        observed += 1
+      }
+      disconnect() {}
+      unobserve() {}
+    }
+    global.ResizeObserver = StubObserver as unknown as typeof ResizeObserver
+    try {
+      const ref = createRef<HTMLDivElement>()
+      const older = render(
+        <Snackbar defaultOpen duration={0}>
+          Older
+        </Snackbar>,
+      )
+      render(
+        <Snackbar ref={ref} defaultOpen duration={0}>
+          Newer
+        </Snackbar>,
+      )
+      const nodes = snackbars()
+      const olderNode = nodes[0] as HTMLElement
+      const newerNode = nodes[1] as HTMLElement
+      expect(olderNode).toBeDefined()
+      expect(newerNode).toBeDefined()
+
+      expect(ref.current).toBe(newerNode)
+      Object.defineProperty(newerNode, 'offsetHeight', { configurable: true, value: 48 })
+      older.rerender(
+        <Snackbar defaultOpen duration={0}>
+          Older
+        </Snackbar>,
+      )
+
+      expect(observed).toBe(2)
+      expect(olderNode.style.getPropertyValue('--snackbar-front-height')).toBe('48px')
+    } finally {
+      global.ResizeObserver = originalObserver
+    }
+  })
+
+  it('auto-closes once after duration across parent re-renders', () => {
+    vi.useFakeTimers()
+    try {
+      const onOpenChange = vi.fn()
+      function Wrapper({ text }: { text: string }) {
+        return (
+          <Snackbar open duration={100} onOpenChange={onOpenChange}>
+            {text}
+          </Snackbar>
+        )
+      }
+      const { rerender } = render(<Wrapper text="one" />)
+      act(() => {
+        vi.advanceTimersByTime(40)
+        rerender(<Wrapper text="two" />)
+      })
+      act(() => {
+        vi.advanceTimersByTime(40)
+        rerender(<Wrapper text="three" />)
+      })
+      expect(onOpenChange).not.toHaveBeenCalled()
+
+      act(() => {
+        vi.advanceTimersByTime(40)
+      })
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1)
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

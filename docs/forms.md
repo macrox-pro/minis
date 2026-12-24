@@ -10,13 +10,18 @@ without adapters.
    attributes, `onBlur`, and `onFocus`. On composite controls these land on the
    first cell, first radio, or first thumb.
 2. A control is uncontrolled when its value prop is omitted.
-3. Value-first callbacks stay locked: `onValueChange` (Slider, SegmentedControl,
-   PinInput), `onCheckedChange` (Switch), `onOpenChange` (overlays),
-   `onPageChange` (Pagination), `onCurrentChange` (Steps), and CalendarStrip
-   `date`/`onChange`.
+3. `register()` drives the five plain native inputs: Input, Textarea, Select,
+   Checkbox, and Radio. The stateful controls keep their visual state inside the
+   component (or across inputs `react-hook-form` never sees), so `register()`
+   cannot feed them: `defaultValues` and `reset()` are not reflected in the UI
+   and `getValues()` diverges from what is rendered. Switch, Slider (single and
+   range), SegmentedControl, PinInput, and CalendarStrip are wired through
+   `Controller` with their value-first callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
-   `ref={field.ref}`.
+   `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
+   `Field` associates its label with the control child, and `Controller`
+   forwards nothing it wraps.
 
 ## Control matrix
 
@@ -27,10 +32,10 @@ without adapters.
 | `Select`           | `select`                                 | yes          | optional          | `onChange` event                                         |
 | `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                         |
 | `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                         |
-| `Switch`           | hidden `input type=checkbox role=switch` | yes          | `onCheckedChange` | `boolean`                                                |
-| `Slider` single    | `input type=range`                       | yes          | optional          | number through `onValueChange`, event through `onChange` |
+| `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                |
+| `Slider` single    | `input type=range`                       | no           | `onValueChange`   | number through `onValueChange`, event through `onChange` |
 | `Slider` range     | two thumbs sharing `name`                | no           | `onValueChange`   | `[number, number]`                                       |
-| `SegmentedControl` | one radio per item under one `name`      | yes          | `onValueChange`   | `string`                                                 |
+| `SegmentedControl` | one radio per item under one `name`      | no           | `onValueChange`   | `string`                                                 |
 | `PinInput`         | digit cells                              | no           | `onValueChange`   | `string`                                                 |
 | `CalendarStrip`    | buttons                                  | no           | `date`/`onChange` | `Date`                                                   |
 
@@ -45,28 +50,72 @@ hidden input.
 <Input {...register('email')} />
 <Textarea {...register('notes')} />
 <Select {...register('city')}>…</Select>
-<Checkbox {...register('subscribe')}>Subscribe</Checkbox>
+<Checkbox {...register('subscribe')} />
 ```
 
 ```tsx
-// Switch — register() through the hidden native checkbox
-<Switch {...register('alerts')}>Alerts</Switch>
-```
-
-```tsx
-// SegmentedControl — one radio group under name
-<SegmentedControl
-  items={[
-    { value: 'day', label: 'Day' },
-    { value: 'week', label: 'Week' },
-  ]}
-  {...register('period')}
+// Switch — Controller, the value is a boolean
+<Controller
+  name="alerts"
+  control={control}
+  render={({ field }) => (
+    <Field label="Alerts">
+      <Switch
+        name={field.name}
+        ref={field.ref}
+        checked={field.value}
+        onCheckedChange={field.onChange}
+        onBlur={field.onBlur}
+      >
+        Alerts
+      </Switch>
+    </Field>
+  )}
 />
 ```
 
 ```tsx
-// Single Slider — native range input, register() directly
-<Slider {...register('volume')} min={0} max={100} />
+// SegmentedControl — Controller, the value is a string
+<Controller
+  name="period"
+  control={control}
+  render={({ field }) => (
+    <Field label="Period">
+      <SegmentedControl
+        items={[
+          { value: 'day', label: 'Day' },
+          { value: 'week', label: 'Week' },
+        ]}
+        name={field.name}
+        ref={field.ref}
+        value={field.value}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+      />
+    </Field>
+  )}
+/>
+```
+
+```tsx
+// Single Slider — Controller, the value is a number
+<Controller
+  name="volume"
+  control={control}
+  render={({ field }) => (
+    <Field label="Volume">
+      <Slider
+        name={field.name}
+        ref={field.ref}
+        value={field.value}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        min={0}
+        max={100}
+      />
+    </Field>
+  )}
+/>
 ```
 
 ```tsx
@@ -75,15 +124,17 @@ hidden input.
   name="price"
   control={control}
   render={({ field }) => (
-    <Slider
-      name={field.name}
-      ref={field.ref}
-      value={field.value}
-      onValueChange={field.onChange}
-      onBlur={field.onBlur}
-      min={0}
-      max={100}
-    />
+    <Field label="Price">
+      <Slider
+        name={field.name}
+        ref={field.ref}
+        value={field.value}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        min={0}
+        max={100}
+      />
+    </Field>
   )}
 />
 ```
@@ -94,13 +145,15 @@ hidden input.
   name="code"
   control={control}
   render={({ field }) => (
-    <PinInput
-      name={field.name}
-      ref={field.ref}
-      value={field.value}
-      onValueChange={field.onChange}
-      onBlur={field.onBlur}
-    />
+    <Field label="Code">
+      <PinInput
+        name={field.name}
+        ref={field.ref}
+        value={field.value}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+      />
+    </Field>
   )}
 />
 ```
@@ -110,7 +163,11 @@ hidden input.
 <Controller
   name="day"
   control={control}
-  render={({ field }) => <CalendarStrip date={field.value} onChange={field.onChange} />}
+  render={({ field }) => (
+    <Field label="Day">
+      <CalendarStrip date={field.value} onChange={field.onChange} />
+    </Field>
+  )}
 />
 ```
 

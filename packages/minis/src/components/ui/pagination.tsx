@@ -56,12 +56,15 @@ function Pagination({
   children,
   ...props
 }: PaginationProps) {
-  const [current, setCurrent] = useControllableState({
+  const [stored, setCurrent] = useControllableState({
     value: page,
     defaultValue: defaultPage,
     onChange: onPageChange,
   })
   const count = pageCount ?? 0
+  // The page stays inside the current `pageCount`: shrinking the count shows
+  // the nearest valid page without reporting a change.
+  const current = count > 0 ? Math.min(count, Math.max(1, stored)) : stored
   const visible = count > 0 ? pageWindow(current, count, siblingCount) : []
   const slots = paginationSlotVariants()
 
@@ -78,7 +81,7 @@ function Pagination({
             type="button"
             data-slot="pagination-prev"
             className={pageButtonVariants()}
-            disabled={current <= 1}
+            disabled={count < 1 || current <= 1}
             onClick={() => go(current - 1)}
           >
             Previous
@@ -109,7 +112,7 @@ function Pagination({
             type="button"
             data-slot="pagination-next"
             className={pageButtonVariants()}
-            disabled={current >= count}
+            disabled={count < 1 || current >= count}
             onClick={() => go(current + 1)}
           >
             Next

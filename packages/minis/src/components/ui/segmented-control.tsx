@@ -1,9 +1,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
-import { useRef } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
-import { useControllableState } from '../../lib/controllable-state'
-import { useRoving } from '../../lib/use-roving'
+import { useSelection } from '../../lib/use-selection'
 
 const segmentedControlVariants = tv({
   base: 'inline-flex gap-space-2 rounded-control bg-secondary p-space-1',
@@ -76,37 +74,30 @@ function SegmentedControl({
   ref,
   ...props
 }: SegmentedControlProps) {
-  const first = items?.[0]?.value ?? ''
-  const [current, setCurrent] = useControllableState({
-    value,
-    defaultValue: defaultValue ?? first,
-    onChange: onValueChange,
-  })
-  const inputRefs = useRef(new Map<string, HTMLInputElement>())
+  const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const slots = segmentedControlSlotVariants()
-
-  const roving = useRoving({
-    values: items?.map((item) => item.value) ?? [],
-    current,
-    onSelect: (next) => {
-      setCurrent(next)
-      inputRefs.current.get(next)?.focus()
-    },
-    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
-  })
+  // `tabIndex` attributes are only added when the selected radio is not an
+  // enabled item; otherwise the DOM keeps the native radio tab behavior.
+  const mismatched = selection.tabStop !== selection.selected
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event)
     if (event.defaultPrevented) return
     if (event.key === 'ArrowDown') {
-      roving({ key: 'ArrowRight', preventDefault: () => event.preventDefault() } as KeyboardEvent<HTMLDivElement>)
+      selection.onKeyDown({
+        key: 'ArrowRight',
+        preventDefault: () => event.preventDefault(),
+      } as KeyboardEvent<HTMLDivElement>)
       return
     }
     if (event.key === 'ArrowUp') {
-      roving({ key: 'ArrowLeft', preventDefault: () => event.preventDefault() } as KeyboardEvent<HTMLDivElement>)
+      selection.onKeyDown({
+        key: 'ArrowLeft',
+        preventDefault: () => event.preventDefault(),
+      } as KeyboardEvent<HTMLDivElement>)
       return
     }
-    roving(event)
+    selection.onKeyDown(event)
   }
 
   return (
@@ -118,13 +109,12 @@ function SegmentedControl({
       onKeyDown={handleKeyDown}
     >
       {items?.map((item, index) => {
-        const selected = item.value === current
+        const selected = item.value === selection.selected
         return (
           <label key={item.value} data-slot="segmented-control-item" className={segmentVariants({ selected })}>
             <input
               ref={(node) => {
-                if (node == null) inputRefs.current.delete(item.value)
-                else inputRefs.current.set(item.value, node)
+                selection.register(item.value, node)
                 if (index === 0) {
                   if (typeof ref === 'function') ref(node)
                   else if (ref != null) ref.current = node
@@ -136,13 +126,14 @@ function SegmentedControl({
               checked={selected}
               disabled={item.disabled}
               id={index === 0 ? id : undefined}
+              tabIndex={mismatched ? (item.value === selection.tabStop ? 0 : -1) : undefined}
               data-slot="segmented-control-input"
               className={slots.input()}
               onBlur={onBlur}
               onFocus={onFocus}
               aria-describedby={ariaDescribedBy}
               aria-invalid={ariaInvalid}
-              onChange={() => setCurrent(item.value)}
+              onChange={() => selection.setCurrent(item.value)}
             />
             {item.icon != null ? (
               <span data-slot="segmented-control-icon" className={slots.icon()}>

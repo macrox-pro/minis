@@ -51,13 +51,23 @@ function Field({ label, description, error, className, children, ...props }: Fie
   const checker = isChecker(children)
   const slots = fieldSlotVariants()
 
-  const childId = isValidElement(children) ? ((children.props as { id?: string }).id ?? controlId) : controlId
+  const childProps = isValidElement(children)
+    ? (children.props as {
+        id?: string
+        'aria-describedby'?: string
+        'aria-invalid'?: boolean
+      })
+    : undefined
+  const childId = childProps?.id ?? controlId
+  const callerDescribedBy = childProps?.['aria-describedby']
+  const mergedDescribedBy = [callerDescribedBy, describedBy].filter(Boolean).join(' ')
+  const callerInvalid = childProps?.['aria-invalid']
   const control =
     isValidElement(children) && (label != null || description != null || error != null)
       ? cloneElement(children as ReactElement<Record<string, unknown>>, {
           id: childId,
-          'aria-describedby': describedBy.length > 0 ? describedBy : undefined,
-          'aria-invalid': error != null ? true : undefined,
+          'aria-describedby': mergedDescribedBy.length > 0 ? mergedDescribedBy : undefined,
+          'aria-invalid': error != null ? true : callerInvalid,
         })
       : children
 

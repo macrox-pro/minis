@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
+import type { KeyboardEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import * as catalog from '@macrox-pro/minis'
@@ -118,5 +119,53 @@ describe('Tabbar', () => {
 
   it('does not export the placeholder circle from the package barrel', () => {
     expect('TabbarPlaceholder' in catalog).toBe(false)
+  })
+
+  it('marks the first enabled item as current by default', () => {
+    const onValueChange = vi.fn()
+    const { getAllByRole } = render(
+      <Tabbar
+        items={[
+          { value: 'home', label: 'Home', disabled: true },
+          { value: 'inbox', label: 'Inbox' },
+          { value: 'profile', label: 'Profile' },
+        ]}
+        onValueChange={onValueChange}
+      />,
+    )
+    const entries = getAllByRole('button')
+
+    expect(entries[0]).not.toHaveAttribute('aria-current')
+    expect(entries[1]).toHaveAttribute('aria-current', 'page')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps the owner value as current', () => {
+    const { getAllByRole } = render(
+      <Tabbar
+        items={[
+          { value: 'home', label: 'Home', disabled: true },
+          { value: 'inbox', label: 'Inbox' },
+        ]}
+        value="home"
+      />,
+    )
+    const entries = getAllByRole('button')
+
+    expect(entries[0]).toHaveAttribute('aria-current', 'page')
+    expect(entries[1]).not.toHaveAttribute('aria-current')
+  })
+
+  it('does not move the selection when the caller prevents the arrow key', () => {
+    const onValueChange = vi.fn()
+    const onKeyDown = (event: KeyboardEvent<HTMLElement>) => event.preventDefault()
+    const { getByRole } = render(
+      <Tabbar items={items} defaultValue="home" onKeyDown={onKeyDown} onValueChange={onValueChange} />,
+    )
+
+    fireEvent.keyDown(getByRole('navigation'), { key: 'ArrowRight' })
+
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page')
   })
 })

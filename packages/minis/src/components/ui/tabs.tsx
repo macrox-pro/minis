@@ -1,9 +1,8 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
-import { useId, useRef } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
-import { useControllableState } from '../../lib/controllable-state'
-import { useRoving } from '../../lib/use-roving'
+import { useSelection } from '../../lib/use-selection'
 
 const tabsVariants = tv({
   base: 'flex flex-col gap-space-2',
@@ -43,7 +42,9 @@ type TabsItem = {
 /**
  * A tablist with arrow-key navigation through the shared roving handler:
  * ArrowRight and ArrowLeft move the selection and the focus with wrap, Home and
- * End jump to the enabled ends. The selected tab renders its panel below.
+ * End jump to the enabled ends. Without `value` the first enabled tab is
+ * selected; a disabled or removed selection falls back to the first enabled
+ * tab without reporting a change. The selected tab renders its panel below.
  */
 type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
   items?: TabsItem[]
@@ -54,53 +55,30 @@ type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
 
 function Tabs({ items, value, defaultValue, onValueChange, className, children, ...props }: TabsProps) {
   const baseId = useId()
-  const first = items?.[0]?.value ?? ''
-  const [current, setCurrent] = useControllableState({
-    value,
-    defaultValue: defaultValue ?? first,
-    onChange: onValueChange,
-  })
-  const tabRefs = useRef(new Map<string, HTMLButtonElement>())
+  const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const slots = tabsSlotVariants()
-
-  const roving = useRoving({
-    values: items?.map((item) => item.value) ?? [],
-    current,
-    onSelect: (next) => {
-      setCurrent(next)
-      tabRefs.current.get(next)?.focus()
-    },
-    isDisabled: (next) => items?.find((item) => item.value === next)?.disabled ?? false,
-  })
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    roving(event)
-  }
 
   return (
     <div data-slot="tabs" className={tabsVariants({ className })} {...props}>
       {items != null ? (
         <>
-          <div role="tablist" data-slot="tabs-list" className={tabListVariants()} onKeyDown={handleKeyDown}>
+          <div role="tablist" data-slot="tabs-list" className={tabListVariants()} onKeyDown={selection.onKeyDown}>
             {items.map((item) => {
-              const selected = item.value === current
+              const selected = item.value === selection.selected
               return (
                 <button
                   key={item.value}
-                  ref={(node) => {
-                    if (node == null) tabRefs.current.delete(item.value)
-                    else tabRefs.current.set(item.value, node)
-                  }}
+                  ref={(node) => selection.register(item.value, node)}
                   type="button"
                   role="tab"
                   id={`${baseId}-${item.value}-tab`}
                   aria-selected={selected}
                   aria-controls={`${baseId}-${item.value}-panel`}
-                  tabIndex={selected ? 0 : -1}
+                  tabIndex={item.value === selection.tabStop ? 0 : -1}
                   disabled={item.disabled}
                   data-slot="tabs-tab"
                   className={tabVariants({ selected })}
-                  onClick={() => setCurrent(item.value)}
+                  onClick={() => selection.setCurrent(item.value)}
                 >
                   {item.icon != null ? (
                     <span data-slot="tabs-icon" className={slots.icon()}>
@@ -113,7 +91,7 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
             })}
           </div>
           {items.map((item) =>
-            item.value === current ? (
+            item.value === selection.selected ? (
               <div
                 key={item.value}
                 role="tabpanel"

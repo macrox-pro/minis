@@ -85,14 +85,11 @@ return (
         <option value="spb">Petersburg</option>
       </Select>
     </Field>
-    <Field label="Volume">
-      <Slider {...register('volume')} min={0} max={100} />
-    </Field>
-    <Field label="Price">
-      <Controller
-        name="price"
-        control={control}
-        render={({ field }) => (
+    <Controller
+      name="volume"
+      control={control}
+      render={({ field }) => (
+        <Field label="Volume">
           <Slider
             name={field.name}
             ref={field.ref}
@@ -102,23 +99,50 @@ return (
             min={0}
             max={100}
           />
-        )}
-      />
-    </Field>
-    <Field label="Period">
-      <SegmentedControl
-        items={[
-          { value: 'day', label: 'Day' },
-          { value: 'week', label: 'Week' },
-        ]}
-        {...register('period')}
-      />
-    </Field>
-    <Field label="Code">
-      <Controller
-        name="code"
-        control={control}
-        render={({ field }) => (
+        </Field>
+      )}
+    />
+    <Controller
+      name="price"
+      control={control}
+      render={({ field }) => (
+        <Field label="Price">
+          <Slider
+            name={field.name}
+            ref={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+            min={0}
+            max={100}
+          />
+        </Field>
+      )}
+    />
+    <Controller
+      name="period"
+      control={control}
+      render={({ field }) => (
+        <Field label="Period">
+          <SegmentedControl
+            items={[
+              { value: 'day', label: 'Day' },
+              { value: 'week', label: 'Week' },
+            ]}
+            name={field.name}
+            ref={field.ref}
+            value={field.value}
+            onValueChange={field.onChange}
+            onBlur={field.onBlur}
+          />
+        </Field>
+      )}
+    />
+    <Controller
+      name="code"
+      control={control}
+      render={({ field }) => (
+        <Field label="Code">
           <PinInput
             name={field.name}
             ref={field.ref}
@@ -126,12 +150,26 @@ return (
             onValueChange={field.onChange}
             onBlur={field.onBlur}
           />
-        )}
-      />
-    </Field>
-    <Field label="Alerts">
-      <Switch {...register('alerts')}>Alerts</Switch>
-    </Field>
+        </Field>
+      )}
+    />
+    <Controller
+      name="alerts"
+      control={control}
+      render={({ field }) => (
+        <Field label="Alerts">
+          <Switch
+            name={field.name}
+            ref={field.ref}
+            checked={field.value}
+            onCheckedChange={field.onChange}
+            onBlur={field.onBlur}
+          >
+            Alerts
+          </Switch>
+        </Field>
+      )}
+    />
     <Button type="submit">Submit</Button>
   </Form>
 )`
@@ -210,14 +248,11 @@ function FormReactHookForm() {
           <option value="spb">Petersburg</option>
         </Select>
       </Field>
-      <Field label="Volume">
-        <Slider {...register('volume')} min={0} max={100} />
-      </Field>
-      <Field label="Price">
-        <Controller
-          name="price"
-          control={control}
-          render={({ field }) => (
+      <Controller
+        name="volume"
+        control={control}
+        render={({ field }) => (
+          <Field label="Volume">
             <Slider
               name={field.name}
               ref={field.ref}
@@ -227,23 +262,50 @@ function FormReactHookForm() {
               min={0}
               max={100}
             />
-          )}
-        />
-      </Field>
-      <Field label="Period">
-        <SegmentedControl
-          items={[
-            { value: 'day', label: 'Day' },
-            { value: 'week', label: 'Week' },
-          ]}
-          {...register('period')}
-        />
-      </Field>
-      <Field label="Code">
-        <Controller
-          name="code"
-          control={control}
-          render={({ field }) => (
+          </Field>
+        )}
+      />
+      <Controller
+        name="price"
+        control={control}
+        render={({ field }) => (
+          <Field label="Price">
+            <Slider
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              min={0}
+              max={100}
+            />
+          </Field>
+        )}
+      />
+      <Controller
+        name="period"
+        control={control}
+        render={({ field }) => (
+          <Field label="Period">
+            <SegmentedControl
+              items={[
+                { value: 'day', label: 'Day' },
+                { value: 'week', label: 'Week' },
+              ]}
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+          </Field>
+        )}
+      />
+      <Controller
+        name="code"
+        control={control}
+        render={({ field }) => (
+          <Field label="Code">
             <PinInput
               name={field.name}
               ref={field.ref}
@@ -251,12 +313,26 @@ function FormReactHookForm() {
               onValueChange={field.onChange}
               onBlur={field.onBlur}
             />
-          )}
-        />
-      </Field>
-      <Field label="Alerts">
-        <Switch {...register('alerts')}>Alerts</Switch>
-      </Field>
+          </Field>
+        )}
+      />
+      <Controller
+        name="alerts"
+        control={control}
+        render={({ field }) => (
+          <Field label="Alerts">
+            <Switch
+              name={field.name}
+              ref={field.ref}
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              onBlur={field.onBlur}
+            >
+              Alerts
+            </Switch>
+          </Field>
+        )}
+      />
       <Button type="submit">Submit</Button>
     </Form>
   )
@@ -375,7 +451,7 @@ export const ReactHookForm: Story = {
     docs: {
       description: {
         story:
-          'Every form control wired to `react-hook-form`: `register` on the native inputs (Input, Textarea, Select, Checkbox, Radio, single Slider, Switch, SegmentedControl) and `Controller` on the pair-based controls (range Slider, PinInput). The recipes live in `docs/forms.md`.',
+          'Every form control wired to `react-hook-form`: `register` on the plain native inputs (Input, Textarea, Select, Checkbox, Radio) and `Controller` on the stateful controls (Switch, Slider, SegmentedControl, PinInput), with `Field` inside `render` so each label reaches its control. The recipes live in `docs/forms.md`.',
       },
       source: {
         code: reactHookFormSource,

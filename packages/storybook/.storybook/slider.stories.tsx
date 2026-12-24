@@ -25,7 +25,7 @@ const meta: Meta<SliderArgs> = {
     docs: {
       description: {
         component:
-          'Slider draws the kit track over native range inputs. A scalar value renders one thumb reporting `onValueChange` with a number plus the native `onChange`; a `[start, end]` pair renders two thumbs sharing `name` and reports the pair, wired through `Controller`.',
+          'Slider draws the kit track over native range inputs. A scalar value renders one thumb reporting `onValueChange` with a number plus the native `onChange`; a `[start, end]` pair renders two thumbs sharing `name` and reports the pair. Both modes wire their value through `Controller` per `docs/forms.md`.',
       },
     },
   },

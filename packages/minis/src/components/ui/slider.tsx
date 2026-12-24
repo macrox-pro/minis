@@ -1,4 +1,4 @@
-import type { ChangeEventHandler, ComponentProps, FocusEvent, KeyboardEvent, ReactElement, ReactNode, Ref } from 'react'
+import type { ChangeEventHandler, ComponentProps, ReactElement, ReactNode, Ref } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
@@ -136,11 +136,15 @@ function SliderSingle({
   const min = toNumber(minProp, 0)
   const max = toNumber(maxProp, 100)
   const midpoint = min + (max - min) / 2
-  const [current, setCurrent] = useControllableState<number>({
+  const [stored, setCurrent] = useControllableState<number>({
     value: value !== undefined ? clamp(value, min, max) : undefined,
-    defaultValue: clamp(toNumber(defaultValue, midpoint), min, max),
+    defaultValue: toNumber(defaultValue, midpoint),
     onChange: onValueChange,
   })
+  // The uncontrolled value is clamped to the current bounds on output, so a
+  // later `min`/`max` change keeps the display and submission in range without
+  // reporting a change.
+  const current = clamp(stored, min, max)
   const endPercent = percentOf(current, min, max)
 
   return (
@@ -194,12 +198,15 @@ function SliderRange({
   const min = toNumber(minProp, 0)
   const max = toNumber(maxProp, 100)
   const pairDefault = isSliderRangeValue(defaultValue) ? defaultValue : ([min, max] as const)
-  const pairValue = isSliderRangeValue(value) ? normalizeRange(value, min, max) : undefined
-  const [current, setCurrent] = useControllableState<[number, number]>({
-    value: pairValue,
+  const [stored, setCurrent] = useControllableState<[number, number]>({
+    value: isSliderRangeValue(value) ? normalizeRange(value, min, max) : undefined,
     defaultValue: normalizeRange(pairDefault, min, max),
     onChange: onValueChange,
   })
+  // The uncontrolled pair is normalized to the current bounds on output, so a
+  // later `min`/`max` change keeps the display and submission in range without
+  // reporting a change.
+  const current = normalizeRange(stored, min, max)
   const startPercent = percentOf(current[0], min, max)
   const endPercent = percentOf(current[1], min, max)
   const startOnTop = current[0] > min + (max - min) / 2
@@ -211,17 +218,8 @@ function SliderRange({
       if (index === 0) next[0] = next[1]
       else next[1] = next[0]
     }
+    if (next[0] === current[0] && next[1] === current[1]) return
     setCurrent(next)
-  }
-
-  function forwardBlur(event: FocusEvent<HTMLInputElement>) {
-    onBlur?.(event)
-  }
-  function forwardFocus(event: FocusEvent<HTMLInputElement>) {
-    onFocus?.(event)
-  }
-  function forwardKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    onKeyDown?.(event)
   }
 
   return (
@@ -248,9 +246,9 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} minimum` : 'Minimum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        onBlur={forwardBlur}
-        onFocus={forwardFocus}
-        onKeyDown={forwardKeyDown}
+        onBlur={onBlur}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
         className={sliderThumbVariants({ range: true, startOnTop })}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
@@ -266,9 +264,9 @@ function SliderRange({
         aria-label={ariaLabel != null ? `${ariaLabel} maximum` : 'Maximum'}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        onBlur={forwardBlur}
-        onFocus={forwardFocus}
-        onKeyDown={forwardKeyDown}
+        onBlur={onBlur}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
         className={sliderThumbVariants({ range: true, startOnTop: !startOnTop })}
         onChange={(event) => commit(1, Number(event.target.value))}
       />

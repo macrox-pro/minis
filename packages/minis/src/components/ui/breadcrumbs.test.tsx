@@ -125,4 +125,16 @@ describe('Breadcrumbs', () => {
     expect(getByText('Catalog').className).toContain('text-foreground')
     expect(getByText('Catalog')).toHaveAttribute('aria-current', 'page')
   })
+
+  it('keeps the current page when maxItems is below three', () => {
+    const trail = [1, 2, 3, 4, 5].map((page) => ({ label: `P${page}`, href: `/p${page}` }))
+    const { container } = render(<Breadcrumbs items={trail} maxItems={2} />)
+
+    const links = [...container.querySelectorAll('[data-slot="breadcrumbs-link"]')]
+    expect(links.map((link) => link.textContent)).toEqual(['P1'])
+    const pages = [...container.querySelectorAll('[data-slot="breadcrumbs-page"]')]
+    expect(pages.map((page) => page.textContent)).toEqual(['P5'])
+    expect(container.querySelector('[aria-current="page"]')).toHaveTextContent('P5')
+    expect(container.querySelector('[data-slot="breadcrumbs-ellipsis"]')).not.toBeNull()
+  })
 })
