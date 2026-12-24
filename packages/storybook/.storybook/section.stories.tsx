@@ -33,9 +33,9 @@ function CellRows({ labels }: { labels: string[] }) {
         {labels.map((label, index) => (
           <Fragment key={label}>
             {index > 0 ? <Divider /> : null}
-            <li >
-                <Cell onClick={() => {}}>{label}</Cell>            
-            </li>            
+            <li>
+              <Cell onClick={() => {}}>{label}</Cell>
+            </li>
           </Fragment>
         ))}
       </List>

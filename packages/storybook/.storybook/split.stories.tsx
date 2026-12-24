@@ -36,20 +36,20 @@ function Menu({ value, onValueChange }: { value: Section; onValueChange: (value:
 
   return (
     <nav aria-label="Sections" className="flex flex-col p-space-2">
-        <List>
-            {sections.map((item, index) => (
-                <Fragment key={item.value}>
-                {index > 0 ? <Divider /> : null}
-                <Cell
-                    selected={item.value === value}
-                    before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
-                    onClick={() => onValueChange(item.value)}
-                >
-                    {item.label}
-                </Cell>
-                </Fragment>
-            ))}
-        </List>
+      <List>
+        {sections.map((item, index) => (
+          <Fragment key={item.value}>
+            {index > 0 ? <Divider /> : null}
+            <Cell
+              selected={item.value === value}
+              before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
+              onClick={() => onValueChange(item.value)}
+            >
+              {item.label}
+            </Cell>
+          </Fragment>
+        ))}
+      </List>
     </nav>
   )
 }
