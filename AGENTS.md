@@ -33,7 +33,7 @@ If Corepack fails with a permission error, prefix with `COREPACK_HOME=/tmp/corep
 
 ## Definition of Done
 
-A task is done only when `yarn verify` exits `0` with zero warnings and every acceptance criterion in the task spec has concrete evidence (test name or command output). Passing checks stay concise; always read full failure output before editing.
+Implementation is done only when `yarn verify` exits `0` with zero warnings and every acceptance criterion in the task spec has concrete evidence (test name or command output). Exit status alone cannot confirm zero warnings. For research and documentation, follow the scoped checks in the harness.
 
 ## Architecture Invariants
 
@@ -50,40 +50,22 @@ A task is done only when `yarn verify` exits `0` with zero warnings and every ac
 
 The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Names use the domain's specific term, never a literal translation of the description (`CalendarStrip`, not `HorizontalCalendar`; `ProseList`, not `ArticleList`). A locked name stays verbatim in every channel, including Russian chat — never translate or transliterate it. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
 
-## Plans
+## Working agreement
 
-Do not commit plan files to git. `docs/plans/ROADMAP.md` is the goal list. `PROGRESS.md` is the in-flight list. Both stay in git.
+1. Check for root `AGENT_STOP` before work and between steps. Halt immediately if present. Read `PROGRESS.md`, check `git status --short`, then load only the relevant documents below.
+2. Follow the owner's explicit task and approved scope. Within repository guidance this file takes precedence, followed by the relevant shared rules in `docs/agents/`, then templates and examples. Editor rules point to the shared rules. Resolve factual questions against source and installed types. Ask before proceeding on conflicting product decisions.
+3. Classify the task using [workflow](docs/agents/workflow.md). Read the matching local plan in `.agent-runs/plans/` and any matching shared spec in `docs/plans/tasks/`. Keep plans out of Git. Respect approval gates and preserve unrelated changes.
+4. Follow [verification and retry limits](docs/agents/harness.md). Update `docs/llms.txt` for public API, behavior or token changes. Record handoff only when project state changes.
+5. Keep edits within scope. Never overwrite another contributor's work, bypass hooks, or commit, push, or publish without explicit authorization.
 
-`PROGRESS.md`, `docs/plans/ROADMAP.md`, and other committed docs cite only repository paths, pull request URLs, and decisions that live in the repo. Do not write agent branch names (`cursor/…`), worker ids, or absolute machine paths. An in-flight item states what the work is and links its pull request. A done item states what landed and links the merged pull request. There is no branch field.
+## Read next
 
-Project plans live in this Cursor Project Agent Store under `plans/` (same pattern as Unibridge Project and `plans/project-foundation.plan.md`). Do not leave the active plan only under `artifacts/plans/`.
-
-A plan is written in English before code. It names the files, the public names, the behavior, the corner cases, and what is out of scope. An agent does not invent a missing behavior. The todo list is written in the plan body as a numbered list, one behavior per number. Todos are segmented: one todo is one behavior, one doc edit, or one demo surface; the test for that behavior is the next todo. `yarn format` and `yarn verify` are separate and last.
-
-When a build needs a committed task file (Unibridge-style), create it from `docs/plans/task-template.md` into `docs/plans/tasks/<id>-<slug>.md` (UI components: `component-spec-template.md`). Delete that task file after merge/acceptance.
-
-Execution follows the graph in `docs/agents/workflow.md` and the loop in `docs/agents/harness.md`. Do not skip the approval gate. Do not mark a todo done without the evidence that todo names.
-
-## Working Loop (Summary)
-
-1. Read `PROGRESS.md` and the active Project plan under the Agent Store `plans/` (and any `docs/plans/tasks/` file if one exists).
-2. Complete the Research & Contract Plan before coding; wait for human approval on ambiguous specs.
-3. Implement strictly within scope, adding unit/a11y tests and Storybook stories.
-4. Update `docs/llms.txt` when public exports or tokens change.
-5. Run `yarn format && yarn verify`. Fix and re-run at most **2 times per distinct failure cause**; escalate on a 3rd attempt.
-6. Halt immediately if `AGENT_STOP` exists at the repository root.
-7. Update `PROGRESS.md` before ending the session; delete completed task stubs after merge/acceptance.
-
-## Read Next (Progressive Disclosure)
-
-Load only the document relevant to your current phase:
-
-- `CONCEPTION.md` — Product vision, principles, non-goals, relationship to `@unibridge/react`.
-- `ARCHITECTURE.md` — Layer DAG, Tailwind v4 tokens, `cn` + `tailwind-variants/lite`, portals, navigation, build/packaging.
-- `docs/llms.txt` — Compact machine-readable index of all SDK exports, tokens, and docs.
-- `docs/agents/workflow.md` — Task state DAG, roles, model tiers, cleanup rules.
-- `docs/agents/harness.md` — Verification loop, gates, retry caps, escalation.
-- `docs/agents/anti-hallucination.md` — Stop-and-Ask triggers, source-of-truth hierarchy, `llms.txt` lookup rules.
-- `docs/plans/task-template.md` — Default task file template (non-UI work).
-- `docs/plans/component-spec-template.md` — Mandatory spec template before building any UI component.
-- `docs/plans/ROADMAP.md` & `docs/decisions/` — Backlog and ADRs.
+| When                             | Read                                                                                                                                           |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope, approval, review, handoff | [Workflow](docs/agents/workflow.md), [progress](PROGRESS.md), [goals](docs/plans/ROADMAP.md)                                                   |
+| Verification or uncertainty      | [Harness](docs/agents/harness.md), [source hierarchy](docs/agents/anti-hallucination.md)                                                       |
+| Product or architecture          | [Vision](CONCEPTION.md), [architecture](ARCHITECTURE.md), [decisions](docs/decisions/)                                                         |
+| API or tokens                    | [SDK index](docs/llms.txt), [styling](docs/agents/styling-and-tokens.md)                                                                       |
+| UI work                          | [Catalog](docs/components/README.md), [authoring](docs/agents/component-authoring.md), [component spec](docs/plans/component-spec-template.md) |
+| Tests or stories                 | [Stories and tests](docs/agents/stories-and-tests.md)                                                                                          |
+| Other implementation             | [Task template](docs/plans/task-template.md)                                                                                                   |

@@ -6,8 +6,10 @@
 # Component Spec: <ComponentName>
 
 - **Task ID:** <id>
-- **State:** proposed | planned | building | evaluating | blocked | done
-- **Attempt:** 0
+- **State:** proposed | planned | building | evaluating | failed | blocked | done
+- **Fix attempts per cause:** 0
+- **Owner approval:** <pending or approved scope and decision>
+- **Risks and open questions:** ...
 - **File Path:** `packages/minis/src/components/ui/<kebab-name>.tsx`
 - **Exports:** `<ComponentName>`, `<componentName>Variants`, `type <ComponentName>Props`
 
@@ -61,8 +63,22 @@
 
 - List everything intentionally NOT included in this task.
 
-## 8. Acceptance Criteria & Evidence Log
+## 8. Implementation Order
+
+In the local plan, repeat each behavior and test pair as needed. Name evidence for each todo.
+
+1. Implement one approved behavior.
+2. Test that behavior.
+3. Add one story in `packages/storybook/.storybook/`.
+4. Update `docs/llms.txt`.
+5. Run `yarn format` and inspect the diff.
+6. Run `yarn verify` and inspect warnings.
+
+## 9. Acceptance Criteria & Evidence Log
 
 1. <Observable criterion> — Evidence: `<test name | command>`
 2. `yarn verify` exits `0` with zero warnings.
+
+Review: independent | self-review. Verdict: FAIL until each criterion has evidence.
+Handoff: changed files, checks, warnings, open decisions and next step.
 ```

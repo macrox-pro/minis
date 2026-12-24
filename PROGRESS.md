@@ -1,9 +1,10 @@
 # PROGRESS
 
-In-flight work only. Goals live in `docs/plans/ROADMAP.md`.
+Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Agent documentation.** Shared rules, local planning and scoped checks are under review in https://github.com/macrox-pro/minis/pull/53. See `AGENTS.md` and `docs/agents/workflow.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
