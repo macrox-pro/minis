@@ -4,7 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **UI catalog refactor.** Fixing confirmed catalog bugs (selection fallback with disabled or removed items, slider bounds, snackbar stack refs and timer, calendar strip browse position, pagination and breadcrumbs clamps) and correcting the forms contract: Switch, Slider, and SegmentedControl are wired through `Controller` per ADR 0009.
+- **UI catalog refactor.** Fixing confirmed catalog bugs (selection fallback with disabled or removed items, slider bounds, snackbar stack refs and timer, calendar strip browse position, pagination and breadcrumbs clamps) and correcting the forms contract: Switch, Slider, and SegmentedControl are wired through `Controller` per ADR 0009. Under review in https://github.com/macrox-pro/minis/pull/54.
 - **Build warning cleanup.** Separate task to remove the three baseline `yarn verify` warnings (Storybook docgen deprecation, shared `display-table` id, playground chunk size); the catalog refactor stays unfinished until it lands.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
