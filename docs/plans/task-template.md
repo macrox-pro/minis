@@ -1,34 +1,32 @@
-# Task <id>: <title>
+# Task <id> — <title>
 
-State: proposed | planned | building | evaluating | failed | blocked | done
-Attempt: 0
-Owner roles: planner / builder / evaluator (model tiers, see docs/agents/workflow.md)
+Use this template for a local implementation plan or optional shared spec. Follow [workflow](../agents/workflow.md) for approval and cleanup.
 
-## Goal
+- State: proposed | planned | building | evaluating | failed | blocked | done
+- Fix attempts per cause: 0
+- Task type and approval: <required decision and approved scope, or reason none is needed>
 
-One paragraph in the owner's terms.
+## Goal and scope
 
-## Scope
+Describe the requested outcome, files, public names, expected behavior, edge cases and exclusions. List risks and unresolved decisions.
 
-In: ...
-Out: ...
+## Acceptance criteria and tests
 
-## Acceptance criteria
+1. <Observable outcome> — <test name or command and expected result>
 
-1. Criterion, observable and checkable. Evidence: <test name | command output>
-2. ...
+## Implementation order
 
-## Test list
+For local plans, repeat the behavior and test pair as needed. Include only applicable docs and demos. Name evidence for each todo.
 
-- ...
+1. Implement one behavior.
+2. Test that behavior.
+3. Update one documentation file.
+4. Update one story or route.
+5. Run `yarn format` and inspect the diff.
+6. Run `yarn verify` and check exit status and warnings.
 
-## Risks and open questions
+## Review and handoff
 
-- ...
-
-## Evaluation log
-
-- Verdict: FAIL (default). Evidence: ...
-
-After merge/acceptance with `yarn verify` green, delete this file (see
-`docs/agents/workflow.md` → Task file cleanup).
+- Review: independent | self-review
+- Verdict: FAIL until each criterion has evidence.
+- Changed files, checks, warnings, open decisions and next step: ...

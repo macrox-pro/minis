@@ -1,97 +1,47 @@
-# Agent Workflow (Graph)
+# Agent workflow
 
-The human owner sets a task. Agents plan, build, and evaluate it. Each active task is a
-file in `docs/plans/tasks/<id>-<slug>.md`:
+Start with [AGENTS.md](../../AGENTS.md). Identify the requested outcome, existing changes and applicable contract. Use the strictest applicable row when work spans categories. A documentation change that proposes a new API still needs product approval.
 
-- Non-UI work: copy `docs/plans/task-template.md`.
-- UI components: copy `docs/plans/component-spec-template.md`.
+## Choose the task path
 
-The Project plan lives in the Cursor Project Agent Store under `plans/` (not
-`artifacts/plans/`). Optional committed task files use `docs/plans/tasks/<id>-<slug>.md`.
-The builder and evaluator read the Project plan and any active task file, not the chat
-history.
+| Task                                   | Plan                                                                   | Approval before implementation      | Evidence                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
+| Read-only research or review           | None                                                                   | None for inspection                 | Source locations, findings and limits                    |
+| Documentation or agent rules           | Brief checklist in the session                                         | Resolve ambiguous decisions         | Scoped checks in [harness](harness.md)                   |
+| Bug fix                                | Short local plan with reproduction                                     | Confirm any contract change         | Regression test and full verification                    |
+| Refactor                               | Local plan preserving behavior                                         | Confirm behavior changes            | Full verification and comparison with existing behavior  |
+| New UI component or UI contract change | Full [component spec](../plans/component-spec-template.md) in the plan | Explicit owner approval of the spec | Stories, unit and accessibility tests, full verification |
+| Architecture change                    | Local plan and ADR                                                     | Explicit owner approval             | Decision evidence and full verification                  |
 
-## Task state graph
+For any component edit, identify the approved spec covering the affected behavior. An existing approved spec suffices for a fix within that contract. If missing, request it. Apply the [authoring rules](component-authoring.md), [style rules](styling-and-tokens.md) and [test rules](stories-and-tests.md) as relevant. Public export changes and runtime dependencies require an ADR and owner approval.
 
-```text
-proposed -> planned -> building -> evaluating -> done
-                ^          |            |
-                |          v            v
-                +------ blocked <--- failed (attempt < 2)
-                           |
-                           v
-                      escalated (human decides)
-```
+## Plan and approve
 
-| State               | Entered when                                           | Exit rule                                          |
-| ------------------- | ------------------------------------------------------ | -------------------------------------------------- |
-| proposed            | Human writes the goal                                  | Planner produces the plan                          |
-| planned             | Plan has scope, acceptance criteria, test list, risks  | Builder starts                                     |
-| building            | Builder works on one task                              | Builder runs `yarn verify` green, writes handoff   |
-| evaluating          | Evaluator starts with fresh context                    | Every acceptance criterion has evidence            |
-| failed              | Evaluator rejects (default verdict)                    | Back to building, attempt +1                       |
-| blocked / escalated | Attempt cap reached, missing decision, or `AGENT_STOP` | Human decision recorded in the task file           |
-| done                | Evaluator passes and `yarn verify` exits 0             | Human merges or commits; then delete the task file |
+1. Read [progress](../../PROGRESS.md) and the relevant [goal](../plans/ROADMAP.md). Match the task by ID or scope. A roadmap item or pending approval is never permission to build.
+2. Use `.agent-runs/plans/<id>-<slug>.plan.md` in the current checkout for local plans. Create the directory as needed. Use the [task template](../plans/task-template.md) or the component spec. Keep the plan in English and outside Git. No editor-specific store is required.
+3. A shared spec under `docs/plans/tasks/<id>-<slug>.md` is optional. Use it when a review or another checkout needs a tracked contract. Keep the approved scope and criteria aligned. Local plans do not travel with a clone or worktree. If a required plan is missing, reconstruct it from the approved spec or request missing decisions before coding.
+4. Name files, public names, behavior, edge cases, exclusions, risks and acceptance evidence. Number implementation todos in order. Give each behavior its own todo followed by its test. Separate each doc edit, route and story. End with separate `yarn format` and `yarn verify` todos. Mark a todo complete only with its named evidence.
+5. Record required owner approval and the exact scope in the plan or shared spec. A changed scope returns to planning. A missing decision blocks only the affected work.
 
-The default evaluator verdict is FAIL. It passes only with evidence per criterion.
+## Execute and review
 
-## UI component path
+`proposed → planned → building → evaluating → done`
 
-UI work still runs the component DAG inside the same task file states. Fill every section of
-`docs/plans/component-spec-template.md` before code. Ambiguous design, new tokens, or new
-runtime deps wait at the human approval gate.
+- **Planner** establishes the contract and resolves open questions. **Builder** works through the approved todos and collects [verification evidence](harness.md). Keep unrelated cleanup out of the diff.
+- **Independent review**, when available and authorized, uses a fresh context. The evaluator reads the contract, diff and verification output, records evidence for each criterion and leaves code untouched. Parallel builders use separate worktrees and disjoint files.
+- **Single agent** performs a separate self-review against the contract after implementation. Label it self-review. If independent review was explicitly required, leave the task in `evaluating` until that review occurs.
+- **Verdict** defaults to FAIL until every criterion has evidence. A failed check or review enters `failed` and returns to building within the [retry limit](harness.md). Missing decisions enter `blocked`. Escalate exhausted retries to the owner. Resume from `planned` after the decision. Root `AGENT_STOP` halts all work immediately.
+- **Done** requires the checks for the selected task path and a passing review where applicable. Read-only work ends with findings in chat.
 
-```text
-Spec Intake ──▶ Research & Ref Check ──▶ Contract & Variants Plan ──▶ [Human Approval Gate]
-                                                                               │
-                                                                               ▼
-Done (delete task file) ◀── Verification (`yarn verify`) ◀── Docs & Exports ◀── Stories & Tests ◀── Implementation
-                                       │
-                                       ▼ (failed, attempt < 2 -> back to Implementation)
-                              Blocked / Escalated (attempt >= 2, ambiguity, or AGENT_STOP)
-```
+## Handoff
 
-## Plan todos
+Record scope, changed files, checks and results, open decisions and the next step in the local plan or shared spec when handing off unfinished work. Identify the review mode. Use approved names verbatim.
 
-A plan's todo list is the build order. Each todo is one outcome.
-
-- One behavior, then the next todo is the test for that behavior.
-- One doc file, or one section when the file would otherwise mix two facts.
-- One route or one story.
-- `yarn format` is its own todo. `yarn verify` is the last todo.
-- Do not put implementation and its test in the same todo. Do not put docs in the same todo as code.
-
-Write the numbered todo list in the Project plan under Agent Store `plans/`. If a
-`docs/plans/tasks/` file exists for the same work, keep them aligned; the Project plan is
-the drafting home. The builder runs the graph above one todo at a time. The loop in
-`docs/agents/harness.md` applies inside the implementation todos. A todo with no named
-evidence stays open.
-
-## Roles and model tiers
-
-Model names change quickly. The repo defines tiers; the human maps tiers to models.
-
-| Role       | Tier                                                              | Reads                                                             | Writes                                               |
-| ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| Planner    | Strongest reasoning model                                         | CONCEPTION, ARCHITECTURE, ROADMAP, `docs/llms.txt`, platform docs | Task file: scope, criteria, test list, risks         |
-| Builder    | Fast, strong coding model                                         | Task file, relevant source                                        | Code, tests, stories, `docs/llms.txt`, `PROGRESS.md` |
-| Evaluator  | Strong model from a different family when possible, fresh context | Task file, diff, `yarn verify` output                             | Verdict and evidence in the task file                |
-| Researcher | Fast model with web access                                        | Official docs, `llms.txt`, npm metadata                           | Verified notes with source URLs                      |
-
-Rules:
-
-- The builder never evaluates its own work. The evaluator never edits code.
-- Planner output is a contract: the builder may not widen scope. A needed change goes back to the planner.
-- Use the strongest tier for ambiguous design and review, the fast tier for well-specified edits.
-- Parallel builders need separate git worktrees and disjoint file sets.
+Update `PROGRESS.md` only when project status changes. Keep current work under Now and add the PR link once available. Move merged work to Done with the outcome and merged PR. Keep goals in `docs/plans/ROADMAP.md`. Cite repository paths, PR URLs and repository decisions only in status entries. Omit local paths, agent IDs and branch names. Research and routine edits without a status change need no entry.
 
 ## Task file cleanup
 
-After a plan (or a single task) is implemented, `yarn verify` is green, and the change is
-merged (or the human accepts it), **delete** the corresponding `docs/plans/tasks/<id>-*.md`
-files in the same follow-up commit. Durable history lives in git, `PROGRESS.md`, ROADMAP
-Done sections, and ADRs — not in finished task files. Do not leave `State: done` stubs in
-the tree.
+After successful verification and merge or owner acceptance, remove the corresponding optional shared task file in the next authorized change. Keep durable decisions in ADRs. Never commit local plans.
 
 ## Decisions
 
@@ -110,17 +60,3 @@ unibridge, name that ADR by number and link. Do not copy an unibridge ADR that d
 apply here (compile-time platform flags, storage features, signed-payload verification);
 record the boundary instead, as in ADR 0005. Do not renumber an existing file. Extend the
 next number. List the set in `docs/llms.txt`.
-
-Unibridge `docs/agents/workflow.md` and `docs/agents/harness.md` are the source for this
-graph, the roles, and the verify loop. Minis keeps the UI component path and the plan-todo
-rules in this file because unibridge has no component catalog.
-
-## Handoff
-
-Each session ends by updating `PROGRESS.md`: what changed, what is verified, what is next,
-open questions. A new session starts by reading `AGENTS.md`, `PROGRESS.md` and its task file,
-not by relying on chat history.
-
-Names in handoffs, plans, and task files use the domain's specific term, never a literal
-translation of the description; a locked name stays verbatim (`CalendarStrip`, not
-`HorizontalCalendar`; `ProseList`, not `ArticleList`).

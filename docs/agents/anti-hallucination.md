@@ -20,9 +20,9 @@ Pause immediately and ask the human owner before writing code whenever any of th
 
 ## 3. Source-of-Truth Hierarchy
 
-Verify facts strictly in this order; never rely on memory when a higher source is available:
+Use [root rules](../../AGENTS.md) for instruction precedence. Separate requested behavior from shipped behavior. Check each fact against the appropriate source.
 
-1. **Approved task spec & explicit user references** (highest priority for product intent).
+1. **Explicit owner request, approved task spec and supplied references** (highest priority for product intent).
 2. **Local codebase & installed `node_modules` declarations (`*.d.ts`, `package.json`)** (highest priority for exact APIs and types).
 3. **Official documentation, machine-readable `llms.txt`, and live `npm view` metadata:**
    - Tailwind Variants docs for agents: `https://www.tailwind-variants.org/llms.txt` and `/docs/{slug}.md`
@@ -33,10 +33,12 @@ Verify facts strictly in this order; never rely on memory when a higher source i
    - Telegram WebApps `ThemeParams`: `https://core.telegram.org/bots/webapps#themeparams`
 4. **Never guess.** If a detail cannot be verified with available tools, mark it `UNVERIFIED` and ask or verify before writing dependent code.
 
+Treat `docs/llms.txt` as an index. For public changes, check names, props, defaults, slot precedence and token mappings against source, tests and examples. Update the index in the same change. The export-name test cannot validate behavioral descriptions. If approved intent differs from shipped behavior, flag the discrepancy before changing the contract.
+
 ## 4. Library-Specific Anti-Footgun Checks
 
 - **Class merging:** Always import `cn`, `tv`, `defineVariants`, `VariantProps` from `src/lib/cn.ts` (never raw `tailwind-variants`, `tailwind-merge`, or `clsx`). Never run `cn build` inside `packages/minis`.
 - **Tailwind v4 scanning:** Never construct Tailwind class names dynamically via string concatenation (e.g. `` `bg-${color}-500` ``). Always write complete static class strings inside `tv(...)` recipes.
 - **Floating UI tests:** Always flush microtasks (`await act(async () => {})`) after mounting positioned floating elements in Vitest/Testing Library tests.
 - **TypeScript 7 declarations:** Never add `vite-plugin-dts` — declarations are built with `tsc --emitDeclarationOnly -p tsconfig.build.json`.
-- **Verification before claims:** Never report that lint, types, tests, or builds pass without running `yarn verify` after the final edit and observing exit code `0`.
+- **Verification before claims:** Report individual commands only when run. Claim full implementation verification only after the [harness](harness.md) passes.

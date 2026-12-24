@@ -126,7 +126,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 ### Layout
 - `Stack` (`div[data-slot=stack]`) — `direction column | row`, `gap none | sm | md | lg` (S2/S3/S4 on the scale), `align`. `Layout/Stack`.
 - `FixedBar` (`div[data-slot=fixed-bar]`) — `side top | bottom`, `position sticky | fixed`, `filled` compounds carry the bar shadow. `Layout/FixedBar`.
-- `Split` (`div[data-slot=split]`) — desktop menu-and-content layout; `menu` slot plus `children`, `menuPosition start | end`, collapses below `md`; `useSplit()` reports `menuPosition` and `narrow`. `Layout/Split`.
+- `Split` (`div[data-slot=split]`) — desktop menu-and-content layout; named `menu` and `content` slots. Renders `children` only when both slots are null or undefined. `menuPosition start | end` (default `start`) controls the wide layout. Below `md` (48rem) the menu sits below the content; `useSplit()` reports `menuPosition` and `narrow`. `Layout/Split`.
 
 - Delivery stays catalog-first refinement. Do not invent names beyond the locked exports. Plan files stay out of git. The Layout principle is locked: in-flow CSS, router-owned navigation (ADR 0004), width-based adaptivity, no platform detection.
 - Group taxonomy and design decisions locked (purpose-first, nine groups): `docs/components/README.md`. Analytics: `docs/components/typography.md`, `docs/components/layout.md`.
@@ -136,12 +136,13 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `AGENTS.md` — Root rules and `yarn verify` gate
 - `CONCEPTION.md` — Vision, principles, non-goals
 - `ARCHITECTURE.md` — Layer DAG and technical architecture
-- `docs/agents/workflow.md` — Task/component state DAG and roles
+- `docs/agents/workflow.md` — Task types, approval, review and handoff
+- `docs/agents/component-authoring.md`, `docs/agents/styling-and-tokens.md`, `docs/agents/stories-and-tests.md` — Shared implementation rules
 - `docs/agents/harness.md` — Verification loop and retry caps
 - `docs/agents/anti-hallucination.md` — Stop-and-Ask and verification rules
 - `docs/components/README.md` — Locked purpose-first group taxonomy (nine groups) and owner design decisions (radius roles, size scale, elevation roles, spacing scale, Image, Card, Banner home rule, Layout principle, the forms contract, articles, Table compatibility with TanStack Table features, Storybook integration). Industry sources for the catalog passes are recorded there.
 - `docs/forms.md` — The forms value contract (ADR 0009) with one `register`/`Controller` recipe per control.
-- `docs/components/typography.md` — Typography group analytics (group membership locked; exports not locked)
+- `docs/components/typography.md` — Typography group analytics. See the SDK exports above for shipped names.
 - `docs/plans/component-spec-template.md` — Extended planning spec template
 - `docs/decisions/` — ADR index. Shape: `docs/agents/workflow.md` (Decisions).
   - `0001-yarn4-node-modules.md` — Yarn 4 `nodeLinker: node-modules` (unibridge ADR 0001)
