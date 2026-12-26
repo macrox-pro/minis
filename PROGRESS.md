@@ -4,6 +4,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Catalog review.** Reviewed UI exports and stories in [the component review](docs/component-review.md). Added explicit Field orientation, composed Label, responsive rails and copyable TSX in Docs. Existing horizontal fields need an explicit orientation.
+
 - **Catalog consistency.** Aligned Storybook spacing, controls and descriptions, isolated inline Docs themes, fixed narrow-screen examples and utility overrides, and documented defaults in `docs/sizing.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 

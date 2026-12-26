@@ -3,6 +3,7 @@ import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useCallback } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { useSelection } from '../../lib/use-selection'
 
 const segmentedControlVariants = tv({
@@ -59,23 +60,24 @@ type SegmentedControlProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onCha
 }
 
 /** The kit segmented control: one native radio per segment. */
-function SegmentedControl({
-  items,
-  value,
-  defaultValue,
-  onValueChange,
-  onBlur,
-  onFocus,
-  onKeyDown,
-  name,
-  'aria-describedby': ariaDescribedBy,
-  'aria-invalid': ariaInvalid,
-  className,
-  children,
-  id,
-  ref,
-  ...props
-}: SegmentedControlProps) {
+function SegmentedControl(controlProps: SegmentedControlProps) {
+  const {
+    items,
+    value,
+    defaultValue,
+    onValueChange,
+    onBlur,
+    onFocus,
+    onKeyDown,
+    name,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    className,
+    children,
+    id,
+    ref,
+    ...props
+  } = useFieldControl(controlProps)
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const slots = segmentedControlSlotVariants()
   // `tabIndex` attributes are only added when the selected radio is not an

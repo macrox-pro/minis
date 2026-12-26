@@ -15,7 +15,7 @@ const meta: Meta<typeof Radio> = {
   title: 'Forms/Radio',
   component: Radio,
   argTypes: { size: sizeControl },
-  args: { name: 'plan', value: 'free' },
+  args: { name: 'plan' },
 }
 
 export default meta
@@ -25,10 +25,10 @@ type Story = StoryObj<typeof Radio>
 export const Default: Story = {
   render: (args) => (
     <Stack gap="sm">
-      <Field label="Free plan">
-        <Radio {...args} defaultChecked />
+      <Field orientation="horizontal" label="Free plan">
+        <Radio {...args} value="free" defaultChecked />
       </Field>
-      <Field label="Pro plan">
+      <Field orientation="horizontal" label="Pro plan">
         <Radio {...args} value="pro" />
       </Field>
     </Stack>
@@ -41,13 +41,13 @@ export const Default: Story = {
 export const Sizes: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Small radio">
+      <Field orientation="horizontal" label="Small radio">
         <Radio name="sizes" value="sm" size="sm" defaultChecked />
       </Field>
-      <Field label="Medium radio">
+      <Field orientation="horizontal" label="Medium radio">
         <Radio name="sizes" value="md" size="md" />
       </Field>
-      <Field label="Large radio">
+      <Field orientation="horizontal" label="Large radio">
         <Radio name="sizes" value="lg" size="lg" />
       </Field>
     </Stack>
@@ -58,16 +58,16 @@ export const Sizes: Story = {
 export const States: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Unchecked">
+      <Field orientation="horizontal" label="Unchecked">
         <Radio name="states" value="off" />
       </Field>
-      <Field label="Checked">
+      <Field orientation="horizontal" label="Checked">
         <Radio name="states" value="on" defaultChecked />
       </Field>
-      <Field label="Disabled">
+      <Field orientation="horizontal" label="Disabled">
         <Radio name="states-disabled" value="off" disabled />
       </Field>
-      <Field label="Disabled and checked">
+      <Field orientation="horizontal" label="Disabled and checked">
         <Radio name="states-disabled" value="on" disabled defaultChecked />
       </Field>
     </Stack>
@@ -79,8 +79,8 @@ export const States: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <Field label="Disabled plan">
-      <Radio {...args} disabled defaultChecked />
+    <Field orientation="horizontal" label="Disabled plan">
+      <Radio {...args} value="free" disabled defaultChecked />
     </Field>
   ),
   parameters: desc('A disabled radio keeps its selection visible and cannot be changed by the user.'),

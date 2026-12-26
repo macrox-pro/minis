@@ -43,6 +43,11 @@ describe('Badge', () => {
     }
   })
 
+  it('preserves empty text when a count limit is set', () => {
+    const { container } = render(<Badge max={99}> </Badge>)
+    expect(container.firstElementChild).not.toHaveTextContent('0')
+  })
+
   it('caps a count and can render a dot', () => {
     const { container, rerender } = render(<Badge max={99}>{120}</Badge>)
     expect(container.firstElementChild).toHaveTextContent('99+')

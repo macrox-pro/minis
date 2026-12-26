@@ -1,4 +1,4 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
@@ -57,7 +57,7 @@ type StepsProps = Omit<ComponentProps<'ol'>, 'defaultValue' | 'onChange'> & {
 
 function clampCurrent(value: number, length: number) {
   if (length <= 0) return 0
-  return Math.min(length - 1, Math.max(0, value))
+  return Math.min(length - 1, Math.max(0, Number.isFinite(value) ? Math.trunc(value) : 0))
 }
 
 function Steps({
@@ -97,11 +97,11 @@ function Steps({
         const finishedMark = state === 'finished' && marker === 'check'
 
         const title = (
-          <div data-slot="steps-title">
+          <span data-slot="steps-title">
             <Text weight="2" className={itemSlots.title()}>
               {item.title}
             </Text>
-          </div>
+          </span>
         )
 
         return (
@@ -122,16 +122,10 @@ function Steps({
                 <button
                   type="button"
                   id={triggerId}
-                  aria-expanded={openBody}
-                  aria-controls={item.description != null ? panelId : undefined}
+                  aria-expanded={showBody ? openBody : undefined}
+                  aria-controls={showBody ? panelId : undefined}
                   className={itemSlots.trigger()}
                   onClick={() => open(itemIndex)}
-                  onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-                    if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ')) {
-                      event.preventDefault()
-                      open(itemIndex)
-                    }
-                  }}
                 >
                   {title}
                 </button>
@@ -140,14 +134,14 @@ function Steps({
               )}
               {showBody && mode === 'all' ? (
                 <div data-slot="steps-description">
-                  <Subheadline level="2" className={itemSlots.description()}>
+                  <Subheadline Component="div" level="2" className={itemSlots.description()}>
                     {item.description}
                   </Subheadline>
                 </div>
               ) : null}
               {showBody && mode !== 'all' ? (
                 <Collapse id={panelId} slot="steps-description" open={openBody}>
-                  <Subheadline level="2" className={itemSlots.description()}>
+                  <Subheadline Component="div" level="2" className={itemSlots.description()}>
                     {item.description}
                   </Subheadline>
                 </Collapse>

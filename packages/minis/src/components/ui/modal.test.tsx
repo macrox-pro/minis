@@ -5,6 +5,15 @@ import { describe, expect, it, vi } from 'vitest'
 import { Modal } from './modal'
 
 describe('Modal', () => {
+  it('keeps long dialog content within a scrollable surface', () => {
+    const { getByRole } = render(
+      <Modal open title="Details">
+        Long content
+      </Modal>,
+    )
+    expect(getByRole('dialog')).toHaveClass('max-h-full', 'overflow-y-auto')
+  })
+
   it('closes on Escape once', async () => {
     const onOpenChange = vi.fn()
     const { queryByRole, rerender } = render(

@@ -55,65 +55,6 @@ function Menu({ value, onValueChange }: { value: Section; onValueChange: (value:
   )
 }
 
-const exampleSource = `const [value, setValue] = useState('inbox')
-const current = sections.find((item) => item.value === value)
-
-return (
-  <Split
-    className="min-h-80 overflow-hidden rounded-surface border border-border"
-    menu={<Menu value={value} onValueChange={setValue} />}
-    content={
-      <div className="flex flex-col gap-space-2 p-space-4">
-        <Title>{current?.label}</Title>
-        <Text>
-          The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The content
-          pane fills the rest.
-        </Text>
-      </div>
-    }
-  />
-)
-
-function Menu({ value, onValueChange }) {
-  const { narrow } = useSplit()
-
-  if (narrow) {
-    return (
-      <Tabbar
-        aria-label="Sections"
-        className="border-t-0"
-        items={sections}
-        value={value}
-        onValueChange={onValueChange}
-      />
-    )
-  }
-
-  return (
-    <nav aria-label="Sections" className="flex flex-col p-space-2">
-        <List>
-            {sections.map((item, index) => (
-                <Fragment key={item.value}>
-                    {index > 0 ? <Divider /> : null}
-                    <Cell
-                        selected={item.value === value}
-                        before={<span className="flex [&_svg]:size-icon-md">{item.icon}</span>}
-                        onClick={() => onValueChange(item.value)}
-                    >
-                        {item.label}
-                    </Cell>
-                </Fragment>
-            ))}
-        </List>
-    </nav>
-  )
-}`
-
-const menuEndSource = exampleSource.replace(
-  '<Split\n    className="min-h-80 overflow-hidden rounded-surface border border-border"',
-  '<Split\n    menuPosition="end"\n    className="min-h-80 overflow-hidden rounded-surface border border-border"',
-)
-
 const meta: Meta<typeof Split> = {
   parameters: {
     docs: {
@@ -159,7 +100,6 @@ export const Default: Story = {
   },
   parameters: desc(
     'Desktop layout: the menu on the left as a list of Cells with icons, the content on the right. Below the `md` width the same menu becomes a Tabbar with icons at the bottom; see the Narrow story.',
-    exampleSource,
   ),
 }
 
@@ -187,7 +127,6 @@ export const Narrow: Story = {
   globals: { viewport: 'mobile2' },
   parameters: desc(
     'Mobile layout at the phone viewport. Open the Canvas tab to see it: the Docs page keeps its own width. The panes stack, the content fills the top, and the Tabbar with icons sits at the bottom.',
-    exampleSource,
   ),
 }
 
@@ -213,7 +152,7 @@ export const MenuEnd: Story = {
       />
     )
   },
-  parameters: desc('`menuPosition="end"` moves the menu column to the right of the content on desktop.', menuEndSource),
+  parameters: desc('`menuPosition="end"` moves the menu column to the right of the content on desktop.'),
 }
 
 export const ContentOnly: Story = {

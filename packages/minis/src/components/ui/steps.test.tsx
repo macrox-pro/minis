@@ -174,14 +174,14 @@ describe('Steps', () => {
     expect(motionCss).toContain('@media (prefers-reduced-motion: reduce)')
   })
 
-  it('sets aria-current, supports Enter and Space in mode one, and keeps all and progress display-only', () => {
+  it('sets aria-current, opens descriptions in mode one, and keeps all and progress display-only', () => {
     const one = render(<Steps mode="one" items={items} />)
     expect(one.container.querySelector('[aria-current="step"]')).toHaveTextContent('Cart')
     const closed = one.container.querySelectorAll('[data-slot="steps-description"]')[1]
     expect(closed).toHaveAttribute('aria-hidden', 'true')
-    fireEvent.keyDown(one.getByRole('button', { name: 'Address' }), { key: 'Enter' })
+    fireEvent.click(one.getByRole('button', { name: 'Address' }))
     expect(one.getByRole('button', { name: 'Address' })).toHaveAttribute('aria-expanded', 'true')
-    fireEvent.keyDown(one.getByRole('button', { name: 'Pay' }), { key: ' ' })
+    fireEvent.click(one.getByRole('button', { name: 'Pay' }))
     expect(one.getByRole('button', { name: 'Pay' })).toHaveAttribute('aria-expanded', 'true')
     one.unmount()
 

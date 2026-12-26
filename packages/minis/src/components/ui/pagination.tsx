@@ -39,7 +39,7 @@ type PaginationProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> 
 }
 
 function pageWindow(current: number, count: number, siblingCount: number) {
-  const radius = Math.max(0, Math.trunc(siblingCount) || 0)
+  const radius = Number.isFinite(siblingCount) ? Math.max(0, Math.trunc(siblingCount)) : 1
   const start = Math.max(2, current - radius)
   const end = Math.min(count - 1, current + radius)
   const pages = [1]

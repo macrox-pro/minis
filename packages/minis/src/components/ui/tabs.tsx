@@ -61,11 +61,19 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
   const slots = tabsSlotVariants()
 
   return (
-    <div data-slot="tabs" className={tabsVariants({ className })} {...props}>
+    <div
+      data-slot="tabs"
+      className={tabsVariants({ className })}
+      {...props}
+      aria-label={items == null ? props['aria-label'] : undefined}
+      aria-labelledby={items == null ? props['aria-labelledby'] : undefined}
+    >
       {items != null ? (
         <>
           <div
             role="tablist"
+            aria-label={props['aria-label']}
+            aria-labelledby={props['aria-labelledby']}
             data-slot="tabs-list"
             className={tabListVariants()}
             onKeyDown={selection.onKeyDown}
@@ -102,6 +110,7 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
             <div
               key={panel.value}
               role="tabpanel"
+              tabIndex={panel.content == null ? undefined : 0}
               id={`${baseId}-panel`}
               aria-labelledby={`${baseId}-${selectedIndex}-tab`}
               data-slot="tabs-panel"

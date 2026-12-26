@@ -24,7 +24,7 @@ type Story = StoryObj<typeof Checkbox>
 
 export const Default: Story = {
   render: (args) => (
-    <Field label="Subscribe to updates">
+    <Field orientation="horizontal" label="Subscribe to updates">
       <Checkbox {...args} />
     </Field>
   ),
@@ -36,13 +36,13 @@ export const Default: Story = {
 export const Sizes: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Small checkbox">
+      <Field orientation="horizontal" label="Small checkbox">
         <Checkbox size="sm" defaultChecked />
       </Field>
-      <Field label="Medium checkbox">
+      <Field orientation="horizontal" label="Medium checkbox">
         <Checkbox size="md" defaultChecked />
       </Field>
-      <Field label="Large checkbox">
+      <Field orientation="horizontal" label="Large checkbox">
         <Checkbox size="lg" defaultChecked />
       </Field>
     </Stack>
@@ -53,16 +53,16 @@ export const Sizes: Story = {
 export const States: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Unchecked">
+      <Field orientation="horizontal" label="Unchecked">
         <Checkbox />
       </Field>
-      <Field label="Checked">
+      <Field orientation="horizontal" label="Checked">
         <Checkbox defaultChecked />
       </Field>
-      <Field label="Disabled">
+      <Field orientation="horizontal" label="Disabled">
         <Checkbox disabled />
       </Field>
-      <Field label="Disabled and checked">
+      <Field orientation="horizontal" label="Disabled and checked">
         <Checkbox disabled defaultChecked />
       </Field>
     </Stack>
@@ -74,7 +74,7 @@ export const States: Story = {
 
 export const Checked: Story = {
   render: (args) => (
-    <Field label="Already subscribed">
+    <Field orientation="horizontal" label="Already subscribed">
       <Checkbox {...args} defaultChecked />
     </Field>
   ),
@@ -83,7 +83,7 @@ export const Checked: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <Field label="Disabled option">
+    <Field orientation="horizontal" label="Disabled option">
       <Checkbox {...args} disabled defaultChecked />
     </Field>
   ),

@@ -33,7 +33,7 @@ function FormDemo({ formRef }: { formRef: { current: UseFormReturn<FormValues> |
         name="alerts"
         control={form.control}
         render={({ field }) => (
-          <Field label="Alerts">
+          <Field orientation="horizontal" label="Alerts">
             <Switch
               name={field.name}
               ref={field.ref}

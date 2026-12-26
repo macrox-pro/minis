@@ -4,11 +4,12 @@ import { useCallback, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
 const pinInputVariants = tv({
-  base: 'inline-flex items-center gap-space-2',
+  base: 'inline-flex max-w-full flex-wrap items-center gap-space-2',
 })
 
 const pinCellVariants = tv({
@@ -57,25 +58,26 @@ function digitsOnly(value: string, length: number) {
 }
 
 /** The kit PIN input: native digit cells acting as one field. */
-function PinInput({
-  length = 4,
-  size,
-  value,
-  defaultValue = '',
-  onValueChange,
-  mask = false,
-  disabled,
-  name,
-  before,
-  after,
-  id,
-  ref,
-  onBlur,
-  'aria-describedby': ariaDescribedBy,
-  'aria-invalid': ariaInvalid,
-  className,
-  ...props
-}: PinInputProps) {
+function PinInput(controlProps: PinInputProps) {
+  const {
+    length = 4,
+    size,
+    value,
+    defaultValue = '',
+    onValueChange,
+    mask = false,
+    disabled,
+    name,
+    before,
+    after,
+    id,
+    ref,
+    onBlur,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    className,
+    ...props
+  } = useFieldControl(controlProps)
   const count = Number.isFinite(length) ? Math.max(2, Math.trunc(length)) : 4
   const [stored, setCurrent] = useControllableState({
     value: value !== undefined ? digitsOnly(value, count) : undefined,

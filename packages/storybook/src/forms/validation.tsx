@@ -24,10 +24,10 @@ export default function FormValidation() {
           {...register('email', { required: 'Enter your email.' })}
         />
       </Field>
-      <Field label="Free plan" error={errors.plan?.message}>
+      <Field orientation="horizontal" label="Free plan" error={errors.plan?.message}>
         <Radio value="free" {...register('plan', { required: 'Pick a plan.' })} />
       </Field>
-      <Field label="Pro plan">
+      <Field orientation="horizontal" label="Pro plan">
         <Radio value="pro" {...register('plan')} />
       </Field>
       <Button type="submit">Submit</Button>

@@ -1,4 +1,4 @@
-import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
@@ -100,13 +100,6 @@ function Accordion({
               disabled={item.disabled}
               className={slots.trigger()}
               onClick={() => toggle(item.value)}
-              onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-                if (item.disabled || event.defaultPrevented) return
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  toggle(item.value)
-                }
-              }}
             >
               <span className={slots.heading()}>
                 {item.icon != null ? (
@@ -120,7 +113,9 @@ function Accordion({
             </button>
             <Collapse id={panelId} slot="accordion-content" role="region" labelledBy={triggerId} open={expanded}>
               <div className={slots.content()}>
-                <Subheadline className={slots.body()}>{item.content}</Subheadline>
+                <Subheadline Component="div" className={slots.body()}>
+                  {item.content}
+                </Subheadline>
               </div>
             </Collapse>
           </div>

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Breadcrumbs } from '@macrox-pro/minis'
+import { Breadcrumbs, BreadcrumbsSeparator } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const trail = [{ label: 'Home', href: '#home' }, { label: 'Docs', href: '#docs' }, { label: 'Catalog' }]
@@ -94,7 +94,9 @@ export const WithoutLinks: Story = {
 export const OverridableSeparator: Story = {
   args: {
     items: trail,
-    separator: <span aria-hidden="true">→</span>,
+    separator: <BreadcrumbsSeparator>→</BreadcrumbsSeparator>,
   },
-  parameters: desc('A `separator` node replaces the default separator wrapper entirely, including its span.'),
+  parameters: desc(
+    'Pass a custom glyph through BreadcrumbsSeparator to keep the separator hidden from assistive technology.',
+  ),
 }

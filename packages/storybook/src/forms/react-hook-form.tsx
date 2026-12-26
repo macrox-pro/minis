@@ -52,13 +52,13 @@ export default function FormReactHookForm() {
       <Field label="Notes">
         <Textarea placeholder="Please include a gift receipt." {...register('notes')} />
       </Field>
-      <Field label="Subscribe">
+      <Field orientation="horizontal" label="Subscribe">
         <Checkbox {...register('subscribe')} />
       </Field>
-      <Field label="Free">
+      <Field orientation="horizontal" label="Free">
         <Radio value="free" {...register('plan')} />
       </Field>
-      <Field label="Pro">
+      <Field orientation="horizontal" label="Pro">
         <Radio value="pro" {...register('plan')} />
       </Field>
       <Field label="City">
@@ -139,7 +139,7 @@ export default function FormReactHookForm() {
         name="alerts"
         control={control}
         render={({ field }) => (
-          <Field label="Alerts">
+          <Field orientation="horizontal" label="Alerts">
             <Switch
               name={field.name}
               ref={field.ref}

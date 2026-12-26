@@ -1,0 +1,22 @@
+/* Restore native marks when the system replaces authored colors and images. */
+@media (forced-colors: active) {
+  [data-slot='checkbox'],
+  [data-slot='checkbox']:checked,
+  [data-slot='radio'] {
+    appearance: auto;
+    background-image: none;
+  }
+
+  [data-slot='switch-control'] {
+    border: 1px solid ButtonText;
+  }
+
+  [data-slot='switch-thumb'] {
+    background: ButtonText;
+  }
+
+  [data-slot='switch']:focus-visible + [data-slot='switch-control'] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

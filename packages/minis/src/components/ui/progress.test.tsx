@@ -5,6 +5,20 @@ import { describe, expect, it } from 'vitest'
 import { Progress, progressVariants } from './progress'
 
 describe('Progress', () => {
+  it('bounds rendered markers for large ranges while preserving accessible values', () => {
+    const { container, getByRole } = render(<Progress variant="steps" max={1000000} value={250000} />)
+    expect(container.querySelectorAll('[data-slot="progress-step"]')).toHaveLength(100)
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuemax', '1000000')
+    expect(getByRole('progressbar')).toHaveAttribute('aria-valuenow', '250000')
+  })
+
+  it('names the progress bar and respects an explicit label', () => {
+    const { getByRole, rerender } = render(<Progress value={25} />)
+    expect(getByRole('progressbar', { name: 'Progress' })).toBeInTheDocument()
+    rerender(<Progress value={25} aria-label="Upload" />)
+    expect(getByRole('progressbar', { name: 'Upload' })).toBeInTheDocument()
+  })
+
   it('renders a progressbar with data-slot progress, className, native props, and ref', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(

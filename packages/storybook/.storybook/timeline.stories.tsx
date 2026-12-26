@@ -9,7 +9,7 @@ const meta: Meta<typeof Timeline> = {
     docs: {
       description: {
         component:
-          'Timeline is a vertical event rail with markers, connectors, and optional timestamps. Each item renders an optional `time` caption, its `title`, an optional `description`, and a marker that grows to a circle around the `icon` when one is given.',
+          'Timeline is a vertical event rail with markers, connectors, and optional timestamps. Markers align with the first line of the timestamp, or the title when the timestamp is absent. Each item renders an optional `time` caption, its `title`, an optional `description`, and a marker that grows to a circle around the `icon` when one is given.',
       },
     },
   },
@@ -79,6 +79,17 @@ export const WithoutTime: Story = {
     ],
   },
   parameters: desc('`time` is optional: without it the body starts with the title and no caption is rendered.'),
+}
+
+export const Mixed: Story = {
+  args: {
+    items: [
+      { time: '09:00', title: 'Order placed' },
+      { title: 'Packed and ready for pickup at the warehouse reception desk' },
+      { time: '18:05', title: 'Shipped', icon: <IconCheck aria-hidden="true" /> },
+    ],
+  },
+  parameters: desc('Each marker follows the first line of its own event, even when the title wraps.'),
 }
 
 export const WithoutDescription: Story = {

@@ -4,6 +4,19 @@
 contract (ADR 0009) so both `react-hook-form` `register()` and `Controller` work
 without adapters.
 
+## Labels and orientation
+
+Use one control per Field. With sibling Label and Input elements, Field supplies a shared identifier and merges description and error IDs. If the control sets an explicit `id`, pair it with `htmlFor`. A native or third-party control that forwards props can use the `label` shorthand as a direct child.
+
+```tsx
+<Field description="Used for account notices.">
+  <Label>Email</Label>
+  <Input type="email" placeholder="you@example.com" />
+</Field>
+```
+
+Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-weight label beside it. Existing forms that relied on automatic placement need to set this prop. Vertical labels default to semibold.
+
 ## The rules
 
 1. The focusable native input owns `id`, `ref`, `name`, `disabled`, the `aria-*`
@@ -59,16 +72,14 @@ hidden input.
   name="alerts"
   control={control}
   render={({ field }) => (
-    <Field label="Alerts">
+    <Field orientation="horizontal" label="Alerts">
       <Switch
         name={field.name}
         ref={field.ref}
         checked={field.value}
         onCheckedChange={field.onChange}
         onBlur={field.onBlur}
-      >
-        Alerts
-      </Switch>
+      />
     </Field>
   )}
 />

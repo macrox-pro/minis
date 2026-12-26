@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": ["node", "vite/client", "@testing-library/jest-dom/vitest"],
     "paths": {
       "@macrox-pro/minis": ["../minis/src/index.ts"],

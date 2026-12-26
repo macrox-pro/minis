@@ -5,6 +5,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { Pagination, paginationVariants } from './pagination'
 
 describe('Pagination', () => {
+  it.each([NaN, Infinity, -Infinity])('uses the default window for invalid sibling count %s', (siblingCount) => {
+    const { getAllByRole } = render(<Pagination pageCount={10} page={5} siblingCount={siblingCount} />)
+    expect(getAllByRole('button')).toHaveLength(7)
+  })
+
   it('renders nav with data-slot pagination, className, native props, and ref', () => {
     const ref = createRef<HTMLElement>()
     const { container } = render(

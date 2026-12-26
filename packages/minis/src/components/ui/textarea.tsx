@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { Adorned, adornedPad } from './adornment'
 import { fieldBase } from './control'
 
@@ -21,7 +22,8 @@ type TextareaProps = ComponentProps<'textarea'> & {
  * focusable `ref` unless `before` or `after` is set, in which case a
  * `textarea-field` wrapper positions the adornments at the start alignment.
  */
-function Textarea({ className, before, after, ...props }: TextareaProps) {
+function Textarea(controlProps: TextareaProps) {
+  const { className, before, after, ...props } = useFieldControl(controlProps)
   const adorned = before != null || after != null
 
   return (

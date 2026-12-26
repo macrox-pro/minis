@@ -18,7 +18,7 @@ function AspectRatio({ ratio = 1, className, style, ...props }: AspectRatioProps
     <div
       data-slot="aspect-ratio"
       className={aspectRatioVariants({ className })}
-      style={{ ...style, aspectRatio: String(ratio) }}
+      style={{ ...style, aspectRatio: String(Number.isFinite(ratio) && ratio > 0 ? ratio : 1) }}
       {...props}
     />
   )
