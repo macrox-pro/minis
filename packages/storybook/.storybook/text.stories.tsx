@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Text } from '@macrox-pro/minis'
+import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof Text> = {
   parameters: {
@@ -15,7 +16,7 @@ const meta: Meta<typeof Text> = {
   component: Text,
   args: { children: 'Body text' },
   argTypes: {
-    weight: { control: 'inline-radio', options: ['1', '2', '3'] },
+    weight: weightControl,
     caps: { control: 'boolean' },
     Component: { control: 'select', options: ['span', 'p'] },
   },
@@ -25,11 +26,6 @@ export default meta
 
 type Story = StoryObj<typeof Text>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
-const weights = ['1', '2', '3'] as const
-
 export const Default: Story = {
   parameters: desc('The default: body size and line height at the regular weight on a span.'),
 }
@@ -37,7 +33,7 @@ export const Default: Story = {
 export const Weights: Story = {
   render: () => (
     <div className="flex flex-col gap-space-2">
-      {weights.map((weight) => (
+      {weightControl.options.map((weight) => (
         <Text key={weight} weight={weight}>
           Body text weight {weight}
         </Text>

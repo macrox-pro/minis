@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Caption, Headline, LargeTitle, Subheadline, Text, Title } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const ROLES = [
   { name: 'LargeTitle', Component: LargeTitle },
@@ -13,7 +14,7 @@ const ROLES = [
 
 function HierarchyPreview() {
   return (
-    <article className="space-y-2 text-foreground">
+    <article className="flex flex-col gap-space-2 text-foreground">
       <LargeTitle>Page title</LargeTitle>
       <Title level="1">Title level 1</Title>
       <Title level="2">Title level 2</Title>
@@ -30,11 +31,11 @@ function HierarchyPreview() {
 
 function WeightsPreview() {
   return (
-    <div className="grid gap-4 text-foreground">
+    <div className="grid gap-space-4 text-foreground">
       {ROLES.map(({ name, Component }) => (
-        <section key={name} className="space-y-1">
-          <p className="text-xs font-semibold text-muted-foreground">{name}</p>
-          <div className="flex flex-col gap-1">
+        <section key={name} className="flex flex-col gap-space-1">
+          <p className="text-size-caption-1 leading-caption-1 font-weight-2 text-muted-foreground">{name}</p>
+          <div className="flex flex-col gap-space-1">
             <Component Component="div" weight="1">
               Weight 1
             </Component>
@@ -66,9 +67,6 @@ const meta: Meta = {
 export default meta
 
 type Story = StoryObj
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Hierarchy: Story = {
   render: () => <HierarchyPreview />,

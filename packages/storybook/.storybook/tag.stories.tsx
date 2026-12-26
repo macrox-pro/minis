@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconTag, IconX } from '@tabler/icons-react'
 
 import { Tag } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Tag> = {
   parameters: {
@@ -16,7 +17,7 @@ const meta: Meta<typeof Tag> = {
   component: Tag,
   args: { children: 'News' },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
     before: { control: false },
     after: { control: false },
   },
@@ -25,9 +26,6 @@ const meta: Meta<typeof Tag> = {
 export default meta
 
 type Story = StoryObj<typeof Tag>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc('A chip in the default `md` size: control height, a border, the background fill, and caption text.'),

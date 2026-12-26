@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Button, Snackbar } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 /** The snackbar is fixed to the viewport bottom, so the demos reserve some height. */
 function Stage({ children }: { children: ReactNode }) {
@@ -34,9 +35,6 @@ const meta: Meta<typeof Snackbar> = {
 export default meta
 
 type Story = StoryObj<typeof Snackbar>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: function DefaultSnackbar() {

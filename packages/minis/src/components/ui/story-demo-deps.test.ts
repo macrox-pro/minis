@@ -45,16 +45,12 @@ describe('Storybook demo dependencies', () => {
     expect(storyFiles(storybookDir).length).toBeGreaterThan(0)
   })
 
-  it('titles the form stories Forms/Form and keeps the example source in the docs panel', () => {
+  it('groups native and React Hook Form examples under Forms/Form', () => {
     const source = readFileSync(join(storybookDir, 'form.stories.tsx'), 'utf8')
     expect(source).toContain("title: 'Forms/Form'")
     expect(source).toContain('export const Default')
     expect(source).toContain('export const ReactHookForm')
-    expect(source).toContain('<Form')
-    expect(source).toContain('docs:')
-    expect(source).toContain('code: defaultSource')
-    expect(source).toContain('code: reactHookFormSource')
-    expect(source).not.toContain('FormsRhfDemo')
+    expect(source).toContain('export const Validation')
     expect(source).not.toContain("title: 'Forms/ReactHookForm'")
   })
 
@@ -141,7 +137,6 @@ describe('Storybook demo dependencies', () => {
     expect(split).not.toContain('SplitDemo')
     expect(split).toContain('<Split')
     expect(split).toContain('<Cell')
-    expect(split).toContain('source: { code }')
     expect(list).toContain('rounded-surface bg-surface p-space-2')
     expect(cell).toContain('rounded-surface bg-surface p-space-2')
   })

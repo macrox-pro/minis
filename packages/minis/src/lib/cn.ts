@@ -11,6 +11,19 @@ const kitClassMerge = {
   extend: {
     theme: {
       spacing: [
+        'safe-top',
+        'safe-right',
+        'safe-bottom',
+        'safe-left',
+        'control-sm',
+        'control-md',
+        'control-lg',
+        'avatar-sm',
+        'avatar-md',
+        'avatar-lg',
+        'icon-sm',
+        'icon-md',
+        'icon-lg',
         'space-1',
         'space-2',
         'space-3',
@@ -24,6 +37,7 @@ const kitClassMerge = {
         'gap-control-md',
         'gap-control-lg',
       ],
+      radius: ['control', 'surface'],
       text: [
         'size-large-title',
         'size-title-1',

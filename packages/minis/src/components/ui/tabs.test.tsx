@@ -16,6 +16,12 @@ const disabledFirst = [
 ]
 
 describe('Tabs', () => {
+  it('contains wide rows in the tablist and keeps the focus ring inside each tab', () => {
+    const { getByRole, getAllByRole } = render(<Tabs items={items} />)
+    expect(getByRole('tablist')).toHaveClass('overflow-x-auto')
+    for (const tab of getAllByRole('tab')) expect(tab).toHaveClass('focus-visible:inset-ring-2')
+  })
+
   it('moves selection and focus with arrow keys', () => {
     const onValueChange = vi.fn()
     const { container, getByRole, getByText, getAllByRole } = render(
@@ -23,6 +29,9 @@ describe('Tabs', () => {
     )
     const list = container.querySelector('[data-slot="tabs-list"]') as HTMLElement
     const tabs = getAllByRole('tab')
+    const next = getByRole('tab', { name: 'Activity' })
+    const scrollIntoView = vi.fn()
+    next.scrollIntoView = scrollIntoView
 
     expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
     expect(getByText('Overview panel')).toBeInTheDocument()
@@ -31,7 +40,8 @@ describe('Tabs', () => {
 
     expect(onValueChange).toHaveBeenCalledWith('activity')
     expect(getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
-    expect(tabs[1]).toHaveFocus()
+    expect(next).toHaveFocus()
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
 
     fireEvent.keyDown(list, { key: 'Home' })
 

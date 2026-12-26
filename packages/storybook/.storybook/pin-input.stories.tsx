@@ -3,6 +3,7 @@ import { IconLock } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Field, PinInput } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof PinInput> = {
   parameters: {
@@ -16,6 +17,7 @@ const meta: Meta<typeof PinInput> = {
   title: 'Forms/PinInput',
   component: PinInput,
   argTypes: {
+    size: sizeControl,
     before: { control: false },
     after: { control: false },
   },
@@ -25,16 +27,13 @@ export default meta
 
 type Story = StoryObj<typeof PinInput>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
-  render: function DefaultStory() {
+  render: function DefaultStory(args) {
     const [value, setValue] = useState('')
     return (
-      <div className="flex flex-col gap-2">
-        <p className="m-0">Enter the 4-digit code</p>
-        <PinInput value={value} onValueChange={setValue} />
+      <div className="flex flex-col gap-space-2">
+        <p className="m-0">Enter the code</p>
+        <PinInput {...args} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {value || 'empty'}</p>
       </div>
     )
@@ -46,7 +45,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-space-2">
       <PinInput size="sm" aria-label="Small code" />
       <PinInput size="md" aria-label="Medium code" />
       <PinInput size="lg" aria-label="Large code" />
@@ -57,7 +56,7 @@ export const Sizes: Story = {
 
 export const Lengths: Story = {
   render: () => (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-space-2">
       <PinInput length={4} aria-label="Four-digit code" />
       <PinInput length={6} aria-label="Six-digit code" />
     </div>

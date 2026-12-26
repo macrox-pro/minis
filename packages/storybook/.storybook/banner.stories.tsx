@@ -3,6 +3,7 @@ import { IconBell } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Avatar, Banner, Button, Subheadline, Text, Title } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 function DismissibleBanner() {
   const [open, setOpen] = useState(true)
@@ -49,9 +50,6 @@ const meta: Meta<typeof Banner> = {
 export default meta
 
 type Story = StoryObj<typeof Banner>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Content: Story = {
   args: {

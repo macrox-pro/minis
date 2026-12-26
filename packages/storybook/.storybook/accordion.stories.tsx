@@ -3,6 +3,7 @@ import { IconInfoCircle, IconTruck } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Accordion } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 import type { AccordionProps } from '@macrox-pro/minis'
 
 type Item = NonNullable<AccordionProps['items']>[number]
@@ -28,9 +29,6 @@ const meta: Meta<typeof Accordion> = {
 export default meta
 
 type Story = StoryObj<typeof Accordion>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {
@@ -101,7 +99,7 @@ export const Controlled: Story = {
   render: function ControlledAccordion() {
     const [value, setValue] = useState<string | string[]>('details')
     return (
-      <div className="flex max-w-md flex-col gap-2">
+      <div className="flex max-w-md flex-col gap-space-2">
         <Accordion items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {JSON.stringify(value)}</p>
       </div>

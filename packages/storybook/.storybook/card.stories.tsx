@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button, Card, Image } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const PHOTO =
   'data:image/svg+xml,' +
@@ -33,9 +34,6 @@ export default meta
 
 type Story = StoryObj<typeof Card>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 const base = {
   className: 'max-w-sm',
   header: 'Card title',
@@ -67,7 +65,7 @@ export const Subtle: Story = {
 
 function VariantRow({ canvas }: { canvas: string }) {
   return (
-    <div className={`flex gap-4 ${canvas}`}>
+    <div className={`flex flex-wrap gap-space-4 ${canvas}`}>
       {(['surface', 'outlined', 'elevated', 'subtle'] as const).map((variant) => (
         <Card key={variant} variant={variant} className="max-w-48">
           <span className="text-size-caption-1 leading-caption-1">{variant}</span>
@@ -80,9 +78,9 @@ function VariantRow({ canvas }: { canvas: string }) {
 
 export const OnSurface: Story = {
   render: () => (
-    <div className="space-y-4">
-      <VariantRow canvas="rounded-surface bg-background p-4" />
-      <VariantRow canvas="rounded-surface bg-secondary p-4" />
+    <div className="flex flex-col gap-space-4">
+      <VariantRow canvas="rounded-surface bg-background p-space-4" />
+      <VariantRow canvas="rounded-surface bg-secondary p-space-4" />
     </div>
   ),
   parameters: desc(

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { ActionSheet, Button, Divider } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof ActionSheet> = {
   parameters: {
@@ -24,9 +25,6 @@ const meta: Meta<typeof ActionSheet> = {
 export default meta
 
 type Story = StoryObj<typeof ActionSheet>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: { title: 'Item' },

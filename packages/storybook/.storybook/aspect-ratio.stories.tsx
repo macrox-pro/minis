@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { AspectRatio, Image } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const PHOTO =
   'data:image/svg+xml,' +
@@ -24,9 +25,6 @@ const meta: Meta<typeof AspectRatio> = {
 export default meta
 
 type Story = StoryObj<typeof AspectRatio>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {

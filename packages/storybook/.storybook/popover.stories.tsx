@@ -1,22 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button, Divider, Popover } from '@macrox-pro/minis'
-
-/** The twelve Floating UI placements. The exported `Placement` type is a template-literal union that docgen cannot expand, so the list is spelled out here. */
-const placements = [
-  'top',
-  'top-start',
-  'top-end',
-  'right',
-  'right-start',
-  'right-end',
-  'bottom',
-  'bottom-start',
-  'bottom-end',
-  'left',
-  'left-start',
-  'left-end',
-] as const
+import { desc, placementControl } from '../src/story'
 
 const meta: Meta<typeof Popover> = {
   parameters: {
@@ -31,11 +16,7 @@ const meta: Meta<typeof Popover> = {
   component: Popover,
   argTypes: {
     trigger: { control: false },
-    placement: {
-      control: 'select',
-      options: placements,
-      table: { type: { summary: placements.map((value) => `'${value}'`).join(' | ') } },
-    },
+    placement: placementControl,
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
   },
@@ -44,9 +25,6 @@ const meta: Meta<typeof Popover> = {
 export default meta
 
 type Story = StoryObj<typeof Popover>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {
@@ -61,10 +39,10 @@ export const Default: Story = {
 export const WithActions: Story = {
   render: () => (
     <Popover trigger={<Button variant="outline">Share</Button>}>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-space-2">
         <p className="m-0 text-size-subheadline-1">Send a copy of this document.</p>
         <Divider />
-        <div className="flex gap-2">
+        <div className="flex gap-space-2">
           <Button size="sm">Copy link</Button>
           <Button size="sm" variant="ghost">
             Cancel
@@ -78,8 +56,8 @@ export const WithActions: Story = {
 
 export const Placements: Story = {
   render: () => (
-    <div className="grid grid-cols-3 gap-6 p-12">
-      {placements.map((placement) => (
+    <div className="grid grid-cols-2 gap-space-2 sm:grid-cols-3 sm:gap-space-6 sm:p-space-6">
+      {placementControl.options.map((placement) => (
         <Popover
           key={placement}
           placement={placement}

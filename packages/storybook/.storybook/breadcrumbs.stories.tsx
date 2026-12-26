@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Breadcrumbs } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const trail = [{ label: 'Home', href: '#home' }, { label: 'Docs', href: '#docs' }, { label: 'Catalog' }]
 
@@ -24,9 +25,6 @@ const meta: Meta<typeof Breadcrumbs> = {
 export default meta
 
 type Story = StoryObj<typeof Breadcrumbs>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: { items: trail },

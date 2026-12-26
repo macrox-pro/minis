@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Field, Radio, Stack } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Radio> = {
   parameters: {
@@ -13,15 +14,13 @@ const meta: Meta<typeof Radio> = {
   },
   title: 'Forms/Radio',
   component: Radio,
+  argTypes: { size: sizeControl },
   args: { name: 'plan', value: 'free' },
 }
 
 export default meta
 
 type Story = StoryObj<typeof Radio>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (
@@ -37,6 +36,23 @@ export const Default: Story = {
   parameters: desc(
     'A group of two radios sharing one `name`: picking one clears the other. The caller owns the group; each radio sits in a `Field` so the label toggles it.',
   ),
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field label="Small radio">
+        <Radio name="sizes" value="sm" size="sm" defaultChecked />
+      </Field>
+      <Field label="Medium radio">
+        <Radio name="sizes" value="md" size="md" />
+      </Field>
+      <Field label="Large radio">
+        <Radio name="sizes" value="lg" size="lg" />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc('Three sizes: `sm`, `md` (default), and `lg`, each a circle of the matching icon size.'),
 }
 
 export const States: Story = {
@@ -59,23 +75,6 @@ export const States: Story = {
   parameters: desc(
     'All four states: unchecked, checked, disabled, and disabled while checked. Disabled radios use the disabled opacity token and cannot be picked.',
   ),
-}
-
-export const Sizes: Story = {
-  render: () => (
-    <Stack gap="sm">
-      <Field label="Small radio">
-        <Radio name="sizes" value="sm" size="sm" defaultChecked />
-      </Field>
-      <Field label="Medium radio">
-        <Radio name="sizes" value="md" size="md" />
-      </Field>
-      <Field label="Large radio">
-        <Radio name="sizes" value="lg" size="lg" />
-      </Field>
-    </Stack>
-  ),
-  parameters: desc('Three sizes: `sm`, `md` (default), and `lg`, each a circle of the matching icon size.'),
 }
 
 export const Disabled: Story = {

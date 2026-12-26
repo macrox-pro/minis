@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconMapPin } from '@tabler/icons-react'
 
 import { Field, Select } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const options = (
   <>
@@ -24,6 +25,7 @@ const meta: Meta<typeof Select> = {
   component: Select,
   args: { 'aria-label': 'City', name: 'city', defaultValue: 'msk' },
   argTypes: {
+    size: sizeControl,
     before: { control: false },
     after: { control: false },
   },
@@ -34,9 +36,6 @@ export default meta
 
 type Story = StoryObj<typeof Select>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   parameters: desc(
     'A native select with a selected option. The platform opens its own option menu; the closed control wears the kit field look.',
@@ -45,7 +44,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-2">
+    <div className="flex w-full max-w-sm flex-col gap-space-2">
       <Select aria-label="Small" size="sm" defaultValue="msk">
         {options}
       </Select>

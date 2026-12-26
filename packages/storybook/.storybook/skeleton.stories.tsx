@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Avatar, Skeleton, Stack, Text, Title } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Skeleton> = {
   parameters: {
@@ -19,12 +20,9 @@ export default meta
 
 type Story = StoryObj<typeof Skeleton>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   render: () => (
-    <Stack className="max-w-sm rounded-surface bg-background p-4" aria-busy="true" aria-label="Loading profile">
+    <Stack className="max-w-sm rounded-surface bg-background p-space-4" aria-busy="true" aria-label="Loading profile">
       <Stack direction="row" align="center">
         <Avatar fallback={<Skeleton className="size-avatar-md min-h-0 rounded-full" style={{ minHeight: 0 }} />} />
         <Stack className="min-w-0 flex-1" gap="sm">

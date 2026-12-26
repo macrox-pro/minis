@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Badge, Cell, List } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 /**
  * List adds no surface of its own: it is a bare `ul` with a gap. The rounded
@@ -50,9 +51,6 @@ const meta: Meta<typeof List> = {
 export default meta
 
 type Story = StoryObj<typeof List>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: () => <SelectableList />,

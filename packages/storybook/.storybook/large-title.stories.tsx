@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { LargeTitle } from '@macrox-pro/minis'
+import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof LargeTitle> = {
   title: 'Typography/LargeTitle',
@@ -15,7 +16,7 @@ const meta: Meta<typeof LargeTitle> = {
   },
   args: { children: 'Large Title' },
   argTypes: {
-    weight: { control: 'inline-radio', options: ['1', '2', '3'] },
+    weight: weightControl,
     caps: { control: 'boolean' },
     plain: { control: 'boolean' },
     Component: { control: 'select', options: ['h1', 'h2'] },
@@ -26,11 +27,6 @@ export default meta
 
 type Story = StoryObj<typeof LargeTitle>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
-const weights = ['1', '2', '3'] as const
-
 export const Default: Story = {
   parameters: desc('The defaults: an h1 at the regular weight. Size and line height come from the large-title tokens.'),
 }
@@ -38,7 +34,7 @@ export const Default: Story = {
 export const Weights: Story = {
   render: () => (
     <div className="flex flex-col gap-space-2">
-      {weights.map((weight) => (
+      {weightControl.options.map((weight) => (
         <LargeTitle key={weight} weight={weight}>
           Large Title weight {weight}
         </LargeTitle>

@@ -16,7 +16,7 @@ const fieldRecipe = defineVariants({
   slots: {
     description: 'text-muted-foreground',
     error: 'text-destructive',
-    checker: 'flex items-start gap-space-2',
+    checker: 'flex items-center gap-space-2',
     copy: 'flex min-w-0 flex-1 flex-col gap-space-2',
   },
 })
@@ -41,6 +41,7 @@ type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-describedby' | 'a
 function Field({ label, description, error, className, children, ...props }: FieldProps) {
   const id = useId()
   const child = isValidElement<ControlProps>(children) ? children : null
+  // TODO: Need flexible detection!!! And add configuration it later
   const checker = child?.type === Checkbox || child?.type === Radio || child?.type === Switch
   const childId = child?.props.id ?? `${id}-control`
   const descriptionId = `${id}-description`
@@ -65,7 +66,13 @@ function Field({ label, description, error, className, children, ...props }: Fie
 
   const labelNode =
     label != null ? (
-      <Subheadline Component="label" weight="2" plain={false} data-slot="field-label" {...{ htmlFor: childId }}>
+      <Subheadline
+        Component="label"
+        weight={checker ? '3' : '2'}
+        plain={false}
+        data-slot="field-label"
+        {...{ htmlFor: childId }}
+      >
         {label}
       </Subheadline>
     ) : null

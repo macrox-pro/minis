@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Badge, Cell } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Badge> = {
   parameters: {
@@ -16,7 +17,7 @@ const meta: Meta<typeof Badge> = {
   args: { children: 3 },
   argTypes: {
     mode: { control: 'inline-radio', options: ['new', 'prominent'] },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
     type: { control: 'inline-radio', options: ['count', 'dot'] },
     max: { control: 'number' },
   },
@@ -26,12 +27,22 @@ export default meta
 
 type Story = StoryObj<typeof Badge>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   parameters: desc(
     'A count badge in the default `new` mode and medium size: primary fill, round pill, tabular digits.',
+  ),
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex items-center gap-space-4">
+      <Badge size="sm">3</Badge>
+      <Badge size="md">3</Badge>
+      <Badge size="lg">3</Badge>
+    </div>
+  ),
+  parameters: desc(
+    'Three sizes: `sm`, `md` (default), and `lg`. Height and minimum width follow the icon size tokens.',
   ),
 }
 
@@ -56,19 +67,6 @@ export const Dot: Story = {
   args: { type: 'dot', 'aria-label': 'Unread' },
   parameters: desc(
     '`type="dot"` renders a bare dot without text; the minimum width is dropped. Name it through `aria-label` when it carries meaning.',
-  ),
-}
-
-export const Sizes: Story = {
-  render: () => (
-    <div className="flex items-center gap-space-4">
-      <Badge size="sm">3</Badge>
-      <Badge size="md">3</Badge>
-      <Badge size="lg">3</Badge>
-    </div>
-  ),
-  parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. Height and minimum width follow the icon size tokens.',
   ),
 }
 

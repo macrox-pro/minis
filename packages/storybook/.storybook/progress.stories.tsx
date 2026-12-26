@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Progress } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Progress> = {
   parameters: {
@@ -25,9 +26,6 @@ const meta: Meta<typeof Progress> = {
 export default meta
 
 type Story = StoryObj<typeof Progress>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc(

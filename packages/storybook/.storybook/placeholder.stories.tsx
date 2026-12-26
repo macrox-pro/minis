@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconPhoto } from '@tabler/icons-react'
 
 import { Button, Placeholder } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Placeholder> = {
   parameters: {
@@ -25,9 +26,6 @@ const meta: Meta<typeof Placeholder> = {
 export default meta
 
 type Story = StoryObj<typeof Placeholder>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Pagination } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 function PaginationDemo({
   initialPage = 1,
@@ -41,9 +42,6 @@ const meta: Meta<typeof Pagination> = {
 export default meta
 
 type Story = StoryObj<typeof Pagination>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: () => <PaginationDemo />,

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconArrowRight, IconExternalLink, IconFileText } from '@tabler/icons-react'
 
 import { Link, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Link> = {
   parameters: {
@@ -24,9 +25,6 @@ const meta: Meta<typeof Link> = {
 export default meta
 
 type Story = StoryObj<typeof Link>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc('A plain text link: the link color, no underline until hover, and a focus ring for keyboard users.'),

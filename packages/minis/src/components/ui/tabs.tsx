@@ -5,15 +5,15 @@ import { defineVariants, tv } from '../../lib/cn'
 import { useSelection } from '../../lib/use-selection'
 
 const tabsVariants = tv({
-  base: 'flex flex-col gap-space-2',
+  base: 'flex min-w-0 flex-col gap-space-2',
 })
 
 const tabListVariants = tv({
-  base: 'flex gap-space-2 border-b border-border',
+  base: 'flex gap-space-2 overflow-x-auto border-b border-border',
 })
 
 const tabVariants = tv({
-  base: 'inline-flex items-center gap-space-2 border-b-2 border-transparent px-space-3 py-space-2 text-size-subheadline-1 leading-subheadline-1 text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled [&_svg]:size-icon-sm',
+  base: 'inline-flex items-center gap-space-2 border-b-2 border-transparent px-space-3 py-space-2 text-size-subheadline-1 leading-subheadline-1 text-muted-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring disabled:opacity-disabled [&_svg]:size-icon-sm',
   variants: {
     selected: {
       true: 'border-primary text-foreground',
@@ -64,7 +64,13 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
     <div data-slot="tabs" className={tabsVariants({ className })} {...props}>
       {items != null ? (
         <>
-          <div role="tablist" data-slot="tabs-list" className={tabListVariants()} onKeyDown={selection.onKeyDown}>
+          <div
+            role="tablist"
+            data-slot="tabs-list"
+            className={tabListVariants()}
+            onKeyDown={selection.onKeyDown}
+            onFocus={(event) => event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
+          >
             {items.map((item, index) => {
               const selected = index === selectedIndex
               return (

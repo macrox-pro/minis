@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { CalendarStrip, Stack, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 function formatSelected(date: Date, locale?: string) {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
@@ -53,9 +54,6 @@ const meta: Meta<typeof CalendarStripDemo> = {
 export default meta
 
 type Story = StoryObj<typeof CalendarStripDemo>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: { locale: 'en-US' },

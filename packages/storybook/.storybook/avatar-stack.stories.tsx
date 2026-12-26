@@ -1,13 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Avatar, AvatarStack } from '@macrox-pro/minis'
-
-/** An inline SVG portrait so the stories need no network image. */
-const portrait = (from: string, to: string) =>
-  'data:image/svg+xml,' +
-  encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><circle cx="48" cy="38" r="16" fill="rgba(255,255,255,.85)"/><path d="M16 96c0-18 14-30 32-30s32 12 32 30z" fill="rgba(255,255,255,.85)"/></svg>`,
-  )
+import { portrait } from '../src/portrait'
+import { desc, sizeControl } from '../src/story'
 
 const PHOTOS = [portrait('#2563eb', '#7c3aed'), portrait('#0d9488', '#22d3ee'), portrait('#db2777', '#f59e0b')]
 
@@ -23,7 +18,7 @@ const meta: Meta<typeof AvatarStack> = {
   title: 'Display/AvatarStack',
   component: AvatarStack,
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
     shape: { control: 'inline-radio', options: ['circle', 'square'] },
     max: { control: 'number' },
   },
@@ -32,9 +27,6 @@ const meta: Meta<typeof AvatarStack> = {
 export default meta
 
 type Story = StoryObj<typeof AvatarStack>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (
@@ -45,21 +37,6 @@ export const Default: Story = {
     </AvatarStack>
   ),
   parameters: desc('Three Avatars overlap by a fifth of the avatar size; later items stack above the earlier ones.'),
-}
-
-export const Overflow: Story = {
-  render: (args) => (
-    <AvatarStack {...args} max={3}>
-      <Avatar fallback="AG" />
-      <Avatar fallback="MK" />
-      <Avatar fallback="LS" />
-      <Avatar fallback="NP" />
-      <Avatar fallback="QR" />
-    </AvatarStack>
-  ),
-  parameters: desc(
-    '`max={3}` with five children: the first three stay and a trailing Avatar counts the rest as `+2`. Without `max` every child shows.',
-  ),
 }
 
 export const Sizes: Story = {
@@ -84,6 +61,21 @@ export const Sizes: Story = {
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. The overlap grows with the size, so the stack keeps the same proportions.',
+  ),
+}
+
+export const Overflow: Story = {
+  render: (args) => (
+    <AvatarStack {...args} max={3}>
+      <Avatar fallback="AG" />
+      <Avatar fallback="MK" />
+      <Avatar fallback="LS" />
+      <Avatar fallback="NP" />
+      <Avatar fallback="QR" />
+    </AvatarStack>
+  ),
+  parameters: desc(
+    '`max={3}` with five children: the first three stay and a trailing Avatar counts the rest as `+2`. Without `max` every child shows.',
   ),
 }
 

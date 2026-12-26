@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Spinner, Stack } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Spinner> = {
   parameters: {
@@ -14,7 +15,7 @@ const meta: Meta<typeof Spinner> = {
   title: 'Feedback/Spinner',
   component: Spinner,
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
     color: { control: 'inline-radio', options: ['accent', 'primary', 'muted', 'destructive', 'success'] },
   },
 }
@@ -22,9 +23,6 @@ const meta: Meta<typeof Spinner> = {
 export default meta
 
 type Story = StoryObj<typeof Spinner>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc(

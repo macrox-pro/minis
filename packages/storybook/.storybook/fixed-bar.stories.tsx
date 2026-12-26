@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 
 import { Button, FixedBar } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof FixedBar> = {
   parameters: {
@@ -24,9 +25,6 @@ const meta: Meta<typeof FixedBar> = {
 export default meta
 
 type Story = StoryObj<typeof FixedBar>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 function Frame({ children }: { children: ReactNode }) {
   return (

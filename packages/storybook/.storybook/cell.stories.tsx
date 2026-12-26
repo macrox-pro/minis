@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Badge, Cell, List } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 /**
  * Cell is a rounded row with no divider of its own. List already separates rows
@@ -38,9 +39,6 @@ const meta: Meta<typeof Cell> = {
 export default meta
 
 type Story = StoryObj<typeof Cell>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: { children: 'Inbox', subtitle: 'Tap to select' },

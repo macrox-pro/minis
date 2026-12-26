@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import { useState } from 'react'
 
 import { Slider } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 import type { SliderSingleProps } from '@macrox-pro/minis'
 
 /**
@@ -35,16 +36,13 @@ const meta: Meta<SliderArgs> = {
   argTypes: {
     before: { control: false },
     after: { control: false },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
   },
 }
 
 export default meta
 
 type Story = StoryObj<typeof meta>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc(
@@ -54,30 +52,30 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col justify-center gap-4">
+    <div className="flex w-full max-w-sm flex-col justify-center gap-space-4">
       <Slider aria-label="Small" size="sm" defaultValue={30} />
       <Slider aria-label="Medium" size="md" defaultValue={50} />
       <Slider aria-label="Large" size="lg" defaultValue={70} />
     </div>
   ),
   parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. The row height and thumb size follow the size step; the track stays 4px.',
+    'Three sizes: `sm`, `md` (default), and `lg`. The row and optional icons follow the size step. The thumb uses the medium icon size and the track stays 4px.',
   ),
 }
 
 export const SizeSm: Story = {
   args: { size: 'sm' },
-  parameters: desc('The small size: a shorter row with a smaller thumb.'),
+  parameters: desc('The small size: a shorter row with the same thumb.'),
 }
 
 export const SizeLg: Story = {
   args: { size: 'lg' },
-  parameters: desc('The large size: a taller row with a larger thumb.'),
+  parameters: desc('The large size: a taller row with the same thumb.'),
 }
 
 export const States: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col justify-center gap-4">
+    <div className="flex w-full max-w-sm flex-col justify-center gap-space-4">
       <Slider aria-label="Default" defaultValue={40} />
       <Slider aria-label="At minimum" defaultValue={0} />
       <Slider aria-label="At maximum" defaultValue={100} />
@@ -120,7 +118,7 @@ export const Controlled: Story = {
   render: function ControlledSlider() {
     const [value, setValue] = useState(40)
     return (
-      <div className="flex max-w-sm flex-col gap-2">
+      <div className="flex max-w-sm flex-col gap-space-2">
         <Slider
           aria-label="Volume"
           value={value}

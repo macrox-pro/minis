@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconDownload, IconPlus } from '@tabler/icons-react'
 
 import { Button } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Button> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Button is the Actions group control with five variants and three sizes. `outline` is a transparent bordered fill, `loading` swaps the label for a spinner, and `Component` or `href` renders links.',
+          'Button is the Actions group control with five variants and three sizes. `outline` is a transparent bordered fill, `loading` swaps the label for a spinner, and `Component="a"` with `href` renders a link.',
       },
     },
   },
@@ -17,7 +18,7 @@ const meta: Meta<typeof Button> = {
   args: { children: 'Button' },
   argTypes: {
     variant: { control: 'inline-radio', options: ['primary', 'secondary', 'outline', 'ghost', 'destructive'] },
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: sizeControl,
     Component: { control: 'select', options: ['button', 'a'] },
   },
 }
@@ -26,11 +27,7 @@ export default meta
 
 type Story = StoryObj<typeof Button>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 const variants = ['primary', 'secondary', 'outline', 'ghost', 'destructive'] as const
-const sizes = ['sm', 'md', 'lg'] as const
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 
 export const Default: Story = {
@@ -39,9 +36,24 @@ export const Default: Story = {
   ),
 }
 
+export const Sizes: Story = {
+  render: () => (
+    <div className="flex flex-wrap items-center gap-space-3">
+      {sizeControl.options.map((size) => (
+        <Button key={size} size={size}>
+          {capitalize(size)}
+        </Button>
+      ))}
+    </div>
+  ),
+  parameters: desc(
+    'Three sizes: `sm`, `md` (default), and `lg`. Height, padding, gap, and the label type role follow the size step.',
+  ),
+}
+
 export const Variants: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-space-3">
       {variants.map((variant) => (
         <Button key={variant} variant={variant}>
           {capitalize(variant)}
@@ -54,24 +66,9 @@ export const Variants: Story = {
   ),
 }
 
-export const Sizes: Story = {
-  render: () => (
-    <div className="flex flex-wrap items-center gap-3">
-      {sizes.map((size) => (
-        <Button key={size} size={size}>
-          {capitalize(size)}
-        </Button>
-      ))}
-    </div>
-  ),
-  parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. Height, padding, gap, and the label type role follow the size step.',
-  ),
-}
-
 export const States: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-space-3">
       <Button>Default</Button>
       <Button disabled>Disabled</Button>
       <Button loading>Loading</Button>
@@ -94,7 +91,7 @@ export const Loading: Story = {
 
 export const WithIcons: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center gap-space-3">
       <Button before={<IconPlus aria-hidden="true" />}>Create</Button>
       <Button variant="outline" after={<IconDownload aria-hidden="true" />}>
         Download

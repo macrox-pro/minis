@@ -1,5 +1,7 @@
 # Styling, Tokens & Theming Rules
 
+Check the [sizing reference](../sizing.md) against `tokens.css` when changing geometry or typography. For a named utility, test that `cn` and `tv` resolve caller overrides and preserve independent modifiers.
+
 - **Tailwind CSS v4 CSS-first:** Define theme tokens with `@theme inline { ... }` when referencing runtime CSS custom properties (`--minis-*`, `--ub-theme-*`, `--ub-safe-*`).
 - **Token precedence (highest to lowest):**
   1. Explicit Minis override (`--minis-override-*`, applied by `<MinisProvider theme={...} accent={...} />`)

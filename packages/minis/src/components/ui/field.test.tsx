@@ -124,6 +124,14 @@ describe('Field', () => {
     expect(getByRole('textbox')).toBe(input)
   })
 
+  it('uses regular labels for checkers and semibold labels for text fields', () => {
+    for (const control of [<Checkbox />, <Radio />, <Switch />, <Input />]) {
+      const { getByText, unmount } = render(<Field label="Label">{control}</Field>)
+      expect(getByText('Label')).toHaveClass(control.type === Input ? 'font-weight-2' : 'font-weight-3')
+      unmount()
+    }
+  })
+
   it('labels checkers with typography tokens', () => {
     const { container } = render(
       <Field label="Alerts">
@@ -134,6 +142,6 @@ describe('Field', () => {
 
     expect(label.className).toContain('text-size-subheadline-1')
     expect(label.className).toContain('leading-subheadline-1')
-    expect(label.className).toContain('font-weight-2')
+    expect(label.className).toContain('font-weight-3')
   })
 })

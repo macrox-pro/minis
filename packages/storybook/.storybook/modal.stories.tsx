@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Button, Modal } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Modal> = {
   parameters: {
@@ -24,9 +25,6 @@ const meta: Meta<typeof Modal> = {
 export default meta
 
 type Story = StoryObj<typeof Modal>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: { title: 'Confirm' },
