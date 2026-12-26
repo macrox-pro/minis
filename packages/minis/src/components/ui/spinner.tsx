@@ -23,7 +23,7 @@ const spinnerVariants = tv({
 })
 
 const ring = (
-  <svg aria-hidden="true" className="animate-spin" viewBox="0 0 24 24">
+  <svg aria-hidden="true" className="animate-spin motion-reduce:animate-none" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
     <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2" />
   </svg>

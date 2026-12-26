@@ -52,6 +52,25 @@ describe('Timeline', () => {
     expect(container.querySelector('[data-slot="timeline-item"]')).toHaveClass('text-muted-foreground')
   })
 
+  it('anchors each marker to the first visible line and joins adjacent events', () => {
+    const { container, queryByRole } = render(
+      <Timeline
+        items={[
+          { title: 'Received', time: 0, description: 'At the depot' },
+          { title: 'Packed', time: '' },
+          { title: 'Shipped' },
+        ]}
+      />,
+    )
+    const rails = container.querySelectorAll('[data-slot="timeline-rail"]')
+    expect(rails[0]).toHaveClass('leading-caption-1')
+    expect(rails[0]).not.toHaveClass('before:bg-border')
+    expect(rails[1]).toHaveClass('leading-text', 'before:bg-border')
+    expect(rails[2]).toHaveClass('leading-text', 'before:bg-border')
+    expect(container.querySelectorAll('[data-slot="timeline-time"]')).toHaveLength(1)
+    expect(queryByRole('heading')).toBeNull()
+  })
+
   it('places an icon inside the marker', () => {
     const { container } = render(
       <Timeline items={[{ title: 'Packed', icon: <svg data-testid="mark" viewBox="0 0 16 16" /> }]} />,

@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { Adorned, adornedPad } from './adornment'
 import { fieldBase, fieldSizes } from './control'
 
@@ -27,7 +28,8 @@ type SelectProps = Omit<ComponentProps<'select'>, 'size'> &
  * focusable `ref` unless `before` or `after` is set, in which case a
  * `select-field` wrapper positions the adornments over the control padding.
  */
-function Select({ size, className, before, after, children, ...props }: SelectProps) {
+function Select(controlProps: SelectProps) {
+  const { size, className, before, after, children, ...props } = useFieldControl(controlProps)
   const adorned = before != null || after != null
 
   return (

@@ -74,7 +74,7 @@ export const Values: Story = {
 export const Segmented: Story = {
   args: { variant: 'steps', value: 2, max: 4, 'aria-label': 'Checkout' },
   parameters: desc(
-    'The steps variant draws one segment per unit of `max`: the first two of four are active and the rest wait on the border color.',
+    'The steps variant draws one segment per unit up to 100 segments, then scales proportionally. Here the first two of four are active and the rest wait on the border color.',
   ),
 }
 
@@ -91,4 +91,9 @@ export const SegmentedComplete: Story = {
 export const SegmentedZero: Story = {
   args: { variant: 'steps', value: 0, max: 4, 'aria-label': 'Checkout' },
   parameters: desc('No segment is active at zero.'),
+}
+
+export const LargeRange: Story = {
+  args: { variant: 'steps', value: 250000, max: 1000000, 'aria-label': 'Records processed' },
+  parameters: desc('At most 100 segments fit the container while assistive technology receives the exact count.'),
 }

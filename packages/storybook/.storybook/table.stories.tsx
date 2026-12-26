@@ -183,7 +183,6 @@ function TableTanStackDemo() {
 }
 
 export const TanStack: Story = {
-  tags: ['!autodocs'],
   render: () => <TableTanStackDemo />,
   name: 'TanStack',
   parameters: desc(

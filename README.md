@@ -27,6 +27,8 @@ yarn verify                                      # Full verification gate
 
 ## Documentation
 
+- [Component review](./docs/component-review.md) — Source findings and verification coverage.
+
 - [Spacing, sizes and typography](./docs/sizing.md) — Layout steps, control sizes and type roles.
 - [`CONCEPTION.md`](./CONCEPTION.md) — Product vision, principles, and scope.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Layer architecture, styling/tokens, portal & navigation design.

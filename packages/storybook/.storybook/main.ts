@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import { defineMain } from '@storybook/react-vite/node'
+import { storySource } from '../src/story-source.ts'
 
 export default defineMain({
   stories: ['./*.stories.@(ts|tsx)'],
@@ -39,6 +40,7 @@ export default defineMain({
           'Select',
           'Slider',
           'Field',
+          'Label',
           'Form',
           'PinInput',
           'CalendarStrip',
@@ -81,7 +83,7 @@ export default defineMain({
     disableTelemetry: true,
   },
   viteFinal(config) {
-    config.plugins = [...(config.plugins ?? []), tailwindcss()]
+    config.plugins = [storySource, ...(config.plugins ?? []), tailwindcss()]
     config.resolve = {
       ...config.resolve,
       alias: {

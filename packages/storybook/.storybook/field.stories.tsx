@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Checkbox, Field, Input, Radio, Stack, Switch, Textarea } from '@macrox-pro/minis'
+import { Checkbox, Field, Input, Label, Radio, Stack, Switch, Textarea } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Field> = {
@@ -8,7 +8,7 @@ const meta: Meta<typeof Field> = {
     docs: {
       description: {
         component:
-          'Field associates a label, description, and error with its single control child. Checkbox, Radio, and Switch render their copy to the right; checker labels use regular subheadline typography and other labels use semibold subheadline typography and points at the control id.',
+          'Field associates a label, description, and error with its single control child. Orientation controls layout. Horizontal labels use regular text and vertical labels use semibold text. The label points at the control id.',
       },
     },
   },
@@ -65,13 +65,13 @@ export const ErrorWithDescription: Story = {
 export const Checkers: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Subscribe" description="A monthly digest, no spam.">
+      <Field orientation="horizontal" label="Subscribe" description="A monthly digest, no spam.">
         <Checkbox name="subscribe" />
       </Field>
-      <Field label="Pro plan" error="This plan is unavailable in your region.">
+      <Field orientation="horizontal" label="Pro plan" error="This plan is unavailable in your region.">
         <Radio name="plan" value="pro" />
       </Field>
-      <Field label="Notifications" description="Push, email, or both.">
+      <Field orientation="horizontal" label="Notifications" description="Push, email, or both.">
         <Switch defaultChecked />
       </Field>
     </Stack>
@@ -96,7 +96,7 @@ export const AllStates: Story = {
       <Field label="Notes" description="Visible to the warehouse team.">
         <Textarea name="notes" placeholder="Please include a gift receipt." />
       </Field>
-      <Field label="Subscribe" error="Required.">
+      <Field orientation="horizontal" label="Subscribe" error="Required.">
         <Checkbox name="subscribe" />
       </Field>
     </Stack>
@@ -113,4 +113,30 @@ export const WithTextarea: Story = {
     </Field>
   ),
   parameters: desc('Any single control works as the child: here a Textarea with a label and a description.'),
+}
+
+export const Composed: Story = {
+  render: () => (
+    <Field orientation="horizontal">
+      <Checkbox id="composed-subscribe" />
+      <Label htmlFor="composed-subscribe">Subscribe to updates</Label>
+    </Field>
+  ),
+  parameters: desc('Compose a native Label and control with an explicit id and htmlFor.'),
+}
+
+export const Responsive: Story = {
+  render: () => (
+    <div className="grid w-full max-w-3xl gap-space-4 md:grid-cols-2">
+      <Field label="Email address" description="We send account notifications to this address.">
+        <Input type="email" placeholder="you@example.com" />
+      </Field>
+      <Field orientation="horizontal" label="Subscribe to product updates and monthly release announcements">
+        <Checkbox />
+      </Field>
+    </div>
+  ),
+  parameters: desc(
+    'Resize the canvas to compare the stacked and two-column layout. Long labels wrap within their column.',
+  ),
 }

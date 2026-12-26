@@ -9,3 +9,15 @@
 - **Forms rule (ADR 0009):** The focusable native input owns `id`, `ref`, `name`, `disabled`, `aria-*`, `onBlur`, and `onFocus`. `register()` drives Input, Textarea, Select, Checkbox, and Radio; the stateful controls (Switch, Slider, SegmentedControl, PinInput, CalendarStrip) are wired through `Controller` with their value-first callbacks (`onValueChange`, `onCheckedChange`, CalendarStrip `onChange`). Recipes live in `docs/forms.md`.
 - **Positioning vs motion:** Never animate `transform` on an element that positioning owns (a Floating UI floating element, a Tailwind `translate` utility). Animate an inner element instead; the float and dialog keyframes scale only.
 - **Layer DAG:** Never import from `apps/` or create circular imports between components. Never import a router directly inside `src/components/ui/`.
+
+## Component design evidence
+
+Before introducing behavior or composition APIs, inspect relevant implementations in established UI libraries. Record links to the specific examples, the trade-offs, and why the chosen design fits Minis. Verify accessibility, wrappers and controlled state against tests. Prefer explicit composition over inspecting React element types when layout depends on caller intent.
+
+See the [catalog review](../component-review.md) for specific examples and local decisions.
+
+## Responsive layout
+
+Design every component to work within its available container width. Allow text and flex children to shrink and wrap where appropriate. Keep controls usable with long labels, translated text and increased text size. Use local scrolling for inherently wide content and preserve keyboard access. Apply breakpoints where the layout needs to change. Leave page and viewport layout to the application.
+
+Verify examples at narrow mobile and wide desktop widths, including 320px and 1024px, with long content. Check focus visibility, clipping and page overflow in Storybook. Add regression tests for layout contracts and record browser checks when changing responsive behavior.

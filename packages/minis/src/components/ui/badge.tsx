@@ -50,6 +50,7 @@ type BadgeProps = ComponentProps<'span'> &
 
 function formatCount(children: ReactNode, max?: number) {
   if (max == null) return children
+  if (typeof children === 'string' && children.trim() === '') return children
   const numeric = typeof children === 'number' ? children : typeof children === 'string' ? Number(children) : Number.NaN
   if (!Number.isFinite(numeric)) return children
   return numeric > max ? `${max}+` : String(numeric)

@@ -21,7 +21,7 @@ const backdropVariants = tv({
 const dialogRecipe = defineVariants({
   slots: {
     backdrop: 'flex',
-    surface: '',
+    surface: 'max-h-full min-h-0 min-w-0 overflow-y-auto overscroll-contain [overflow-wrap:anywhere]',
     title: 'text-size-headline leading-headline font-weight-2',
   },
   variants: {

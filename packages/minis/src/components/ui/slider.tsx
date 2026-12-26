@@ -2,6 +2,7 @@ import type { ChangeEventHandler, ComponentProps, ReactElement, ReactNode, Ref }
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
@@ -271,7 +272,7 @@ function SliderRange({
 function Slider(props: SliderSingleProps & { ref?: Ref<HTMLInputElement> }): ReactElement
 function Slider(props: SliderRangeProps & { ref?: Ref<HTMLInputElement> }): ReactElement
 function Slider(props: SliderProps & { ref?: Ref<HTMLInputElement> }): ReactElement {
-  const { before, after, ...rest } = props
+  const { before, after, ...rest } = useFieldControl(props)
   const range = isSliderRangeValue(rest.value) || isSliderRangeValue(rest.defaultValue)
   const field = range ? (
     <SliderRange {...(rest as SliderRangeProps & { ref?: Ref<HTMLInputElement> })} />

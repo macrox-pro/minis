@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { Checkbox } from './checkbox'
 import { Field, fieldVariants } from './field'
 import { Input } from './input'
+import { Label } from './label'
 import { Radio } from './radio'
 import { Slider } from './slider'
 import { Switch } from './switch'
@@ -81,7 +82,7 @@ describe('Field', () => {
 
   it('puts Checkbox, Radio, and Switch labels to the right with description and error under the label', () => {
     const checkbox = render(
-      <Field label="Subscribe" description="Weekly mail" error="Required">
+      <Field orientation="horizontal" label="Subscribe" description="Weekly mail" error="Required">
         <Checkbox />
       </Field>,
     )
@@ -96,7 +97,7 @@ describe('Field', () => {
     checkbox.unmount()
 
     const radio = render(
-      <Field label="Free">
+      <Field orientation="horizontal" label="Free">
         <Radio name="plan" value="free" />
       </Field>,
     )
@@ -105,7 +106,7 @@ describe('Field', () => {
     radio.unmount()
 
     const sw = render(
-      <Field label="Alerts">
+      <Field orientation="horizontal" label="Alerts">
         <Switch />
       </Field>,
     )
@@ -124,17 +125,65 @@ describe('Field', () => {
     expect(getByRole('textbox')).toBe(input)
   })
 
-  it('uses regular labels for checkers and semibold labels for text fields', () => {
-    for (const control of [<Checkbox />, <Radio />, <Switch />, <Input />]) {
-      const { getByText, unmount } = render(<Field label="Label">{control}</Field>)
-      expect(getByText('Label')).toHaveClass(control.type === Input ? 'font-weight-2' : 'font-weight-3')
-      unmount()
-    }
+  it('connects composed labels through wrappers and keeps error and hint IDs scoped', () => {
+    const { getByLabelText, getByText } = render(
+      <>
+        <Field description="Work only" error="Required">
+          <Label>Email</Label>
+          <div>
+            <Input aria-describedby="external" />
+          </div>
+        </Field>
+        <Field orientation="horizontal">
+          <Checkbox />
+          <Label>Subscribe</Label>
+        </Field>
+      </>,
+    )
+    const input = getByLabelText('Email')
+    expect(input).toHaveAttribute(
+      'aria-describedby',
+      `external ${getByText('Work only').id} ${getByText('Required').id}`,
+    )
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(getByText('Email')).toHaveClass('font-weight-2')
+    const checkbox = getByLabelText('Subscribe')
+    expect(checkbox.id).not.toBe(input.id)
+    expect(getByText('Subscribe')).toHaveClass('font-weight-3')
+    fireEvent.click(getByText('Subscribe'))
+    expect(checkbox).toBeChecked()
+  })
+
+  it('supports an explicitly associated label and wrapped control', () => {
+    const { getByLabelText } = render(
+      <Field orientation="horizontal">
+        <span>
+          <Checkbox id="subscribe" />
+        </span>
+        <Label htmlFor="subscribe">Subscribe</Label>
+      </Field>,
+    )
+    expect(getByLabelText('Subscribe')).toHaveAttribute('id', 'subscribe')
+  })
+
+  it('uses regular horizontal labels and semibold vertical labels', () => {
+    const { getByText, rerender } = render(
+      <Field label="Label" orientation="horizontal">
+        <Checkbox />
+      </Field>,
+    )
+    expect(getByText('Label')).toHaveClass('font-weight-3')
+    rerender(
+      <Field label="Label">
+        <Input />
+      </Field>,
+    )
+    expect(getByText('Label')).toHaveClass('font-weight-2')
   })
 
   it('labels checkers with typography tokens', () => {
     const { container } = render(
-      <Field label="Alerts">
+      <Field orientation="horizontal" label="Alerts">
         <Switch />
       </Field>,
     )

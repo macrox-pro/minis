@@ -20,7 +20,7 @@ const bannerRecipe = defineVariants({
   slots: {
     background: 'absolute inset-0',
     before: 'relative shrink-0',
-    content: 'relative flex min-w-0 flex-1 flex-col gap-space-2',
+    content: 'relative flex min-w-0 flex-1 flex-col gap-space-2 [overflow-wrap:anywhere]',
     close: 'relative shrink-0 self-start bg-transparent text-muted-foreground',
   },
 })

@@ -24,7 +24,7 @@ type Story = StoryObj<typeof Switch>
 
 export const Default: Story = {
   render: (args) => (
-    <Field label="Notifications">
+    <Field orientation="horizontal" label="Notifications">
       <Switch {...args} />
     </Field>
   ),
@@ -36,13 +36,13 @@ export const Default: Story = {
 export const Sizes: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Small switch">
+      <Field orientation="horizontal" label="Small switch">
         <Switch size="sm" defaultChecked />
       </Field>
-      <Field label="Medium switch">
+      <Field orientation="horizontal" label="Medium switch">
         <Switch size="md" defaultChecked />
       </Field>
-      <Field label="Large switch">
+      <Field orientation="horizontal" label="Large switch">
         <Switch size="lg" defaultChecked />
       </Field>
     </Stack>
@@ -55,16 +55,16 @@ export const Sizes: Story = {
 export const States: Story = {
   render: () => (
     <Stack gap="sm">
-      <Field label="Off">
+      <Field orientation="horizontal" label="Off">
         <Switch />
       </Field>
-      <Field label="On">
+      <Field orientation="horizontal" label="On">
         <Switch defaultChecked />
       </Field>
-      <Field label="Disabled">
+      <Field orientation="horizontal" label="Disabled">
         <Switch disabled />
       </Field>
-      <Field label="Disabled and on">
+      <Field orientation="horizontal" label="Disabled and on">
         <Switch disabled defaultChecked />
       </Field>
     </Stack>
@@ -76,7 +76,7 @@ export const States: Story = {
 
 export const Checked: Story = {
   render: (args) => (
-    <Field label="Notifications on">
+    <Field orientation="horizontal" label="Notifications on">
       <Switch {...args} defaultChecked />
     </Field>
   ),
@@ -85,7 +85,7 @@ export const Checked: Story = {
 
 export const Disabled: Story = {
   render: (args) => (
-    <Field label="Disabled notifications">
+    <Field orientation="horizontal" label="Disabled notifications">
       <Switch {...args} disabled />
     </Field>
   ),
@@ -97,7 +97,7 @@ export const Controlled: Story = {
     const [checked, setChecked] = useState(false)
     return (
       <Stack gap="sm">
-        <Field label="Controlled">
+        <Field orientation="horizontal" label="Controlled">
           <Switch checked={checked} onCheckedChange={setChecked} />
         </Field>
         <p className="m-0 text-muted-foreground">Value: {String(checked)}</p>

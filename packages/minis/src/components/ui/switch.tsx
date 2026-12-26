@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 
 const switchVariants = tv({
   base: 'inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent px-0.5 transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-disabled:cursor-not-allowed peer-disabled:opacity-disabled motion-reduce:transition-none',
@@ -58,18 +59,19 @@ type SwitchProps = Omit<ComponentProps<'input'>, 'size' | 'checked'> &
   }
 
 /** The kit switch: a hidden native checkbox under an animated track. */
-function Switch({
-  size,
-  className,
-  checked,
-  defaultChecked = false,
-  onCheckedChange,
-  onChange,
-  disabled,
-  children,
-  ref,
-  ...props
-}: SwitchProps) {
+function Switch(controlProps: SwitchProps) {
+  const {
+    size,
+    className,
+    checked,
+    defaultChecked = false,
+    onCheckedChange,
+    onChange,
+    disabled,
+    children,
+    ref,
+    ...props
+  } = useFieldControl(controlProps)
   const [uncontrolled, setUncontrolled] = useState(defaultChecked)
   const isChecked = checked ?? uncontrolled
   const slots = switchSlotVariants()

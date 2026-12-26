@@ -20,7 +20,7 @@ const emptySlotVariants = tv(emptyRecipe)
 /**
  * An empty-state block with icon, header, copy, and action slots.
  */
-type EmptyProps = ComponentProps<'div'> & {
+type EmptyProps = Omit<ComponentProps<'div'>, 'title'> & {
   before?: ReactNode
   title?: ReactNode
   description?: ReactNode

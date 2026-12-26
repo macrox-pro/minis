@@ -19,8 +19,6 @@ type SliderArgs = Omit<SliderSingleProps, 'value' | 'defaultValue' | 'onValueCha
   onValueChange?: ((value: number) => void) | ((value: [number, number]) => void)
 }
 
-const sliderComponent = Slider as unknown as ComponentType<SliderArgs>
-
 const meta: Meta<SliderArgs> = {
   parameters: {
     docs: {
@@ -31,7 +29,7 @@ const meta: Meta<SliderArgs> = {
     },
   },
   title: 'Forms/Slider',
-  component: sliderComponent,
+  component: Slider as unknown as ComponentType<SliderArgs>,
   args: { 'aria-label': 'Volume', name: 'volume', defaultValue: 40, min: 0, max: 100 },
   argTypes: {
     before: { control: false },

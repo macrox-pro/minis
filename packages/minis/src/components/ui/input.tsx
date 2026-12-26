@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useFieldControl } from './field-context'
 import { Adorned, adornedPad } from './adornment'
 import { fieldBase, fieldSizes } from './control'
 
@@ -27,7 +28,8 @@ type InputProps = Omit<ComponentProps<'input'>, 'size'> &
  * focusable `ref` unless `before` or `after` is set, in which case an
  * `input-field` wrapper positions the adornments over the control padding.
  */
-function Input({ size, className, before, after, ...props }: InputProps) {
+function Input(controlProps: InputProps) {
+  const { size, className, before, after, ...props } = useFieldControl(controlProps)
   const adorned = before != null || after != null
 
   return (

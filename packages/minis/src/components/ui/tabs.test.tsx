@@ -16,6 +16,18 @@ const disabledFirst = [
 ]
 
 describe('Tabs', () => {
+  it('names the tablist and makes the panel reachable by keyboard', () => {
+    const { getByRole } = render(<Tabs aria-label="Account" items={items} />)
+    expect(getByRole('tablist', { name: 'Account' })).toBeInTheDocument()
+    expect(getByRole('tabpanel')).toHaveAttribute('tabindex', '0')
+  })
+
+  it('avoids an empty tab stop when content is rendered externally', () => {
+    const { getByRole } = render(<Tabs items={[{ value: 'a', label: 'Inbox' }]} />)
+    expect(getByRole('tab')).toHaveAttribute('aria-controls', getByRole('tabpanel').id)
+    expect(getByRole('tabpanel')).not.toHaveAttribute('tabindex')
+  })
+
   it('contains wide rows in the tablist and keeps the focus ring inside each tab', () => {
     const { getByRole, getAllByRole } = render(<Tabs items={items} />)
     expect(getByRole('tablist')).toHaveClass('overflow-x-auto')

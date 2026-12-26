@@ -5,7 +5,7 @@
 
 /** Base classes every text field control renders on its visible element. */
 const fieldBase =
-  'w-full rounded-control border border-border bg-background text-size-body leading-text font-weight-3 text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled'
+  'min-w-0 w-full rounded-control border border-border bg-background text-size-body leading-text font-weight-3 text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled'
 
 /** Per-size height and inline padding for the text field controls. */
 const fieldSizes = {
