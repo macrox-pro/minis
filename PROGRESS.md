@@ -4,11 +4,13 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **UI catalog refactor.** Fixing confirmed catalog bugs (selection fallback with disabled or removed items, slider bounds, snackbar stack refs and timer, calendar strip browse position, pagination and breadcrumbs clamps) and correcting the forms contract: Switch, Slider, and SegmentedControl are wired through `Controller` per ADR 0009. Under review in https://github.com/macrox-pro/minis/pull/54.
-- **Build warning cleanup.** Separate task to remove the three baseline `yarn verify` warnings (Storybook docgen deprecation, shared `display-table` id, playground chunk size); the catalog refactor stays unfinished until it lands.
+- **UI and hooks audit.** Refined keyboard selection, callback refs, ARIA links, document theme cleanup and repeated work in lists, date strips and overlay stacks. In review at https://github.com/macrox-pro/minis/pull/55.
+- **Storybook build.** Verified server-side docgen on TypeScript 7.1, a single Table story file, and separate chunk budgets for the preview and the standalone accessibility engine. All 463 story and docs IDs are preserved in https://github.com/macrox-pro/minis/pull/55.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **UI catalog refactor.** Merged in https://github.com/macrox-pro/minis/pull/54. Fixed selection, bounds, snackbar refs and timing, calendar browsing and form integration.
 
 - **Agent documentation.** Merged in https://github.com/macrox-pro/minis/pull/53. Shared agent rules across editors, local planning in `.agent-runs/plans/`, and scoped verification checks.
 

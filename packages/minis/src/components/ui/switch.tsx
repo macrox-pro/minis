@@ -45,7 +45,7 @@ const switchSlotVariants = tv(switchRecipe)
 /**
  * A native checkbox wearing the kit switch track. The visually hidden input is
  * the form control — it owns `id`, `ref`, `name`, `disabled`, the aria
- * attributes, and native `onChange` — so `{...register(name)}` works. The
+ * attributes, and native `onChange`. Use `Controller` for form state. The
  * visible track is driven by `peer-focus-visible` and `peer-disabled` states of
  * that input. `children` becomes the visually hidden accessible text.
  */

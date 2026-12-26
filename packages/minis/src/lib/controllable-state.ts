@@ -10,17 +10,23 @@ function useControllableState<T>({
   onChange?: (value: T) => void
 }): [T, (next: T) => void] {
   const [uncontrolled, setUncontrolled] = useState(defaultValue)
-  const current = value !== undefined ? value : uncontrolled
-  const latest = useRef({ value, onChange, uncontrolled, current })
+  const controlled = value !== undefined
+  const current = controlled ? value : uncontrolled
+  const latest = useRef({ controlled, onChange, value: current })
 
   useLayoutEffect(() => {
-    latest.current = { value, onChange, uncontrolled, current }
+    latest.current = { controlled, onChange, value: current }
   })
 
   const setValue = useCallback((next: T) => {
-    const { value: ownerValue, onChange: onValueChange, uncontrolled: stored, current: known } = latest.current
-    if (ownerValue === undefined && !Object.is(next, stored)) setUncontrolled(next)
-    if (!Object.is(next, known)) onValueChange?.(next)
+    const state = latest.current
+    if (Object.is(next, state.value)) return
+    if (!state.controlled) {
+      // A second edit in the same batch must see the pending value.
+      state.value = next
+      setUncontrolled(next)
+    }
+    state.onChange?.(next)
   }, [])
 
   return [current, setValue]

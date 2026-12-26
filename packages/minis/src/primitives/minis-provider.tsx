@@ -1,11 +1,12 @@
 import type { ThemeColors } from '@unibridge/core'
 import { BridgeContext, UnibridgeProvider, useColorScheme, useThemeColors } from '@unibridge/react'
 import type { UnibridgeProviderProps } from '@unibridge/react'
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 import type { MinisColorScheme, ResolvedColorScheme } from '../lib/types'
+import { useMediaQuery } from '../lib/use-media-query'
 import { PortalContext } from './portal'
 import { resolveMinisThemeCssVars } from './theme'
 import type { MinisAccent, MinisThemeOverrides } from './theme'
@@ -55,48 +56,6 @@ export interface MinisProviderProps {
 
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)'
 
-function subscribeSystemColorScheme(onChange: () => void): () => void {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {}
-  const media = window.matchMedia(DARK_MEDIA_QUERY)
-  media.addEventListener('change', onChange)
-  return () => media.removeEventListener('change', onChange)
-}
-
-function getSystemColorSchemeSnapshot(): ResolvedColorScheme {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light'
-  return window.matchMedia(DARK_MEDIA_QUERY).matches ? 'dark' : 'light'
-}
-
-function getServerColorSchemeSnapshot(): ResolvedColorScheme {
-  return 'light'
-}
-
-function useSystemColorScheme(): ResolvedColorScheme {
-  return useSyncExternalStore(subscribeSystemColorScheme, getSystemColorSchemeSnapshot, getServerColorSchemeSnapshot)
-}
-
-function resolveScheme(
-  mode: MinisColorScheme,
-  hostScheme: ResolvedColorScheme | undefined,
-  systemScheme: ResolvedColorScheme,
-): ResolvedColorScheme {
-  return mode === 'auto' ? (hostScheme ?? systemScheme) : mode
-}
-
-function writeThemeSurface(element: HTMLElement, scheme: ResolvedColorScheme, cssVars: Record<string, string>) {
-  element.setAttribute('data-minis-theme', scheme)
-  element.classList.toggle('dark', scheme === 'dark')
-  for (const [name, value] of Object.entries(cssVars)) {
-    element.style.setProperty(name, value)
-  }
-}
-
-function clearThemeVars(element: HTMLElement, cssVars: Record<string, string>) {
-  for (const name of Object.keys(cssVars)) {
-    element.style.removeProperty(name)
-  }
-}
-
 function usePortalRoot(): HTMLDivElement | null {
   const [portalNode] = useState<HTMLDivElement | null>(() => {
     if (typeof document === 'undefined') return null
@@ -118,7 +77,7 @@ function usePortalRoot(): HTMLDivElement | null {
 
 /**
  * Writes scheme, `.dark`, and `--minis-override-*` onto `element`.
- * `restorePrevious` puts back the attribute and dark class captured when the effect ran
+ * `restorePrevious` restores the previous attribute, dark class and inline variables
  * (documentElement). The portal node is removed separately and only drops its vars.
  */
 function useThemeSurface(
@@ -132,7 +91,16 @@ function useThemeSurface(
     const prevAttr = restorePrevious ? element.getAttribute('data-minis-theme') : null
     const hadDark = restorePrevious ? element.classList.contains('dark') : false
 
-    writeThemeSurface(element, scheme, cssVars)
+    const previous = Object.keys(cssVars).map((name) => ({
+      name,
+      value: restorePrevious ? element.style.getPropertyValue(name) : '',
+      priority: restorePrevious ? element.style.getPropertyPriority(name) : '',
+    }))
+    element.setAttribute('data-minis-theme', scheme)
+    element.classList.toggle('dark', scheme === 'dark')
+    for (const [name, value] of Object.entries(cssVars)) {
+      element.style.setProperty(name, value)
+    }
 
     return () => {
       if (restorePrevious) {
@@ -140,7 +108,9 @@ function useThemeSurface(
         else element.setAttribute('data-minis-theme', prevAttr)
         element.classList.toggle('dark', hadDark)
       }
-      clearThemeVars(element, cssVars)
+      for (const { name, value, priority } of previous) {
+        element.style.setProperty(name, value, priority)
+      }
     }
   }, [element, scheme, cssVars, restorePrevious])
 }
@@ -172,8 +142,9 @@ function MinisInnerProvider({
 }: MinisInnerProviderProps) {
   const hostScheme = useColorScheme()
   const hostColors = useThemeColors()
-  const systemScheme = useSystemColorScheme()
-  const resolvedScheme = resolveScheme(colorScheme, hostScheme, systemScheme)
+  const preferredScheme = colorScheme === 'auto' ? hostScheme : colorScheme
+  const systemDark = useMediaQuery(preferredScheme == null ? DARK_MEDIA_QUERY : null, false)
+  const resolvedScheme = preferredScheme ?? (systemDark ? 'dark' : 'light')
   const cssVars = useMemo(() => resolveMinisThemeCssVars({ accent, theme }), [accent, theme])
   const portalNode = usePortalRoot()
   const documentTarget = syncDocumentTheme && typeof document !== 'undefined' ? document.documentElement : null

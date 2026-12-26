@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cloneElement, isValidElement, useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
@@ -29,9 +29,7 @@ type FieldProps = ComponentProps<'div'> & {
   error?: ReactNode
 }
 
-function isChecker(child: ReactNode): child is ReactElement {
-  return isValidElement(child) && (child.type === Checkbox || child.type === Radio || child.type === Switch)
-}
+type ControlProps = Pick<ComponentProps<'input'>, 'id' | 'aria-describedby' | 'aria-invalid'>
 
 /**
  * Associates a `label`, `description`, and `error` with its single control
@@ -42,44 +40,32 @@ function isChecker(child: ReactNode): child is ReactElement {
  */
 function Field({ label, description, error, className, children, ...props }: FieldProps) {
   const id = useId()
-  const controlId = `${id}-control`
+  const child = isValidElement<ControlProps>(children) ? children : null
+  const checker = child?.type === Checkbox || child?.type === Radio || child?.type === Switch
+  const childId = child?.props.id ?? `${id}-control`
   const descriptionId = `${id}-description`
   const errorId = `${id}-error`
-  const describedBy = [description != null ? descriptionId : null, error != null ? errorId : null]
-    .filter(Boolean)
-    .join(' ')
-  const checker = isChecker(children)
   const slots = fieldSlotVariants()
 
-  const childProps = isValidElement(children)
-    ? (children.props as {
-        id?: string
-        'aria-describedby'?: string
-        'aria-invalid'?: boolean
-      })
-    : undefined
-  const childId = childProps?.id ?? controlId
-  const callerDescribedBy = childProps?.['aria-describedby']
-  const mergedDescribedBy = [callerDescribedBy, describedBy].filter(Boolean).join(' ')
-  const callerInvalid = childProps?.['aria-invalid']
-  const control =
-    isValidElement(children) && (label != null || description != null || error != null)
-      ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-          id: childId,
-          'aria-describedby': mergedDescribedBy.length > 0 ? mergedDescribedBy : undefined,
-          'aria-invalid': error != null ? true : callerInvalid,
-        })
-      : children
+  let control = children
+  if (child && (label != null || description != null || error != null)) {
+    const describedBy = [
+      child.props['aria-describedby'],
+      description != null ? descriptionId : null,
+      error != null ? errorId : null,
+    ]
+      .filter(Boolean)
+      .join(' ')
+    control = cloneElement(child, {
+      id: childId,
+      'aria-describedby': describedBy || undefined,
+      'aria-invalid': error != null ? true : child.props['aria-invalid'],
+    })
+  }
 
   const labelNode =
     label != null ? (
-      <Subheadline
-        Component="label"
-        weight="2"
-        plain={false}
-        data-slot="field-label"
-        {...({ htmlFor: childId } as { htmlFor: string })}
-      >
+      <Subheadline Component="label" weight="2" plain={false} data-slot="field-label" {...{ htmlFor: childId }}>
         {label}
       </Subheadline>
     ) : null

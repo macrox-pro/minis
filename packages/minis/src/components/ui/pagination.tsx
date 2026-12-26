@@ -39,11 +39,13 @@ type PaginationProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> 
 }
 
 function pageWindow(current: number, count: number, siblingCount: number) {
-  const pages = new Set<number>([1, count])
-  for (let page = current - siblingCount; page <= current + siblingCount; page += 1) {
-    if (page >= 1 && page <= count) pages.add(page)
-  }
-  return [...pages].toSorted((a, b) => a - b)
+  const radius = Math.max(0, Math.trunc(siblingCount) || 0)
+  const start = Math.max(2, current - radius)
+  const end = Math.min(count - 1, current + radius)
+  const pages = [1]
+  for (let page = start; page <= end; page += 1) pages.push(page)
+  if (count > 1) pages.push(count)
+  return pages
 }
 
 function Pagination({
@@ -61,16 +63,15 @@ function Pagination({
     defaultValue: defaultPage,
     onChange: onPageChange,
   })
-  const count = pageCount ?? 0
+  const count = pageCount != null && Number.isSafeInteger(pageCount) ? Math.max(0, pageCount) : 0
   // The page stays inside the current `pageCount`: shrinking the count shows
   // the nearest valid page without reporting a change.
-  const current = count > 0 ? Math.min(count, Math.max(1, stored)) : stored
+  const current = Math.min(count, Math.max(1, Math.trunc(stored) || 1))
   const visible = count > 0 ? pageWindow(current, count, siblingCount) : []
   const slots = paginationSlotVariants()
 
   function go(next: number) {
-    if (count < 1) return
-    setCurrent(Math.min(count, Math.max(1, next)))
+    if (next !== current && next >= 1 && next <= count) setCurrent(next)
   }
 
   return (

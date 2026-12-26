@@ -2,8 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { adornedPad } from './adornment'
-import { Adorned } from './adornment'
+import { Adorned, adornedPad } from './adornment'
 import { fieldBase, fieldSizes } from './control'
 
 const inputVariants = tv({

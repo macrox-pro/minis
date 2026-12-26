@@ -71,4 +71,19 @@ describe('useControllableState', () => {
     expect(first).not.toHaveBeenCalled()
     expect(result.current[0]).toBe('b')
   })
+
+  it('applies batched edits in order and skips only consecutive duplicates', () => {
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useControllableState({ defaultValue: 'a', onChange }))
+
+    act(() => {
+      const setValue = result.current[1]
+      setValue('b')
+      setValue('b')
+      setValue('a')
+    })
+
+    expect(result.current[0]).toBe('a')
+    expect(onChange.mock.calls).toEqual([['b'], ['a']])
+  })
 })

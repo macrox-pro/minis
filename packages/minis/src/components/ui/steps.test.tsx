@@ -247,4 +247,23 @@ describe('Steps', () => {
     expect(marker.container.querySelectorAll('[data-slot="steps-marker"]')[1]).toHaveTextContent('2')
     expect(marker.container.querySelectorAll('[data-slot="steps-marker"]')[2]).toHaveTextContent('3')
   })
+
+  it('keeps a single panel ID for values with spaces', () => {
+    const { getByRole } = render(
+      <Steps items={[{ value: 'my account', title: 'Account', description: 'Body' }]} mode="one" />,
+    )
+    const controls = getByRole('button').getAttribute('aria-controls') ?? ''
+    expect(controls).not.toMatch(/\s/)
+    expect(document.getElementById(controls)).toHaveTextContent('Body')
+  })
+
+  it('does not reselect the last visible stage after the list shrinks', () => {
+    const onCurrentChange = vi.fn()
+    const { rerender, getByRole } = render(
+      <Steps items={items} mode="one" defaultCurrent={2} onCurrentChange={onCurrentChange} />,
+    )
+    rerender(<Steps items={items.slice(0, 2)} mode="one" onCurrentChange={onCurrentChange} />)
+    fireEvent.click(getByRole('button', { name: 'Address' }))
+    expect(onCurrentChange).not.toHaveBeenCalled()
+  })
 })

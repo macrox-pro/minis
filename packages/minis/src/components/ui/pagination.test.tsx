@@ -60,4 +60,27 @@ describe('Pagination', () => {
     expect(container.querySelector('[data-slot="pagination-next"]')).toBeDisabled()
     expect(container.querySelectorAll('[data-slot="pagination-page"]')).toHaveLength(0)
   })
+
+  it('does not report a change when clicking the current page after a shrink', () => {
+    const onPageChange = vi.fn()
+    const { getByRole, rerender } = render(<Pagination pageCount={8} defaultPage={7} onPageChange={onPageChange} />)
+    rerender(<Pagination pageCount={3} onPageChange={onPageChange} />)
+    fireEvent.click(getByRole('button', { name: '3' }))
+    expect(onPageChange).not.toHaveBeenCalled()
+    fireEvent.click(getByRole('button', { name: 'Previous' }))
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2)
+  })
+
+  it('keeps the active page visible with a negative sibling count', () => {
+    const { getByRole } = render(<Pagination pageCount={8} page={4} siblingCount={-1} />)
+    expect(getByRole('button', { name: '4' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('bounds the sibling window to the available pages without duplicating endpoints', () => {
+    const { container, rerender } = render(<Pagination pageCount={3} page={2} siblingCount={100_000} />)
+    const pages = () => [...container.querySelectorAll('[data-slot="pagination-page"]')].map((page) => page.textContent)
+    expect(pages()).toEqual(['1', '2', '3'])
+    rerender(<Pagination pageCount={1} />)
+    expect(pages()).toEqual(['1'])
+  })
 })

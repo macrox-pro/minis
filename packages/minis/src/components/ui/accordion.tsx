@@ -74,18 +74,20 @@ function Accordion({
     onChange: (next) => onValueChange?.(type === 'single' ? (next[0] ?? '') : next),
   })
 
+  const expandedValues = new Set(current)
+
   function toggle(itemValue: string) {
-    const open = current.includes(itemValue)
+    const open = expandedValues.has(itemValue)
     if (type === 'single') setCurrent(open ? [] : [itemValue])
     else setCurrent(open ? current.filter((entry) => entry !== itemValue) : [...current, itemValue])
   }
 
   return (
     <div data-slot="accordion" className={accordionVariants({ className })} {...props}>
-      {items?.map((item) => {
-        const expanded = current.includes(item.value)
-        const triggerId = `${baseId}-${item.value}-trigger`
-        const panelId = `${baseId}-${item.value}-panel`
+      {items?.map((item, index) => {
+        const expanded = expandedValues.has(item.value)
+        const triggerId = `${baseId}-${index}-trigger`
+        const panelId = `${baseId}-${index}-panel`
         const slots = accordionSlotVariants({ expanded })
         return (
           <div key={item.value} data-slot="accordion-item" className={slots.item()}>
@@ -99,6 +101,7 @@ function Accordion({
               className={slots.trigger()}
               onClick={() => toggle(item.value)}
               onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+                if (item.disabled || event.defaultPrevented) return
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault()
                   toggle(item.value)

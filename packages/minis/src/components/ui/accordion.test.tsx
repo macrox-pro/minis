@@ -65,4 +65,45 @@ describe('Accordion', () => {
       'Info',
     )
   })
+
+  it('keeps panel labels valid for item values containing spaces', () => {
+    const { getByRole } = render(
+      <Accordion
+        items={[{ value: 'account settings', title: 'Account', content: 'Body' }]}
+        defaultValue="account settings"
+      />,
+    )
+    expect(getByRole('button')).toHaveAttribute('aria-controls', getByRole('region', { name: 'Account' }).id)
+  })
+
+  it('keeps other expanded items open and preserves their order in multiple mode', () => {
+    const onValueChange = vi.fn()
+    const { getByRole } = render(
+      <Accordion
+        type="multiple"
+        items={[
+          { value: 'b', title: 'Two', content: 'B' },
+          { value: 'a', title: 'One', content: 'A' },
+        ]}
+        defaultValue={['a']}
+        onValueChange={onValueChange}
+      />,
+    )
+    fireEvent.click(getByRole('button', { name: 'Two' }))
+    expect(getByRole('region', { name: 'One' })).toBeVisible()
+    fireEvent.click(getByRole('button', { name: 'One' }))
+    expect(onValueChange.mock.calls).toEqual([[['a', 'b']], [['b']]])
+  })
+
+  it('ignores activation keys on a disabled trigger', () => {
+    const onValueChange = vi.fn()
+    const { getByRole } = render(
+      <Accordion
+        items={[{ value: 'a', title: 'One', content: 'Body', disabled: true }]}
+        onValueChange={onValueChange}
+      />,
+    )
+    fireEvent.keyDown(getByRole('button'), { key: 'Enter' })
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
 })

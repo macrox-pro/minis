@@ -2,33 +2,27 @@ import type { KeyboardEvent } from 'react'
 
 interface RovingOptions {
   values: readonly string[]
-  current: string
+  current: string | undefined
   onSelect: (value: string) => void
-  isDisabled?: (value: string) => boolean
 }
 
 /**
  * Returns an `onKeyDown` handler that moves a single selection through a list of
- * string values: ArrowRight and ArrowLeft step forward and backward with wrap,
- * Home and End jump to the first and last enabled value, and disabled values are
- * skipped. Any other key is left untouched for the caller.
+ * enabled values: ArrowRight and ArrowLeft step forward and backward with wrap,
+ * Home and End jump to the first and last values.
+ * Any other key is left untouched for the caller.
  */
-function useRoving({ values, current, onSelect, isDisabled }: RovingOptions) {
-  return (event: KeyboardEvent<HTMLElement>) => {
-    const enabled = values.filter((value) => !isDisabled?.(value))
-    const index = enabled.indexOf(current)
+function useRoving({ values, current, onSelect }: RovingOptions) {
+  return (event: KeyboardEvent<HTMLElement>, key = event.key) => {
+    if (!values.length || event.defaultPrevented) return
     let next: string | undefined
-    if (index < 0) {
-      // `current` is not among the enabled values (disabled or removed): step
-      // from the enabled ends so a hidden selection stays keyboard reachable.
-      if (event.key === 'ArrowRight') next = enabled[0]
-      if (event.key === 'ArrowLeft') next = enabled[enabled.length - 1]
-    } else {
-      if (event.key === 'ArrowRight') next = enabled[(index + 1) % enabled.length]
-      if (event.key === 'ArrowLeft') next = enabled[(index - 1 + enabled.length) % enabled.length]
+    if (key === 'Home') next = values[0]
+    else if (key === 'End') next = values.at(-1)
+    else if (key === 'ArrowRight' || key === 'ArrowLeft') {
+      const index = current === undefined ? -1 : values.indexOf(current)
+      if (key === 'ArrowRight') next = values[index + 1] ?? values[0]
+      else next = values[index - 1] ?? values.at(-1)
     }
-    if (event.key === 'Home') next = enabled[0]
-    if (event.key === 'End') next = enabled[enabled.length - 1]
     if (next === undefined || next === current) return
     event.preventDefault()
     onSelect(next)

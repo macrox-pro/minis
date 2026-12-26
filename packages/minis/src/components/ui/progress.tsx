@@ -39,15 +39,17 @@ type ProgressProps = Omit<ComponentProps<'div'>, 'children' | 'color'> &
   }
 
 function Progress({ value = 0, max = 100, variant = 'bar', color, className, style, ...props }: ProgressProps) {
-  const safeMax = max > 0 ? max : variant === 'steps' ? 1 : 100
-  const clamped = Math.min(safeMax, Math.max(0, value))
-  const complete = clamped >= safeMax && safeMax > 0
+  const safeMax = Number.isFinite(max) && max > 0 ? max : variant === 'steps' ? 1 : 100
+  const clamped = Number.isNaN(value) ? 0 : Math.min(safeMax, Math.max(0, value))
+  const complete = clamped === safeMax
   const slots = progressVariants({ variant, complete })
   const completeStyle: CSSProperties | undefined =
     complete && color != null && color !== '' ? { backgroundColor: color } : undefined
   const percent = (clamped / safeMax) * 100
-  const stepCount = Math.max(0, Math.round(safeMax))
-  const completedSteps = Math.min(stepCount, Math.max(0, Math.round(clamped)))
+  const stepCount = Math.max(1, Math.round(safeMax))
+  const completedSteps = Math.round(clamped)
+  const step = variant === 'steps' ? slots.step() : undefined
+  const activeStep = variant === 'steps' && !complete ? progressVariants({ variant, active: true }).step() : step
 
   return (
     <div
@@ -67,11 +69,7 @@ function Progress({ value = 0, max = 100, variant = 'bar', color, className, sty
             <span
               key={index}
               data-slot="progress-step"
-              className={progressVariants({
-                variant,
-                complete,
-                active: !complete && index < completedSteps,
-              }).step()}
+              className={index < completedSteps ? activeStep : step}
               style={completeStyle}
             />
           )

@@ -171,14 +171,8 @@ const adornedRecipe = defineVariants({
 
 const adornedVariants = tv(adornedRecipe)
 
-const iconSize = {
-  sm: '[&_svg]:size-icon-sm',
-  md: '[&_svg]:size-icon-md',
-  lg: '[&_svg]:size-icon-lg',
-} as const
-
 function resolveSize(size: ControlSize | null | undefined): ControlSize {
-  return size ?? 'md'
+  return size ?? adornedRecipe.defaultVariants.size
 }
 
 function adornedPad(size: ControlSize | null | undefined, before: boolean, after: boolean) {
@@ -187,17 +181,6 @@ function adornedPad(size: ControlSize | null | undefined, before: boolean, after
     padStart: before,
     padEnd: after,
   }).pad()
-}
-
-function adornmentClass(size: ControlSize | null | undefined, side: 'before' | 'after', align: 'center' | 'start') {
-  const slots = adornedVariants({
-    layout: 'inset',
-    size: resolveSize(size),
-    side,
-    align,
-    interactive: side === 'after',
-  })
-  return side === 'before' ? slots.before() : slots.after()
 }
 
 interface AdornedProps {
@@ -222,23 +205,10 @@ interface AdornedProps {
 function Adorned({ slot, fieldSlot, layout, size, before, after, align, className, children }: AdornedProps) {
   if (before == null && after == null) return children
 
-  const step = resolveSize(size)
-  const resolvedAlign = align ?? 'center'
-  const fieldSlots = adornedVariants({ layout, size: step, align: resolvedAlign })
-  const beforeSlots = adornedVariants({
-    layout,
-    size: step,
-    side: 'before',
-    align: resolvedAlign,
-    interactive: false,
-  })
-  const afterSlots = adornedVariants({
-    layout,
-    size: step,
-    side: 'after',
-    align: resolvedAlign,
-    interactive: layout === 'inset',
-  })
+  const options = { layout, size: resolveSize(size), align: align ?? 'center' }
+  const fieldSlots = adornedVariants(options)
+  const beforeSlots = adornedVariants({ ...options, side: 'before', interactive: false })
+  const afterSlots = adornedVariants({ ...options, side: 'after', interactive: layout === 'inset' })
 
   return (
     <span
@@ -260,5 +230,5 @@ function Adorned({ slot, fieldSlot, layout, size, before, after, align, classNam
   )
 }
 
-export { Adorned, adornedPad, adornmentClass, iconSize }
+export { Adorned, adornedPad }
 export type { AdornedProps, ControlSize }

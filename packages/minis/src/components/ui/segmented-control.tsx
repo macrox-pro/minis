@@ -1,4 +1,6 @@
+import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
+import { useCallback } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useSelection } from '../../lib/use-selection'
@@ -37,7 +39,7 @@ type SegmentedControlItem = {
 /**
  * A native radio group wearing the kit segmented look. Each item renders a
  * visually hidden `input[type=radio]` inside its segment label, so
- * `{...register(name)}` works and the group submits under one `name`. `id` and
+ * the group submits under one `name`. Use `Controller` for form state. `id` and
  * `ref` land on the first radio; `onBlur`, `onFocus`, and the aria attributes
  * apply to every radio. Arrow keys move the selection and the focus; ArrowDown
  * and ArrowUp act like ArrowRight and ArrowLeft.
@@ -80,24 +82,21 @@ function SegmentedControl({
   // enabled item; otherwise the DOM keeps the native radio tab behavior.
   const mismatched = selection.tabStop !== selection.selected
 
+  const { register } = selection
+  const firstValue = items?.[0]?.value
+  const registerFirst = useCallback(
+    (node: HTMLInputElement | null) => {
+      if (firstValue !== undefined) register(firstValue, node)
+    },
+    [firstValue, register],
+  )
+  const firstRef = useMergeRefs([registerFirst, ref])
+
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event)
-    if (event.defaultPrevented) return
-    if (event.key === 'ArrowDown') {
-      selection.onKeyDown({
-        key: 'ArrowRight',
-        preventDefault: () => event.preventDefault(),
-      } as KeyboardEvent<HTMLDivElement>)
-      return
-    }
-    if (event.key === 'ArrowUp') {
-      selection.onKeyDown({
-        key: 'ArrowLeft',
-        preventDefault: () => event.preventDefault(),
-      } as KeyboardEvent<HTMLDivElement>)
-      return
-    }
-    selection.onKeyDown(event)
+    if (event.key === 'ArrowDown') selection.onKeyDown(event, 'ArrowRight')
+    else if (event.key === 'ArrowUp') selection.onKeyDown(event, 'ArrowLeft')
+    else selection.onKeyDown(event)
   }
 
   return (
@@ -113,13 +112,7 @@ function SegmentedControl({
         return (
           <label key={item.value} data-slot="segmented-control-item" className={segmentVariants({ selected })}>
             <input
-              ref={(node) => {
-                selection.register(item.value, node)
-                if (index === 0) {
-                  if (typeof ref === 'function') ref(node)
-                  else if (ref != null) ref.current = node
-                }
-              }}
+              ref={index === 0 ? firstRef : (node) => register(item.value, node)}
               type="radio"
               name={name}
               value={item.value}
