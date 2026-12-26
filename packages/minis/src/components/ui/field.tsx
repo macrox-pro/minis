@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { cloneElement, isValidElement, useId } from 'react'
+import { cloneElement, Fragment, isValidElement, useId, useState } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { hasContent } from '../../lib/has-content'
 import { Caption } from './caption'
 import type { FieldControl } from './field-context'
 import { FieldContext, fieldControlProps } from './field-context'
@@ -15,8 +16,9 @@ const fieldRecipe = defineVariants({
   slots: {
     description: 'min-w-0 [overflow-wrap:anywhere] text-muted-foreground',
     error: 'min-w-0 [overflow-wrap:anywhere] text-destructive',
-    checker: 'flex items-center gap-space-2',
-    copy: 'flex min-w-0 flex-1 flex-col gap-space-2',
+    checker:
+      'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-space-2 [&>[data-slot=label]]:col-start-2 [&>[data-slot=label]]:row-start-1',
+    copy: 'col-start-2 flex min-w-0 flex-col gap-space-2',
   },
 })
 
@@ -37,63 +39,69 @@ type FieldProps = ComponentProps<'div'> & {
  */
 function Field({ orientation = 'vertical', label, description, error, className, children, ...props }: FieldProps) {
   const id = useId()
-  const child = isValidElement<FieldControl>(children) ? children : null
+  const [group, setGroup] = useState(false)
+  const [labelId, setLabelId] = useState<string>()
+  const child =
+    isValidElement<FieldControl>(children) &&
+    children.type !== Fragment &&
+    (typeof children.type !== 'string' ||
+      ['input', 'textarea', 'select', 'button', 'meter', 'output', 'progress'].includes(children.type))
+      ? children
+      : null
+  const hasError = hasContent(error)
+  const hasLabel = hasContent(label)
+  const hasDescription = hasContent(description)
   const childId = child?.props.id ?? `${id}-control`
   const descriptionId = `${id}-description`
   const errorId = `${id}-error`
   const slots = fieldSlotVariants()
   const horizontal = orientation === 'horizontal'
-  const describedBy =
-    [description != null && descriptionId, error != null && errorId].filter(Boolean).join(' ') || undefined
-  const field = { id: childId, horizontal, describedBy, invalid: error != null }
+  const describedBy = [hasDescription && descriptionId, hasError && errorId].filter(Boolean).join(' ') || undefined
+  const field = { group, setGroup, labelId, setLabelId, id: childId, horizontal, describedBy, invalid: hasError }
   // Keep support for a single native or third-party child that forwards props.
   // Composed controls receive their attributes through context instead.
   let control = children
-  if (child && (label != null || description != null || error != null)) {
+  if (child && (hasLabel || hasDescription || hasError)) {
     control = cloneElement(child, fieldControlProps(child.props, field))
   }
 
-  const labelNode =
-    label != null ? (
-      <Label htmlFor={childId} weight={horizontal ? '3' : '2'} data-slot="field-label">
-        {label}
-      </Label>
-    ) : null
+  const labelNode = hasLabel ? (
+    <Label htmlFor={childId} weight={horizontal ? '3' : '2'} data-slot="field-label">
+      {label}
+    </Label>
+  ) : null
   const messages = (
     <>
-      {description != null ? (
+      {hasDescription ? (
         <Caption Component="p" id={descriptionId} className={slots.description()} data-slot="field-description">
           {description}
         </Caption>
       ) : null}
-      {error != null ? (
+      {hasError ? (
         <Caption Component="p" id={errorId} className={slots.error()} data-slot="field-error">
           {error}
         </Caption>
       ) : null}
     </>
   )
-  const composition = !child && label == null ? field : null
+
   return (
-    <FieldContext value={composition}>
+    <FieldContext value={field}>
       <div data-slot="field" className={fieldVariants({ className })} {...props}>
-        {horizontal ? (
-          <div data-slot="field-checker" className={slots.checker()}>
-            {control}
-            {labelNode && (
-              <div data-slot="field-copy" className={slots.copy()}>
-                {labelNode}
-                {messages}
-              </div>
-            )}
-          </div>
-        ) : (
-          <>
-            {labelNode}
-            {control}
-          </>
-        )}
-        {(!horizontal || !labelNode) && messages}
+        <div
+          data-slot={horizontal ? 'field-checker' : 'field-content'}
+          className={horizontal ? slots.checker() : 'contents'}
+        >
+          {!horizontal && labelNode}
+          {control}
+          {horizontal && (labelNode || hasDescription || hasError) ? (
+            <div data-slot="field-copy" className={slots.copy()}>
+              {labelNode}
+              {messages}
+            </div>
+          ) : null}
+          {!horizontal && messages}
+        </div>
       </div>
     </FieldContext>
   )

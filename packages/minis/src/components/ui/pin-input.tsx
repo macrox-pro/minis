@@ -4,7 +4,7 @@ import { useCallback, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { useFieldControl } from './field-context'
+import { useFieldControl, useFieldGroup } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
@@ -73,11 +73,14 @@ function PinInput(controlProps: PinInputProps) {
     id,
     ref,
     onBlur,
+    onKeyDown,
+    onPaste,
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
     className,
     ...props
   } = useFieldControl(controlProps)
+  const labelledBy = useFieldGroup(props)
   const count = Number.isFinite(length) ? Math.max(2, Math.trunc(length)) : 4
   const [stored, setCurrent] = useControllableState({
     value: value !== undefined ? digitsOnly(value, count) : undefined,
@@ -87,6 +90,7 @@ function PinInput(controlProps: PinInputProps) {
   // Derived so a shrinking `length` keeps the hidden value equal to the
   // visible cells.
   const current = stored.slice(0, count)
+  const moving = useRef(false)
   const refs = useRef<Array<HTMLInputElement | null>>([])
   const registerFirst = useCallback((node: HTMLInputElement | null) => {
     refs.current[0] = node
@@ -97,16 +101,24 @@ function PinInput(controlProps: PinInputProps) {
   function commit(next: string, focusIndex: number) {
     if (disabled) return
     setCurrent(next.slice(0, count))
+    moving.current = true
     refs.current[Math.min(count - 1, focusIndex)]?.focus()
+    moving.current = false
   }
 
   function handleChange(index: number, nextChar: string) {
+    // The public value is a contiguous digit string. Fill its first gap.
+    const position = Math.min(index, current.length)
     const char = nextChar.replace(/\D/g, '').slice(-1)
-    const next = current.slice(0, index) + char + current.slice(index + 1)
-    commit(next, char ? index + 1 : index)
+    if (nextChar && !char) return
+    const next = current.slice(0, position) + char + current.slice(position + 1)
+    commit(next, char ? position + 1 : position)
   }
 
-  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    onKeyDown?.(event)
+    if (!(event.target instanceof HTMLInputElement) || event.target.dataset.index == null) return
+    const index = Number(event.target.dataset.index)
     if (disabled || event.defaultPrevented) return
     if (event.key === 'Backspace') {
       event.preventDefault()
@@ -126,10 +138,18 @@ function PinInput(controlProps: PinInputProps) {
     }
   }
 
-  function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
+  function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
+    onPaste?.(event)
+    if (
+      disabled ||
+      event.defaultPrevented ||
+      !(event.target instanceof HTMLInputElement) ||
+      event.target.dataset.index == null
+    )
+      return
     event.preventDefault()
     const pasted = digitsOnly(event.clipboardData.getData('text'), count)
-    commit(pasted, pasted.length)
+    if (pasted) commit(pasted, pasted.length)
   }
 
   function handleGroupBlur(event: FocusEvent<HTMLDivElement>) {
@@ -137,8 +157,24 @@ function PinInput(controlProps: PinInputProps) {
   }
 
   return (
-    <div data-slot="pin-input" className={pinInputVariants({ className })} {...props} onBlur={handleGroupBlur}>
-      <Adorned slot="pin-input" layout="inline" size={size ?? null} before={before} after={after}>
+    <div
+      data-slot="pin-input"
+      className={pinInputVariants({ className })}
+      {...props}
+      role={props.role ?? 'group'}
+      aria-labelledby={labelledBy}
+      onBlur={handleGroupBlur}
+      onKeyDown={handleKeyDown}
+      onPaste={handlePaste}
+    >
+      <Adorned
+        slot="pin-input"
+        layout="inline"
+        className="min-w-0 flex-wrap"
+        size={size ?? null}
+        before={before}
+        after={after}
+      >
         <>
           {name != null ? <input type="hidden" name={name} value={current} disabled={disabled} /> : null}
           {Array.from({ length: count }, (_, index) => {
@@ -166,9 +202,12 @@ function PinInput(controlProps: PinInputProps) {
                 value={mask && filled ? '•' : filled}
                 className={cellClassName}
                 onChange={(event) => handleChange(index, event.target.value)}
-                onKeyDown={(event) => handleKeyDown(index, event)}
-                onPaste={handlePaste}
-                onFocus={(event) => event.currentTarget.select()}
+                data-index={index}
+                tabIndex={index > current.length ? -1 : undefined}
+                onFocus={(event) => {
+                  if (!moving.current && index > current.length) refs.current[current.length]?.focus()
+                  else event.currentTarget.select()
+                }}
               />
             )
           })}

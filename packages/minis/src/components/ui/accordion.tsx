@@ -34,6 +34,7 @@ const accordionRecipe = defineVariants({
 const accordionSlotVariants = tv(accordionRecipe)
 
 type AccordionItem = {
+  /** Use a nonempty key in single mode. An empty string indicates a closed accordion. */
   value: string
   title: ReactNode
   icon?: ReactNode
@@ -52,8 +53,8 @@ type AccordionProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
   onValueChange?: (value: string | string[]) => void
 }
 
-function toArray(value: string | string[] | undefined): string[] {
-  if (value == null) return []
+function toArray(value: string | string[] | undefined, type: AccordionProps['type']): string[] {
+  if (value == null || (type === 'single' && value === '')) return []
   return Array.isArray(value) ? value : [value]
 }
 
@@ -69,17 +70,19 @@ function Accordion({
 }: AccordionProps) {
   const baseId = useId()
   const [current, setCurrent] = useControllableState<string[]>({
-    value: value !== undefined ? toArray(value) : undefined,
-    defaultValue: toArray(defaultValue),
+    value: value !== undefined ? toArray(value, type) : undefined,
+    defaultValue: toArray(defaultValue, type),
     onChange: (next) => onValueChange?.(type === 'single' ? (next[0] ?? '') : next),
   })
 
   const expandedValues = new Set(current)
 
   function toggle(itemValue: string) {
-    const open = expandedValues.has(itemValue)
-    if (type === 'single') setCurrent(open ? [] : [itemValue])
-    else setCurrent(open ? current.filter((entry) => entry !== itemValue) : [...current, itemValue])
+    setCurrent((previous) => {
+      const open = previous.includes(itemValue)
+      if (type === 'single') return open ? [] : [itemValue]
+      return open ? previous.filter((entry) => entry !== itemValue) : [...previous, itemValue]
+    })
   }
 
   return (

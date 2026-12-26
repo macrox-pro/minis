@@ -61,4 +61,40 @@ describe('Banner', () => {
     fireEvent.click(close)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+  it('keeps the close action beside shrinkable wrapping text', () => {
+    const { getByRole, container } = render(<Banner header={'long'.repeat(100)} onClose={vi.fn()} />)
+    expect(container.querySelector('[data-slot=banner-content]')).toHaveClass('min-w-0', '[overflow-wrap:anywhere]')
+    expect(getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+  it.each(['promo', 'content'] as const)(
+    'aligns the leading icon and close control with the first title line in %s',
+    (variant) => {
+      const { container, rerender } = render(
+        <Banner
+          variant={variant}
+          before={<svg />}
+          header="Header"
+          subheader="Subheader"
+          description="Details"
+          onClose={vi.fn()}
+        >
+          Action
+        </Banner>,
+      )
+      const slot = (name: string) => container.querySelector(`[data-slot="banner-${name}"]`)
+      expect(container.firstElementChild).toHaveClass('p-space-4', 'gap-space-3')
+      expect(slot('before')).toHaveClass('self-start', 'items-center', 'min-h-[var(--minis-line-height-title-2)]')
+      expect(slot('close')).toHaveClass('mt-[calc((var(--minis-line-height-title-2)-var(--minis-size-control-sm))/2)]')
+      expect(slot('copy')).toHaveClass('gap-space-1')
+      expect(slot('content')).toHaveClass('gap-space-3')
+      rerender(
+        <Banner variant={variant} header={false} before={false}>
+          Action
+        </Banner>,
+      )
+      expect(slot('copy')).toBeNull()
+      expect(slot('before')).toBeNull()
+      expect(slot('content')).toHaveClass('gap-space-2')
+    },
+  )
 })

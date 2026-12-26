@@ -36,4 +36,15 @@ describe('AvatarStack', () => {
     expect(container.querySelectorAll('[data-slot="avatar"]')).toHaveLength(3)
     expect(getByText('+2')).toBeInTheDocument()
   })
+  it('passes size and shape to avatars unless a child overrides them', () => {
+    const { container } = render(
+      <AvatarStack size="lg" shape="square">
+        <Avatar />
+        <Avatar size="sm" shape="circle" />
+      </AvatarStack>,
+    )
+    const avatars = container.querySelectorAll('[data-slot=avatar]')
+    expect(avatars[0]).toHaveClass('size-avatar-lg', 'rounded-control')
+    expect(avatars[1]).toHaveClass('size-avatar-sm', 'rounded-full')
+  })
 })

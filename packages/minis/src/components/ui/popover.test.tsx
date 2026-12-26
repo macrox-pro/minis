@@ -47,4 +47,21 @@ describe('Popover', () => {
     expect(popover.getAttribute('data-placement')).toBe('top')
     expect(popover.querySelector('[data-slot="popover-content"]')?.className).toContain('minis-motion-float')
   })
+  it('respects a cancelled trigger click', () => {
+    const change = vi.fn()
+    const { getByRole } = render(
+      <Popover
+        trigger={
+          <button type="button" onClick={(e) => e.preventDefault()}>
+            Open
+          </button>
+        }
+        onOpenChange={change}
+      >
+        Panel
+      </Popover>,
+    )
+    fireEvent.click(getByRole('button'))
+    expect(change).not.toHaveBeenCalled()
+  })
 })

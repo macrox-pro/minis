@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
@@ -114,5 +116,13 @@ describe('Public composition', () => {
     expect(container.querySelector('[data-slot="card-header"]')).toHaveTextContent('Title')
     expect(container.querySelector('[data-slot="card"] [data-slot="surface"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="timeline"] li')).toHaveTextContent('Event')
+  })
+  it('ships native checkbox and radio marks and a visible switch focus outline in forced colors', () => {
+    const css = readFileSync(resolve(import.meta.dirname, '../../styles/accessibility.css'), 'utf8')
+    const entry = readFileSync(resolve(import.meta.dirname, '../../styles/minis.css'), 'utf8')
+    expect(entry).toContain('./accessibility.css')
+    expect(css).toContain('@media (forced-colors: active)')
+    expect(css).toMatch(/checkbox[\s\S]*radio[\s\S]*appearance: auto/)
+    expect(css).toMatch(/switch'\]:focus-visible[\s\S]*outline: 2px solid Highlight/)
   })
 })

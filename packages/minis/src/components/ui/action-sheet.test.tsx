@@ -37,4 +37,8 @@ describe('ActionSheet', () => {
     fireEvent.mouseDown(backdrop)
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
+  it('includes safe area in the final surface padding', () => {
+    const { getByRole } = render(<ActionSheet open title="Actions" />)
+    expect(getByRole('dialog')).toHaveClass('pb-[calc(var(--minis-space-4)+var(--minis-safe-bottom))]')
+  })
 })

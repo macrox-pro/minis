@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { hasContent } from '../../lib/has-content'
 import { Badge } from './badge'
 import { Caption } from './caption'
 import { Subheadline } from './subheadline'
@@ -56,7 +57,7 @@ function Timeline({ items, className, children, ...props }: TimelineProps) {
     <ol data-slot="timeline" className={slots.base({ className })} {...props}>
       {items?.map((item, index) => {
         const last = index === items.length - 1
-        const hasTime = item.time != null && item.time !== '' && item.time !== false
+        const hasTime = hasContent(item.time)
         const hasIcon = item.icon != null
         const itemSlots = timelineVariants({ last, icon: hasIcon })
         return (

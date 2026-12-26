@@ -7,6 +7,8 @@ import { Field, fieldVariants } from './field'
 import { Input } from './input'
 import { Label } from './label'
 import { Radio } from './radio'
+import { SegmentedControl } from './segmented-control'
+import { CalendarStrip } from './calendar-strip'
 import { Slider } from './slider'
 import { Switch } from './switch'
 
@@ -192,5 +194,87 @@ describe('Field', () => {
     expect(label.className).toContain('text-size-subheadline-1')
     expect(label.className).toContain('leading-subheadline-1')
     expect(label.className).toContain('font-weight-3')
+  })
+  it('keeps edits and focus when orientation changes and skips false errors', () => {
+    const { getByRole, rerender } = render(
+      <Field label="Name" error={false}>
+        <Input />
+      </Field>,
+    )
+    const input = getByRole('textbox')
+    expect(input).not.toHaveAttribute('aria-invalid')
+    input.focus()
+    fireEvent.change(input, { target: { value: 'Ada' } })
+    rerender(
+      <Field orientation="horizontal" label="Name">
+        <Input />
+      </Field>,
+    )
+    expect(input).toHaveFocus()
+    expect(getByRole('textbox')).toHaveValue('Ada')
+    rerender(
+      <Field>
+        <Checkbox />
+        <Label>OK</Label>
+      </Field>,
+    )
+    fireEvent.click(getByRole('checkbox'))
+    rerender(
+      <Field orientation="horizontal" description="Hint">
+        <Checkbox />
+        <Label>OK</Label>
+      </Field>,
+    )
+    expect(getByRole('checkbox')).toBeChecked()
+    expect(getByRole('checkbox')).toHaveAccessibleDescription('Hint')
+  })
+  it('links labels and controls inside a shared wrapper or fragment', () => {
+    const { getByRole, rerender } = render(
+      <Field error="Required">
+        <div>
+          <Label>Name</Label>
+          <Input />
+        </div>
+      </Field>,
+    )
+    expect(getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription('Required')
+    rerender(
+      <Field>
+        <>
+          <Label>Name</Label>
+          <Input />
+        </>
+      </Field>,
+    )
+    expect(getByRole('textbox')).toHaveAccessibleName('Name')
+  })
+  it('names composite groups without selecting the first option on a label click', () => {
+    const { getByText, getByRole, rerender } = render(
+      <Field label="Plan">
+        <SegmentedControl
+          items={[
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ]}
+          defaultValue="b"
+        />
+      </Field>,
+    )
+    fireEvent.click(getByText('Plan'))
+    expect(getByRole('radio', { name: 'B' })).toBeChecked()
+    expect(getByRole('radiogroup')).toHaveAccessibleName('Plan')
+    rerender(
+      <Field>
+        <Label>Day</Label>
+        <CalendarStrip date={new Date()} onChange={() => {}} />
+      </Field>,
+    )
+    expect(getByRole('group')).toHaveAccessibleName('Day')
+    rerender(
+      <Field label="Name">
+        <Input />
+      </Field>,
+    )
+    expect(getByRole('textbox')).toHaveAccessibleName('Name')
   })
 })

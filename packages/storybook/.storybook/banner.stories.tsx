@@ -107,7 +107,9 @@ export const WithIcon: Story = {
       </div>
     ),
   },
-  parameters: desc('The `before` slot takes any node: here an icon at the large icon size.'),
+  parameters: desc(
+    'The leading icon aligns with the first line of the title. The action follows the copy with a larger gap.',
+  ),
 }
 
 export const HeaderOnly: Story = {
@@ -143,11 +145,13 @@ export const AllStates: Story = {
       <Banner variant="promo" header={<Title>Promo</Title>} onClose={() => {}}>
         <Text className="text-muted-foreground">Promo variant with a close button and no action.</Text>
       </Banner>
-      <Banner before={<Avatar size="sm">AG</Avatar>} onClose={() => {}}>
-        <Title>All slots</Title>
-        <Subheadline className="text-muted-foreground">Subheader</Subheadline>
-        <Text className="text-muted-foreground">Description with a close control.</Text>
-      </Banner>
+      <Banner
+        before={<Avatar size="sm">AG</Avatar>}
+        onClose={() => {}}
+        header={<Title>All slots</Title>}
+        subheader={<Subheadline className="text-muted-foreground">Subheader</Subheadline>}
+        description={<Text className="text-muted-foreground">Description with a close control.</Text>}
+      />
     </div>
   ),
   parameters: desc(

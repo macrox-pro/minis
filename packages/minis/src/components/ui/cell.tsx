@@ -61,7 +61,20 @@ function Cell({
       aria-pressed={pressable ? selected : undefined}
       className={cellVariants({ selected, pressable, className })}
       {...props}
-      onClick={onClick}
+      onClick={
+        pressable
+          ? (event) => {
+              const target = event.target
+              if (target instanceof Element && target !== event.currentTarget) {
+                const nested = target.closest(
+                  'button, input, select, textarea, label, a[href], [role="button"], [contenteditable="true"]',
+                )
+                if (nested && nested !== event.currentTarget) return
+              }
+              if (!event.defaultPrevented) onClick(event)
+            }
+          : undefined
+      }
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         if (event.defaultPrevented) return

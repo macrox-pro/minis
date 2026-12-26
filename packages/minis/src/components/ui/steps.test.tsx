@@ -266,4 +266,13 @@ describe('Steps', () => {
     fireEvent.click(getByRole('button', { name: 'Address' }))
     expect(onCurrentChange).not.toHaveBeenCalled()
   })
+  it.each(['all', 'one', 'progress'] as const)('anchors markers at half the first title line in %s', (mode) => {
+    const { container } = render(<Steps items={longTextItems} mode={mode} current={1} marker="check" />)
+    const rails = container.querySelectorAll('[data-slot="steps-rail"]')
+    expect(rails[0]).not.toHaveClass('before:bg-border')
+    expect(rails[1]).toHaveClass('before:bg-border', 'before:h-[0.5lh]')
+    for (const marker of container.querySelectorAll('[data-slot="steps-marker"]'))
+      expect(marker).toHaveClass('top-[0.5lh]', 'leading-text', '-translate-y-1/2')
+    expect(container.querySelectorAll('[data-slot="steps-connector"]')).toHaveLength(longTextItems.length - 1)
+  })
 })

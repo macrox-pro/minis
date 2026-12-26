@@ -168,4 +168,12 @@ describe('Tabbar', () => {
     expect(onValueChange).not.toHaveBeenCalled()
     expect(getByRole('button', { name: /Home/ })).toHaveAttribute('aria-current', 'page')
   })
+  it('moves from the focused button when selection is elsewhere', () => {
+    const { getAllByRole } = render(<Tabbar items={items} />)
+    const buttons = getAllByRole('button')
+    buttons[1]!.focus()
+    fireEvent.keyDown(buttons[1]!, { key: 'ArrowRight' })
+    expect(buttons[2]).toHaveFocus()
+    expect(buttons[2]).toHaveAttribute('aria-current', 'page')
+  })
 })

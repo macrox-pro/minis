@@ -109,4 +109,25 @@ describe('PinInput', () => {
     fireEvent.change(getByLabelText('Digit 1 of 4'), { target: { value: '1' } })
     expect(getByLabelText('Digit 2 of 4')).toHaveFocus()
   })
+  it('respects cancelled paste and delete and keeps edits contiguous', () => {
+    const change = vi.fn()
+    const { getAllByRole, rerender } = render(
+      <PinInput
+        defaultValue="12"
+        onKeyDown={(e) => e.preventDefault()}
+        onPaste={(e) => e.preventDefault()}
+        onValueChange={change}
+      />,
+    )
+    const cells = getAllByRole('textbox')
+    fireEvent.keyDown(cells[0]!, { key: 'Backspace' })
+    fireEvent.paste(cells[0]!, { clipboardData: { getData: () => '1234' } })
+    expect(change).not.toHaveBeenCalled()
+    rerender(<PinInput onValueChange={change} />)
+    cells[3]!.focus()
+    expect(cells[2]).toHaveFocus()
+    fireEvent.change(cells[2]!, { target: { value: '3' } })
+    expect(change).toHaveBeenCalledWith('123')
+    expect(cells[3]).toHaveFocus()
+  })
 })

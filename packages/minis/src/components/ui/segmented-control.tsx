@@ -3,7 +3,7 @@ import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useCallback } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
-import { useFieldControl } from './field-context'
+import { useFieldControl, useFieldGroup } from './field-context'
 import { useSelection } from '../../lib/use-selection'
 
 const segmentedControlVariants = tv({
@@ -78,6 +78,7 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
     ref,
     ...props
   } = useFieldControl(controlProps)
+  const labelledBy = useFieldGroup(props)
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const slots = segmentedControlSlotVariants()
   // `tabIndex` attributes are only added when the selected radio is not an
@@ -107,6 +108,7 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
       data-slot="segmented-control"
       className={segmentedControlVariants({ className })}
       {...props}
+      aria-labelledby={labelledBy}
       onKeyDown={handleKeyDown}
     >
       {items?.map((item, index) => {

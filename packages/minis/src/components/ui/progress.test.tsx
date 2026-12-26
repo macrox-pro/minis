@@ -69,4 +69,8 @@ describe('Progress', () => {
     expect(progress).toHaveAttribute('aria-valuenow', '0')
     expect(progress).toHaveAttribute('aria-valuemax', '100')
   })
+  it('keeps the default name when an optional label is undefined', () => {
+    const { getByRole } = render(<Progress aria-label={undefined} />)
+    expect(getByRole('progressbar')).toHaveAccessibleName('Progress')
+  })
 })

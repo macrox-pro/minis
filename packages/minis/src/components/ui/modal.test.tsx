@@ -8,7 +8,7 @@ describe('Modal', () => {
   it('keeps long dialog content within a scrollable surface', () => {
     const { getByRole } = render(
       <Modal open title="Details">
-        Long content
+        {'Long content '.repeat(500)}
       </Modal>,
     )
     expect(getByRole('dialog')).toHaveClass('max-h-full', 'overflow-y-auto')
@@ -134,5 +134,13 @@ describe('Modal', () => {
 
     expect(backdrop.className).toContain('bg-black/50')
     expect(backdrop.className).toContain('backdrop-blur-sm')
+  })
+  it('keeps the dialog open when the caller cancels Escape', () => {
+    const change = vi.fn()
+    const { getByRole } = render(
+      <Modal open title="Edit" onOpenChange={change} onKeyDown={(e) => e.preventDefault()} />,
+    )
+    fireEvent.keyDown(getByRole('dialog'), { key: 'Escape' })
+    expect(change).not.toHaveBeenCalled()
   })
 })

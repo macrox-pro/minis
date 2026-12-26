@@ -2,7 +2,7 @@ import type { ChangeEventHandler, ComponentProps, ReactElement, ReactNode, Ref }
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { useFieldControl } from './field-context'
+import { useFieldControl, useFieldGroup } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
 
@@ -94,9 +94,27 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
-function normalizeRange(value: SliderRangeValue, min: number, max: number): [number, number] {
-  const start = clamp(value[0], min, max)
-  const end = clamp(value[1], min, max)
+function snap(value: number, min: number, max: number, step: SliderProps['step']) {
+  const bounded = clamp(value, min, max)
+  if (step === 'any' || min === max) return bounded
+  const parsed = toNumber(step, 1)
+  const interval = parsed > 0 ? parsed : 1
+  const units = (bounded - min) / interval
+  if (!Number.isFinite(units)) return bounded
+  // Resolve midpoint ties upward and keep the final tick inside the native range.
+  const ticks = Math.round(units + Number.EPSILON * Math.abs(units))
+  const rounded = Number((min + ticks * interval).toPrecision(15))
+  return rounded > max ? Math.max(min, Number((min + (ticks - 1) * interval).toPrecision(15))) : Math.max(min, rounded)
+}
+
+function normalizeRange(
+  value: SliderRangeValue,
+  min: number,
+  max: number,
+  step: SliderProps['step'],
+): [number, number] {
+  const start = snap(value[0], min, max, step)
+  const end = snap(value[1], min, max, step)
   return start <= end ? [start, end] : [end, start]
 }
 
@@ -135,17 +153,17 @@ function SliderSingle({
   ...props
 }: SliderSingleProps & { ref?: Ref<HTMLInputElement> }) {
   const min = toNumber(minProp, 0)
-  const max = toNumber(maxProp, 100)
+  const max = Math.max(min, toNumber(maxProp, 100))
   const midpoint = min + (max - min) / 2
   const [stored, setCurrent] = useControllableState<number>({
-    value: value !== undefined ? clamp(toNumber(value, midpoint), min, max) : undefined,
+    value: value !== undefined ? toNumber(value, midpoint) : undefined,
     defaultValue: toNumber(defaultValue, midpoint),
     onChange: onValueChange,
   })
   // The uncontrolled value is clamped to the current bounds on output, so a
   // later `min`/`max` change keeps the display and submission in range without
   // reporting a change.
-  const current = clamp(stored, min, max)
+  const current = snap(stored, min, max, props.step)
   const endPercent = percentOf(current, min, max)
 
   return (
@@ -156,12 +174,12 @@ function SliderSingle({
         ref={ref}
         type="range"
         data-slot="slider-thumb"
-        min={minProp}
-        max={maxProp}
+        min={min}
+        max={max}
         value={current}
         className={sliderThumbVariants({ range: false })}
         onChange={(event) => {
-          setCurrent(clamp(Number(event.target.value), min, max))
+          setCurrent(snap(Number(event.target.value), min, max, props.step))
           onChange?.(event)
         }}
       />
@@ -170,10 +188,8 @@ function SliderSingle({
 }
 
 /**
- * The range mode. Two native thumbs share `name` and receive `onBlur`,
- * `onFocus`, and `onKeyDown`; there is no single native value, so `onChange`,
- * `form`, and `required` are not forwarded — wire the pair through
- * `Controller` with `onValueChange`.
+ * Both native thumbs share name, form and keyboard and focus handlers.
+ * Use Controller with onValueChange for the pair.
  */
 function SliderRange({
   size,
@@ -188,6 +204,7 @@ function SliderRange({
   max: maxProp,
   step,
   disabled,
+  form,
   name,
   id,
   ref,
@@ -197,17 +214,18 @@ function SliderRange({
   'aria-invalid': ariaInvalid,
 }: SliderRangeProps & { ref?: Ref<HTMLInputElement> }) {
   const min = toNumber(minProp, 0)
-  const max = toNumber(maxProp, 100)
+  const max = Math.max(min, toNumber(maxProp, 100))
+  const labelledBy = useFieldGroup({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })
   const pairDefault = isSliderRangeValue(defaultValue) ? defaultValue : ([min, max] as const)
   const [stored, setCurrent] = useControllableState<[number, number]>({
-    value: isSliderRangeValue(value) ? normalizeRange(value, min, max) : undefined,
-    defaultValue: normalizeRange(pairDefault, min, max),
+    value: isSliderRangeValue(value) ? [...value] : undefined,
+    defaultValue: [...pairDefault],
     onChange: onValueChange,
   })
   // The uncontrolled pair is normalized to the current bounds on output, so a
   // later `min`/`max` change keeps the display and submission in range without
   // reporting a change.
-  const current = normalizeRange(stored, min, max)
+  const current = normalizeRange(stored, min, max, step)
   const startPercent = percentOf(current[0], min, max)
   const endPercent = percentOf(current[1], min, max)
   const startOnTop = current[0] > min + (max - min) / 2
@@ -219,6 +237,7 @@ function SliderRange({
     max,
     step,
     disabled,
+    form,
     name,
     'aria-describedby': ariaDescribedBy,
     'aria-invalid': ariaInvalid,
@@ -228,7 +247,8 @@ function SliderRange({
   }
 
   function commit(index: 0 | 1, raw: number) {
-    const next = index === 0 ? clamp(raw, min, current[1]) : clamp(raw, current[0], max)
+    const snapped = snap(raw, min, max, step)
+    const next = index === 0 ? Math.min(snapped, current[1]) : Math.max(snapped, current[0])
     if (next === current[index]) return
     setCurrent(index === 0 ? [next, current[1]] : [current[0], next])
   }
@@ -240,7 +260,7 @@ function SliderRange({
       className={sliderVariants({ size, className })}
       role="group"
       aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
+      aria-labelledby={labelledBy}
     >
       <SliderChrome startPercent={startPercent} endPercent={endPercent} />
       <input

@@ -15,13 +15,16 @@ Use one control per Field. With sibling Label and Input elements, Field supplies
 </Field>
 ```
 
+Changing orientation preserves the mounted control. Horizontal descriptions and errors align with the label. A false or empty error does not mark the control invalid. Input, Select, Textarea, PinInput and Slider keep their adornment wrapper mounted even without icons. Use the control's own ref or data slot when targeting the native element.
+
+Field labels name the group for SegmentedControl, PinInput, CalendarStrip and a range Slider. Clicking the label does not select the first option. Individual radio labels and digit and thumb names stay available.
+
 Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-weight label beside it. Existing forms that relied on automatic placement need to set this prop. Vertical labels default to semibold.
 
 ## The rules
 
 1. The focusable native input owns `id`, `ref`, `name`, `disabled`, the `aria-*`
-   attributes, `onBlur`, and `onFocus`. On composite controls these land on the
-   first cell, first radio, or first thumb.
+   attributes, `onBlur`, and `onFocus` for simple inputs. Composite controls put the ref and id on the first cell, radio or thumb. Group names belong to the group. PinInput submits through a hidden input and reports blur on leaving the group. CalendarStrip uses the strip ref and day buttons.
 2. A control is uncontrolled when its value prop is omitted.
 3. `register()` drives the five plain native inputs: Input, Textarea, Select,
    Checkbox, and Radio. The stateful controls keep their visual state inside the

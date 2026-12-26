@@ -8,7 +8,9 @@ export default function DocsPage() {
       <Description of="meta" />
       <Description of="story" />
       <Primary />
-      <Controls />
+      <div className="max-w-full overflow-x-auto">
+        <Controls />
+      </div>
       <Stories includePrimary={false} />
     </>
   )

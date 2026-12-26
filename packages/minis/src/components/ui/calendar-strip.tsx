@@ -3,6 +3,7 @@ import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { useFieldControl, useFieldGroup } from './field-context'
 import { Badge } from './badge'
 import { Caption } from './caption'
 import { Text } from './text'
@@ -10,8 +11,8 @@ import { Text } from './text'
 const calendarStripRecipe = defineVariants({
   slots: {
     base: 'relative flex w-full gap-space-2',
-    cell: 'flex shrink-0 flex-col items-center gap-space-1',
-    day: 'inline-flex h-control-lg w-full min-w-control-lg flex-col items-center justify-center rounded-control px-space-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    cell: 'flex min-w-0 shrink-0 flex-col items-center gap-space-1',
+    day: 'inline-flex h-control-lg w-full min-w-0 flex-col items-center justify-center rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     pin: 'flex h-2 items-center justify-center',
   },
   variants: {
@@ -31,6 +32,8 @@ const calendarStripRecipe = defineVariants({
   defaultVariants: { selected: false, today: false, scroll: true },
 })
 
+type Pin = Date | { date: Date; type?: string }
+
 const calendarStripVariants = tv(calendarStripRecipe)
 
 /**
@@ -48,8 +51,10 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   days?: number
   /** BCP 47 locale for the weekday and day labels. */
   locale?: string
-  /** Days that render a dot under the cell. */
-  pins?: Date[]
+  /** One pin per local day. The last entry for a day wins. */
+  pins?: Pin | readonly Pin[]
+  /** Custom dot colors. Missing types fall back to default, then the kit color. */
+  pinTypes?: Record<string, { color: string }>
   /** Long scrolling window when true (default), exactly `days` dates when false. */
   scroll?: boolean
   /** The day that renders the today ring; defaults to the current date. */
@@ -80,23 +85,27 @@ function centerIndex(scroller: HTMLDivElement | null, index: number) {
 }
 
 /** The horizontal date strip of the Forms group. */
-function CalendarStrip({
-  date,
-  onChange,
-  days = 7,
-  locale,
-  pins,
-  scroll = true,
-  today,
-  className,
-  ref,
-  onKeyDown,
-  onScroll,
-  onPointerDown,
-  onPointerMove,
-  ...props
-}: CalendarStripProps) {
+function CalendarStrip(controlProps: CalendarStripProps) {
+  const {
+    date,
+    onChange,
+    days = 7,
+    locale,
+    pins,
+    pinTypes,
+    scroll = true,
+    today,
+    className,
+    ref,
+    onKeyDown,
+    onScroll,
+    onPointerDown,
+    onPointerMove,
+    ...props
+  } = useFieldControl(controlProps)
+  const labelledBy = useFieldGroup(props)
   const scrollerRef = useRef<HTMLDivElement>(null)
+  const keyboardTarget = useRef<string | null>(null)
   const swipeRef = useRef({ moved: false, startX: 0 })
   const restoreRef = useRef<{ key: string; offset: number } | null>(null)
   const visible = Number.isFinite(days) ? Math.max(1, Math.trunc(days)) : 7
@@ -106,7 +115,17 @@ function CalendarStrip({
   const todayKey = dayKey(today ?? fallbackToday)
   const appliedRef = useRef({ key: selectedKey, visible, scroll })
   const [windowDates, setWindowDates] = useState(() => calcDates(date, windowLength))
-  const pinKeys = useMemo(() => new Set(pins?.map(dayKey)), [pins])
+  const pinsByDay = useMemo(() => {
+    const byDay = new Map<string, string>()
+    if (pins) {
+      const entries: readonly Pin[] = Array.isArray(pins) ? pins : [pins]
+      for (const pin of entries) {
+        const { date: day, type = 'default' } = pin instanceof Date ? { date: pin } : pin
+        byDay.set(dayKey(day), type)
+      }
+    }
+    return byDay
+  }, [pins])
 
   useEffect(() => {
     const applied = appliedRef.current
@@ -116,9 +135,17 @@ function CalendarStrip({
     setWindowDates(calcDates(date, windowLength))
   }, [date, selectedKey, visible, scroll, windowLength])
 
+  const selectedIndex = useMemo(
+    () => windowDates.findIndex((day) => dayKey(day) === selectedKey),
+    [windowDates, selectedKey],
+  )
   useLayoutEffect(() => {
     const scroller = scrollerRef.current
     if (scroller == null) return
+    if (keyboardTarget.current === selectedKey && selectedIndex >= 0) {
+      keyboardTarget.current = null
+      scroller.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
+    }
     if (!scroll) {
       scroller.scrollLeft = 0
       return
@@ -130,9 +157,8 @@ function CalendarStrip({
       if (cell != null) scroller.scrollLeft = Math.max(0, cell.offsetLeft - restore.offset)
       return
     }
-    const index = windowDates.findIndex((day) => dayKey(day) === selectedKey)
-    centerIndex(scroller, index >= 0 ? index : Math.floor(windowDates.length / 2))
-  }, [scroll, selectedKey, windowDates])
+    centerIndex(scroller, selectedIndex >= 0 ? selectedIndex : Math.floor(windowDates.length / 2))
+  }, [scroll, selectedIndex, selectedKey, windowDates])
 
   function recycleIfNeeded() {
     if (!scroll) return
@@ -180,14 +206,22 @@ function CalendarStrip({
     <div
       ref={useMergeRefs([scrollerRef, ref])}
       data-slot="calendar-strip"
-      tabIndex={0}
+      tabIndex={selectedIndex < 0 ? 0 : -1}
       className={slots.base({ className })}
       {...props}
+      role={props.role ?? (labelledBy || props['aria-label'] ? 'group' : undefined)}
+      aria-labelledby={labelledBy}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardTarget.current = null
+        props.onBlur?.(event)
+      }}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
         if (event.defaultPrevented || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return
         event.preventDefault()
-        onChange(addDays(date, event.key === 'ArrowRight' ? 1 : -1))
+        const next = addDays(date, event.key === 'ArrowRight' ? 1 : -1)
+        keyboardTarget.current = dayKey(next)
+        onChange(next)
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event)
@@ -206,8 +240,10 @@ function CalendarStrip({
     >
       {windowDates.map((day, index) => {
         const key = dayKey(day)
-        const isSelected = key === selectedKey
-        const isPinned = pinKeys.has(key)
+        const isSelected = index === selectedIndex
+        const pinType = pinsByDay.get(key)
+        const isPinned = pinType !== undefined
+        const color = isPinned ? (pinTypes?.[pinType]?.color ?? pinTypes?.default?.color) : undefined
         const isToday = key === todayKey
         const daySlots = calendarStripVariants({ selected: isSelected, today: isToday, scroll })
         return (
@@ -221,6 +257,7 @@ function CalendarStrip({
             <button
               type="button"
               data-slot="calendar-strip-day"
+              tabIndex={isSelected ? 0 : -1}
               aria-pressed={isSelected}
               data-pinned={isPinned ? 'true' : undefined}
               data-today={isToday ? 'true' : undefined}
@@ -229,6 +266,7 @@ function CalendarStrip({
                 // A keyboard-activated click carries `detail: 0` and is never
                 // treated as the end of a swipe.
                 if (event.detail > 0 && swipeRef.current.moved) return
+                keyboardTarget.current = null
                 onChange(day)
                 centerIndex(scrollerRef.current, index)
               }}
@@ -241,7 +279,7 @@ function CalendarStrip({
               </span>
             </button>
             <span data-slot="calendar-strip-pin" className={daySlots.pin()}>
-              {isPinned ? <Badge type="dot" size="sm" /> : null}
+              {isPinned ? <Badge type="dot" size="sm" style={color ? { backgroundColor: color } : undefined} /> : null}
             </span>
           </div>
         )

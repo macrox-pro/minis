@@ -74,4 +74,17 @@ describe('Cell', () => {
 
     expect(onClick).not.toHaveBeenCalled()
   })
+  it('isolates the switch label and forwarded input click from row activation', () => {
+    const click = vi.fn()
+    const { container, getByRole, getByText } = render(
+      <Cell onClick={click} after={<Switch aria-label="Mute" />}>
+        Inbox
+      </Cell>,
+    )
+    fireEvent.click(container.querySelector('[data-slot=switch-control]')!)
+    expect(getByRole('switch')).toBeChecked()
+    expect(click).not.toHaveBeenCalled()
+    fireEvent.click(getByText('Inbox'))
+    expect(click).toHaveBeenCalledTimes(1)
+  })
 })

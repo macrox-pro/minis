@@ -38,7 +38,16 @@ type ProgressProps = Omit<ComponentProps<'div'>, 'children' | 'color'> &
     color?: string
   }
 
-function Progress({ value = 0, max = 100, variant = 'bar', color, className, style, ...props }: ProgressProps) {
+function Progress({
+  value = 0,
+  max = 100,
+  variant = 'bar',
+  color,
+  className,
+  style,
+  'aria-label': label,
+  ...props
+}: ProgressProps) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : variant === 'steps' ? 1 : 100
   const clamped = Number.isNaN(value) ? 0 : Math.min(safeMax, Math.max(0, value))
   const complete = clamped === safeMax
@@ -55,7 +64,7 @@ function Progress({ value = 0, max = 100, variant = 'bar', color, className, sty
   return (
     <div
       role="progressbar"
-      aria-label={props['aria-labelledby'] == null ? (props['aria-label'] ?? 'Progress') : undefined}
+      aria-label={props['aria-labelledby'] == null ? (label ?? 'Progress') : undefined}
       aria-valuemin={0}
       aria-valuemax={safeMax}
       aria-valuenow={clamped}

@@ -42,8 +42,8 @@ describe('Tabs', () => {
     const list = container.querySelector('[data-slot="tabs-list"]') as HTMLElement
     const tabs = getAllByRole('tab')
     const next = getByRole('tab', { name: 'Activity' })
-    const scrollIntoView = vi.fn()
-    next.scrollIntoView = scrollIntoView
+    list.getBoundingClientRect = () => new DOMRect(0, 0, 100, 30)
+    next.getBoundingClientRect = () => new DOMRect(80, 0, 60, 30)
 
     expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
     expect(getByText('Overview panel')).toBeInTheDocument()
@@ -53,7 +53,7 @@ describe('Tabs', () => {
     expect(onValueChange).toHaveBeenCalledWith('activity')
     expect(getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
     expect(next).toHaveFocus()
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+    expect(list.scrollLeft).toBe(40)
 
     fireEvent.keyDown(list, { key: 'Home' })
 
@@ -173,5 +173,19 @@ describe('Tabs', () => {
     fireEvent.click(second)
     expect(first).not.toHaveAttribute('aria-controls')
     expect(second).toHaveAttribute('aria-controls', getByRole('tabpanel', { name: 'Overview' }).id)
+  })
+  it('respects cancelled arrows, omits empty stops and skips a repeated fallback selection', () => {
+    const change = vi.fn()
+    const { getByRole, rerender } = render(
+      <Tabs items={items} onValueChange={change} defaultValue="activity" onKeyDown={(e) => e.preventDefault()} />,
+    )
+    expect(getByRole('tablist')).toHaveAccessibleName('Tabs')
+    fireEvent.keyDown(getByRole('tab', { selected: true }), { key: 'ArrowLeft' })
+    rerender(<Tabs items={[{ value: 'overview', label: 'Overview', content: false }]} onValueChange={change} />)
+    fireEvent.click(getByRole('tab'))
+    expect(change).not.toHaveBeenCalled()
+    expect(getByRole('tabpanel')).not.toHaveAttribute('tabindex')
+    rerender(<Tabs items={[{ value: 'overview', label: 'Overview', content: 0 }]} />)
+    expect(getByRole('tabpanel')).toHaveAttribute('tabindex', '0')
   })
 })
