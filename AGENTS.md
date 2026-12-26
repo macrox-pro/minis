@@ -46,6 +46,14 @@ Implementation is done only when `yarn verify` exits `0` with zero warnings and 
 - `vite-plugin-dts` does not work with TypeScript 7; emit `.d.ts` via `tsc --emitDeclarationOnly -p tsconfig.build.json`.
 - Keep Yarn `npmMinimalAgeGate` enabled (24h supply-chain quarantine).
 
+## Maintainability
+
+- Inline a simple calculation only when it has one call site. Reuse a local constant when the same result is needed more than once in one scope.
+- Share a helper when multiple callers need the same calculation or rule, even if it is a single expression. Check actual callers before extracting for reuse. Keep single-use functions when they isolate a distinct algorithm or require stable callback identity.
+- Bound work by the rendered items. Check repeated lookups, DOM measurements and allocations in render and event handlers. Verify an optimization with a call count or a reproducible measurement.
+- Test transitions as well as initial renders. Cover relevant empty, disabled, reordered and shrinking inputs, batched edits and no-op callbacks. Keep valid falsy values distinct from missing state.
+- Preserve React 19 ref cleanup, caller event cancellation and existing ARIA links. Test rerender and unmount for subscriptions, timers, observers and changes to shared DOM state.
+
 ## Naming
 
 The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Names use the domain's specific term, never a literal translation of the description (`CalendarStrip`, not `HorizontalCalendar`; `ProseList`, not `ArticleList`). A locked name stays verbatim in every channel, including Russian chat — never translate or transliterate it. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
