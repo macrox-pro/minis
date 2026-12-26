@@ -77,7 +77,7 @@ export const LongText: Story = {
     ],
   },
   parameters: desc(
-    'Long copy wraps in the body column while the marker rail keeps its width; the connector stretches to the tallest stage.',
+    'Markers stay centered on the first title line as the text wraps. Connectors join adjacent markers.',
   ),
 }
 

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { CalendarStrip, Stack, Text } from '@macrox-pro/minis'
+import { CalendarStrip, type CalendarStripProps, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 function formatSelected(date: Date, locale?: string) {
@@ -12,15 +12,10 @@ function CalendarStripDemo({
   days,
   locale,
   pins,
+  pinTypes,
   scroll,
   today,
-}: {
-  days?: number
-  locale?: string
-  pins?: Date[]
-  scroll?: boolean
-  today?: Date
-}) {
+}: Pick<CalendarStripProps, 'days' | 'locale' | 'pins' | 'pinTypes' | 'scroll' | 'today'>) {
   const [date, setDate] = useState(() => new Date(2026, 11, 20))
   return (
     <Stack gap="sm">
@@ -30,6 +25,7 @@ function CalendarStripDemo({
         days={days}
         locale={locale}
         pins={pins}
+        pinTypes={pinTypes}
         scroll={scroll}
         today={today}
       />
@@ -72,12 +68,13 @@ export const DaysFive: Story = {
 export const Pins: Story = {
   args: {
     locale: 'en-US',
-    pins: [new Date(2026, 11, 20), new Date(2026, 11, 22)],
+    pins: [new Date(2026, 11, 20), { date: new Date(2026, 11, 22), type: 'event' }],
+    pinTypes: { default: { color: 'var(--minis-primary)' }, event: { color: 'var(--minis-destructive)' } },
     today: new Date(2026, 11, 22),
   },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    '`pins` draws a dot under the listed days and `today` draws the ring on that day. December 20 is both selected and pinned; December 22 is pinned and today.',
+    '`pins` accepts dates and typed entries. `pinTypes` colors the default and event dots and `today` draws the ring on that day. December 20 is both selected and pinned; December 22 is pinned and today.',
   ),
 }
 

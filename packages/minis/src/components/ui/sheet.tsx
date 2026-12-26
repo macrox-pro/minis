@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import { DialogSurface } from './dialog'
 
 const sheetVariants = tv({
-  base: 'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface p-space-5 text-size-body leading-text shadow-overlay outline-none',
+  base: 'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface p-space-5 pb-[calc(var(--minis-space-5)+var(--minis-safe-bottom))] text-size-body leading-text shadow-overlay outline-none',
 })
 
 /** A bottom sheet with an `overlay` elevation. */

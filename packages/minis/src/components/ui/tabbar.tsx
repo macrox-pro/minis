@@ -77,7 +77,11 @@ function Tabbar({
       {...props}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
-        selection.onKeyDown(event)
+        selection.onKeyDown(
+          event,
+          event.key,
+          event.target instanceof HTMLButtonElement ? event.target.dataset.value : undefined,
+        )
       }}
     >
       {items?.map((item) => {
@@ -92,6 +96,7 @@ function Tabbar({
             aria-current={selected ? 'page' : undefined}
             disabled={item.disabled}
             data-slot="tabbar-item"
+            data-value={item.value}
             className={itemSlots.item()}
             onClick={() => selection.setCurrent(item.value)}
           >

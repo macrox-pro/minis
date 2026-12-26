@@ -13,17 +13,17 @@ interface RovingOptions {
  * Any other key is left untouched for the caller.
  */
 function useRoving({ values, current, onSelect }: RovingOptions) {
-  return (event: KeyboardEvent<HTMLElement>, key = event.key) => {
+  return (event: KeyboardEvent<HTMLElement>, key = event.key, origin = current) => {
     if (!values.length || event.defaultPrevented) return
     let next: string | undefined
     if (key === 'Home') next = values[0]
     else if (key === 'End') next = values.at(-1)
     else if (key === 'ArrowRight' || key === 'ArrowLeft') {
-      const index = current === undefined ? -1 : values.indexOf(current)
+      const index = origin === undefined ? -1 : values.indexOf(origin)
       if (key === 'ArrowRight') next = values[index + 1] ?? values[0]
       else next = values[index - 1] ?? values.at(-1)
     }
-    if (next === undefined || next === current) return
+    if (next === undefined || (next === origin && next === current)) return
     event.preventDefault()
     onSelect(next)
   }

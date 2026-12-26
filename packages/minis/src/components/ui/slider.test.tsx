@@ -47,7 +47,7 @@ describe('Slider', () => {
   it('renders the custom slider root, className, native props, and ref', () => {
     const ref = createRef<HTMLInputElement>()
     const { container } = render(<Slider type="range" ref={ref} id="x" className="text-muted-foreground" />)
-    const root = container.firstElementChild as HTMLElement
+    const root = container.querySelector('[data-slot=slider]') as HTMLElement
     const thumb = container.querySelector('[data-slot="slider-thumb"]') as HTMLInputElement
     expect(root.tagName).toBe('SPAN')
     expect(root).toHaveAttribute('data-slot', 'slider')
@@ -58,10 +58,10 @@ describe('Slider', () => {
 
   it('size defaults to md and each size applies its class', () => {
     const { container: def } = render(<Slider type="range" />)
-    expect((def.firstElementChild as HTMLElement).className).toBe(sliderVariants({ size: 'md' }))
+    expect((def.querySelector('[data-slot=slider]') as HTMLElement).className).toBe(sliderVariants({ size: 'md' }))
     for (const size of ['sm', 'md', 'lg'] as const) {
       const { container } = render(<Slider type="range" size={size} />)
-      expect((container.firstElementChild as HTMLElement).className).toBe(sliderVariants({ size }))
+      expect((container.querySelector('[data-slot=slider]') as HTMLElement).className).toBe(sliderVariants({ size }))
     }
   })
 
@@ -73,7 +73,7 @@ describe('Slider', () => {
 
   it('applies typography tokens on the root and mounts no Typography slot', () => {
     const { container } = render(<Slider type="range" />)
-    const el = container.firstElementChild as HTMLElement
+    const el = container.querySelector('[data-slot=slider]') as HTMLElement
     expect(el.className).toContain('text-size-body')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
@@ -328,5 +328,30 @@ describe('Slider', () => {
       expect(thumb).toHaveAttribute('aria-describedby', 'hint')
       expect(thumb).toHaveAttribute('aria-invalid', 'true')
     }
+  })
+  it('aligns the track, native inputs and external form with valid steps', () => {
+    const { container, getByRole, rerender } = render(<Slider min={0} max={10} step={3} value={5} />)
+    expect(getByRole('slider')).toHaveValue('6')
+    expect(container.querySelector('[data-slot=slider-range]')).toHaveStyle({ width: '60%' })
+    rerender(
+      <>
+        <form id="external" />
+        <Slider form="external" name="price" min={0} max={10} step={3} value={[5, 10]} />
+      </>,
+    )
+    expect(new FormData(container.querySelector('form')!).getAll('price')).toEqual(['6', '9'])
+    rerender(<Slider min={0.1} max={1} step={0.1} value={0.35} />)
+    expect(getByRole('slider')).toHaveValue('0.4')
+    rerender(<Slider min={0.1} max={1} step="any" value={0.35} />)
+    expect(getByRole('slider')).toHaveValue('0.35')
+  })
+  it('retains an uncontrolled thumb when icons change', () => {
+    const { getByRole, rerender } = render(<Slider defaultValue={20} />)
+    const thumb = getByRole('slider')
+    thumb.focus()
+    fireEvent.change(thumb, { target: { value: '70' } })
+    rerender(<Slider before="Volume" defaultValue={20} />)
+    expect(getByRole('slider')).toHaveValue('70')
+    expect(thumb).toHaveFocus()
   })
 })

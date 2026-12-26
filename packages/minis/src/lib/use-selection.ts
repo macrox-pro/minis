@@ -25,7 +25,7 @@ interface SelectionResult {
   /** Records the focusable element of a value for arrow-key focus moves. */
   register: (value: string, node: HTMLElement | null) => void
   /** The shared roving handler; call it after the caller's own `onKeyDown`. */
-  onKeyDown: (event: KeyboardEvent<HTMLElement>, key?: string) => void
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, key?: string, origin?: string) => void
   setCurrent: (value: string) => void
 }
 
@@ -56,16 +56,19 @@ function useSelection({ items, value, defaultValue, onChange }: SelectionOptions
     if (node == null) nodes.current.delete(itemValue)
     else nodes.current.set(itemValue, node)
   }, [])
+  function select(next: string) {
+    if (next !== selected) setCurrent(next)
+  }
   const roving = useRoving({
     values: enabled,
     current: tabStop,
     onSelect: (next) => {
-      setCurrent(next)
+      select(next)
       nodes.current.get(next)?.focus()
     },
   })
 
-  return { selected, tabStop, register, onKeyDown: roving, setCurrent }
+  return { selected, tabStop, register, onKeyDown: roving, setCurrent: select }
 }
 
 export { useSelection }

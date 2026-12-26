@@ -32,7 +32,7 @@ describe('Spinner', () => {
 
   it('renders a default spinning indicator', () => {
     const { container } = render(<Spinner />)
-    expect(container.querySelector('[data-slot="spinner"] svg')).not.toBeNull()
+    expect(container.querySelector('[data-slot="spinner"] svg')).toHaveClass('motion-reduce:animate-none')
     expect(container.querySelector('[data-slot="spinner"]')).toHaveAttribute('role', 'status')
   })
 

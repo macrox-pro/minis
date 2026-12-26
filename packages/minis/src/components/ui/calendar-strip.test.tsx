@@ -309,4 +309,44 @@ describe('CalendarStrip', () => {
     expect(reads).toHaveBeenCalledTimes(2)
     expect(scroller.scrollLeft).toBe(1000)
   })
+  it('resolves single and mixed pins by local day with last entry and default color fallback', () => {
+    const next = new Date(2026, 11, 21)
+    const pinTypes = { default: { color: 'blue' }, a: { color: 'red' } }
+    const props = { date, onChange: vi.fn(), pinTypes }
+    const { container, rerender } = render(<CalendarStrip {...props} pins={{ date, type: 'a' }} />)
+    const dots = () => container.querySelectorAll<HTMLElement>('[data-slot=badge]')
+    expect(dots()[0]?.style.backgroundColor).toBe('red')
+    rerender(
+      <CalendarStrip
+        {...props}
+        pins={[date, { date: new Date(2026, 11, 20, 15), type: 'a' }, { date: next, type: 'missing' }]}
+      />,
+    )
+    expect([...dots()].map((dot) => dot.style.backgroundColor)).toEqual(['red', 'blue'])
+    rerender(<CalendarStrip {...props} pins={date} />)
+    expect(dots()[0]?.style.backgroundColor).toBe('blue')
+    rerender(<CalendarStrip {...props} pins={{ date }} pinTypes={{}} />)
+    expect(dots()[0]?.style.backgroundColor).toBe('')
+    rerender(<CalendarStrip {...props} pins={[]} />)
+    expect(dots()).toHaveLength(0)
+    expect(props.onChange).not.toHaveBeenCalled()
+  })
+  it('keeps one keyboard stop and moves focus when a controlled date changes', () => {
+    const { getByRole, getAllByRole } = render(<CalendarStripDemo days={1} scroll={false} />)
+    const selected = getByRole('button', { pressed: true })
+    selected.focus()
+    fireEvent.keyDown(selected, { key: 'ArrowRight' })
+    expect(getByRole('button', { pressed: true })).toHaveFocus()
+    expect(getByRole('button', { pressed: true })).not.toBe(selected)
+    expect(getAllByRole('button').filter((button) => button.tabIndex === 0)).toHaveLength(1)
+  })
+  it('does not steal focus after a delayed keyboard request and a blur', () => {
+    const { getByRole, rerender } = render(<CalendarStrip date={date} onChange={() => {}} />)
+    const day = getByRole('button', { pressed: true })
+    day.focus()
+    fireEvent.keyDown(day, { key: 'ArrowRight' })
+    day.blur()
+    rerender(<CalendarStrip date={new Date(2026, 11, 21)} onChange={() => {}} />)
+    expect(getByRole('button', { pressed: true })).not.toHaveFocus()
+  })
 })

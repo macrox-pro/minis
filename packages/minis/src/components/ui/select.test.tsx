@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -12,7 +12,7 @@ describe('Select', () => {
         <option>One</option>
       </Select>,
     )
-    const el = container.firstElementChild as HTMLSelectElement
+    const el = container.querySelector('select') as HTMLSelectElement
     expect(el.tagName).toBe('SELECT')
     expect(el).toHaveAttribute('data-slot', 'select')
     expect(el).toHaveTextContent('One')
@@ -27,24 +27,24 @@ describe('Select', () => {
         <option>One</option>
       </Select>,
     )
-    expect((def.firstElementChild as HTMLElement).className).toBe(selectVariants({ size: 'md' }))
+    expect((def.querySelector('select') as HTMLElement).className).toBe(selectVariants({ size: 'md' }))
     for (const size of ['sm', 'md', 'lg'] as const) {
       const { container } = render(
         <Select size={size}>
           <option>One</option>
         </Select>,
       )
-      expect((container.firstElementChild as HTMLElement).className).toBe(selectVariants({ size }))
+      expect((container.querySelector('select') as HTMLElement).className).toBe(selectVariants({ size }))
     }
   })
 
-  it('applies typography tokens on the root and mounts no Typography slot', () => {
+  it('applies typography tokens on the control and mounts no Typography slot', () => {
     const { container } = render(
       <Select>
         <option>One</option>
       </Select>,
     )
-    const el = container.firstElementChild as HTMLElement
+    const el = container.querySelector('select') as HTMLElement
     expect(el.className).toContain('text-size-body')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
@@ -61,5 +61,22 @@ describe('Select', () => {
     expect(container.querySelector('[data-slot="select-before"]')).toHaveTextContent('Pin')
     expect(container.querySelector('[data-slot="select-after"]')).toHaveTextContent('More')
     expect(ref.current).toBe(getByLabelText('City'))
+  })
+  it('retains focus and uncontrolled edits across decoration changes', () => {
+    const control = (after?: string) => (
+      <Select after={after}>
+        <option>A</option>
+        <option>B</option>
+      </Select>
+    )
+    const { container, rerender } = render(control())
+    const node = container.querySelector('select')!
+    node.focus()
+    fireEvent.change(node, { target: { value: 'B' } })
+    rerender(control('More'))
+    expect(node).toHaveFocus()
+    rerender(control())
+    expect(node).toHaveFocus()
+    expect(node).toHaveValue('B')
   })
 })

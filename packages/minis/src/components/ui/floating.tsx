@@ -14,7 +14,7 @@ import {
   useRole,
 } from '@floating-ui/react'
 import type { Placement } from '@floating-ui/react'
-import type { ComponentProps, CSSProperties, ReactElement, Ref } from 'react'
+import type { ComponentProps, CSSProperties, ReactElement, Ref, MouseEventHandler } from 'react'
 import { cloneElement } from 'react'
 
 import { cn } from '../../lib/cn'
@@ -86,10 +86,18 @@ function FloatingSurface({
   const roleProps = useRole(context, { role })
   const { getReferenceProps, getFloatingProps } = useInteractions([click, hover, focus, dismiss, roleProps])
 
-  const triggerProps = trigger.props as Record<string, unknown> & { ref?: Ref<unknown> }
+  const triggerProps = trigger.props as Record<string, unknown> & { ref?: Ref<unknown>; onClick?: MouseEventHandler }
   const mergedTriggerRef = useMergeRefs([refs.setReference, triggerProps.ref])
   const mergedFloatingRef = useMergeRefs([refs.setFloating, ref])
-  const referenceProps = getReferenceProps({ ...triggerProps, ref: mergedTriggerRef })
+  const { onClick, ...rest } = triggerProps
+  const referenceProps = getReferenceProps({ ...rest, ref: mergedTriggerRef })
+  if (typeof onClick === 'function') {
+    const activate = referenceProps.onClick as MouseEventHandler | undefined
+    referenceProps.onClick = ((event) => {
+      onClick(event)
+      if (!event.defaultPrevented) activate?.(event)
+    }) satisfies MouseEventHandler
+  }
   const tooltipId = roleProps.reference?.['aria-describedby']
   if (tooltipId && triggerProps['aria-describedby']) {
     referenceProps['aria-describedby'] = `${triggerProps['aria-describedby']} ${tooltipId}`

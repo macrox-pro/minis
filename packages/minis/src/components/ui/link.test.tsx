@@ -8,12 +8,14 @@ describe('Link', () => {
   it('renders a with data-slot link, className, native props, and ref', () => {
     const ref = createRef<HTMLAnchorElement>()
     const { container } = render(
-      <Link href="#docs" ref={ref} id="x" className="text-muted-foreground">
+      <Link href="#docs" target="_blank" rel="noreferrer" ref={ref} id="x" className="text-muted-foreground">
         Docs
       </Link>,
     )
     const el = container.firstElementChild as HTMLAnchorElement
     expect(el.tagName).toBe('A')
+    expect(el).toHaveAttribute('target', '_blank')
+    expect(el).toHaveAttribute('rel', 'noreferrer')
     expect(el).toHaveAttribute('data-slot', 'link')
     expect(el).toHaveTextContent('Docs')
     expect(el).toHaveAttribute('id', 'x')

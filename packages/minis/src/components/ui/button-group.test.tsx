@@ -33,4 +33,10 @@ describe('ButtonGroup', () => {
     expect(el.className).toContain('w-full')
     expect(el.className).toContain('flex-col')
   })
+  it('switches joined corners when orientation changes', () => {
+    const { getByRole, rerender } = render(<ButtonGroup />)
+    expect(getByRole('group')).toHaveClass('[&>*:first-child]:rounded-l-control', '[&>*:last-child]:rounded-r-control')
+    rerender(<ButtonGroup orientation="vertical" />)
+    expect(getByRole('group')).toHaveClass('[&>*:first-child]:rounded-t-control', '[&>*:last-child]:rounded-b-control')
+  })
 })

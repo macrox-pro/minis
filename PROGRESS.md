@@ -4,6 +4,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Catalog follow-up.** Steps aligns markers to the required title. CalendarStrip supports typed pins and one keyboard stop. Field and adornment changes preserve edits. Composite labels name groups. Updated native slider steps, row activation, sheet insets, dismissal and navigation. Wide Docs controls scroll locally. Banner aligns icons to the first title line and groups copy before actions. See [component review](docs/component-review.md).
+
 - **Catalog review.** Reviewed UI exports and stories in [the component review](docs/component-review.md). Added explicit Field orientation, composed Label, responsive rails and copyable TSX in Docs. Existing horizontal fields need an explicit orientation.
 
 - **Catalog consistency.** Aligned Storybook spacing, controls and descriptions, isolated inline Docs themes, fixed narrow-screen examples and utility overrides, and documented defaults in `docs/sizing.md`.

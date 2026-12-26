@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { hasContent } from '../../lib/has-content'
 import { useSelection } from '../../lib/use-selection'
 
 const tabsVariants = tv({
@@ -55,6 +56,7 @@ type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
 
 function Tabs({ items, value, defaultValue, onValueChange, className, children, ...props }: TabsProps) {
   const baseId = useId()
+  const list = useRef<HTMLDivElement>(null)
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
   const selectedIndex = items?.findIndex((item) => item.value === selection.selected) ?? -1
   const panel = items?.[selectedIndex]
@@ -65,6 +67,10 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
       data-slot="tabs"
       className={tabsVariants({ className })}
       {...props}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event)
+        if (list.current?.contains(event.target as Node)) selection.onKeyDown(event)
+      }}
       aria-label={items == null ? props['aria-label'] : undefined}
       aria-labelledby={items == null ? props['aria-labelledby'] : undefined}
     >
@@ -72,12 +78,17 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
         <>
           <div
             role="tablist"
-            aria-label={props['aria-label']}
+            aria-label={props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Tabs')}
             aria-labelledby={props['aria-labelledby']}
             data-slot="tabs-list"
             className={tabListVariants()}
-            onKeyDown={selection.onKeyDown}
-            onFocus={(event) => event.target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })}
+            ref={list}
+            onFocus={(event) => {
+              const row = event.currentTarget.getBoundingClientRect()
+              const tab = event.target.getBoundingClientRect()
+              if (tab.left < row.left) event.currentTarget.scrollLeft += tab.left - row.left
+              else if (tab.right > row.right) event.currentTarget.scrollLeft += tab.right - row.right
+            }}
           >
             {items.map((item, index) => {
               const selected = index === selectedIndex
@@ -110,7 +121,7 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
             <div
               key={panel.value}
               role="tabpanel"
-              tabIndex={panel.content == null ? undefined : 0}
+              tabIndex={hasContent(panel.content) ? 0 : undefined}
               id={`${baseId}-panel`}
               aria-labelledby={`${baseId}-${selectedIndex}-tab`}
               data-slot="tabs-panel"

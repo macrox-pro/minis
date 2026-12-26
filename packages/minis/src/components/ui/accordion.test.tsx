@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -105,5 +105,21 @@ describe('Accordion', () => {
     )
     fireEvent.keyDown(getByRole('button'), { key: 'Enter' })
     expect(onValueChange).not.toHaveBeenCalled()
+  })
+  it('preserves batched expansions in multiple mode', () => {
+    const { getByText, getAllByRole } = render(<Accordion items={items} type="multiple" />)
+    act(() => {
+      getByText('Details').click()
+      getByText('More').click()
+    })
+    expect(getAllByRole('button', { expanded: true })).toHaveLength(2)
+  })
+  it('reserves the empty string for closing a single accordion', () => {
+    const change = vi.fn()
+    const { getByRole, rerender } = render(<Accordion value="details" items={items} onValueChange={change} />)
+    fireEvent.click(getByRole('button', { expanded: true }))
+    expect(change).toHaveBeenCalledWith('')
+    rerender(<Accordion items={items} value="" />)
+    expect(getByRole('button', { name: 'Details' })).toHaveAttribute('aria-expanded', 'false')
   })
 })

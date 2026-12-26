@@ -12,12 +12,13 @@ const stepsRecipe = defineVariants({
   slots: {
     base: 'm-0 flex list-none flex-col p-0',
     item: 'flex gap-space-2',
-    rail: 'flex w-icon-md shrink-0 flex-col items-center',
+    rail: 'relative flex w-icon-md shrink-0 flex-col items-center leading-text before:h-[0.5lh] before:w-0.5',
     marker:
-      'relative z-10 flex size-icon-md shrink-0 items-center justify-center rounded-full text-size-caption-2 leading-caption-2 font-weight-2 [&_svg]:size-icon-sm',
+      'absolute top-[0.5lh] z-10 flex size-icon-md -translate-y-1/2 items-center justify-center rounded-full text-size-caption-2 leading-text font-weight-2 [&_svg]:size-icon-sm',
     connector: 'w-0.5 flex-1 bg-border',
-    body: 'flex min-w-0 flex-1 flex-col pb-space-2',
-    title: '',
+    body: 'flex min-w-0 flex-1 flex-col pb-space-2 [overflow-wrap:anywhere]',
+    heading: 'block min-w-0',
+    title: 'block',
     description: 'text-muted-foreground',
     trigger: 'flex w-full items-start rounded-control text-left focus-visible:ring-2 focus-visible:ring-ring',
   },
@@ -97,7 +98,7 @@ function Steps({
         const finishedMark = state === 'finished' && marker === 'check'
 
         const title = (
-          <span data-slot="steps-title">
+          <span data-slot="steps-title" className={itemSlots.heading()}>
             <Text weight="2" className={itemSlots.title()}>
               {item.title}
             </Text>
@@ -111,13 +112,13 @@ function Steps({
             aria-current={itemIndex === index ? 'step' : undefined}
             className={itemSlots.item()}
           >
-            <div className={itemSlots.rail()}>
+            <div data-slot="steps-rail" className={itemSlots.rail({ className: itemIndex > 0 && 'before:bg-border' })}>
               <span data-slot="steps-marker" className={itemSlots.marker()}>
                 {finishedMark ? <CheckIcon /> : itemIndex + 1}
               </span>
               {last ? null : <span data-slot="steps-connector" aria-hidden="true" className={itemSlots.connector()} />}
             </div>
-            <div className={itemSlots.body()}>
+            <div data-slot="steps-body" className={itemSlots.body()}>
               {mode === 'one' ? (
                 <button
                   type="button"

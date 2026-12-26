@@ -14,7 +14,7 @@ const adornedRecipe = defineVariants({
   variants: {
     layout: {
       inset: {
-        field: 'relative block w-full',
+        field: 'relative block w-full min-w-0',
         before: 'absolute text-muted-foreground',
         after: 'absolute text-muted-foreground',
       },
@@ -199,12 +199,9 @@ interface AdornedProps {
  * Wraps a control with its `before` and `after` adornment slots and renders the
  * shared `<slot>-field` / `<slot>-before` / `<slot>-after` markup. `inset` keeps
  * the control full-width with absolutely positioned adornments over its padding;
- * `inline` lays the control out in a row between the two slots. Returns the
- * children unchanged when neither slot is set.
+ * `inline` lays the control out in a row between the two slots. The wrapper stays mounted across decoration changes.
  */
 function Adorned({ slot, fieldSlot, layout, size, before, after, align, className, children }: AdornedProps) {
-  if (before == null && after == null) return children
-
   const options = { layout, size: resolveSize(size), align: align ?? 'center' }
   const fieldSlots = adornedVariants(options)
   const beforeSlots = adornedVariants({ ...options, side: 'before', interactive: false })

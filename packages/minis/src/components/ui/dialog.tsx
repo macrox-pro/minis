@@ -32,7 +32,7 @@ const dialogRecipe = defineVariants({
       },
       bottom: {
         backdrop: 'items-end justify-center',
-        surface: 'minis-motion-sheet w-full pb-safe-bottom',
+        surface: 'minis-motion-sheet w-full',
       },
     },
   },
@@ -81,7 +81,12 @@ function DialogSurface({
   })
   const { mounted, state } = usePresence(isOpen)
   const titleId = useId()
-  const { refs, context } = useFloating({ open: isOpen, onOpenChange: setIsOpen })
+  const { refs, context } = useFloating({
+    open: isOpen,
+    onOpenChange(next, event) {
+      if (!event?.defaultPrevented) setIsOpen(next)
+    },
+  })
   const dismiss = useDismiss(context, { escapeKey: true, outsidePress: false })
   const { getFloatingProps } = useInteractions([dismiss])
   const dialogRef = useMergeRefs([refs.setFloating, ref])

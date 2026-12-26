@@ -1,4 +1,4 @@
-import { useContext } from 'react'
+import { useContext, useLayoutEffect, useId } from 'react'
 import type { ComponentProps } from 'react'
 
 import { tv } from '../../lib/cn'
@@ -16,13 +16,22 @@ const labelVariants = tv({
 
 type LabelProps = ComponentProps<'label'> & VariantProps<typeof labelVariants>
 
-function Label({ weight, className, htmlFor, ...props }: LabelProps) {
+function Label({ id, weight, className, htmlFor, ...props }: LabelProps) {
   const field = useContext(FieldContext)
+  const generated = useId()
+  const labelId = id ?? (field ? generated : undefined)
+  const setLabelId = field?.setLabelId
+  useLayoutEffect(() => {
+    if (!setLabelId) return
+    setLabelId(labelId)
+    return () => setLabelId(undefined)
+  }, [labelId, setLabelId])
   const defaultWeight = field && !field.horizontal ? '2' : '3'
   return (
     <label
       data-slot="label"
-      htmlFor={htmlFor ?? field?.id}
+      id={labelId}
+      htmlFor={field?.group ? undefined : (htmlFor ?? field?.id)}
       className={labelVariants({ weight: weight ?? defaultWeight, className })}
       {...props}
     />

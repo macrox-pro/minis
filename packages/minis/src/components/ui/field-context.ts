@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useLayoutEffect } from 'react'
 import type { AriaAttributes } from 'react'
 
 type FieldControl = Pick<AriaAttributes, 'aria-describedby' | 'aria-invalid'> & { id?: string }
@@ -6,6 +6,10 @@ type FieldControl = Pick<AriaAttributes, 'aria-describedby' | 'aria-invalid'> & 
 type FieldState = {
   id: string
   horizontal: boolean
+  group: boolean
+  setGroup: (group: boolean) => void
+  labelId?: string
+  setLabelId: (id?: string) => void
   describedBy?: string
   invalid: boolean
 }
@@ -17,7 +21,12 @@ function fieldControlProps(props: FieldControl, field: FieldState): FieldControl
   return {
     id: props.id ?? field.id,
     'aria-describedby':
-      describedBy && field.describedBy ? `${describedBy} ${field.describedBy}` : describedBy || field.describedBy,
+      describedBy &&
+      field.describedBy &&
+      describedBy !== field.describedBy &&
+      !describedBy.endsWith(' ' + field.describedBy)
+        ? `${describedBy} ${field.describedBy}`
+        : describedBy || field.describedBy,
     'aria-invalid': field.invalid || props['aria-invalid'],
   }
 }
@@ -27,5 +36,16 @@ function useFieldControl<T extends FieldControl>(props: T): T {
   return field ? { ...props, ...fieldControlProps(props, field) } : props
 }
 
-export { FieldContext, fieldControlProps, useFieldControl }
+function useFieldGroup(props: AriaAttributes) {
+  const field = useContext(FieldContext)
+  const setGroup = field?.setGroup
+  useLayoutEffect(() => {
+    if (!setGroup) return
+    setGroup(true)
+    return () => setGroup(false)
+  }, [setGroup])
+  return props['aria-labelledby'] ?? (props['aria-label'] == null ? field?.labelId : undefined)
+}
+
+export { useFieldGroup, FieldContext, fieldControlProps, useFieldControl }
 export type { FieldControl }

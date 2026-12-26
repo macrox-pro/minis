@@ -50,4 +50,8 @@ describe('Sheet', () => {
 
     expect(dialog.contains(document.activeElement)).toBe(true)
   })
+  it('includes safe area in the final surface padding', () => {
+    const { getByRole } = render(<Sheet open title="Actions" />)
+    expect(getByRole('dialog')).toHaveClass('pb-[calc(var(--minis-space-5)+var(--minis-safe-bottom))]')
+  })
 })

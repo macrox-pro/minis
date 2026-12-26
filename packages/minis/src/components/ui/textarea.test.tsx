@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -12,7 +12,7 @@ describe('Textarea', () => {
         Notes
       </Textarea>,
     )
-    const el = container.firstElementChild as HTMLTextAreaElement
+    const el = container.querySelector('textarea') as HTMLTextAreaElement
     expect(el.tagName).toBe('TEXTAREA')
     expect(el).toHaveAttribute('data-slot', 'textarea')
     expect(el).toHaveTextContent('Notes')
@@ -21,9 +21,9 @@ describe('Textarea', () => {
     expect(ref.current).toBe(el)
   })
 
-  it('applies typography tokens on the root and mounts no Typography slot', () => {
+  it('applies typography tokens on the control and mounts no Typography slot', () => {
     const { container } = render(<Textarea>Notes</Textarea>)
-    const el = container.firstElementChild as HTMLElement
+    const el = container.querySelector('textarea') as HTMLElement
     expect(el.className).toContain('text-size-body')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
     expect(el.querySelector('[data-slot="caption"]')).toBeNull()
@@ -40,5 +40,17 @@ describe('Textarea', () => {
     expect(container.querySelector('[data-slot="textarea-before"]')).toHaveTextContent('Edit')
     expect(container.querySelector('[data-slot="textarea-after"]')).toHaveTextContent('More')
     expect(ref.current).toBe(getByLabelText('Notes'))
+  })
+  it('retains focus and uncontrolled edits across decoration changes', () => {
+    const control = (after?: string) => <Textarea after={after}></Textarea>
+    const { container, rerender } = render(control())
+    const node = container.querySelector('textarea')!
+    node.focus()
+    fireEvent.change(node, { target: { value: 'B' } })
+    rerender(control('More'))
+    expect(node).toHaveFocus()
+    rerender(control())
+    expect(node).toHaveFocus()
+    expect(node).toHaveValue('B')
   })
 })

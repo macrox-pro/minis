@@ -2,11 +2,12 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { hasContent } from '../../lib/has-content'
 import { CloseIcon } from './icons'
 import { IconButton } from './icon-button'
 
 const bannerVariants = tv({
-  base: 'relative flex gap-space-2 overflow-hidden rounded-surface p-space-4 text-foreground',
+  base: 'relative flex gap-space-3 overflow-hidden rounded-surface p-space-4 text-foreground',
   variants: {
     variant: {
       promo: 'bg-secondary',
@@ -19,9 +20,11 @@ const bannerVariants = tv({
 const bannerRecipe = defineVariants({
   slots: {
     background: 'absolute inset-0',
-    before: 'relative shrink-0',
+    before: 'relative flex min-h-[var(--minis-line-height-title-2)] shrink-0 items-center self-start',
     content: 'relative flex min-w-0 flex-1 flex-col gap-space-2 [overflow-wrap:anywhere]',
-    close: 'relative shrink-0 self-start bg-transparent text-muted-foreground',
+    copy: 'flex min-w-0 flex-col gap-space-1',
+    close:
+      'relative mt-[calc((var(--minis-line-height-title-2)-var(--minis-size-control-sm))/2)] shrink-0 self-start bg-transparent text-muted-foreground',
   },
 })
 
@@ -53,6 +56,10 @@ function Banner({
   ...props
 }: BannerProps) {
   const slots = bannerSlotVariants()
+  const hasHeader = hasContent(header)
+  const hasSubheader = hasContent(subheader)
+  const hasDescription = hasContent(description)
+  const hasCopy = hasHeader || hasSubheader || hasDescription
 
   return (
     <div data-slot="banner" className={bannerVariants({ variant, className })} {...props}>
@@ -61,15 +68,19 @@ function Banner({
           {background}
         </div>
       ) : null}
-      {before != null ? (
+      {hasContent(before) ? (
         <div data-slot="banner-before" className={slots.before()}>
           {before}
         </div>
       ) : null}
-      <div data-slot="banner-content" className={slots.content()}>
-        {header != null ? <div data-slot="banner-header">{header}</div> : null}
-        {subheader != null ? <div data-slot="banner-subheader">{subheader}</div> : null}
-        {description != null ? <div data-slot="banner-description">{description}</div> : null}
+      <div data-slot="banner-content" className={slots.content({ className: hasCopy && 'gap-space-3' })}>
+        {hasCopy && (
+          <div data-slot="banner-copy" className={slots.copy()}>
+            {hasHeader ? <div data-slot="banner-header">{header}</div> : null}
+            {hasSubheader ? <div data-slot="banner-subheader">{subheader}</div> : null}
+            {hasDescription ? <div data-slot="banner-description">{description}</div> : null}
+          </div>
+        )}
         {children}
       </div>
       {onClose != null ? (

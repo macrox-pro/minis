@@ -80,4 +80,10 @@ describe('Timeline', () => {
       'size-icon-md',
     )
   })
+  it('uses the title baseline for an empty timestamp and keeps numeric zero', () => {
+    const { container, rerender } = render(<Timeline items={[{ title: 'Start', time: [false, null] }]} />)
+    expect(container.querySelector('[data-slot=timeline-rail]')).toHaveClass('leading-text')
+    rerender(<Timeline items={[{ title: 'Start', time: 0 }]} />)
+    expect(container.querySelector('[data-slot=timeline-rail]')).toHaveClass('leading-caption-1')
+  })
 })
