@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Caption } from '@macrox-pro/minis'
+import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof Caption> = {
   parameters: {
@@ -16,7 +17,7 @@ const meta: Meta<typeof Caption> = {
   args: { children: 'Caption' },
   argTypes: {
     level: { control: 'inline-radio', options: ['1', '2'] },
-    weight: { control: 'inline-radio', options: ['1', '2', '3'] },
+    weight: weightControl,
     caps: { control: 'boolean' },
     Component: { control: 'select', options: ['span', 'p'] },
   },
@@ -25,11 +26,6 @@ const meta: Meta<typeof Caption> = {
 export default meta
 
 type Story = StoryObj<typeof Caption>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
-const weights = ['1', '2', '3'] as const
 
 export const Level1: Story = {
   parameters: desc('The defaults: level 1 on a span at the regular weight. Level 1 is the larger caption step.'),
@@ -53,7 +49,7 @@ export const Levels: Story = {
 export const Weights: Story = {
   render: () => (
     <div className="flex flex-col gap-space-2">
-      {weights.map((weight) => (
+      {weightControl.options.map((weight) => (
         <Caption key={weight} weight={weight}>
           Caption weight {weight}
         </Caption>

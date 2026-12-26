@@ -94,7 +94,7 @@ CommonMark headings, paragraphs, strikethrough, and other rhythm that does not n
 
 ### Table — Display, locked
 
-A future `Table` is presentational. Article and GFM tables read as Display content. Owner decision 2026-12-20: the `Table` home is locked to **Display**. TanStack Table compatibility stays structural: addressable slots (`data-slot`), passthrough props, and ARIA hooks; features own state and APIs, and interactive UI is composed by the app from catalog components. Compatibility with browse, pick, group, or expand features does not move `Table` to Collections. If a later spec adds first-class grid behavior (own selection semantics, grid roles, a cell keyboard model), that is a separate Collections component — the Fluent `DataGrid`, MUI X Data Grid, and Polaris `IndexTable` precedents — and `Table` stays in Display. This row is not a Table API and not permission to implement.
+`Table` is presentational. Article and GFM tables read as Display content. Owner decision 2026-12-20: the `Table` home is locked to **Display**. TanStack Table compatibility stays structural: addressable slots (`data-slot`), passthrough props, and ARIA hooks; features own state and APIs, and interactive UI is composed by the app from catalog components. Compatibility with browse, pick, group, or expand features does not move `Table` to Collections. If a later spec adds first-class grid behavior (own selection semantics, grid roles, a cell keyboard model), that is a separate Collections component — the Fluent `DataGrid`, MUI X Data Grid, and Polaris `IndexTable` precedents — and `Table` stays in Display. This row is not a Table API and not permission to implement.
 
 ---
 
@@ -137,7 +137,7 @@ Corner radius must look harmonious and uniform across sizes for every rounded co
 
 ### Size scale
 
-Shared step names are `sm`, `md`, `lg`. Default is `md`. Values differ by family: `control`, `avatar`, `icon`. Sizes live in the theme. Utilities: `h-control-*`, `size-avatar-*`, `size-icon-*` (steps `sm`, `md`, `lg`). Values live in `tokens.css`, not in this catalog.
+Shared step names are `sm`, `md`, `lg`. Default is `md`. Values differ by family: `control`, `avatar`, `icon`. Sizes live in the theme. Utilities: `h-control-*`, `size-avatar-*`, `size-icon-*` (steps `sm`, `md`, `lg`). See [sizing](../sizing.md) for the defaults in `tokens.css` and how each component uses them.
 
 Sized: `Button`, `IconButton`, `Avatar`, `AvatarStack`, `Badge`, `Tag`, `Spinner`, `Input`, `Select`, `Checkbox`, `Radio`, `Switch`, `Slider`, `PinInput`.
 
@@ -189,7 +189,7 @@ Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does 
 2. A control is uncontrolled when its value prop is omitted.
 3. `register()` drives the plain native inputs: Input, Textarea, Select, Checkbox, and Radio. The stateful controls keep their visual state in component state, so Switch, Slider (single and range), SegmentedControl, PinInput, and CalendarStrip are wired through `Controller`.
 4. `Controller` wires `value={field.value}` with the value-first callback (`onValueChange`, `onCheckedChange`), `onBlur={field.onBlur}`, `name`, and `ref`. Place `Field` inside `render` so the label reaches the control.
-5. `Field` is kit-owned and RHF-agnostic. The recipes live in [`forms.md`](./forms.md). There is no `form-rhf` package.
+5. `Field` is kit-owned and RHF-agnostic. The recipes live in [`forms.md`](../forms.md). There is no `form-rhf` package.
 
 `Input`, `Textarea`, `Select`, `Slider`, and `PinInput` use catalog slots `before` and `after` for icons and other adornments, matching `Button` and `Cell`. Omitting those slots keeps the native control as the root, except `Slider`, whose root is the custom track. Setting a slot wraps the control and keeps the native `ref` on the focusable element. `Tag` and `Link` also accept `before` and `after`. `Empty` and `Snackbar` accept `before`. Accordion, Tabs, and SegmentedControl items may set `icon`, matching Tabbar and Timeline. A range `Slider` uses `value` and `defaultValue` as a `[number, number]` pair and reports changes through `onValueChange`. Single-value and range `Slider` share one custom track, thumb, and focus treatment; the native range input stays the keyboard and form control. Storybook icon examples use `@tabler/icons-react` in the Storybook app only.
 
@@ -199,15 +199,15 @@ The app owns the markdown parser. Minis supplies `Prose` for rhythm plus compone
 
 ### Table
 
-A future `Table` is presentational. It must work with TanStack Table feature APIs when the app wires them. That compatibility covers the core row and column model (tables, columns, headers, rows, and cells) and the documented optional features: cell selection, cell spanning, column faceting, column filtering, column grouping, column ordering, column pinning, column resizing, column sizing, column visibility, global filtering, row aggregation, row expanding, row pagination, row pinning, row selection, and row sorting. Features own state and APIs. Client-side row models and filter, sort, or aggregation functions are optional and stay app-owned, including server-side processing. Fuzzy filtering is a filtering recipe. Virtualization is TanStack Virtual, not a Table feature. Source: [TanStack Table Features Guide](https://tanstack.com/table/latest/docs/guide/features).
+`Table` is presentational. It must work with TanStack Table feature APIs when the app wires them. That compatibility covers the core row and column model (tables, columns, headers, rows, and cells) and the documented optional features: cell selection, cell spanning, column faceting, column filtering, column grouping, column ordering, column pinning, column resizing, column sizing, column visibility, global filtering, row aggregation, row expanding, row pagination, row pinning, row selection, and row sorting. Features own state and APIs. Client-side row models and filter, sort, or aggregation functions are optional and stay app-owned, including server-side processing. Fuzzy filtering is a filtering recipe. Virtualization is TanStack Virtual, not a Table feature. Source: [TanStack Table Features Guide](https://tanstack.com/table/latest/docs/guide/features).
 
-`@macrox-pro/minis` does not add `@tanstack/react-table` or any table dependency now. Core stays independent. Compatibility recipes live in docs. Same posture as forms and `react-hook-form`. This catalog does not invent a Table API and does not implement a component.
+The `Display/Table` stories show how to wrap a wide native table for horizontal scrolling and how to supply rows from TanStack Table. The integration dependency stays in Storybook.
 
 `Table` group home is locked to Display (owner decision, 2026-12-20). Compatibility with a wired TanStack Table feature is structural only — addressable slots, passthrough props, ARIA hooks; features own state and APIs. A first-class interactive grid, if ever specced, is a separate Collections component and does not move `Table`.
 
 ### Storybook integration
 
-Storybook includes visible integration stories: forms wired to `react-hook-form` (`Forms/Form` ReactHookForm), and a table wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries are Storybook-only development dependencies for the demos; the core `@macrox-pro/minis` package does not depend on them. Every meta carries `component` and an English component description, and `autodocs` is on globally. The sidebar groups follow the locked catalog order set by `storySorts` in `packages/storybook/.storybook/main.ts`: Foundation, Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation, Layout.
+Storybook includes visible integration stories: forms wired to `react-hook-form` (`Forms/Form` ReactHookForm), and a table wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries are Storybook-only development dependencies for the demos; the core `@macrox-pro/minis` package does not depend on them. Each component meta carries `component` and an English component description, and `autodocs` is on globally. The sidebar groups follow the locked catalog order set by `storySorts` in `packages/storybook/.storybook/main.ts`: Foundation, Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation, Layout.
 
 ---
 

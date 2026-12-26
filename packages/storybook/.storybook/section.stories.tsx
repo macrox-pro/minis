@@ -1,6 +1,7 @@
 import { Fragment } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Divider, Button, Caption, Cell, Field, Input, List, Section, Stack, Surface, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Section> = {
   parameters: {
@@ -22,9 +23,6 @@ const meta: Meta<typeof Section> = {
 export default meta
 
 type Story = StoryObj<typeof Section>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 function CellRows({ labels }: { labels: string[] }) {
   return (
@@ -96,10 +94,10 @@ export const WithControls: Story = {
     <Section header="Shipping address" className="max-w-sm">
       <Stack gap="sm">
         <Field label="City">
-          <Input name="city" placeholder="City" />
+          <Input name="city" placeholder="London" />
         </Field>
         <Field label="Street">
-          <Input name="street" placeholder="Street" />
+          <Input name="street" placeholder="Baker Street" />
         </Field>
         <Button type="button">Save</Button>
       </Stack>

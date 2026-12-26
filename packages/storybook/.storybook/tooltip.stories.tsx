@@ -1,22 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button, Tooltip } from '@macrox-pro/minis'
-
-/** The twelve Floating UI placements. The exported `Placement` type is a template-literal union that docgen cannot expand, so the list is spelled out here. */
-const placements = [
-  'top',
-  'top-start',
-  'top-end',
-  'right',
-  'right-start',
-  'right-end',
-  'bottom',
-  'bottom-start',
-  'bottom-end',
-  'left',
-  'left-start',
-  'left-end',
-] as const
+import { desc, placementControl } from '../src/story'
 
 const meta: Meta<typeof Tooltip> = {
   parameters: {
@@ -32,11 +17,7 @@ const meta: Meta<typeof Tooltip> = {
   argTypes: {
     trigger: { control: false },
     content: { control: 'text' },
-    placement: {
-      control: 'select',
-      options: placements,
-      table: { type: { summary: placements.map((value) => `'${value}'`).join(' | ') } },
-    },
+    placement: placementControl,
     delay: {
       control: 'number',
       table: { type: { summary: 'number | { open?: number; close?: number }' } },
@@ -50,9 +31,6 @@ export default meta
 
 type Story = StoryObj<typeof Tooltip>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   args: {
     trigger: <Button variant="secondary">Hover or focus</Button>,
@@ -65,8 +43,8 @@ export const Default: Story = {
 
 export const Placements: Story = {
   render: () => (
-    <div className="grid grid-cols-3 gap-6 p-12">
-      {placements.map((placement) => (
+    <div className="grid grid-cols-2 gap-space-2 sm:grid-cols-3 sm:gap-space-6 sm:p-space-6">
+      {placementControl.options.map((placement) => (
         <Tooltip
           key={placement}
           placement={placement}

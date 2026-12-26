@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconMail, IconSearch, IconX } from '@tabler/icons-react'
 
 import { Field, Input } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Input> = {
   parameters: {
@@ -14,8 +15,9 @@ const meta: Meta<typeof Input> = {
   },
   title: 'Forms/Input',
   component: Input,
-  args: { 'aria-label': 'Email', placeholder: 'Email', name: 'email' },
+  args: { 'aria-label': 'Email', placeholder: 'you@example.com', type: 'email', name: 'email' },
   argTypes: {
+    size: sizeControl,
     before: { control: false },
     after: { control: false },
   },
@@ -25,21 +27,18 @@ export default meta
 
 type Story = StoryObj<typeof Input>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   parameters: desc(
-    'An empty text input at the default md size. Use the Controls panel to switch the size, the value, and the adornments.',
+    'An empty text input at the default md size. Change the size in Controls. See Before and After for adornments.',
   ),
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-2">
-      <Input aria-label="Small" size="sm" placeholder="Small" />
-      <Input aria-label="Medium" size="md" placeholder="Medium (default)" />
-      <Input aria-label="Large" size="lg" placeholder="Large" />
+    <div className="flex w-full max-w-sm flex-col gap-space-2">
+      <Input aria-label="Email (small)" size="sm" type="email" placeholder="you@example.com" />
+      <Input aria-label="Email (medium)" size="md" type="email" placeholder="you@example.com" />
+      <Input aria-label="Email (large)" size="lg" type="email" placeholder="you@example.com" />
     </div>
   ),
   parameters: desc(
@@ -60,7 +59,7 @@ export const Disabled: Story = {
 }
 
 export const ReadOnly: Story = {
-  args: { readOnly: true, placeholder: 'Read only', defaultValue: 'Read only' },
+  args: { readOnly: true, defaultValue: 'ada@example.com' },
   parameters: desc(
     '`readOnly` keeps the value selectable but not editable. The input keeps full contrast and stays focusable, unlike `disabled`.',
   ),
@@ -68,11 +67,11 @@ export const ReadOnly: Story = {
 
 export const Types: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-2">
-      <Input aria-label="Email" type="email" placeholder="Email" />
-      <Input aria-label="Password" type="password" defaultValue="secret" placeholder="Password" />
-      <Input aria-label="Number" type="number" placeholder="Number" />
-      <Input aria-label="Search" type="search" placeholder="Search" />
+    <div className="flex w-full max-w-sm flex-col gap-space-2">
+      <Input aria-label="Email" type="email" placeholder="you@example.com" />
+      <Input aria-label="Password" type="password" placeholder="Enter your password" />
+      <Input aria-label="Quantity" type="number" placeholder="3" />
+      <Input aria-label="Search" type="search" placeholder="Find a contact" />
     </div>
   ),
   parameters: desc(
@@ -82,9 +81,6 @@ export const Types: Story = {
 
 export const Before: Story = {
   args: {
-    'aria-label': 'Email',
-    name: 'email',
-    placeholder: 'Email',
     before: <IconMail aria-hidden="true" />,
   },
   parameters: desc(
@@ -96,7 +92,8 @@ export const After: Story = {
   args: {
     'aria-label': 'Search',
     name: 'search',
-    placeholder: 'Search',
+    type: 'search',
+    placeholder: 'Find a contact',
     before: <IconSearch aria-hidden="true" />,
     after: <IconX aria-hidden="true" />,
   },
@@ -108,7 +105,7 @@ export const After: Story = {
 export const WithField: Story = {
   render: () => (
     <Field label="Email" description="We never share your email.">
-      <Input type="email" placeholder="Email" />
+      <Input type="email" placeholder="you@example.com" />
     </Field>
   ),
   parameters: desc(

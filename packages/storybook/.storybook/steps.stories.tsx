@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Button, Stack, Steps } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 import type { StepsProps } from '@macrox-pro/minis'
 
 type StepsItem = StepsProps['items'][number]
@@ -40,9 +41,6 @@ const meta: Meta<typeof Steps> = {
 export default meta
 
 type Story = StoryObj<typeof Steps>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {

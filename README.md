@@ -27,6 +27,7 @@ yarn verify                                      # Full verification gate
 
 ## Documentation
 
+- [Spacing, sizes and typography](./docs/sizing.md) — Layout steps, control sizes and type roles.
 - [`CONCEPTION.md`](./CONCEPTION.md) — Product vision, principles, and scope.
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Layer architecture, styling/tokens, portal & navigation design.
 - [`AGENTS.md`](./AGENTS.md) — Shared entry point for all AI agents. See the [workflow](docs/agents/workflow.md) and [verification rules](docs/agents/harness.md).

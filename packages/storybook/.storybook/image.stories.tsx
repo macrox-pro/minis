@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Image } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 /** A wide inline SVG landscape so cropping and letterboxing are visible. */
 const PHOTO =
@@ -31,9 +32,6 @@ const meta: Meta<typeof Image> = {
 export default meta
 
 type Story = StoryObj<typeof Image>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc(
@@ -74,7 +72,7 @@ export const Circular: Story = {
 
 export const FitCover: Story = {
   render: () => (
-    <div className="flex items-start gap-space-4">
+    <div className="flex flex-wrap items-start gap-space-4">
       <Image alt="Cover" src={PHOTO} shape="square" fit="cover" width={160} height={160} />
       <Image alt="Cover" src={PHOTO} shape="circular" fit="cover" width={160} height={160} />
     </div>
@@ -86,7 +84,7 @@ export const FitCover: Story = {
 
 export const FitContain: Story = {
   render: () => (
-    <div className="flex items-start gap-space-4">
+    <div className="flex flex-wrap items-start gap-space-4">
       <Image alt="Contain" src={PHOTO} shape="square" fit="contain" width={160} height={160} className="bg-secondary" />
       <Image
         alt="Contain"
@@ -106,7 +104,7 @@ export const FitContain: Story = {
 
 export const WithoutFit: Story = {
   render: () => (
-    <div className="flex items-start gap-space-4">
+    <div className="flex flex-wrap items-start gap-space-4">
       <Image alt="No fit" src={PHOTO} shape="square" width={160} height={160} />
       <Image alt="No fit" src={PHOTO} shape="circular" width={160} height={160} />
     </div>

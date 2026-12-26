@@ -3,6 +3,7 @@ import { IconActivity, IconHome, IconSettings } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Tabs } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 import type { TabsProps } from '@macrox-pro/minis'
 
 type Item = NonNullable<TabsProps['items']>[number]
@@ -28,9 +29,6 @@ const meta: Meta<typeof Tabs> = {
 export default meta
 
 type Story = StoryObj<typeof Tabs>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {
@@ -71,7 +69,9 @@ export const WithIcons: Story = {
       },
     ],
   },
-  parameters: desc('An optional `icon` sits before each label and is sized to the small icon token.'),
+  parameters: desc(
+    'Each icon uses the small icon size. On a narrow screen the tab row scrolls horizontally while the panel stays in place.',
+  ),
 }
 
 export const WithDisabled: Story = {

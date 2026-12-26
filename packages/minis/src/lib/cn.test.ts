@@ -54,6 +54,27 @@ describe('cn and tv (cn + tailwind-variants/lite)', () => {
     expect(cn(type, 'font-bold')).toBe('text-size-body leading-text font-bold')
   })
 
+  it.each([
+    ['h-control-md', 'h-12'],
+    ['min-h-control-lg', 'min-h-0'],
+    ['size-avatar-lg', 'size-10'],
+    ['size-icon-md', 'size-6'],
+    ['mb-safe-bottom', 'mb-0'],
+    ['pt-safe-top', 'pt-space-4'],
+    ['rounded-control', 'rounded-full'],
+    ['rounded-t-surface', 'rounded-t-none'],
+  ])('resolves %s and %s in either order', (token, override) => {
+    expect(cn(token, override)).toBe(override)
+    expect(cn(override, token)).toBe(token)
+  })
+
+  it('keeps independent axes and responsive sizes when overriding a control', () => {
+    const button = tv({ base: 'h-control-sm rounded-control px-padding-control-sm sm:h-control-md' })
+    expect(new Set(button({ className: 'h-12' }).split(' '))).toEqual(
+      new Set(['px-padding-control-sm', 'sm:h-control-md', 'rounded-control', 'h-12']),
+    )
+  })
+
   it('lets a caller class replace the other named kit token utilities', () => {
     expect(cn('py-space-4', 'py-4')).toBe('py-4')
     expect(cn('px-padding-control-md', 'px-space-4')).toBe('px-space-4')

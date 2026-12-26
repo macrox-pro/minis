@@ -37,6 +37,8 @@
 
 ## Semantic Tokens (`src/styles/tokens.css`)
 
+Storybook `Foundation/Tokens & Portal` shows the active theme, spacing scale, text colors, elevation and portal inheritance.
+
 Precedence: `--minis-override-*` (`<MinisProvider accent/theme>`) → `--ub-theme-*` (host palette) → `--minis-default-*` (light/dark fallback).
 `accent-foreground`, `destructive-foreground`, `success`, `success-foreground`, and `ring` are outside the 15 host slots (override then Minis default; ring falls back to `--minis-accent`). A forced scheme selects defaults only.
 Radius, size, typography, spacing, elevation, padding, gap, hover mix, and disabled opacity: `--minis-override-*` → `--minis-default-*`; no host tier. Radius, size, typography, spacing, and the control defaults are the same in light and dark; elevation has light and dark defaults. Pressed brightness: same two tiers; 0.92 light, 1.08 dark.
@@ -52,6 +54,8 @@ Radius, size, typography, spacing, elevation, padding, gap, hover mix, and disab
 - **Elevation:** `shadow-elevated` (raised cards), `shadow-overlay` (floating surfaces), `shadow-bar` (full-width chrome), with light and dark defaults (ADR 0008, ADR 0010). Theme keys: `--shadow-elevated`, `--shadow-overlay`, `--shadow-bar`.
 - **Control state:** `px-padding-control-<step>` (and the other padding utilities), `gap-gap-control-<step>`, `disabled:opacity-disabled`, `aria-disabled:opacity-disabled`, `active:brightness-pressed`. Padding and gap map to `--spacing-padding-control-*` and `--spacing-gap-control-*`, not `--spacing-control-*`. Hover fills use `color-mix(in oklch, ...)` with `--minis-hover-fill-mix` (80%) or `--minis-hover-secondary-mix` (5%).
 
+`cn` and `tv` resolve named size, radius, safe-area and spacing utilities against caller classes within the same modifier. For example, `cn('h-control-md', 'h-12')` returns `h-12`.
+
 ## UI Components (`src/components/ui/`)
 
 Recipes (`*Variants`) exported from the root: `largeTitleVariants`, `titleVariants`, `headlineVariants`, `subheadlineVariants`, `textVariants`, `captionVariants`, `proseVariants`, `proseListVariants`, `blockquoteVariants`, `codeVariants`, `buttonVariants`, `iconButtonVariants`, `buttonGroupVariants`, `inputVariants`, `textareaVariants`, `selectVariants`, `checkboxVariants`, `radioVariants`, `switchVariants`, `sliderVariants`, `fieldVariants`, `formVariants`, `pinInputVariants`, `calendarStripVariants`, `listVariants`, `cellVariants`, `sectionVariants`, `accordionVariants`, `timelineVariants`, `stepsVariants`, `avatarVariants`, `avatarStackVariants`, `imageVariants`, `badgeVariants`, `tagVariants`, `aspectRatioVariants`, `cardVariants`, `surfaceVariants`, `dividerVariants`, `bannerVariants`, `tableVariants`, `spinnerVariants`, `progressVariants`, `skeletonVariants`, `snackbarVariants`, `emptyVariants`, `placeholderVariants`, `modalVariants`, `sheetVariants`, `actionSheetVariants`, `popoverVariants`, `tooltipVariants`, `tabsVariants`, `tabbarVariants`, `segmentedControlVariants`, `breadcrumbsVariants`, `paginationVariants`, `linkVariants`, `stackVariants`, `fixedBarVariants`, `splitVariants`.
@@ -66,12 +70,12 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `Code` (`code[data-slot=code]`) — inline code on any element. `Typography/Code`.
 
 ### Actions
-- `Button` (`button[data-slot=button]`) — variants `primary | secondary | outline | ghost | destructive` (`outline` = transparent bordered fill), sizes `sm | md | lg`, slots `before`/`after`, `Component`/`href` swap the element, `loading` shows a spinner with `aria-busy`. `Actions/Button`.
+- `Button` (`button[data-slot=button]`) — variants `primary | secondary | outline | ghost | destructive` (`outline` = transparent bordered fill), sizes `sm | md | lg`, slots `before`/`after`, `Component="a"` with `href` renders an anchor, `loading` shows a spinner with `aria-busy`. `Actions/Button`.
 - `IconButton` (`button[data-slot=icon-button]`) — square icon-only button, `size sm | md | lg`. `Actions/IconButton`.
 - `ButtonGroup` (`div[data-slot=button-group][role=group]`) — joins Buttons with shared corners; `orientation horizontal | vertical`. `Actions/ButtonGroup`.
 
 ### Forms (contract: `docs/forms.md`, ADR 0009 — the native input owns `id`, `ref`, `name`, `disabled`, `aria-*`, `onBlur`, `onFocus`; `register()` drives Input, Textarea, Select, Checkbox, Radio, and the stateful controls Switch, Slider, SegmentedControl, PinInput, CalendarStrip wire through `Controller`)
-- `Input` (`input[data-slot=input]`), `Textarea` (`textarea[data-slot=textarea]`), `Select` (`select[data-slot=select]`) — shared field look from `control.ts` (`fieldBase`/`fieldSizes`), sizes `sm | md | lg`, `before`/`after` adornments through the `Adorned` wrapper. `register()` directly. `Forms/Input`, `Forms/Textarea`, `Forms/Select`.
+- `Input` (`input[data-slot=input]`), `Textarea` (`textarea[data-slot=textarea]`), `Select` (`select[data-slot=select]`) — shared `fieldBase` from `control.ts`. Input and Select use `fieldSizes` (`sm | md | lg`). Textarea uses `rows` and `min-h-control-lg`. All three support `before`/`after` adornments through the `Adorned` wrapper. `register()` directly. `Forms/Input`, `Forms/Textarea`, `Forms/Select`.
 - `Checkbox` (`input[data-slot=checkbox]`), `Radio` (`input[data-slot=radio]`) — native inputs, square icon sizing. `register()` directly. `Forms/Checkbox`, `Forms/Radio`.
 - `Switch` (`label[data-slot=switch-field]` > `input[type=checkbox][role=switch][data-slot=switch]` > `span[data-slot=switch-control]` > `span[data-slot=switch-label]`) — native checkbox under the track; `checked`/`defaultChecked`/`onCheckedChange(checked: boolean)`; value wiring is `Controller` (`checked` + `onCheckedChange`); focus and disabled visuals are `peer-*`. `Forms/Switch`.
 - `Slider` (`span[data-slot=slider]`, field wrapper `span[data-slot=slider-field]`) — native range inputs under the kit track. Scalar `value`/`defaultValue` renders one thumb reporting `onValueChange(value: number)` and the native `onChange` event; a `[start, end]` pair renders two thumbs sharing `name` reporting `onValueChange(pair)` (`onBlur`/`onFocus`/`onKeyDown` forward to both thumbs). An uncontrolled value stays inside the current `min`/`max` when the bounds change; value wiring is `Controller` for both modes. `Forms/Slider`.
@@ -99,7 +103,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `Divider` (`div[data-slot=divider]`) — `orientation horizontal | vertical` (default `horizontal`), `decorative` default `true` (`aria-hidden`, no separator role); `decorative={false}` sets `role="separator"`, and vertical semantic Divider sets `aria-orientation="vertical"`. Hairline `h-px`/`w-px` `bg-border`. `Display/Divider`.
 - `Card` (`div[data-slot=card]`) — variants `surface | outlined | elevated | subtle` (`outlined` = border without fill, `elevated` = fill + `elevated` shadow, no border), `padding none | sm | md | lg`, slots `header`/`media`/`body`/`footer`. Card composes Surface and passes the public variant through. `Display/Card`.
 - `Banner` (`div[data-slot=banner]`) — `variant promo | content`, slots `before`/`header`/`subheader`/`description`/`background`, `onClose` renders an icon button named Close. `Display/Banner`.
-- `Table` (`table[data-slot=table]`) — presentational native table; the TanStack demo lives in the Storybook app (`!autodocs`). Core does not depend on `@tanstack/react-table`. `Display/Table`.
+- `Table` (`table[data-slot=table]`) — presentational native table. Wrap wide tables in a focusable `overflow-x-auto` container (Many Columns). The TanStack demo lives in the Storybook app (`!autodocs`). Core does not depend on `@tanstack/react-table`. `Display/Table`.
 
 ### Feedback
 - `Spinner` (`span[data-slot=spinner]`) — `size`, `color accent | primary | muted | destructive | success`. `Feedback/Spinner`.
@@ -115,7 +119,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `Tooltip` (`div[data-slot=tooltip]`) — hover/focus Floating UI tooltip: opens on mouse hover and keyboard focus, ignores touch, closes on trigger click, Escape, and outside press; `placement` (default `top`), `delay` (default `0`); the tooltip ID joins any existing trigger `aria-describedby` while open. `Overlays/Tooltip`.
 
 ### Navigation
-- `Tabs` (`div[data-slot=tabs]`) — `items`, `value`/`defaultValue`/`onValueChange(string)`; roving ArrowRight/ArrowLeft/Home/End move selection and focus; only the active panel is mounted and referenced by `aria-controls`. Without `value` the first enabled tab is selected; a disabled or removed selection falls back to the first enabled tab without reporting a change, and the keyboard tab stop stays reachable. `Navigation/Tabs`.
+- `Tabs` (`div[data-slot=tabs]`) — `items`, `value`/`defaultValue`/`onValueChange(string)`; the tablist scrolls horizontally to keep the focused tab visible. ArrowRight/ArrowLeft/Home/End move selection and focus; only the active panel is mounted and referenced by `aria-controls`. Without `value` the first enabled tab is selected; a disabled or removed selection falls back to the first enabled tab without reporting a change, and the keyboard tab stop stays reachable. `Navigation/Tabs`.
 - `Tabbar` (`nav[data-slot=tabbar]`) — bottom bar items with label, `icon`, `badge`; `showLabels` (default `true`) hides every label with `sr-only` when `false` and keeps the required `label` as the accessible name; `aria-current="page"`; bar shadow; roving keys. `aria-current` follows the same first-enabled rule as Tabs, and a caller `preventDefault()` on `onKeyDown` stops the roving. `Navigation/Tabbar`.
 - `SegmentedControl` (`div[data-slot=segmented-control][role=radiogroup]`) — one hidden radio per item under `name`; `id`/`ref` on the first radio; roving arrows (ArrowUp/Down mapped); `onValueChange(string)`. Follows the same first-enabled rule; `tabIndex` attributes are added only when the selected radio is not an enabled item (first enabled radio `0`, the rest `-1`). `Navigation/SegmentedControl`.
 - `Breadcrumbs` (`nav[data-slot=breadcrumbs]`) — `items` with the current page, `divider slash | chevron | dot`, optional `separator` node that replaces the default separator wrapper; `maxItems` below three behaves as three so the current page stays visible. `Navigation/Breadcrumbs`.
@@ -133,6 +137,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 
 ## Key Docs
 
+- `docs/sizing.md` — Spacing, control and type scales, default dimensions and exceptions by component.
 - `AGENTS.md` — Root rules and `yarn verify` gate
 - `CONCEPTION.md` — Vision, principles, non-goals
 - `ARCHITECTURE.md` — Layer DAG and technical architecture

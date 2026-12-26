@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Badge, FixedBar, Tabbar, Text, Title } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 import type { TabbarProps } from '@macrox-pro/minis'
 
 type Item = NonNullable<TabbarProps['items']>[number]
@@ -56,9 +57,6 @@ const meta: Meta<typeof Tabbar> = {
 export default meta
 
 type Story = StoryObj<typeof Tabbar>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: function TabbarStory() {

@@ -360,7 +360,7 @@ describe('Button', () => {
     )
   })
 
-  it('className merges: caller background, label color, padding, and gap win; caller height and descendant svg size currently do not replace the token utilities through cn', () => {
+  it('lets callers override colors, padding, gap, height and descendant SVG size', () => {
     const { container: bg } = render(<Button className="bg-secondary">Hi</Button>)
     const bgClasses = classesOf((bg.firstElementChild as HTMLElement).className)
     expect(bgClasses).toContain('bg-secondary')
@@ -383,12 +383,12 @@ describe('Button', () => {
 
     const { container: height } = render(<Button className="h-10">Hi</Button>)
     const heightClasses = classesOf((height.firstElementChild as HTMLElement).className)
-    expect(heightClasses).toContain('h-control-md')
+    expect(heightClasses).not.toContain('h-control-md')
     expect(heightClasses).toContain('h-10')
 
     const { container: svg } = render(<Button className="[&_svg]:size-icon-lg">Hi</Button>)
     const svgClasses = classesOf((svg.firstElementChild as HTMLElement).className)
-    expect(svgClasses).toContain('[&_svg]:size-icon-md')
+    expect(svgClasses).not.toContain('[&_svg]:size-icon-md')
     expect(svgClasses).toContain('[&_svg]:size-icon-lg')
   })
 

@@ -3,6 +3,7 @@ import { IconCalendar, IconLayoutGrid, IconSun } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { SegmentedControl } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const items = [
   { value: 'day', label: 'Day' },
@@ -29,9 +30,6 @@ const meta: Meta<typeof SegmentedControl> = {
 export default meta
 
 type Story = StoryObj<typeof SegmentedControl>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {
@@ -75,7 +73,7 @@ export const Controlled: Story = {
   render: function ControlledSegmentedControl() {
     const [value, setValue] = useState('day')
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start gap-space-2">
         <SegmentedControl items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {value}</p>
       </div>

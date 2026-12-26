@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import { Field, Stack, Switch } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Switch> = {
   parameters: {
@@ -14,14 +15,12 @@ const meta: Meta<typeof Switch> = {
   },
   title: 'Forms/Switch',
   component: Switch,
+  argTypes: { size: sizeControl },
 }
 
 export default meta
 
 type Story = StoryObj<typeof Switch>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (
@@ -30,7 +29,26 @@ export const Default: Story = {
     </Field>
   ),
   parameters: desc(
-    'An off switch inside `Field`: the label sits to the right and the whole row toggles it. The thumb slides with a short motion.',
+    'An off switch inside `Field`: click the label or the switch to toggle it. The thumb slides with a short motion.',
+  ),
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field label="Small switch">
+        <Switch size="sm" defaultChecked />
+      </Field>
+      <Field label="Medium switch">
+        <Switch size="md" defaultChecked />
+      </Field>
+      <Field label="Large switch">
+        <Switch size="lg" defaultChecked />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    'Three sizes: `sm`, `md` (default), and `lg`. Track height and width follow the size step and the track stays wider than it is tall.',
   ),
 }
 
@@ -53,25 +71,6 @@ export const States: Story = {
   ),
   parameters: desc(
     'All four states: off, on, disabled, and disabled while on. On uses the primary fill; disabled uses the disabled opacity token.',
-  ),
-}
-
-export const Sizes: Story = {
-  render: () => (
-    <Stack gap="sm">
-      <Field label="Small switch">
-        <Switch size="sm" defaultChecked />
-      </Field>
-      <Field label="Medium switch">
-        <Switch size="md" defaultChecked />
-      </Field>
-      <Field label="Large switch">
-        <Switch size="lg" defaultChecked />
-      </Field>
-    </Stack>
-  ),
-  parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. Track height and width follow the size step and the track stays wider than it is tall.',
   ),
 }
 

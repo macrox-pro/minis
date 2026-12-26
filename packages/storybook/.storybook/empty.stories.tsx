@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconInbox, IconSearch } from '@tabler/icons-react'
 
 import { Button, Empty } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Empty> = {
   parameters: {
@@ -26,9 +27,6 @@ const meta: Meta<typeof Empty> = {
 export default meta
 
 type Story = StoryObj<typeof Empty>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {

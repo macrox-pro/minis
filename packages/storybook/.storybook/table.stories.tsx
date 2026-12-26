@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 import { Table } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Table> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Table styles a native table with border rows, unit-3 cell padding, and a muted caption. The element stays a plain table: the caller composes caption, header, body, and footer rows, and wide tables scroll inside the table box.',
+          'Table styles a native table with border rows, unit-3 cell padding, and a muted caption. The element stays a plain table: compose the caption, header, body and footer with native elements. Wrap wide tables in a scroll container.',
       },
     },
   },
@@ -19,9 +20,6 @@ const meta: Meta<typeof Table> = {
 export default meta
 
 type Story = StoryObj<typeof Table>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (
@@ -105,7 +103,7 @@ export const WithFooter: Story = {
 
 export const ManyColumns: Story = {
   render: (args) => (
-    <div className="max-w-sm">
+    <div className="max-w-sm overflow-x-auto" role="region" aria-label="Orders" tabIndex={0}>
       <Table {...args}>
         <thead>
           <tr>
@@ -139,7 +137,7 @@ export const ManyColumns: Story = {
     </div>
   ),
   parameters: desc(
-    'A table wider than its container scrolls inside the table box instead of stretching the page. Column widths come from the browser.',
+    'The focusable wrapper uses `overflow-x-auto` so wide rows scroll locally. The browser calculates column widths.',
   ),
 }
 
@@ -187,12 +185,8 @@ function TableTanStackDemo() {
 export const TanStack: Story = {
   tags: ['!autodocs'],
   render: () => <TableTanStackDemo />,
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.',
-      },
-    },
-  },
+  name: 'TanStack',
+  parameters: desc(
+    'Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.',
+  ),
 }

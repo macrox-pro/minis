@@ -117,13 +117,17 @@ const preview: Preview = {
         hostTheme.setScheme(mockHostScheme)
       }, [hostTheme, mockHostScheme])
 
+      // Inline Docs stories share one document, including examples with forced schemes.
       return (
         <MinisProvider
+          syncDocumentTheme={context.viewMode !== 'docs'}
           colorScheme={scheme}
           accent={preset.accent}
           theme={preset.theme}
           unibridge={{ bridge, controls: { eagerFallback: true } }}
-          className={context.viewMode === 'docs' ? 'p-space-4 text-foreground' : 'min-h-screen p-6 text-foreground'}
+          className={
+            context.viewMode === 'docs' ? 'p-space-4 text-foreground' : 'min-h-screen p-space-4 text-foreground'
+          }
         >
           <Story />
         </MinisProvider>

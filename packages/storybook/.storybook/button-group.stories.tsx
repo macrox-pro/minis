@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconCheck, IconX } from '@tabler/icons-react'
 
 import { Button, ButtonGroup } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof ButtonGroup> = {
   parameters: {
@@ -19,9 +20,6 @@ const meta: Meta<typeof ButtonGroup> = {
 export default meta
 
 type Story = StoryObj<typeof ButtonGroup>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (

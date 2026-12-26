@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconCheck } from '@tabler/icons-react'
 
 import { Timeline } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Timeline> = {
   parameters: {
@@ -19,9 +20,6 @@ const meta: Meta<typeof Timeline> = {
 export default meta
 
 type Story = StoryObj<typeof Timeline>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   args: {

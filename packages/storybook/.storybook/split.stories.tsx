@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Cell, Divider, Split, Tabbar, Text, Title, List, useSplit } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 type Section = 'inbox' | 'archive' | 'settings'
 
@@ -134,14 +135,6 @@ const meta: Meta<typeof Split> = {
 export default meta
 
 type Story = StoryObj<typeof Split>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string, code?: string) => ({
-  docs: {
-    description: { story },
-    ...(code != null ? { source: { code } } : {}),
-  },
-})
 
 export const Default: Story = {
   render: function DefaultSplit() {

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconDotsVertical, IconSettings, IconStar, IconTrash } from '@tabler/icons-react'
 
 import { IconButton } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof IconButton> = {
   parameters: {
@@ -14,6 +15,7 @@ const meta: Meta<typeof IconButton> = {
   },
   title: 'Actions/IconButton',
   component: IconButton,
+  argTypes: { size: sizeControl },
   args: { children: <IconStar aria-hidden="true" />, 'aria-label': 'Favorite' },
 }
 
@@ -21,16 +23,13 @@ export default meta
 
 type Story = StoryObj<typeof IconButton>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   parameters: desc('A star action at the default md size. Use the Controls panel to switch the size.'),
 }
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-space-3">
       <IconButton size="sm" aria-label="Small">
         <IconStar aria-hidden="true" />
       </IconButton>
@@ -49,7 +48,7 @@ export const Sizes: Story = {
 
 export const Icons: Story = {
   render: () => (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-space-3">
       <IconButton aria-label="Settings">
         <IconSettings aria-hidden="true" />
       </IconButton>

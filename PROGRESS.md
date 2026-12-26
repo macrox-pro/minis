@@ -4,11 +4,12 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **UI and hooks audit.** Refined keyboard selection, callback refs, ARIA links, document theme cleanup and repeated work in lists, date strips and overlay stacks. In review at https://github.com/macrox-pro/minis/pull/55.
-- **Storybook build.** Verified server-side docgen on TypeScript 7.1, a single Table story file, and separate chunk budgets for the preview and the standalone accessibility engine. All 463 story and docs IDs are preserved in https://github.com/macrox-pro/minis/pull/55.
+- **Catalog consistency.** Aligned Storybook spacing, controls and descriptions, isolated inline Docs themes, fixed narrow-screen examples and utility overrides, and documented defaults in `docs/sizing.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **UI, hooks and Storybook.** Merged in https://github.com/macrox-pro/minis/pull/55. Refined selection, refs, ARIA links, theme cleanup and repeated list and overlay work. Verified TypeScript 7.1 docgen and separate preview and accessibility chunk budgets.
 
 - **UI catalog refactor.** Merged in https://github.com/macrox-pro/minis/pull/54. Fixed selection, bounds, snackbar refs and timing, calendar browsing and form integration.
 

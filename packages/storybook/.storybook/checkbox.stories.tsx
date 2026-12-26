@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Checkbox, Field, Stack } from '@macrox-pro/minis'
+import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Checkbox> = {
   parameters: {
@@ -13,15 +14,13 @@ const meta: Meta<typeof Checkbox> = {
   },
   title: 'Forms/Checkbox',
   component: Checkbox,
+  argTypes: { size: sizeControl },
   args: { name: 'subscribe' },
 }
 
 export default meta
 
 type Story = StoryObj<typeof Checkbox>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   render: (args) => (
@@ -32,6 +31,23 @@ export const Default: Story = {
   parameters: desc(
     'An unchecked checkbox inside `Field`: the label sits to the right and toggles the checkbox on click.',
   ),
+}
+
+export const Sizes: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field label="Small checkbox">
+        <Checkbox size="sm" defaultChecked />
+      </Field>
+      <Field label="Medium checkbox">
+        <Checkbox size="md" defaultChecked />
+      </Field>
+      <Field label="Large checkbox">
+        <Checkbox size="lg" defaultChecked />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc('Three sizes: `sm`, `md` (default), and `lg`, each a square of the matching icon size.'),
 }
 
 export const States: Story = {
@@ -54,23 +70,6 @@ export const States: Story = {
   parameters: desc(
     'All four states: unchecked, checked, disabled, and disabled while checked. Disabled checkboxes use the disabled opacity token and ignore clicks.',
   ),
-}
-
-export const Sizes: Story = {
-  render: () => (
-    <Stack gap="sm">
-      <Field label="Small checkbox">
-        <Checkbox size="sm" defaultChecked />
-      </Field>
-      <Field label="Medium checkbox">
-        <Checkbox size="md" defaultChecked />
-      </Field>
-      <Field label="Large checkbox">
-        <Checkbox size="lg" defaultChecked />
-      </Field>
-    </Stack>
-  ),
-  parameters: desc('Three sizes: `sm`, `md` (default), and `lg`, each a square of the matching icon size.'),
 }
 
 export const Checked: Story = {

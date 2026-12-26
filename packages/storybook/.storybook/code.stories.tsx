@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Code, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Code> = {
   parameters: {
@@ -19,9 +20,6 @@ const meta: Meta<typeof Code> = {
 export default meta
 
 type Story = StoryObj<typeof Code>
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Default: Story = {
   parameters: desc(

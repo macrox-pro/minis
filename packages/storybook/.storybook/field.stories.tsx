@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Checkbox, Field, Input, Radio, Stack, Switch, Textarea } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Field> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Field associates a label, description, and error with its single control child. Checkbox, Radio, and Switch render their copy to the right; the label carries the subheadline typography and points at the control id.',
+          'Field associates a label, description, and error with its single control child. Checkbox, Radio, and Switch render their copy to the right; checker labels use regular subheadline typography and other labels use semibold subheadline typography and points at the control id.',
       },
     },
   },
@@ -19,14 +20,11 @@ export default meta
 
 type Story = StoryObj<typeof Field>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
   args: {
     label: 'Email',
     description: 'Used for account notices.',
-    children: <Input name="email" placeholder="Email" />,
+    children: <Input name="email" placeholder="you@example.com" />,
   },
   parameters: desc(
     'Label above the control and a description under it. `Field` generates the control id, points the label at it, and wires `aria-describedby`.',
@@ -36,7 +34,7 @@ export const Default: Story = {
 export const LabelOnly: Story = {
   args: {
     label: 'Email',
-    children: <Input name="email" placeholder="Email" />,
+    children: <Input name="email" placeholder="you@example.com" />,
   },
   parameters: desc('Only a label: no description or error text is rendered and `aria-describedby` stays unset.'),
 }
@@ -45,7 +43,7 @@ export const Error: Story = {
   args: {
     label: 'Email',
     error: 'Enter a valid email.',
-    children: <Input name="email" placeholder="Email" defaultValue="ada@example" />,
+    children: <Input name="email" placeholder="you@example.com" defaultValue="ada@example" />,
   },
   parameters: desc(
     'An error replaces the description slot position: the message renders in the destructive color, the control gets `aria-invalid`, and `aria-describedby` points at the error.',
@@ -57,7 +55,7 @@ export const ErrorWithDescription: Story = {
     label: 'Email',
     description: 'Used for account notices.',
     error: 'Enter a valid email.',
-    children: <Input name="email" placeholder="Email" defaultValue="ada@example" />,
+    children: <Input name="email" placeholder="you@example.com" defaultValue="ada@example" />,
   },
   parameters: desc(
     'Description and error can both be present: both texts render and `aria-describedby` lists both ids.',
@@ -87,16 +85,16 @@ export const AllStates: Story = {
   render: () => (
     <Stack gap="md" className="max-w-sm">
       <Field label="Email">
-        <Input name="email" placeholder="Email" />
+        <Input name="email" placeholder="you@example.com" />
       </Field>
       <Field label="Email" description="Used for account notices.">
-        <Input name="email" placeholder="Email" />
+        <Input name="email" placeholder="you@example.com" />
       </Field>
       <Field label="Email" error="Enter a valid email.">
-        <Input name="email" placeholder="Email" aria-invalid />
+        <Input name="email" placeholder="you@example.com" aria-invalid />
       </Field>
       <Field label="Notes" description="Visible to the warehouse team.">
-        <Textarea name="notes" placeholder="Notes" />
+        <Textarea name="notes" placeholder="Please include a gift receipt." />
       </Field>
       <Field label="Subscribe" error="Required.">
         <Checkbox name="subscribe" />
@@ -111,7 +109,7 @@ export const AllStates: Story = {
 export const WithTextarea: Story = {
   render: () => (
     <Field label="Notes" description="Visible to the warehouse team.">
-      <Textarea name="notes" placeholder="Notes" />
+      <Textarea name="notes" placeholder="Please include a gift receipt." />
     </Field>
   ),
   parameters: desc('Any single control works as the child: here a Textarea with a label and a description.'),

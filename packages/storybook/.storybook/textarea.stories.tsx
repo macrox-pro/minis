@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconPencil } from '@tabler/icons-react'
 
 import { Field, Textarea } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const meta: Meta<typeof Textarea> = {
   parameters: {
@@ -13,7 +14,7 @@ const meta: Meta<typeof Textarea> = {
   },
   title: 'Forms/Textarea',
   component: Textarea,
-  args: { 'aria-label': 'Notes', placeholder: 'Notes', name: 'notes' },
+  args: { 'aria-label': 'Notes', placeholder: 'Please include a gift receipt.', name: 'notes' },
   argTypes: {
     before: { control: false },
     after: { control: false },
@@ -24,18 +25,21 @@ export default meta
 
 type Story = StoryObj<typeof Textarea>
 
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
-
 export const Default: Story = {
-  parameters: desc('An empty textarea. The minimum height is the lg control height; the field grows with the content.'),
+  parameters: desc(
+    'An empty textarea. The native rows attribute sets the visible height. The minimum is the large control height.',
+  ),
 }
 
 export const Rows: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-2">
-      <Textarea aria-label="Three rows" rows={3} placeholder="Three rows" />
-      <Textarea aria-label="Six rows" rows={6} placeholder="Six rows" />
+    <div className="flex w-full max-w-sm flex-col gap-space-2">
+      <Textarea aria-label="Three rows" rows={3} placeholder="Leave the parcel at reception." />
+      <Textarea
+        aria-label="Six rows"
+        rows={6}
+        placeholder="Add delivery instructions or a message for the recipient."
+      />
     </div>
   ),
   parameters: desc(
@@ -64,9 +68,6 @@ export const ReadOnly: Story = {
 
 export const Before: Story = {
   args: {
-    'aria-label': 'Notes',
-    name: 'notes',
-    placeholder: 'Notes',
     before: <IconPencil aria-hidden="true" />,
   },
   parameters: desc('The `before` slot renders a leading icon aligned to the start of the first text line.'),
@@ -75,7 +76,7 @@ export const Before: Story = {
 export const WithField: Story = {
   render: () => (
     <Field label="Notes" description="Visible to the warehouse team.">
-      <Textarea placeholder="Notes" />
+      <Textarea placeholder="Please include a gift receipt." />
     </Field>
   ),
   parameters: desc('Inside `Field`: the label sits above and is associated with the textarea.'),

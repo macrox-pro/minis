@@ -1,0 +1,57 @@
+# Spacing, sizes and typography
+
+Use [tokens.css](../packages/minis/src/styles/tokens.css) for theme defaults and the [catalog](./components/README.md) for the components that accept `size`. The tables show CSS pixels at a 16px root with no theme overrides. The underlying values use rem.
+
+## Layout
+
+The six steps `space-1` through `space-6` default to **4, 8, 12, 16, 20 and 24px**. Apply the same step to related gaps, padding and margins. For example, `p-space-4` gives a container 16px of padding, `gap-space-2` separates its children by 8px and `mt-space-3` adds 12px above it. Prefer a parent gap for a row or column so the last child has no extra outer margin.
+
+- `Stack` uses gaps of 8, 12 and 16px for `sm`, `md` and `lg`. The default is `md`.
+- `Card` pairs padding of 12, 16 and 20px with gaps of 8, 8 and 12px. Its `padding="none"` removes both.
+- `rounded-control` and `rounded-surface` default to 8 and 12px. Circular shapes use `rounded-full`.
+- Safe-area offsets come from the host or browser. Keep them separate from layout spacing.
+
+Compare the six steps in Storybook under **Foundation → Tokens & Portal → Spacing**. The bars use the active theme. Their labels show the defaults.
+
+## Component sizes
+
+The 14 sized components default to `md`. The step selects a value within a family. An icon and a control with the same step have different dimensions.
+
+| Measurement              |  sm |  md |  lg |
+| ------------------------ | --: | --: | --: |
+| Control height           |  32 |  40 |  48 |
+| Control padding per side |  12 |  16 |  20 |
+| Control gap              |   8 |   8 |  12 |
+| Icon side                |  16 |  20 |  24 |
+| Avatar side              |  24 |  40 |  48 |
+| Button label font size   |  15 |  16 |  17 |
+
+- `Button`, `Input` and `Select` share heights and horizontal padding. Fields keep 17px text at all three sizes. An adornment reserves its icon width and gap on the corresponding side.
+- `IconButton` and `PinInput` cells use square control sizes. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
+- `Avatar` and `AvatarStack` use the avatar scale. The stack overlap is one fifth of the avatar size.
+- `Tag` uses control height, small control padding and Caption level 1. `Badge` counts use icon heights, while dots have their own diameters.
+- `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` scales the box and uses the large icon size for both medium and large rings.
+- `Textarea` uses native `rows`, a minimum height of one large control, medium horizontal padding and small vertical padding.
+
+Control padding and gaps have independent theme overrides. Use `px-padding-control-md` and `gap-gap-control-md` in a control recipe even where the default pixels match a layout step. With `cn` or `tv`, a later `h-12` replaces `h-control-md` while `sm:h-control-md` still applies at its breakpoint.
+
+## Typography
+
+Choose the role in **Typography → Overview**. Keep its font size and line height together. The weight steps `1`, `2` and `3` map to 700, 600 and 400.
+
+| Role          | Font size / line height | Utilities                                       |
+| ------------- | ----------------------- | ----------------------------------------------- |
+| LargeTitle    | 34 / 42                 | `text-size-large-title leading-large-title`     |
+| Title 1       | 28 / 36                 | `text-size-title-1 leading-title-1`             |
+| Title 2       | 24 / 32                 | `text-size-title-2 leading-title-2`             |
+| Title 3       | 20 / 24                 | `text-size-title-3 leading-title-3`             |
+| Headline      | 19 / 28                 | `text-size-headline leading-headline`           |
+| Subheadline 1 | 16 / 24                 | `text-size-subheadline-1 leading-subheadline-1` |
+| Subheadline 2 | 15 / 22                 | `text-size-subheadline-2 leading-subheadline-2` |
+| Text          | 17 / 26                 | `text-size-body leading-text`                   |
+| Caption 1     | 13 / 20                 | `text-size-caption-1 leading-caption-1`         |
+| Caption 2     | 11 / 16                 | `text-size-caption-2 leading-caption-2`         |
+
+## References
+
+[Radix Themes](https://www.radix-ui.com/themes/docs/theme/spacing) uses one spacing scale for margins and padding. [VKUI](https://vkui.io/components/typography/) groups typography by text role. Minis follows those conventions with its own values and component contracts.

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { MinisPortal, useMinisTheme } from '@macrox-pro/minis'
+import { desc } from '../src/story'
 
 const TOKEN_SWATCHES = [
   { label: 'background', cls: 'bg-background text-foreground border border-border' },
@@ -23,8 +24,10 @@ const SHADOWS = [
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-2">
-      <p className="text-xs font-semibold tracking-wide text-section-header uppercase">{title}</p>
+    <section className="flex flex-col gap-space-2">
+      <p className="text-size-caption-1 leading-caption-1 font-weight-2 tracking-wide text-section-header uppercase">
+        {title}
+      </p>
       {children}
     </section>
   )
@@ -32,9 +35,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function ColorSwatches() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-space-3 sm:grid-cols-4">
       {TOKEN_SWATCHES.map((swatch) => (
-        <div key={swatch.label} className={`rounded-lg p-3 text-xs font-medium ${swatch.cls}`}>
+        <div
+          key={swatch.label}
+          className={`rounded-control p-space-3 text-size-caption-1 leading-caption-1 font-weight-2 ${swatch.cls}`}
+        >
           {swatch.label}
         </div>
       ))}
@@ -44,13 +50,13 @@ function ColorSwatches() {
 
 function TextTokenSamples() {
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className="flex flex-col gap-space-2 text-size-subheadline-2 leading-subheadline-2">
       <p className="m-0">
         Foreground and <span className="text-muted-foreground">muted foreground</span> text.
       </p>
       <p className="m-0">
         The <span className="text-link underline">link</span> color and the{' '}
-        <span className="font-medium text-accent">accent</span> text color.
+        <span className="font-weight-2 text-accent">accent</span> text color.
       </p>
       <p className="m-0">
         <span className="text-destructive">Destructive</span> and <span className="text-success">success</span> text.
@@ -66,14 +72,14 @@ function TextTokenSamples() {
 function PortalProbe() {
   const [showPortal, setShowPortal] = useState(false)
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-surface p-4">
-      <p className="m-0 text-sm text-muted-foreground">
+    <div className="flex flex-col items-start gap-space-3 rounded-surface border border-border bg-surface p-space-4">
+      <p className="m-0 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">
         The probe renders through MinisPortal into the portal root and inherits the theme and accent tokens.
       </p>
       <button
         type="button"
         onClick={() => setShowPortal((open) => !open)}
-        className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded-control bg-primary px-space-3 py-space-2 text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-primary-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {showPortal ? 'Hide MinisPortal Probe' : 'Mount MinisPortal Probe'}
       </button>
@@ -81,7 +87,7 @@ function PortalProbe() {
         <MinisPortal>
           <div
             role="status"
-            className="fixed right-4 bottom-4 z-50 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground shadow-lg"
+            className="fixed right-space-4 bottom-space-4 left-space-4 z-50 rounded-surface border border-border bg-surface px-space-4 py-space-3 text-size-subheadline-2 leading-subheadline-2 text-foreground shadow-overlay sm:left-auto"
           >
             Portaled into <code className="text-accent">[data-minis-portal-root]</code> with inherited theme and accent
             tokens.
@@ -94,11 +100,11 @@ function PortalProbe() {
 
 function ElevationSamples() {
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-wrap gap-space-6">
       {SHADOWS.map((shadow) => (
         <div
           key={shadow.label}
-          className={`flex h-24 w-24 items-center justify-center rounded-surface bg-surface text-xs text-muted-foreground ${shadow.cls}`}
+          className={`flex h-24 w-24 items-center justify-center rounded-surface bg-surface text-size-caption-1 leading-caption-1 text-muted-foreground ${shadow.cls}`}
         >
           {shadow.label}
         </div>
@@ -107,34 +113,51 @@ function ElevationSamples() {
   )
 }
 
+const SPACING = [
+  { height: 'h-space-1', value: '0.25rem' },
+  { height: 'h-space-2', value: '0.5rem' },
+  { height: 'h-space-3', value: '0.75rem' },
+  { height: 'h-space-4', value: '1rem' },
+  { height: 'h-space-5', value: '1.25rem' },
+  { height: 'h-space-6', value: '1.5rem' },
+]
+
 function SpacingSamples() {
   return (
-    <div className="flex flex-col items-start gap-2">
-      <div className="h-space-1 w-24 rounded-full bg-primary" />
-      <div className="h-space-2 w-24 rounded-full bg-primary" />
-      <div className="h-space-3 w-24 rounded-full bg-primary" />
-      <div className="h-space-4 w-24 rounded-full bg-primary" />
-      <div className="h-space-5 w-24 rounded-full bg-primary" />
-      <div className="h-space-6 w-24 rounded-full bg-primary" />
-    </div>
+    <dl className="grid gap-space-2 text-size-caption-1 leading-caption-1">
+      {SPACING.map(({ height, value }) => (
+        <div key={height} className="flex items-center gap-space-4">
+          <dt>
+            <code>{height}</code>
+          </dt>
+          <dd className="m-0 flex items-center gap-space-3">
+            <span className={`${height} w-24 rounded-full bg-primary`} />
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
 function FoundationPreview() {
   const { colorScheme, mode } = useMinisTheme()
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <header className="space-y-1 border-b border-border pb-4">
-        <p className="text-xs font-semibold tracking-wide text-section-header uppercase">
+    <div className="mx-auto flex max-w-2xl flex-col gap-space-6">
+      <header className="flex flex-col gap-space-1 border-b border-border pb-space-4">
+        <p className="text-size-caption-1 leading-caption-1 font-weight-2 tracking-wide text-section-header uppercase">
           @macrox-pro/minis — Foundation Probe
         </p>
-        <h1 className="text-xl font-semibold text-foreground">Semantic Tokens, Accents & Portal Root</h1>
-        <p className="text-sm text-muted-foreground">
-          Active scheme: <span className="font-medium text-accent">{colorScheme}</span> (mode: {mode}). Switch Theme and
-          Accent in the Storybook toolbar to verify token and portal propagation.
+        <h1 className="text-size-title-3 leading-title-3 font-weight-2 text-foreground">
+          Semantic Tokens, Accents & Portal Root
+        </h1>
+        <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">
+          Active scheme: <span className="font-weight-2 text-accent">{colorScheme}</span> (mode: {mode}). Switch Theme
+          and Accent in the Storybook toolbar to verify token and portal propagation.
         </p>
       </header>
       <ColorSwatches />
+      <TextTokenSamples />
       <PortalProbe />
       <Section title="Elevation">
         <ElevationSamples />
@@ -161,9 +184,6 @@ const meta: Meta = {
 export default meta
 
 type Story = StoryObj
-
-/** Story-level description rendered under the story title on the Docs page. */
-const desc = (story: string) => ({ docs: { description: { story } } })
 
 export const Overview: Story = {
   render: () => <FoundationPreview />,
@@ -203,7 +223,7 @@ export const Elevation: Story = {
 export const Spacing: Story = {
   render: () => <SpacingSamples />,
   parameters: desc(
-    'The six-step layout scale from the smallest to the largest unit. Components read it through the spacing utilities.',
+    'The six-step layout scale from the smallest to the largest unit. At a 16px root the defaults are 4, 8, 12, 16, 20 and 24px. Use the same steps for padding, margins and gaps.',
   ),
 }
 
