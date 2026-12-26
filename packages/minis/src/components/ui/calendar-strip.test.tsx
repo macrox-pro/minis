@@ -255,4 +255,58 @@ describe('CalendarStrip', () => {
     expect(off.container.querySelectorAll('[data-slot="calendar-strip-day"]')).toHaveLength(7)
     expect(off.getByText(/December 20, 2026/)).toBeVisible()
   })
+
+  it('respects cancellation before moving the date with arrow keys', () => {
+    const onChange = vi.fn()
+    const { getByRole } = render(
+      <CalendarStrip date={date} onChange={onChange} onKeyDown={(event) => event.preventDefault()} />,
+    )
+    fireEvent.keyDown(getByRole('button', { pressed: true }), { key: 'ArrowRight' })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('reuses date formatters until the locale changes', () => {
+    const format = vi.spyOn(Intl, 'DateTimeFormat')
+    try {
+      const { rerender } = render(<CalendarStrip date={date} locale="en-US" onChange={vi.fn()} />)
+      const initial = format.mock.calls.length
+      rerender(<CalendarStrip date={new Date(date)} locale="en-US" onChange={vi.fn()} />)
+      expect(format).toHaveBeenCalledTimes(initial)
+      rerender(<CalendarStrip date={date} locale="fr-FR" onChange={vi.fn()} />)
+      expect(format.mock.calls.length).toBeGreaterThan(initial)
+    } finally {
+      format.mockRestore()
+    }
+  })
+
+  it('keeps two-digit years in the same century when navigating across a month', () => {
+    const ancient = new Date(2000, 0, 31)
+    ancient.setFullYear(42)
+    const onChange = vi.fn()
+    const { getByRole } = render(<CalendarStrip date={ancient} onChange={onChange} scroll={false} />)
+    fireEvent.keyDown(getByRole('button', { pressed: true }), { key: 'ArrowRight' })
+    const next = new Date(ancient)
+    next.setDate(32)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(next)
+  })
+
+  it('skips the full cell measurement pass while browsing the middle of the window', () => {
+    const { container } = render(<CalendarStrip date={date} onChange={vi.fn()} />)
+    const scroller = container.firstElementChild as HTMLDivElement
+    mockStripMetrics(scroller)
+    const reads = vi.fn()
+    for (const [index, cell] of Array.from(scroller.children).entries()) {
+      Object.defineProperty(cell, 'offsetLeft', {
+        configurable: true,
+        get() {
+          reads()
+          return index * 48
+        },
+      })
+    }
+    scroller.scrollLeft = 1000
+    fireEvent.scroll(scroller)
+    expect(reads).toHaveBeenCalledTimes(2)
+    expect(scroller.scrollLeft).toBe(1000)
+  })
 })

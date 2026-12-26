@@ -137,7 +137,7 @@ function SliderSingle({
   const max = toNumber(maxProp, 100)
   const midpoint = min + (max - min) / 2
   const [stored, setCurrent] = useControllableState<number>({
-    value: value !== undefined ? clamp(value, min, max) : undefined,
+    value: value !== undefined ? clamp(toNumber(value, midpoint), min, max) : undefined,
     defaultValue: toNumber(defaultValue, midpoint),
     onChange: onValueChange,
   })
@@ -211,15 +211,25 @@ function SliderRange({
   const endPercent = percentOf(current[1], min, max)
   const startOnTop = current[0] > min + (max - min) / 2
 
+  const thumbProps = {
+    type: 'range',
+    'data-slot': 'slider-thumb',
+    min,
+    max,
+    step,
+    disabled,
+    name,
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+    onBlur,
+    onFocus,
+    onKeyDown,
+  }
+
   function commit(index: 0 | 1, raw: number) {
-    const next: [number, number] = [current[0], current[1]]
-    next[index] = clamp(raw, min, max)
-    if (next[0] > next[1]) {
-      if (index === 0) next[0] = next[1]
-      else next[1] = next[0]
-    }
-    if (next[0] === current[0] && next[1] === current[1]) return
-    setCurrent(next)
+    const next = index === 0 ? clamp(raw, min, current[1]) : clamp(raw, current[0], max)
+    if (next === current[index]) return
+    setCurrent(index === 0 ? [next, current[1]] : [current[0], next])
   }
 
   return (
@@ -235,38 +245,16 @@ function SliderRange({
       <input
         ref={ref}
         id={id}
-        type="range"
-        data-slot="slider-thumb"
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        name={name}
+        {...thumbProps}
         value={current[0]}
         aria-label={ariaLabel != null ? `${ariaLabel} minimum` : 'Minimum'}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
-        onBlur={onBlur}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
         className={sliderThumbVariants({ range: true, startOnTop })}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
       <input
-        type="range"
-        data-slot="slider-thumb"
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        name={name}
+        {...thumbProps}
         value={current[1]}
         aria-label={ariaLabel != null ? `${ariaLabel} maximum` : 'Maximum'}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
-        onBlur={onBlur}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
         className={sliderThumbVariants({ range: true, startOnTop: !startOnTop })}
         onChange={(event) => commit(1, Number(event.target.value))}
       />
@@ -284,11 +272,7 @@ function Slider(props: SliderSingleProps & { ref?: Ref<HTMLInputElement> }): Rea
 function Slider(props: SliderRangeProps & { ref?: Ref<HTMLInputElement> }): ReactElement
 function Slider(props: SliderProps & { ref?: Ref<HTMLInputElement> }): ReactElement {
   const { before, after, ...rest } = props
-  const { value, defaultValue } = rest as {
-    value?: number | SliderRangeValue
-    defaultValue?: number | SliderRangeValue
-  }
-  const range = isSliderRangeValue(value) || isSliderRangeValue(defaultValue)
+  const range = isSliderRangeValue(rest.value) || isSliderRangeValue(rest.defaultValue)
   const field = range ? (
     <SliderRange {...(rest as SliderRangeProps & { ref?: Ref<HTMLInputElement> })} />
   ) : (

@@ -5,7 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
-import { MinisPortal, usePortalContainer } from '../../primitives/portal'
+import { MinisPortal, usePortalTarget } from '../../primitives/portal'
 import { CloseIcon } from './icons'
 import { IconButton } from './icon-button'
 
@@ -28,27 +28,13 @@ const snackbarSlotVariants = tv(snackbarRecipe)
 
 type SnackbarStackEntry = {
   id: string
-  root: Element
-  order: number
-  node: HTMLElement | null
+  node: HTMLElement
 }
 
-type SnackbarStackState = {
-  index: number
-  front: boolean
-  visible: boolean
-  frontHeight: number
-}
-
+// Each portal has its own immutable snapshot, newest first. A change in one
+// portal leaves the other snapshots stable for useSyncExternalStore.
+const stacks = new WeakMap<Element, readonly SnackbarStackEntry[]>()
 const stackListeners = new Set<() => void>()
-let stackEntries: SnackbarStackEntry[] = []
-let stackOrder = 0
-let stackVersion = 0
-
-function emitSnackbarStack() {
-  stackVersion += 1
-  for (const listener of stackListeners) listener()
-}
 
 function subscribeSnackbarStack(listener: () => void) {
   stackListeners.add(listener)
@@ -57,69 +43,10 @@ function subscribeSnackbarStack(listener: () => void) {
   }
 }
 
-function getSnackbarStackVersion() {
-  return stackVersion
-}
-
-function snackbarPortalRoot(container: HTMLElement | null) {
-  if (container) return container
-  if (typeof document === 'undefined') return null
-  return document.body
-}
-
-function snackbarsOnRoot(root: Element) {
-  return stackEntries.filter((entry) => entry.root === root).toSorted((left, right) => right.order - left.order)
-}
-
-function sameStack(left: SnackbarStackState | null, right: SnackbarStackState) {
-  return (
-    left != null &&
-    left.index === right.index &&
-    left.front === right.front &&
-    left.visible === right.visible &&
-    left.frontHeight === right.frontHeight
-  )
-}
-
-function readSnackbarStack(id: string, root: Element | null): SnackbarStackState {
-  if (!root) return { index: 0, front: true, visible: true, frontHeight: 0 }
-  const ordered = snackbarsOnRoot(root)
-  const index = ordered.findIndex((entry) => entry.id === id)
-  if (index < 0) return { index: 0, front: true, visible: true, frontHeight: 0 }
-  const frontNode = ordered[0]?.node
-  const frontHeight = frontNode ? frontNode.offsetHeight : 0
-  return {
-    index,
-    front: index === 0,
-    visible: index < VISIBLE_SNACKBARS,
-    frontHeight,
-  }
-}
-
-function registerSnackbar(id: string, root: Element, node: HTMLElement | null) {
-  const existing = stackEntries.find((entry) => entry.id === id)
-  if (existing) {
-    if (existing.root === root && existing.node === node) return
-    stackEntries = stackEntries.map((entry) => (entry.id === id ? { ...entry, root, node } : entry))
-    emitSnackbarStack()
-    return
-  }
-  stackEntries = [...stackEntries, { id, root, order: ++stackOrder, node }]
-  emitSnackbarStack()
-}
-
-function setSnackbarNode(id: string, node: HTMLElement | null) {
-  const current = stackEntries.find((entry) => entry.id === id)
-  if (!current || current.node === node) return
-  stackEntries = stackEntries.map((entry) => (entry.id === id ? { ...entry, node } : entry))
-  emitSnackbarStack()
-}
-
-function unregisterSnackbar(id: string) {
-  const current = stackEntries.find((entry) => entry.id === id)
-  if (!current) return
-  stackEntries = stackEntries.filter((entry) => entry.id !== id)
-  emitSnackbarStack()
+function publishStack(root: Element, entries: SnackbarStackEntry[]) {
+  if (entries.length) stacks.set(root, entries)
+  else stacks.delete(root)
+  for (const listener of stackListeners) listener()
 }
 
 /** A transient status toast pinned to the viewport bottom with an `overlay` elevation. */
@@ -159,15 +86,20 @@ function Snackbar({
   const id = useId()
   const nodeRef = useRef<HTMLDivElement | null>(null)
   const mergedRef = useMergeRefs([nodeRef, ref])
-  const portalRoot = snackbarPortalRoot(usePortalContainer())
-  useSyncExternalStore(subscribeSnackbarStack, getSnackbarStackVersion, getSnackbarStackVersion)
-  const liveStack = readSnackbarStack(id, portalRoot)
-  // The stack position while the card animates out: adjusted during render at
-  // the last open state, so the exit keeps its place in the peek stack and the
-  // snapshot dies with the instance.
-  const [exitStack, setExitStack] = useState<SnackbarStackState | null>(null)
-  if (isOpen && !sameStack(exitStack, liveStack)) setExitStack(liveStack)
-  const stack = isOpen ? liveStack : (exitStack ?? liveStack)
+  const portalRoot = usePortalTarget()
+  const entries = useSyncExternalStore(
+    subscribeSnackbarStack,
+    () => (isOpen && portalRoot ? stacks.get(portalRoot) : undefined),
+    () => undefined,
+  )
+  const index = Math.max(0, entries?.findIndex((entry) => entry.id === id) ?? 0)
+  const frontHeight = entries?.[0]?.node.offsetHeight ?? 0
+  // Preserve the last open position during the exit animation.
+  const [position, setPosition] = useState({ index, frontHeight })
+  if (isOpen && (position.index !== index || position.frontHeight !== frontHeight)) {
+    setPosition({ index, frontHeight })
+  }
+  const front = position.index === 0
 
   useEffect(() => {
     if (!isOpen || duration <= 0) return
@@ -176,39 +108,41 @@ function Snackbar({
   }, [duration, isOpen, setIsOpen])
 
   useLayoutEffect(() => {
-    if (!mounted || !portalRoot) return
-    if (isOpen) {
-      registerSnackbar(id, portalRoot, nodeRef.current)
-    } else unregisterSnackbar(id)
-    return () => unregisterSnackbar(id)
-  }, [id, isOpen, mounted, portalRoot])
-
-  useLayoutEffect(() => {
-    if (!isOpen) return
-    setSnackbarNode(id, nodeRef.current)
-  })
-
-  useLayoutEffect(() => {
-    if (!isOpen || !stack.front) return
     const node = nodeRef.current
-    if (!node || typeof ResizeObserver === 'undefined') return
+    if (!isOpen || !portalRoot || !node) return
+    const entry = { id, node }
+    publishStack(portalRoot, [entry, ...(stacks.get(portalRoot) ?? [])])
+    return () => {
+      const current = stacks.get(portalRoot)
+      if (current)
+        publishStack(
+          portalRoot,
+          current.filter((item) => item !== entry),
+        )
+    }
+  }, [id, isOpen, portalRoot])
+
+  useLayoutEffect(() => {
+    const node = nodeRef.current
+    if (!isOpen || !front || !portalRoot || !node || typeof ResizeObserver === 'undefined') return
     let lastHeight = node.offsetHeight
     const observer = new ResizeObserver(() => {
       const nextHeight = node.offsetHeight
       if (nextHeight === lastHeight) return
       lastHeight = nextHeight
-      emitSnackbarStack()
+      const current = stacks.get(portalRoot)
+      if (current?.[0]?.node === node) publishStack(portalRoot, [...current])
     })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [isOpen, stack.front])
+  }, [isOpen, front, portalRoot])
 
   if (!mounted) return null
 
   const stackStyle = {
-    '--snackbar-index': String(stack.index),
-    '--snackbar-front-height': stack.frontHeight > 0 ? `${stack.frontHeight}px` : undefined,
-    zIndex: 50 - stack.index,
+    '--snackbar-index': String(position.index),
+    '--snackbar-front-height': position.frontHeight > 0 ? `${position.frontHeight}px` : undefined,
+    zIndex: 50 - position.index,
     ...style,
   } as CSSProperties
 
@@ -218,11 +152,11 @@ function Snackbar({
         role="status"
         data-slot="snackbar"
         data-state={state}
-        data-front={stack.front ? 'true' : 'false'}
-        data-visible={stack.visible ? 'true' : 'false'}
-        data-stack-index={stack.index}
-        aria-hidden={stack.front ? undefined : true}
-        inert={stack.front ? undefined : true}
+        data-front={front ? 'true' : 'false'}
+        data-visible={position.index < VISIBLE_SNACKBARS ? 'true' : 'false'}
+        data-stack-index={position.index}
+        aria-hidden={front ? undefined : true}
+        inert={front ? undefined : true}
         ref={mergedRef}
         className={snackbarVariants({ className })}
         style={stackStyle}

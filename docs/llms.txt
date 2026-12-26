@@ -17,7 +17,7 @@
 - `defineVariants`, `type ClassValue`, `type VariantProps`
 
 ### Provider, Theming & Portals (`src/primitives/`)
-- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? unibridge? className?>` — Composes/integrates with `<UnibridgeProvider>`, resolves light/dark, applies scoped `--minis-override-*` vars to both root and portal container.
+- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? unibridge? className?>` — Composes/integrates with `<UnibridgeProvider>`, resolves light/dark, applies scoped `--minis-override-*` vars to both root and portal container. Document sync restores pre-existing inline variables and their priorities when an override is removed or the provider unmounts.
 - `useMinisTheme()`, `MinisThemeContext`
 - `fromTelegramThemeParams(params)` — Maps all 15 Telegram WebApps `ThemeParams` fields to `MinisThemeOverrides`.
 - `fromUnibridgeThemeColors(colors)` — Maps `@unibridge/core` `ThemeColors` to `MinisThemeOverrides`.
@@ -59,7 +59,7 @@ Recipes (`*Variants`) exported from the root: `largeTitleVariants`, `titleVarian
 One bullet per component: root element, root `data-slot`, variants, value and callback contract, and the Storybook title. Every component takes `className` merged through its recipe, native element props, and a direct `ref`; recipes export `<name>Variants` and props export `<Name>Props`. Storybook groups follow the catalog order: Foundation, Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation, Layout (`main.ts` `storySorts`).
 
 ### Typography
-- `LargeTitle` (`h1`), `Title` (`h2`/`h3`/`h4` by `level`, default `'2'`), `Headline` (`h5`), `Subheadline` (`h6`, `level` `'1' | '2'`), `Text` (`span`), `Caption` (`span`, `level` `'1' | '2'`) — pure role components on any element through `Component`; `weight` `'1' | '2' | '3'`, `caps`, `plain` (`m-0`). Titles `Typography/LargeTitle`, `Typography/Title`, `Typography/Headline`, `Typography/Subheadline`, `Typography/Text`, `Typography/Caption`, overview `Typography/Overview`.
+- `LargeTitle` (`h1`), `Title` (`h2`/`h3`/`h4` by `level`, default `'2'`), `Headline` (`h5`), `Subheadline` (`h6`, `level` `'1' | '2'`), `Text` (`span`), `Caption` (`span`, `level` `'1' | '2'`) — pure role components on any element through `Component`; `weight` `'1' | '2' | '3'`, `caps`. The four heading components accept `plain` (`m-0`), while `Text` and `Caption` always use `m-0`. Titles `Typography/LargeTitle`, `Typography/Title`, `Typography/Headline`, `Typography/Subheadline`, `Typography/Text`, `Typography/Caption`, overview `Typography/Overview`.
 - `Prose` (`div[data-slot=prose]`) — article rhythm container. `Typography/Prose`.
 - `ProseList` (`ul`, `ol` when `ordered`) — article list; never Collections `List`. `Typography/ProseList`.
 - `Blockquote` (`blockquote[data-slot=blockquote]`) — accent rail quote with `cite` and `icon`. `Typography/Blockquote`.
@@ -78,7 +78,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 - `Field` (`div[data-slot=field]`) — label/description/error association; Checkbox, Radio, Switch get their copy to the right (`field-checker`); label carries subheadline typography. The caller `aria-describedby` and `aria-invalid` on the control are kept and merged (caller ids come first; `error` still forces `aria-invalid`). `Forms/Field`.
 - `Form` (`form[data-slot=form]`) — native form wrapping a vertical `Stack` (gap `lg`); forwards `onSubmit`, `action`, `method`, `noValidate`. `Forms/Form`.
 - `PinInput` (`div[data-slot=pin-input]`, cells `input[data-slot=pin-input-cell]`) — `id`/`ref` on the first cell, `aria-describedby`/`aria-invalid` on every cell, one group `onBlur`, hidden input under `name` (a disabled PinInput submits nothing), `value`/`onValueChange(value: string)` (Controller-only), `mask`, paste; the hidden value always matches the visible cells when `length` shrinks. `Forms/PinInput`.
-- `CalendarStrip` (`div[data-slot=calendar-strip]`) — controlled date strip: `date`/`onChange(date)`, `days`, `locale`, `pins`, `scroll`, `today`; arrows move the date, swipe scrolls, parent re-renders with the same `date` keep the browse position, caller pointer handlers are forwarded. Controller recipes map `date={field.value}`. `Forms/CalendarStrip`.
+- `CalendarStrip` (`div[data-slot=calendar-strip]`) — controlled date strip: `date`/`onChange(date)`, `days`, `locale`, `pins`, `scroll`, `today`; arrows move the date, swipe scrolls, parent re-renders with the same `date` keep the browse position, caller pointer handlers are forwarded. Cancelling the arrow key in `onKeyDown` prevents selection. Controller recipes map `date={field.value}`. `Forms/CalendarStrip`.
 
 ### Collections
 - `List` (`ul[data-slot=list]`) — caller composes Cells inside `li` items; gap `gap-space-2`. `Collections/List`.
@@ -103,24 +103,24 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 
 ### Feedback
 - `Spinner` (`span[data-slot=spinner]`) — `size`, `color accent | primary | muted | destructive | success`. `Feedback/Spinner`.
-- `Progress` (`div[data-slot=progress][role=progressbar]`) — `value`/`max`, `variant steps` segments, success completion color. `Feedback/Progress`.
+- `Progress` (`div[data-slot=progress][role=progressbar]`) — `value`/`max`, `variant steps` segments, success completion color. Non-finite maxima use the existing fallback (100 for the bar, 1 for steps), and `NaN` progress starts at zero. `Feedback/Progress`.
 - `Skeleton` (`div[data-slot=skeleton]`) — pulse placeholder. `Feedback/Skeleton`.
-- `Snackbar` (`div[data-slot=snackbar][role=status]`) — `open`/`onOpenChange`, `duration` (default `4000`), `before`, `action`; closes through an icon button named Close. Several open snackbars form a collapsed peek stack: newest in front, older cards scaled and peeking, behind content hidden, at most three visible. A caller `ref` composes with the internal node ref; the auto-close timer survives parent re-renders. `Feedback/Snackbar`.
+- `Snackbar` (`div[data-slot=snackbar][role=status]`) — `open`/`onOpenChange`, `duration` (default `4000`), `before`, `action`; closes through an icon button named Close. Several open snackbars form a collapsed peek stack: newest in front, older cards scaled and peeking, behind content hidden, at most three visible. Each portal root has its own stack. A caller `ref` composes with the internal node ref, and the auto-close timer survives parent re-renders. `Feedback/Snackbar`.
 - `Empty` (`div[data-slot=empty]`) — `before`/`title`/`description`/`action` slots. `Feedback/Empty`.
 - `Placeholder` (`div[data-slot=placeholder]`) — visual `children`, `header`, `description`, `action`. `Feedback/Placeholder`.
 
 ### Overlays (ADR: Floating UI only, no new dependency)
 - `Modal` (`div[data-slot=modal][role=dialog]`), `Sheet` (`div[data-slot=sheet]`), `ActionSheet` (`div[data-slot=action-sheet]`) — shared `DialogSurface`: scroll-locked backdrop closes on a direct mousedown, Escape closes exactly once, modal focus trap with focus return, overlay elevation. `open`/`defaultOpen`/`onOpenChange`, `title`. `Overlays/Modal`, `Overlays/Sheet`, `Overlays/ActionSheet`.
 - `Popover` (`div[data-slot=popover]`) — click-open Floating UI surface with non-modal focus trap; `placement` (default `bottom-start`); trigger keeps its ref. `Overlays/Popover`.
-- `Tooltip` (`div[data-slot=tooltip]`) — hover/focus Floating UI tooltip: opens on mouse hover and keyboard focus, ignores touch, closes on trigger click, Escape, and outside press; `placement` (default `top`), `delay` (default `0`); trigger gains `aria-describedby`. `Overlays/Tooltip`.
+- `Tooltip` (`div[data-slot=tooltip]`) — hover/focus Floating UI tooltip: opens on mouse hover and keyboard focus, ignores touch, closes on trigger click, Escape, and outside press; `placement` (default `top`), `delay` (default `0`); the tooltip ID joins any existing trigger `aria-describedby` while open. `Overlays/Tooltip`.
 
 ### Navigation
-- `Tabs` (`div[data-slot=tabs]`) — `items`, `value`/`defaultValue`/`onValueChange(string)`; roving ArrowRight/ArrowLeft/Home/End move selection and focus; per-tab panels. Without `value` the first enabled tab is selected; a disabled or removed selection falls back to the first enabled tab without reporting a change, and the keyboard tab stop stays reachable. `Navigation/Tabs`.
+- `Tabs` (`div[data-slot=tabs]`) — `items`, `value`/`defaultValue`/`onValueChange(string)`; roving ArrowRight/ArrowLeft/Home/End move selection and focus; only the active panel is mounted and referenced by `aria-controls`. Without `value` the first enabled tab is selected; a disabled or removed selection falls back to the first enabled tab without reporting a change, and the keyboard tab stop stays reachable. `Navigation/Tabs`.
 - `Tabbar` (`nav[data-slot=tabbar]`) — bottom bar items with label, `icon`, `badge`; `showLabels` (default `true`) hides every label with `sr-only` when `false` and keeps the required `label` as the accessible name; `aria-current="page"`; bar shadow; roving keys. `aria-current` follows the same first-enabled rule as Tabs, and a caller `preventDefault()` on `onKeyDown` stops the roving. `Navigation/Tabbar`.
 - `SegmentedControl` (`div[data-slot=segmented-control][role=radiogroup]`) — one hidden radio per item under `name`; `id`/`ref` on the first radio; roving arrows (ArrowUp/Down mapped); `onValueChange(string)`. Follows the same first-enabled rule; `tabIndex` attributes are added only when the selected radio is not an enabled item (first enabled radio `0`, the rest `-1`). `Navigation/SegmentedControl`.
 - `Breadcrumbs` (`nav[data-slot=breadcrumbs]`) — `items` with the current page, `divider slash | chevron | dot`, optional `separator` node that replaces the default separator wrapper; `maxItems` below three behaves as three so the current page stays visible. `Navigation/Breadcrumbs`.
 - `BreadcrumbsSeparator` (`span[data-slot=breadcrumbs-separator][aria-hidden=true]`) — default separator; `divider slash | chevron | dot` (default `chevron`); `children` replaces the glyph.
-- `Pagination` (`nav[data-slot=pagination]`) — `page`/`defaultPage`/`pageCount`/`onPageChange(number)` with an ellipsis window; the page clamps into the current `pageCount` (a shrink shows the nearest page, zero pages disables both arrows) without reporting a change. `Navigation/Pagination`.
+- `Pagination` (`nav[data-slot=pagination]`) — `page`/`defaultPage`/`pageCount`/`onPageChange(number)` with an ellipsis window; the page clamps into the current `pageCount` (a shrink shows the nearest page, zero pages disables both arrows) without reporting a change. Selecting the visible current page is a no-op. `Navigation/Pagination`.
 - `Link` (`a[data-slot=link]`) — text link on a native anchor with `before`/`after` slots; all anchor props pass through, so `target`/`rel` stay with the caller. `Navigation/Link`.
 
 ### Layout

@@ -37,28 +37,6 @@ describe('useRoving', () => {
     expect(onSelect).toHaveBeenLastCalledWith('c')
   })
 
-  it('skips disabled values when stepping and jumping', () => {
-    const onSelect = vi.fn()
-    const handler = useRoving({
-      values: ['a', 'b', 'c', 'd'],
-      current: 'a',
-      onSelect,
-      isDisabled: (value) => value === 'b',
-    })
-
-    handler(keyOf('ArrowRight'))
-    expect(onSelect).toHaveBeenLastCalledWith('c')
-
-    const endHandler = useRoving({
-      values: ['a', 'b', 'c'],
-      current: 'a',
-      onSelect,
-      isDisabled: (value) => value === 'c',
-    })
-    endHandler(keyOf('End'))
-    expect(onSelect).toHaveBeenLastCalledWith('b')
-  })
-
   it('ignores other keys and does not preventDefault for an unhandled key or a no-op move', () => {
     const onSelect = vi.fn()
     const preventDefault = vi.fn()

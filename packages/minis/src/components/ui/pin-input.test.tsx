@@ -82,4 +82,31 @@ describe('PinInput', () => {
     expect(cells.map((cell) => cell.value)).toEqual(['1', '2'])
     expect(Array.from(new FormData(form))).toEqual([['pin', '12']])
   })
+
+  it('keeps the first cell ref attached across edits and runs its cleanup on unmount', () => {
+    const cleanup = vi.fn()
+    const ref = vi.fn(() => cleanup)
+    const { getByLabelText, unmount } = render(<PinInput ref={ref} />)
+    const first = getByLabelText('Digit 1 of 4')
+    fireEvent.change(first, { target: { value: '2' } })
+    expect(ref).toHaveBeenCalledExactlyOnceWith(first)
+    expect(cleanup).not.toHaveBeenCalled()
+    unmount()
+    expect(cleanup).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores paste on disabled cells', () => {
+    const onValueChange = vi.fn()
+    const { getByLabelText } = render(<PinInput disabled defaultValue="1234" onValueChange={onValueChange} />)
+    const first = getByLabelText('Digit 1 of 4')
+    fireEvent.paste(first, { clipboardData: { getData: () => '9876' } })
+    expect(onValueChange).not.toHaveBeenCalled()
+    expect(first).toHaveValue('1')
+  })
+
+  it('keeps the cell count and focus usable when length is not finite', () => {
+    const { getByLabelText } = render(<PinInput length={Number.NaN} />)
+    fireEvent.change(getByLabelText('Digit 1 of 4'), { target: { value: '1' } })
+    expect(getByLabelText('Digit 2 of 4')).toHaveFocus()
+  })
 })

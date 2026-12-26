@@ -48,4 +48,11 @@ describe('Progress', () => {
       expect(step).toHaveClass('bg-success')
     }
   })
+
+  it('keeps invalid numeric values out of the progressbar attributes', () => {
+    const { getByRole } = render(<Progress value={Number.NaN} max={Infinity} />)
+    const progress = getByRole('progressbar')
+    expect(progress).toHaveAttribute('aria-valuenow', '0')
+    expect(progress).toHaveAttribute('aria-valuemax', '100')
+  })
 })

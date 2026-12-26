@@ -81,23 +81,19 @@ function Steps({
   const slots = stepsVariants()
 
   function open(next: number) {
-    if (mode !== 'one') return
-    setCurrent(clampCurrent(next, items.length))
+    if (next !== index) setCurrent(next)
   }
 
   return (
     <ol data-slot="steps" className={slots.base({ className })} {...props}>
       {items.map((item, itemIndex) => {
         const last = itemIndex === items.length - 1
-        const state =
-          index < 0 ? 'waiting' : itemIndex < index ? 'finished' : itemIndex === index ? 'current' : 'waiting'
+        const state = itemIndex < index ? 'finished' : itemIndex === index ? 'current' : 'waiting'
         const itemSlots = stepsVariants({ state, last })
-        const openBody =
-          item.description != null &&
-          (mode === 'all' || ((mode === 'one' || mode === 'progress') && itemIndex === index))
-        const showBody = item.description != null && (mode === 'all' || mode === 'one' || mode === 'progress')
-        const triggerId = `${baseId}-${item.value}-trigger`
-        const panelId = `${baseId}-${item.value}-panel`
+        const showBody = item.description != null
+        const openBody = showBody && (mode === 'all' || itemIndex === index)
+        const triggerId = `${baseId}-${itemIndex}-trigger`
+        const panelId = `${baseId}-${itemIndex}-panel`
         const finishedMark = state === 'finished' && marker === 'check'
 
         const title = (
@@ -131,7 +127,7 @@ function Steps({
                   className={itemSlots.trigger()}
                   onClick={() => open(itemIndex)}
                   onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
+                    if (!event.defaultPrevented && (event.key === 'Enter' || event.key === ' ')) {
                       event.preventDefault()
                       open(itemIndex)
                     }

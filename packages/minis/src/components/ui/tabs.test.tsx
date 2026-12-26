@@ -124,4 +124,32 @@ describe('Tabs', () => {
     expect(getByText('A panel')).toBeInTheDocument()
     expect(onValueChange).not.toHaveBeenCalled()
   })
+
+  it('keeps an empty string distinct from no selection when items arrive', () => {
+    const onValueChange = vi.fn()
+    const empty = { value: '', label: 'Empty' }
+    const { getByRole, rerender } = render(
+      <Tabs items={[{ ...empty, disabled: true }]} onValueChange={onValueChange} />,
+    )
+    expect(getByRole('tab')).toHaveAttribute('aria-selected', 'false')
+    expect(getByRole('tab')).toHaveAttribute('tabindex', '-1')
+
+    rerender(<Tabs items={[...items, empty]} onValueChange={onValueChange} />)
+    expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    expect(onValueChange).not.toHaveBeenCalled()
+    fireEvent.click(getByRole('tab', { name: 'Empty' }))
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('')
+  })
+
+  it('links only the mounted panel and accepts values with whitespace', () => {
+    const { getByRole } = render(<Tabs items={[{ value: 'my tab', label: 'Mine' }, ...items]} />)
+    const first = getByRole('tab', { name: 'Mine' })
+    const second = getByRole('tab', { name: 'Overview' })
+    const panel = getByRole('tabpanel', { name: 'Mine' })
+    expect(first).toHaveAttribute('aria-controls', panel.id)
+    expect(second).not.toHaveAttribute('aria-controls')
+    fireEvent.click(second)
+    expect(first).not.toHaveAttribute('aria-controls')
+    expect(second).toHaveAttribute('aria-controls', getByRole('tabpanel', { name: 'Overview' }).id)
+  })
 })
