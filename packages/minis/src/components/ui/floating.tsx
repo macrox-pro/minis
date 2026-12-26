@@ -15,7 +15,7 @@ import {
 } from '@floating-ui/react'
 import type { Placement } from '@floating-ui/react'
 import type { ComponentProps, CSSProperties, ReactElement, Ref } from 'react'
-import { cloneElement, isValidElement } from 'react'
+import { cloneElement } from 'react'
 
 import { cn } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
@@ -89,9 +89,12 @@ function FloatingSurface({
   const triggerProps = trigger.props as Record<string, unknown> & { ref?: Ref<unknown> }
   const mergedTriggerRef = useMergeRefs([refs.setReference, triggerProps.ref])
   const mergedFloatingRef = useMergeRefs([refs.setFloating, ref])
-  const triggerNode = isValidElement(trigger)
-    ? cloneElement(trigger, getReferenceProps({ ...triggerProps, ref: mergedTriggerRef }) as never)
-    : trigger
+  const referenceProps = getReferenceProps({ ...triggerProps, ref: mergedTriggerRef })
+  const tooltipId = roleProps.reference?.['aria-describedby']
+  if (tooltipId && triggerProps['aria-describedby']) {
+    referenceProps['aria-describedby'] = `${triggerProps['aria-describedby']} ${tooltipId}`
+  }
+  const triggerNode = cloneElement(trigger, referenceProps)
 
   const floating = (
     <div

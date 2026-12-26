@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { flexRender, getCoreRowModel, useReactTable, type ColumnDef } from '@tanstack/react-table'
 import { Table } from '@macrox-pro/minis'
 
 const meta: Meta<typeof Table> = {
@@ -140,4 +141,58 @@ export const ManyColumns: Story = {
   parameters: desc(
     'A table wider than its container scrolls inside the table box instead of stretching the page. Column widths come from the browser.',
   ),
+}
+
+type Person = { name: string; role: string }
+
+const data: Person[] = [
+  { name: 'Ada', role: 'Engineer' },
+  { name: 'Linus', role: 'Maintainer' },
+]
+
+const columns: ColumnDef<Person>[] = [
+  { accessorKey: 'name', header: 'Name' },
+  { accessorKey: 'role', header: 'Role' },
+]
+
+function TableTanStackDemo() {
+  // TanStack Table returns mutable getters; React Compiler skips this demo.
+  // oxlint-disable-next-line react/incompatible-library
+  const table = useReactTable({ data, columns, getCoreRowModel: getCoreRowModel() })
+
+  return (
+    <Table>
+      <thead>
+        {table.getHeaderGroups().map((group) => (
+          <tr key={group.id}>
+            {group.headers.map((header) => (
+              <th key={header.id}>{flexRender(header.column.columnDef.header, header.getContext())}</th>
+            ))}
+          </tr>
+        ))}
+      </thead>
+      <tbody>
+        {table.getRowModel().rows.map((row) => (
+          <tr key={row.id}>
+            {row.getVisibleCells().map((cell) => (
+              <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  )
+}
+
+export const TanStack: Story = {
+  tags: ['!autodocs'],
+  render: () => <TableTanStackDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.',
+      },
+    },
+  },
 }

@@ -14,6 +14,11 @@ export function usePortalContainer(): HTMLElement | null {
   return useContext(PortalContext)
 }
 
+/** Internal target shared by portal rendering and per-container overlay state. */
+export function usePortalTarget() {
+  return usePortalContainer() ?? (typeof document === 'undefined' ? null : document.body)
+}
+
 export interface MinisPortalProps {
   /** Explicit DOM target. Defaults to the `<MinisProvider>` portal root, then `document.body`. */
   container?: HTMLElement | null
@@ -25,8 +30,8 @@ export interface MinisPortalProps {
  * preserving theme/accent CSS variables and React context while escaping overflow clipping.
  */
 export function MinisPortal({ container, children }: MinisPortalProps) {
-  const contextContainer = usePortalContainer()
-  const target = container ?? contextContainer ?? (typeof document !== 'undefined' ? document.body : null)
+  const defaultTarget = usePortalTarget()
+  const target = container ?? defaultTarget
 
   if (!target) return null
   return createPortal(children, target)

@@ -62,13 +62,8 @@ type BreadcrumbsProps = ComponentProps<'nav'> & {
   separator?: ReactNode
 }
 
-function dividerGlyph(divider: BreadcrumbsDivider) {
-  if (divider === 'slash') return '/'
-  if (divider === 'dot') return '·'
-  return '›'
-}
-
 function BreadcrumbsSeparator({ divider = 'chevron', children, className, ...props }: BreadcrumbsSeparatorProps) {
+  const glyph = divider === 'slash' ? '/' : divider === 'dot' ? '·' : '›'
   return (
     <span
       data-slot="breadcrumbs-separator"
@@ -76,7 +71,7 @@ function BreadcrumbsSeparator({ divider = 'chevron', children, className, ...pro
       className={breadcrumbsSeparatorVariants({ divider, className })}
       {...props}
     >
-      {children ?? dividerGlyph(divider)}
+      {children ?? glyph}
     </span>
   )
 }
@@ -99,10 +94,7 @@ function Breadcrumbs({
   const ellipsisIndex = collapsed ? 1 : -1
   const slots = breadcrumbsSlotVariants()
 
-  function renderSeparator() {
-    if (separator != null) return separator
-    return <BreadcrumbsSeparator divider={divider} />
-  }
+  const separatorNode = separator ?? <BreadcrumbsSeparator divider={divider} />
 
   return (
     <nav aria-label="Breadcrumb" data-slot="breadcrumbs" className={breadcrumbsVariants({ className })} {...props}>
@@ -115,13 +107,13 @@ function Breadcrumbs({
               <li key={index} data-slot="breadcrumbs-item" className={itemSlots.item()}>
                 {index === ellipsisIndex ? (
                   <>
-                    {renderSeparator()}
+                    {separatorNode}
                     <span data-slot="breadcrumbs-ellipsis" aria-hidden="true" className={itemSlots.ellipsis()}>
                       …
                     </span>
                   </>
                 ) : null}
-                {index > 0 ? renderSeparator() : null}
+                {index > 0 ? separatorNode : null}
                 {last || item.href == null ? (
                   <span
                     data-slot="breadcrumbs-page"

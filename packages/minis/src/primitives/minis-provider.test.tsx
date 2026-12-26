@@ -913,4 +913,23 @@ describe('MinisProvider and MinisPortal', () => {
     expect(document.querySelectorAll('[data-minis-portal-root]')).toHaveLength(1)
     expect(document.documentElement).toHaveAttribute('data-minis-theme', 'dark')
   })
+
+  it('restores existing document overrides and their CSS priority on change and unmount', () => {
+    const style = document.documentElement.style
+    const key = '--minis-override-primary'
+    style.setProperty(key, 'tomato', 'important')
+    const bridge = createMockBridge({ platform: 'browser' })
+    try {
+      const { rerender, unmount } = render(<MinisProvider accent="navy" unibridge={{ bridge }} />)
+      expect(style.getPropertyValue(key)).toBe('navy')
+      rerender(<MinisProvider unibridge={{ bridge }} />)
+      expect(style.getPropertyValue(key)).toBe('tomato')
+      rerender(<MinisProvider accent="teal" unibridge={{ bridge }} />)
+      unmount()
+      expect(style.getPropertyValue(key)).toBe('tomato')
+      expect(style.getPropertyPriority(key)).toBe('important')
+    } finally {
+      style.removeProperty(key)
+    }
+  })
 })

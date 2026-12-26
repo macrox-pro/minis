@@ -1,8 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { cn, tv } from '../../lib/cn'
-import { adornedPad } from './adornment'
-import { Adorned } from './adornment'
+import { Adorned, adornedPad } from './adornment'
 import { fieldBase } from './control'
 
 const textareaVariants = tv({

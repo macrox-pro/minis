@@ -80,6 +80,20 @@ describe('useSelection', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
+  it('skips disabled values when stepping and jumping', () => {
+    const choices = [{ value: 'a' }, { value: 'b', disabled: true }, { value: 'c' }, { value: 'd', disabled: true }]
+    const onChange = vi.fn()
+    const { getByText } = render(<Probe items={choices} onChange={onChange} />)
+
+    fireEvent.keyDown(getByText('a'), { key: 'ArrowRight' })
+    expect(getByText('c')).toHaveFocus()
+    fireEvent.keyDown(getByText('c'), { key: 'Home' })
+    expect(getByText('a')).toHaveFocus()
+    fireEvent.keyDown(getByText('a'), { key: 'End' })
+    expect(getByText('c')).toHaveFocus()
+    expect(onChange.mock.calls).toEqual([['c'], ['a'], ['c']])
+  })
+
   it('moves the selection from the tab stop when the selected item is disabled', () => {
     const onChange = vi.fn()
     const { container, getAllByRole } = render(<Probe items={items} defaultValue="a" onChange={onChange} />)

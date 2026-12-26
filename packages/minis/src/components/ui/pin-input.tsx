@@ -1,5 +1,6 @@
+import { useMergeRefs } from '@floating-ui/react'
 import type { ClipboardEvent, ComponentProps, FocusEvent, KeyboardEvent, ReactNode, Ref } from 'react'
-import { useId, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
@@ -75,7 +76,7 @@ function PinInput({
   className,
   ...props
 }: PinInputProps) {
-  const count = Math.max(2, length)
+  const count = Number.isFinite(length) ? Math.max(2, Math.trunc(length)) : 4
   const [stored, setCurrent] = useControllableState({
     value: value !== undefined ? digitsOnly(value, count) : undefined,
     defaultValue: digitsOnly(defaultValue, count),
@@ -83,25 +84,28 @@ function PinInput({
   })
   // Derived so a shrinking `length` keeps the hidden value equal to the
   // visible cells.
-  const current = digitsOnly(stored, count)
+  const current = stored.slice(0, count)
   const refs = useRef<Array<HTMLInputElement | null>>([])
-  const groupId = useId()
+  const registerFirst = useCallback((node: HTMLInputElement | null) => {
+    refs.current[0] = node
+  }, [])
+  const firstRef = useMergeRefs([registerFirst, ref])
+  const cellClassName = pinCellVariants({ size })
 
-  function commit(next: string, focusIndex?: number) {
-    const normalized = digitsOnly(next, count)
-    setCurrent(normalized)
-    if (focusIndex != null) refs.current[Math.min(count - 1, Math.max(0, focusIndex))]?.focus()
+  function commit(next: string, focusIndex: number) {
+    if (disabled) return
+    setCurrent(next.slice(0, count))
+    refs.current[Math.min(count - 1, focusIndex)]?.focus()
   }
 
   function handleChange(index: number, nextChar: string) {
     const char = nextChar.replace(/\D/g, '').slice(-1)
-    const chars = current.padEnd(count, ' ').split('')
-    chars[index] = char || ' '
-    const next = chars.join('').replace(/ /g, '')
+    const next = current.slice(0, index) + char + current.slice(index + 1)
     commit(next, char ? index + 1 : index)
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    if (disabled || event.defaultPrevented) return
     if (event.key === 'Backspace') {
       event.preventDefault()
       if (current[index]) {
@@ -140,14 +144,14 @@ function PinInput({
             const first = index === 0
             return (
               <input
-                key={`${groupId}-${index}`}
-                ref={(node) => {
-                  refs.current[index] = node
-                  if (first) {
-                    if (typeof ref === 'function') ref(node)
-                    else if (ref != null) ref.current = node
-                  }
-                }}
+                key={index}
+                ref={
+                  first
+                    ? firstRef
+                    : (node) => {
+                        refs.current[index] = node
+                      }
+                }
                 id={first ? id : undefined}
                 data-slot="pin-input-cell"
                 inputMode="numeric"
@@ -158,7 +162,7 @@ function PinInput({
                 aria-describedby={ariaDescribedBy}
                 aria-invalid={ariaInvalid}
                 value={mask && filled ? '•' : filled}
-                className={pinCellVariants({ size })}
+                className={cellClassName}
                 onChange={(event) => handleChange(index, event.target.value)}
                 onKeyDown={(event) => handleKeyDown(index, event)}
                 onPaste={handlePaste}

@@ -77,7 +77,6 @@ function Tabbar({
       {...props}
       onKeyDown={(event) => {
         props.onKeyDown?.(event)
-        if (event.defaultPrevented) return
         selection.onKeyDown(event)
       }}
     >

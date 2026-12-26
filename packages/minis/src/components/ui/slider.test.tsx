@@ -297,4 +297,36 @@ describe('Slider', () => {
     expect(getByLabelText('Price minimum')).toHaveValue('40')
     expect(getByLabelText('Price maximum')).toHaveValue('40')
   })
+
+  it('keeps the track in sync with the native midpoint for a non-finite scalar', () => {
+    const { getByRole, container } = render(<Slider min={10} max={30} value={Number.NaN} />)
+    expect(getByRole('slider')).toHaveValue('20')
+    expect(container.querySelector('[data-slot="slider-range"]')).toHaveStyle({ width: '50%' })
+  })
+
+  it('passes the same shared attributes to both range inputs and keeps id on the start thumb', () => {
+    const { getByLabelText } = render(
+      <Slider
+        value={[80, 20]}
+        name="price"
+        id="range"
+        aria-label="Price"
+        aria-describedby="hint"
+        aria-invalid
+        disabled
+      />,
+    )
+    const start = getByLabelText('Price minimum')
+    const end = getByLabelText('Price maximum')
+    expect(start).toHaveAttribute('id', 'range')
+    expect(end).not.toHaveAttribute('id')
+    expect(start).toHaveValue('20')
+    expect(end).toHaveValue('80')
+    for (const thumb of [start, end]) {
+      expect(thumb).toBeDisabled()
+      expect(thumb).toHaveAttribute('name', 'price')
+      expect(thumb).toHaveAttribute('aria-describedby', 'hint')
+      expect(thumb).toHaveAttribute('aria-invalid', 'true')
+    }
+  })
 })

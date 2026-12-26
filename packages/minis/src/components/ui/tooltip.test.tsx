@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Tooltip } from './tooltip'
@@ -125,5 +125,22 @@ describe('Tooltip', () => {
 
     expect(tooltip.style.transform).toMatch(/translate/)
     expect(tooltip.getAttribute('data-placement')).toBe('bottom')
+  })
+
+  it('preserves an existing trigger description while adding and removing the tooltip link', async () => {
+    const { getByRole, findByRole } = renderTooltip({
+      trigger: (
+        <button type="button" aria-describedby="help">
+          Info
+        </button>
+      ),
+    })
+    const trigger = getByRole('button')
+    fireEvent.mouseEnter(trigger)
+    const tooltip = await findByRole('tooltip')
+    await act(async () => {})
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', `help ${tooltip.id}`))
+    fireEvent.mouseLeave(trigger)
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', 'help'))
   })
 })

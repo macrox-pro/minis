@@ -2,6 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react'
 import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { PortalContext } from '../../primitives/portal'
 import { Snackbar } from './snackbar'
 
 function snackbars() {
@@ -209,6 +210,91 @@ describe('Snackbar', () => {
 
       expect(onOpenChange).toHaveBeenCalledTimes(1)
       expect(onOpenChange).toHaveBeenCalledWith(false)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps stacks independent between portals and moves observation with the front card', () => {
+    const first = document.createElement('div')
+    const second = document.createElement('div')
+    const observe = vi.fn()
+    const disconnect = vi.fn()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = observe
+        disconnect = disconnect
+      },
+    )
+    try {
+      const { rerender, unmount } = render(
+        <PortalContext value={first}>
+          <Snackbar open duration={0}>
+            Message
+          </Snackbar>
+        </PortalContext>,
+      )
+      const original = first.firstElementChild
+      expect(observe).toHaveBeenCalledWith(original)
+      rerender(
+        <PortalContext value={second}>
+          <Snackbar open duration={0}>
+            Message
+          </Snackbar>
+        </PortalContext>,
+      )
+      expect(first).toBeEmptyDOMElement()
+      expect(second.firstElementChild).toHaveAttribute('data-front', 'true')
+      expect(observe.mock.lastCall?.[0]).toBe(second.firstElementChild)
+      expect(disconnect).toHaveBeenCalledTimes(1)
+      unmount()
+      expect(disconnect).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('cancels a pending exit when reopened and rejoins the stack at the front', () => {
+    vi.useFakeTimers()
+    try {
+      const { rerender } = render(
+        <>
+          <Snackbar open duration={0}>
+            First
+          </Snackbar>
+          <Snackbar open duration={0}>
+            Second
+          </Snackbar>
+        </>,
+      )
+      rerender(
+        <>
+          <Snackbar open={false} duration={0}>
+            First
+          </Snackbar>
+          <Snackbar open duration={0}>
+            Second
+          </Snackbar>
+        </>,
+      )
+      expect(snackbars()[0]).toHaveAttribute('data-state', 'closed')
+      rerender(
+        <>
+          <Snackbar open duration={0}>
+            First
+          </Snackbar>
+          <Snackbar open duration={0}>
+            Second
+          </Snackbar>
+        </>,
+      )
+      act(() => {
+        vi.runOnlyPendingTimers()
+      })
+      expect(snackbars()).toHaveLength(2)
+      expect(snackbars()[0]).toHaveAttribute('data-front', 'true')
+      expect(snackbars()[1]).toHaveAttribute('data-stack-index', '1')
     } finally {
       vi.useRealTimers()
     }

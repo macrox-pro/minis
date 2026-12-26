@@ -93,4 +93,17 @@ describe('Split', () => {
     const narrow = render(<Split menu="Menu" content={<SplitProbe />} />)
     expect(narrow.getByText('start:narrow')).toBeInTheDocument()
   })
+
+  it('reuses one media query for subscription and snapshots, and detaches it on unmount', () => {
+    const add = vi.fn()
+    const remove = vi.fn()
+    const query = vi.fn(() => ({ matches: true, addEventListener: add, removeEventListener: remove }))
+    vi.stubGlobal('matchMedia', query)
+    const { rerender, unmount } = render(<Split menu="First" />)
+    rerender(<Split menu="Second" />)
+    unmount()
+    expect(query).toHaveBeenCalledTimes(1)
+    expect(add).toHaveBeenCalledTimes(1)
+    expect(remove).toHaveBeenCalledExactlyOnceWith('change', add.mock.calls[0]?.[1])
+  })
 })

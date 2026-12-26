@@ -19,13 +19,13 @@ interface SelectionOptions {
 
 interface SelectionResult {
   /** The value that renders as selected: the owner's `value`, else the stored choice while enabled, else the first enabled value. */
-  selected: string
+  selected: string | undefined
   /** The value that owns the single keyboard tab stop; the first enabled value whenever `selected` is not enabled. */
-  tabStop: string
+  tabStop: string | undefined
   /** Records the focusable element of a value for arrow-key focus moves. */
   register: (value: string, node: HTMLElement | null) => void
   /** The shared roving handler; call it after the caller's own `onKeyDown`. */
-  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, key?: string) => void
   setCurrent: (value: string) => void
 }
 
@@ -37,27 +37,32 @@ interface SelectionResult {
  * to the first enabled item. No callback fires for a derived fallback.
  */
 function useSelection({ items, value, defaultValue, onChange }: SelectionOptions): SelectionResult {
-  const enabled = items.filter((item) => !item.disabled).map((item) => item.value)
-  const [stored, setCurrent] = useControllableState({
+  const enabled: string[] = []
+  for (const item of items) {
+    if (!item.disabled) enabled.push(item.value)
+  }
+
+  const [stored, setCurrent] = useControllableState<string | undefined>({
     value,
-    defaultValue: defaultValue ?? enabled[0] ?? '',
-    onChange,
+    defaultValue: defaultValue ?? enabled[0],
+    onChange: (next) => {
+      if (next !== undefined) onChange?.(next)
+    },
   })
-  const selected = value !== undefined ? value : enabled.includes(stored) ? stored : (enabled[0] ?? '')
-  const tabStop = enabled.includes(selected) ? selected : (enabled[0] ?? '')
+  const tabStop = stored !== undefined && enabled.includes(stored) ? stored : enabled[0]
+  const selected = value ?? tabStop
   const nodes = useRef(new Map<string, HTMLElement>())
   const register = useCallback((itemValue: string, node: HTMLElement | null) => {
     if (node == null) nodes.current.delete(itemValue)
     else nodes.current.set(itemValue, node)
   }, [])
   const roving = useRoving({
-    values: items.map((item) => item.value),
+    values: enabled,
     current: tabStop,
     onSelect: (next) => {
       setCurrent(next)
       nodes.current.get(next)?.focus()
     },
-    isDisabled: (next) => items.find((item) => item.value === next)?.disabled ?? false,
   })
 
   return { selected, tabStop, register, onKeyDown: roving, setCurrent }

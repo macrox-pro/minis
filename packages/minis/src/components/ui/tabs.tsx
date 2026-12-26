@@ -56,6 +56,8 @@ type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
 function Tabs({ items, value, defaultValue, onValueChange, className, children, ...props }: TabsProps) {
   const baseId = useId()
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
+  const selectedIndex = items?.findIndex((item) => item.value === selection.selected) ?? -1
+  const panel = items?.[selectedIndex]
   const slots = tabsSlotVariants()
 
   return (
@@ -63,17 +65,17 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
       {items != null ? (
         <>
           <div role="tablist" data-slot="tabs-list" className={tabListVariants()} onKeyDown={selection.onKeyDown}>
-            {items.map((item) => {
-              const selected = item.value === selection.selected
+            {items.map((item, index) => {
+              const selected = index === selectedIndex
               return (
                 <button
                   key={item.value}
                   ref={(node) => selection.register(item.value, node)}
                   type="button"
                   role="tab"
-                  id={`${baseId}-${item.value}-tab`}
+                  id={`${baseId}-${index}-tab`}
                   aria-selected={selected}
-                  aria-controls={`${baseId}-${item.value}-panel`}
+                  aria-controls={selected ? `${baseId}-panel` : undefined}
                   tabIndex={item.value === selection.tabStop ? 0 : -1}
                   disabled={item.disabled}
                   data-slot="tabs-tab"
@@ -90,18 +92,16 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
               )
             })}
           </div>
-          {items.map((item) =>
-            item.value === selection.selected ? (
-              <div
-                key={item.value}
-                role="tabpanel"
-                id={`${baseId}-${item.value}-panel`}
-                aria-labelledby={`${baseId}-${item.value}-tab`}
-                data-slot="tabs-panel"
-              >
-                {item.content}
-              </div>
-            ) : null,
+          {panel && (
+            <div
+              key={panel.value}
+              role="tabpanel"
+              id={`${baseId}-panel`}
+              aria-labelledby={`${baseId}-${selectedIndex}-tab`}
+              data-slot="tabs-panel"
+            >
+              {panel.content}
+            </div>
           )}
         </>
       ) : (
