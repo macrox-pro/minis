@@ -32,7 +32,6 @@ function storyFiles(root: string) {
 describe('Storybook demo dependencies', () => {
   it('keeps every story in the Storybook app', () => {
     expect(storyFiles(minisSrc)).toEqual([])
-    expect(existsSync(join(storybookDir, 'table-tanstack.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'form.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'slider.stories.tsx'))).toBe(true)
     expect(existsSync(join(storybookDir, 'button.stories.tsx'))).toBe(true)
@@ -60,7 +59,7 @@ describe('Storybook demo dependencies', () => {
   })
 
   it('resolves TanStack Table and react-hook-form from the Storybook stories', () => {
-    const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
+    const tableRequire = createRequire(join(storybookDir, 'table.stories.tsx'))
     const formsRequire = createRequire(join(storybookDir, 'form.stories.tsx'))
 
     expect(tableRequire.resolve('@tanstack/react-table')).toContain('@tanstack/react-table')
@@ -86,7 +85,7 @@ describe('Storybook demo dependencies', () => {
   })
 
   it('matches the installed demo library versions to the Storybook pins', () => {
-    const tableRequire = createRequire(join(storybookDir, 'table-tanstack.stories.tsx'))
+    const tableRequire = createRequire(join(storybookDir, 'table.stories.tsx'))
     const formsRequire = createRequire(join(storybookDir, 'form.stories.tsx'))
     const tableVersion = (
       JSON.parse(readFileSync(tableRequire.resolve('@tanstack/react-table/package.json'), 'utf8')) as {
