@@ -9,6 +9,7 @@
 - **Forms rule (ADR 0009):** The focusable native input owns `id`, `ref`, `name`, `disabled`, `aria-*`, `onBlur`, and `onFocus`. `register()` drives Input, Textarea, Select, Checkbox, and Radio; the stateful controls (Switch, Slider, SegmentedControl, PinInput, CalendarStrip) are wired through `Controller` with their value-first callbacks (`onValueChange`, `onCheckedChange`, CalendarStrip `onChange`). Recipes live in `docs/forms.md`.
 - **Positioning vs motion:** Never animate `transform` on an element that positioning owns (a Floating UI floating element, a Tailwind `translate` utility). Animate an inner element instead; the float and dialog keyframes scale only.
 - **Layer DAG:** Never import from `apps/` or create circular imports between components. Never import a router directly inside `src/components/ui/`.
+- Separate calculations from the React lifecycle. Name standalone modules in `src/lib/` after the operation they perform, as in [contrast.ts](../../packages/minis/src/lib/contrast.ts). Put extracted React hooks in `src/hooks/use-*.ts`. For example, [useButtonContrast](../../packages/minis/src/hooks/use-button-contrast.ts) observes theme changes and [useButtonGlow](../../packages/minis/src/hooks/use-button-glow.ts) tracks the pointer. Hooks may call library functions. Keep `lib` independent of hooks and UI components, including their types. Keep extracted modules internal to the package.
 
 ## Component design evidence
 
