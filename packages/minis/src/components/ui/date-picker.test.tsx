@@ -386,4 +386,116 @@ describe('DatePicker', () => {
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
     expect(document.querySelector('[data-slot="popover"]')).toBeNull()
   })
+
+  it('renders before and after adornments in a stable field wrapper', () => {
+    const view = render(
+      <DatePicker
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        before={<span aria-hidden="true">cal</span>}
+        after={<span aria-hidden="true">chev</span>}
+      />,
+    )
+    const wrapper = view.container.querySelector('[data-slot="date-picker-field"]') as HTMLElement
+    expect(wrapper).not.toBeNull()
+    expect(wrapper.querySelector('[data-slot="date-picker-before"]')).toHaveTextContent('cal')
+    expect(wrapper.querySelector('[data-slot="date-picker-after"]')).toHaveTextContent('chev')
+    // The trigger stays the field root and gains the adornment padding.
+    const trigger = triggerOf(view.container)
+    expect(wrapper.contains(trigger)).toBe(true)
+    expect(trigger.className).toContain('ps-[calc(')
+    expect(trigger.className).toContain('pe-[calc(')
+    // The adornment spans sit over the trigger padding, adding no border.
+    expect(
+      wrapper
+        .querySelector('[data-slot="date-picker-before"]')!
+        .className.split(/\s+/)
+        .some((cls) => cls.includes('border')),
+    ).toBe(false)
+
+    // Toggling the icons keeps the wrapper and the trigger DOM node mounted,
+    // so trigger focus and identity survive decoration changes.
+    const triggerNode = triggerOf(view.container)
+    view.rerender(<DatePicker today={TODAY} locale="en-US" weekStartsOn={1} />)
+    expect(view.container.querySelector('[data-slot="date-picker-field"]')).toBe(wrapper)
+    expect(triggerOf(view.container)).toBe(triggerNode)
+    expect(view.container.querySelector('[data-slot="date-picker-before"]')).toBeNull()
+    expect(view.container.querySelector('[data-slot="date-picker-after"]')).toBeNull()
+    expect(triggerNode.className).not.toContain('ps-[calc(')
+  })
+
+  it('mounts no calendar grid or overlay while closed, with or without icons', () => {
+    const { container } = render(
+      <DatePicker
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        before={<span aria-hidden="true">cal</span>}
+        after={<span aria-hidden="true">chev</span>}
+      />,
+    )
+    expect(container.querySelector('[data-slot="calendar"]')).toBeNull()
+    expect(document.querySelector('[data-slot="calendar-grid"]')).toBeNull()
+    expect(document.querySelector('[data-slot="sheet"]')).toBeNull()
+    expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+
+    const plain = render(<DatePicker today={TODAY} />)
+    expect(plain.container.querySelector('[data-slot="calendar"]')).toBeNull()
+    expect(document.querySelector('[data-slot="sheet"]')).toBeNull()
+  })
+
+  it('opens the Sheet, commits and returns focus with icons present', async () => {
+    stubMatchMedia(false)
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <DatePicker
+        onValueChange={onValueChange}
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        before={<span aria-hidden="true">cal</span>}
+        after={<span aria-hidden="true">chev</span>}
+      />,
+    )
+    const trigger = triggerOf(container)
+    fireEvent.click(trigger)
+    const dialog = await waitFor(() => {
+      const sheet = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
+      expect(sheet).not.toBeNull()
+      return sheet as HTMLElement
+    })
+    expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
+    fireEvent.click(dayIn(dialog, '2026-11-15'))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(dayKey(onValueChange.mock.calls[0]![0] as Date)).toBe('2026-11-15')
+    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect(trigger).toHaveTextContent(medium(new Date(2026, 11, 15)))
+  })
+
+  it('opens the Popover with icons present and keeps the trigger ARIA links', async () => {
+    stubMatchMedia(true)
+    const { container } = render(
+      <DatePicker
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        before={<span aria-hidden="true">cal</span>}
+        after={<span aria-hidden="true">chev</span>}
+      />,
+    )
+    const trigger = triggerOf(container)
+    fireEvent.click(trigger)
+    const dialog = await waitFor(() => {
+      const popover = document.querySelector('[data-slot="popover"]') as HTMLElement | null
+      expect(popover).not.toBeNull()
+      return popover as HTMLElement
+    })
+    expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    expect(trigger).toHaveAttribute('aria-controls', dialog.id)
+    await waitFor(() => expect(document.activeElement).toBe(dayIn(dialog, dayKey(TODAY))))
+  })
 })

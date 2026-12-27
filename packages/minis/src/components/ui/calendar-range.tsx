@@ -1,11 +1,11 @@
 import { useMergeRefs } from '@floating-ui/react'
-import type { ComponentProps, KeyboardEvent } from 'react'
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentProps } from 'react'
+import { useId, useState } from 'react'
 
+import { useCalendarNavigation } from '../../hooks/use-calendar-navigation'
 import {
   addDays,
   addMonths,
-  buildMonthGrid,
   compareDay,
   dayKey,
   formatMonthYear,
@@ -14,15 +14,14 @@ import {
   resolveWeekStartsOn,
   startOfDay,
   startOfMonth,
-  startOfWeek,
+  type Weekday,
 } from '../../lib/calendar-date'
 import { useControllableState } from '../../lib/controllable-state'
 import { defineVariants, tv } from '../../lib/cn'
 import { CalendarGrid } from './calendar-grid'
 import type { CalendarDayState } from './calendar-grid'
+import { CalendarHeader } from './calendar-header'
 import { useFieldControl, useFieldGroup } from './field-context'
-import { ChevronLeftIcon, ChevronRightIcon } from './icons'
-import { IconButton } from './icon-button'
 
 type CalendarRangeValue = { from: Date; to?: Date }
 
@@ -37,36 +36,89 @@ function normalizeRange(value: CalendarRangeValue | null | undefined): CalendarR
   return { from, to }
 }
 
+/**
+ * Row-local rounding for the range band. A band half only rounds where its
+ * visible segment ends inside the week row: the interior edges stay square so
+ * bands of adjacent cells touch seamlessly, and a segment that reaches the
+ * row's first/last weekday column rounds there even when the range continues
+ * on the next row. The inner half-edges of the endpoint cells stop at the cell
+ * center under the circular indicator and never round.
+ */
+function bandCaps(
+  day: Date,
+  role: RangeRole,
+  from: Date,
+  to: Date,
+  weekStartsOn: Weekday,
+): { left: boolean; right: boolean } {
+  const column = (day.getDay() - weekStartsOn + 7) % 7
+  const previousInRange = isWithinDay(addDays(day, -1), from, to)
+  const nextInRange = isWithinDay(addDays(day, 1), from, to)
+  return {
+    left: (role === 'end' || role === 'middle') && (!previousInRange || column === 0),
+    right: (role === 'start' || role === 'middle') && (!nextInRange || column === 6),
+  }
+}
+
+/**
+ * The day visuals share the Calendar contract: an unpainted full-cell hit
+ * target, one circular indicator span and no borders. The range band is a
+ * separate `aria-hidden` span painted edge-to-edge on the cell layer behind
+ * the button; the today ring stays independent of the range role.
+ */
 const calendarRangeRecipe = defineVariants({
   slots: {
-    base: 'flex w-full min-w-0 flex-col gap-space-2',
+    base: 'flex w-full min-w-0 flex-col gap-space-3',
     header: 'flex w-full items-center justify-between gap-space-2',
     title: 'text-center text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-foreground',
-    grid: 'flex w-full min-w-0 flex-col',
+    grid: 'flex w-full min-w-0 flex-col gap-y-space-1',
     weekdays: 'grid grid-cols-7',
-    weekday:
-      'flex h-control-sm items-center justify-center text-size-caption-1 leading-caption-1 font-weight-3 text-muted-foreground',
+    weekday: 'flex h-control-md items-center justify-center text-muted-foreground',
     row: 'grid grid-cols-7',
-    cell: 'flex min-w-0 items-center justify-center',
-    day: 'inline-flex h-control-lg w-full min-w-0 items-center justify-center rounded-control border border-transparent text-size-body leading-text font-weight-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    cell: 'relative flex h-control-lg min-w-0 items-center justify-center',
+    day: 'group absolute inset-0 z-10 flex items-center justify-center p-0.5 focus-visible:outline-none',
+    indicator:
+      'flex aspect-square w-full max-w-control-md items-center justify-center rounded-full text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring',
+    band: 'pointer-events-none absolute inset-y-1 bg-secondary',
   },
   variants: {
     range: {
-      start: { day: 'bg-primary text-primary-foreground' },
-      end: { day: 'bg-primary text-primary-foreground' },
-      middle: { day: 'bg-secondary text-foreground' },
-      none: { day: 'text-foreground hover:bg-secondary' },
+      start: { indicator: 'bg-primary text-primary-foreground' },
+      end: { indicator: 'bg-primary text-primary-foreground' },
+      middle: {},
+      none: { indicator: 'text-foreground group-hover:bg-secondary' },
+    },
+    bandRange: {
+      start: { band: 'right-0 left-1/2' },
+      end: { band: 'right-1/2 left-0' },
+      middle: { band: 'inset-x-0' },
+      none: {},
+    },
+    bandCapLeft: {
+      true: { band: 'rounded-l-full' },
+      false: {},
+    },
+    bandCapRight: {
+      true: { band: 'rounded-r-full' },
+      false: {},
     },
     today: {
-      true: { day: 'ring-2 ring-ring' },
+      true: { indicator: 'ring-2 ring-ring' },
       false: {},
     },
     disabled: {
-      true: { day: 'opacity-disabled hover:bg-transparent' },
+      true: { indicator: 'opacity-disabled group-hover:bg-transparent' },
       false: {},
     },
   },
-  defaultVariants: { range: 'none', today: false, disabled: false },
+  defaultVariants: {
+    range: 'none',
+    bandRange: 'none',
+    bandCapLeft: false,
+    bandCapRight: false,
+    today: false,
+    disabled: false,
+  },
 })
 
 const calendarRangeVariants = tv(calendarRangeRecipe)
@@ -133,21 +185,7 @@ function CalendarRange(controlProps: CalendarRangeProps) {
       if (range != null) onValueChange?.(range)
     },
   })
-  const [viewDate, setViewDate] = useState(() => startOfMonth(selected?.from ?? todayDate))
-  const [focusedKey, setFocusedKey] = useState<string | null>(null)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const pendingFocusRef = useRef<string | null>(null)
   const resolvedWeekStart = resolveWeekStartsOn(locale, weekStartsOn)
-
-  // A controlled range starting in another month moves the displayed month
-  // during render so the caller's update lands in one pass.
-  const valueMonth = normalizedValue?.from == null ? null : startOfMonth(normalizedValue.from)
-  const valueMonthKey = valueMonth == null ? null : dayKey(valueMonth)
-  const [lastValueMonthKey, setLastValueMonthKey] = useState<string | null>(valueMonthKey)
-  if (valueMonthKey !== lastValueMonthKey) {
-    setLastValueMonthKey(valueMonthKey)
-    if (valueMonth != null) setViewDate(valueMonth)
-  }
 
   const isDayDisabled = (day: Date): boolean =>
     disabled ||
@@ -155,68 +193,15 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     (maxDate != null && compareDay(day, maxDate) > 0) ||
     (isDateDisabled?.(day) ?? false)
 
-  const monthDays = useMemo(() => buildMonthGrid(viewDate, resolvedWeekStart), [viewDate, resolvedWeekStart])
-  const keyDays = useMemo(() => {
-    const days = new Map<string, Date>()
-    for (const row of monthDays) {
-      for (const day of row) {
-        if (day != null) days.set(dayKey(day), day)
-      }
-    }
-    return days
-  }, [monthDays])
-
-  const fromKey = selected == null ? null : dayKey(selected.from)
-  const todayKey = dayKey(todayDate)
-  // Tab stop: the focused day, else the range start, else today, else the
-  // first day of the displayed month.
-  const tabStopKey = useMemo(() => {
-    if (focusedKey != null && keyDays.has(focusedKey)) return focusedKey
-    if (fromKey != null && keyDays.has(fromKey)) return fromKey
-    if (keyDays.has(todayKey)) return todayKey
-    return dayKey(viewDate)
-  }, [focusedKey, keyDays, fromKey, todayKey, viewDate])
-
-  function focusDay(day: Date) {
-    pendingFocusRef.current = dayKey(day)
-    if (!isSameDay(startOfMonth(day), viewDate)) setViewDate(startOfMonth(day))
-    setFocusedKey(dayKey(day))
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    onKeyDown?.(event)
-    if (event.defaultPrevented) return
-    const originKey = event.target instanceof HTMLElement ? event.target.dataset.day : undefined
-    const origin = originKey == null ? undefined : keyDays.get(originKey)
-    if (origin == null) return
-    const { key, shiftKey } = event
-    if (key === 'Enter' || key === ' ') {
-      // The native button activation commits; disabled days stay inert.
-      if (isDayDisabled(origin)) event.preventDefault()
-      return
-    }
-    let next: Date | null = null
-    if (key === 'ArrowLeft') next = addDays(origin, -1)
-    else if (key === 'ArrowRight') next = addDays(origin, 1)
-    else if (key === 'ArrowUp') next = addDays(origin, -7)
-    else if (key === 'ArrowDown') next = addDays(origin, 7)
-    else if (key === 'Home') next = startOfWeek(origin, resolvedWeekStart)
-    else if (key === 'End') next = addDays(startOfWeek(origin, resolvedWeekStart), 6)
-    else if (key === 'PageUp') next = addMonths(origin, shiftKey ? -12 : -1)
-    else if (key === 'PageDown') next = addMonths(origin, shiftKey ? 12 : 1)
-    if (next == null) return
-    event.preventDefault()
-    focusDay(next)
-  }
-
-  // Focus follows keyboard movement after the view has caught up.
-  useLayoutEffect(() => {
-    const pending = pendingFocusRef.current
-    if (pending == null) return
-    pendingFocusRef.current = null
-    rootRef.current
-      ?.querySelector<HTMLButtonElement>(`[data-slot="calendar-range-day"][data-day="${pending}"]`)
-      ?.focus({ preventScroll: true })
+  const nav = useCalendarNavigation({
+    slotPrefix: 'calendar-range',
+    weekStartsOn: resolvedWeekStart,
+    anchorKey: selected == null ? null : dayKey(selected.from),
+    todayKey: dayKey(todayDate),
+    initialMonth: startOfMonth(selected?.from ?? todayDate),
+    valueMonth: normalizedValue?.from == null ? null : startOfMonth(normalizedValue.from),
+    isDayDisabled,
+    onKeyDown,
   })
 
   function rangeRole(day: Date): RangeRole {
@@ -246,15 +231,28 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     const range = rangeRole(day)
     const isToday = isSameDay(day, todayDate)
     const isDisabled = isDayDisabled(day)
+    // Only a complete multi-day range paints the band; a pending start and a
+    // single-day range render the circular indicator alone.
+    const banded = selected != null && selected.to != null && !isSameDay(selected.from, selected.to) && range !== 'none'
+    const caps =
+      banded && selected.to != null
+        ? bandCaps(day, range, selected.from, selected.to, resolvedWeekStart)
+        : { left: false, right: false }
+    const slots = calendarRangeVariants({
+      range,
+      bandRange: banded ? range : 'none',
+      bandCapLeft: caps.left,
+      bandCapRight: caps.right,
+      today: isToday,
+      disabled: isDisabled,
+    })
     return {
       selected: range !== 'none',
       today: isToday,
       disabled: isDisabled,
-      className: calendarRangeVariants({
-        range,
-        today: isToday && range === 'none',
-        disabled: isDisabled,
-      }).day(),
+      className: slots.day(),
+      indicatorClassName: slots.indicator(),
+      bandClassName: banded ? slots.band() : undefined,
     }
   }
 
@@ -271,43 +269,38 @@ function CalendarRange(controlProps: CalendarRangeProps) {
 
   return (
     <div
-      ref={useMergeRefs([rootRef, ref])}
+      ref={useMergeRefs([nav.rootRef, ref])}
       data-slot="calendar-range"
       data-disabled={disabled || undefined}
       className={slots.base({ className })}
       {...props}
       role={props.role ?? (labelledBy || props['aria-label'] ? 'group' : undefined)}
       aria-labelledby={labelledBy}
-      onKeyDown={handleKeyDown}
+      onKeyDown={nav.handleKeyDown}
       onBlur={onBlur}
     >
-      <div data-slot="calendar-range-header" className={slots.header()}>
-        <IconButton
-          aria-label="Previous month"
-          disabled={disabled}
-          onClick={() => setViewDate(addMonths(viewDate, -1))}
-        >
-          <ChevronLeftIcon />
-        </IconButton>
-        <div data-slot="calendar-range-title" id={titleId} aria-live="polite" className={slots.title()}>
-          {formatMonthYear(viewDate, locale)}
-        </div>
-        <IconButton aria-label="Next month" disabled={disabled} onClick={() => setViewDate(addMonths(viewDate, 1))}>
-          <ChevronRightIcon />
-        </IconButton>
-      </div>
+      <CalendarHeader
+        slotPrefix="calendar-range"
+        titleId={titleId}
+        title={formatMonthYear(nav.viewDate, locale)}
+        disabled={disabled}
+        headerClassName={slots.header()}
+        titleClassName={slots.title()}
+        onPrevious={() => nav.setViewDate(addMonths(nav.viewDate, -1))}
+        onNext={() => nav.setViewDate(addMonths(nav.viewDate, 1))}
+      />
       <CalendarGrid
-        viewDate={viewDate}
+        viewDate={nav.viewDate}
         weekStartsOn={resolvedWeekStart}
         locale={locale}
         slotPrefix="calendar-range"
         titleId={titleId}
-        tabStopKey={tabStopKey}
+        tabStopKey={nav.tabStopKey}
         multiselectable
         dayState={dayState}
         dayData={dayData}
         onSelect={select}
-        onDayFocus={(day) => setFocusedKey(dayKey(day))}
+        onDayFocus={nav.handleDayFocus}
         gridClassName={slots.grid()}
         weekdaysClassName={slots.weekdays()}
         weekdayClassName={slots.weekday()}

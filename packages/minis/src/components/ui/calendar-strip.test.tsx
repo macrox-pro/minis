@@ -63,6 +63,24 @@ describe('CalendarStrip', () => {
     expect(classes).toContain('focus-visible:ring-offset-background')
   })
 
+  it('pads the scroller so the today and focus rings stay un-clipped in both scroll modes', () => {
+    // The scroller padding keeps the outside-painted 2px rings (focus adds a
+    // 2px offset) inside the scrollport at the content and scroll edges.
+    const { container } = render(<CalendarStrip date={date} onChange={() => undefined} today={date} />)
+    expect(container.firstElementChild!.className).toContain('p-space-1')
+    expect(calendarStripVariants().base()).toContain('p-space-1')
+    expect(calendarStripVariants().base()).toContain('overflow-x-auto')
+
+    const staticStrip = render(<CalendarStrip date={date} onChange={() => undefined} scroll={false} today={date} />)
+    expect(staticStrip.container.firstElementChild!.className).toContain('p-space-1')
+    expect(staticStrip.container.firstElementChild!.className).toContain('overflow-x-hidden')
+    // The today ring design stays outside-painted.
+    const todayDay = staticStrip.container.querySelector(
+      '[data-slot="calendar-strip-day"][data-today="true"]',
+    ) as HTMLElement
+    expect(todayDay.className.split(/\s+/)).toContain('ring-2')
+  })
+
   it('renders a horizontal date strip with weekday and day-of-month', () => {
     const ref = createRef<HTMLDivElement>()
     const { container } = render(<CalendarStrip date={date} onChange={() => undefined} ref={ref} locale="en-US" />)

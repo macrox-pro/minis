@@ -15,6 +15,16 @@ function dayOf(container: HTMLElement, key: string): HTMLButtonElement {
   return day as HTMLButtonElement
 }
 
+function cellOf(day: HTMLButtonElement): HTMLElement {
+  return day.closest('[data-slot="calendar-cell"]') as HTMLElement
+}
+
+function indicatorOf(day: HTMLButtonElement, prefix: string): HTMLElement {
+  const indicator = day.querySelector<HTMLElement>(`[data-slot="${prefix}-day-indicator"]`)
+  expect(indicator, `indicator of ${day.dataset.day} should render`).not.toBeNull()
+  return indicator as HTMLElement
+}
+
 function tabStops(container: HTMLElement): HTMLButtonElement[] {
   return [...container.querySelectorAll<HTMLButtonElement>('[data-slot="calendar-day"]')].filter(
     (day) => day.getAttribute('tabindex') === '0',
@@ -45,13 +55,85 @@ describe('Calendar', () => {
     expect(root).not.toBeNull()
     expect(root.className).toContain('max-w-sm')
     expect(ref.current).toBe(root)
-    expect(container.querySelector('[data-slot="calendar-header"]')).not.toBeNull()
+    // The public recipe keeps its header and title slots with the original
+    // class strings, and the rendered header consumes them.
+    expect(calendarVariants().header()).toContain('justify-between')
+    expect(calendarVariants().header()).toContain('gap-space-2')
+    expect(calendarVariants().title()).toContain('text-size-subheadline-2')
+    expect(calendarVariants().title()).toContain('leading-subheadline-2')
+    expect(calendarVariants().title()).toContain('font-weight-2')
+    expect(calendarVariants().title()).toContain('text-foreground')
+    const header = container.querySelector('[data-slot="calendar-header"]') as HTMLElement
+    expect(header).not.toBeNull()
+    expect(header.className).toContain('justify-between')
     expect(container.querySelector('[data-slot="calendar-title"]')).not.toBeNull()
+    expect((container.querySelector('[data-slot="calendar-title"]') as HTMLElement).className).toContain(
+      'text-size-subheadline-2',
+    )
     const grid = container.querySelector('[data-slot="calendar-grid"]') as HTMLElement
     expect(grid).not.toBeNull()
     // Single selection only: CalendarRange, not Calendar, declares multi-select.
     expect(grid.getAttribute('aria-multiselectable')).toBeNull()
-    expect(calendarVariants().day()).toContain('h-control-lg')
+    // The day button is a full-cell hit target inside an h-control-lg cell.
+    expect(calendarVariants().cell()).toContain('h-control-lg')
+    expect(calendarVariants().day()).toContain('absolute inset-0')
+    expect(calendarVariants().day()).toContain('p-0.5')
+  })
+
+  it('keeps borders off the day visuals and paints one circular indicator', () => {
+    const { container } = render(<Calendar defaultValue={SELECTED} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    const day = dayOf(container, dayKey(SELECTED))
+    const cell = cellOf(day)
+    const indicator = indicatorOf(day, 'calendar')
+    for (const element of [day, cell, indicator]) {
+      expect(element.className.split(/\s+/).some((cls) => cls.includes('border'))).toBe(false)
+    }
+    expect(day.className).toContain('group')
+    expect(day.className).toContain('focus-visible:outline-none')
+    expect(indicator.className).toContain('aspect-square')
+    expect(indicator.className).toContain('max-w-control-md')
+    expect(indicator.className).toContain('rounded-full')
+    expect(indicator.textContent).toBe('14')
+    // Typography comes from the shared Text role inside the indicator.
+    expect(indicator.querySelector('[data-slot="text"]')).not.toBeNull()
+    // Weekday labels come from the shared Caption role.
+    expect(container.querySelector('[data-slot="calendar-weekday"] [data-slot="caption"]')).not.toBeNull()
+  })
+
+  it('applies the internal spacing rhythm without root padding', () => {
+    expect(calendarVariants().base()).toContain('gap-space-3')
+    expect(
+      calendarVariants()
+        .base()
+        .split(/\s+/)
+        .some((cls) => cls.startsWith('p-')),
+    ).toBe(false)
+    expect(calendarVariants().grid()).toContain('gap-y-space-1')
+    expect(calendarVariants().weekday()).toContain('h-control-md')
+    const { container } = render(<Calendar defaultValue={SELECTED} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect(container.querySelector('[data-slot="calendar"]')!.className).toContain('gap-space-3')
+    expect(container.querySelector('[data-slot="calendar-grid"]')!.className).toContain('gap-y-space-1')
+    expect(container.querySelector('[data-slot="calendar-weekday"]')!.className).toContain('h-control-md')
+    expect(container.querySelector('[data-slot="calendar-cell"]')!.className).toContain('relative')
+  })
+
+  it('paints hover on the indicator and contains the focus ring without an offset', () => {
+    expect(calendarVariants({ selected: false }).indicator()).toContain('group-hover:bg-secondary')
+    expect(calendarVariants({ selected: true }).indicator()).toContain('bg-primary')
+    expect(calendarVariants({ selected: true }).indicator().split(/\s+/)).not.toContain('group-hover:bg-secondary')
+    expect(calendarVariants({ disabled: true }).indicator()).toContain('opacity-disabled')
+    expect(calendarVariants({ disabled: true }).indicator()).toContain('group-hover:bg-transparent')
+    expect(calendarVariants().indicator()).toContain('group-focus-visible:ring-2')
+    expect(
+      calendarVariants()
+        .indicator()
+        .split(/\s+/)
+        .some((cls) => cls.includes('ring-offset')),
+    ).toBe(false)
+    const { container } = render(<Calendar defaultValue={SELECTED} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    const day = dayOf(container, dayKey(SELECTED))
+    expect(indicatorOf(day, 'calendar').className).toContain('bg-primary')
+    expect(day.className.split(/\s+/).some((cls) => cls.includes('ring'))).toBe(false)
   })
 
   it('keeps one tab stop and resolves it to the selected day', () => {
@@ -151,12 +233,17 @@ describe('Calendar', () => {
     expect(today.dataset.today).toBe('true')
     expect(today.dataset.selected).toBe('true')
     expect(today.getAttribute('aria-current')).toBe('date')
-    expect(today.className).toContain('ring-2')
-    expect(today.className).toContain('bg-primary')
+    const todayIndicator = indicatorOf(today, 'calendar')
+    expect(todayIndicator.className).toContain('ring-2')
+    expect(todayIndicator.className).toContain('bg-primary')
     const other = dayOf(container, '2026-11-22')
     expect(other.dataset.today).toBeUndefined()
     expect(other.getAttribute('aria-current')).toBeNull()
     expect(other.dataset.selected).toBeUndefined()
+    // A today day that is not selected carries only the contained ring.
+    const { container: onlyToday } = render(<Calendar locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect(indicatorOf(dayOf(onlyToday, dayKey(TODAY)), 'calendar').className).toContain('ring-2')
+    expect(indicatorOf(dayOf(onlyToday, dayKey(TODAY)), 'calendar').className).not.toContain('bg-primary')
   })
 
   it('disables days outside inclusive minDate and maxDate bounds', () => {

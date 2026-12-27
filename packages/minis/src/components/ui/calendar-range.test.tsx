@@ -27,6 +27,24 @@ function cellOf(day: HTMLButtonElement): HTMLElement {
   return day.closest('[data-slot="calendar-range-cell"]') as HTMLElement
 }
 
+function indicatorOf(day: HTMLButtonElement): HTMLElement {
+  const indicator = day.querySelector<HTMLElement>('[data-slot="calendar-range-day-indicator"]')
+  expect(indicator, `indicator of ${day.dataset.day} should render`).not.toBeNull()
+  return indicator as HTMLElement
+}
+
+/** The cell-layer range band span, or `null` when the cell paints no band. */
+function bandOf(day: HTMLButtonElement): HTMLElement | null {
+  return cellOf(day).querySelector<HTMLElement>('[data-slot="calendar-range-band"]')
+}
+
+function assertNoBorderClasses(...elements: Array<HTMLElement | null>): void {
+  for (const element of elements) {
+    expect(element, 'element should render').not.toBeNull()
+    expect(element!.className.split(/\s+/).some((cls) => cls.includes('border'))).toBe(false)
+  }
+}
+
 function ControlledRange({
   value,
   onValueChange,
@@ -55,13 +73,29 @@ describe('CalendarRange', () => {
     expect(root).not.toBeNull()
     expect(root.className).toContain('max-w-sm')
     expect(ref.current).toBe(root)
-    expect(container.querySelector('[data-slot="calendar-range-header"]')).not.toBeNull()
+    // The public recipe keeps its header and title slots with the original
+    // class strings, and the rendered header consumes them.
+    expect(calendarRangeVariants().header()).toContain('justify-between')
+    expect(calendarRangeVariants().header()).toContain('gap-space-2')
+    expect(calendarRangeVariants().title()).toContain('text-size-subheadline-2')
+    expect(calendarRangeVariants().title()).toContain('leading-subheadline-2')
+    expect(calendarRangeVariants().title()).toContain('font-weight-2')
+    expect(calendarRangeVariants().title()).toContain('text-foreground')
+    const header = container.querySelector('[data-slot="calendar-range-header"]') as HTMLElement
+    expect(header).not.toBeNull()
+    expect(header.className).toContain('justify-between')
     expect(container.querySelector('[data-slot="calendar-range-title"]')).not.toBeNull()
+    expect((container.querySelector('[data-slot="calendar-range-title"]') as HTMLElement).className).toContain(
+      'text-size-subheadline-2',
+    )
     expect(container.querySelector('[data-slot="calendar-range-grid"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="calendar-range-weekdays"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="calendar-range-row"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="calendar-range-cell"]')).not.toBeNull()
-    expect(calendarRangeVariants().day()).toContain('h-control-lg')
+    // The day button is a full-cell hit target inside an h-control-lg cell.
+    expect(calendarRangeVariants().cell()).toContain('h-control-lg')
+    expect(calendarRangeVariants().day()).toContain('absolute inset-0')
+    expect(calendarRangeVariants().day()).toContain('p-0.5')
   })
 
   it('starts a pending range on the first press', () => {
@@ -105,9 +139,15 @@ describe('CalendarRange', () => {
       expect(cellOf(dayOf(container, key)).getAttribute('aria-selected')).toBe('true')
     }
     expect(cellOf(dayOf(container, '2026-11-13')).getAttribute('aria-selected')).toBe('false')
-    expect(dayOf(container, '2026-11-15').className).toContain('bg-secondary')
-    expect(dayOf(container, '2026-11-14').className).toContain('bg-primary')
-    expect(dayOf(container, '2026-11-18').className).toContain('bg-primary')
+    // The band paints the middle days on the cell layer; endpoints keep the
+    // primary circular indicator.
+    expect(bandOf(dayOf(container, '2026-11-14'))!.className).toContain('left-1/2')
+    expect(bandOf(dayOf(container, '2026-11-15'))!.className).toContain('inset-x-0')
+    expect(bandOf(dayOf(container, '2026-11-15'))!.className).toContain('bg-secondary')
+    expect(bandOf(dayOf(container, '2026-11-18'))!.className).toContain('right-1/2')
+    expect(indicatorOf(dayOf(container, '2026-11-14')).className).toContain('bg-primary')
+    expect(indicatorOf(dayOf(container, '2026-11-18')).className).toContain('bg-primary')
+    expect(indicatorOf(dayOf(container, '2026-11-15')).className).not.toContain('bg-secondary')
   })
 
   it('declares a multiselectable grid for a completed range', () => {
@@ -156,7 +196,9 @@ describe('CalendarRange', () => {
     expect(same.dataset.range).toBe('start')
     expect(same.dataset.rangeEnd).toBe('true')
     expect(same.dataset.selected).toBe('true')
-    expect(same.className).toContain('bg-primary')
+    expect(indicatorOf(same).className).toContain('bg-primary')
+    // A single-day range paints one circular indicator and no band.
+    expect(bandOf(same)).toBeNull()
     expect(cellOf(same).getAttribute('aria-selected')).toBe('true')
   })
 
@@ -290,8 +332,11 @@ describe('CalendarRange', () => {
     expect(disabled.dataset.disabled).toBe('true')
     expect(disabled.getAttribute('aria-disabled')).toBe('true')
     expect(cellOf(disabled).getAttribute('aria-selected')).toBe('true')
-    expect(disabled.className).toContain('opacity-disabled')
-    expect(disabled.className).not.toContain('bg-primary')
+    // Disabled dims only the indicator; the band stays on the cell at full strength.
+    expect(indicatorOf(disabled).className).toContain('opacity-disabled')
+    expect(indicatorOf(disabled).className).not.toContain('bg-primary')
+    expect(bandOf(disabled)!.className).toContain('bg-secondary')
+    expect(bandOf(disabled)!.className.split(/\s+/)).not.toContain('opacity-disabled')
     fireEvent.click(disabled)
     fireEvent.keyDown(disabled, { key: 'Enter' })
     fireEvent.keyDown(disabled, { key: ' ' })
@@ -355,7 +400,9 @@ describe('CalendarRange', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  it('marks today independently and keeps the ring off selected range days', () => {
+  it('marks today independently of the range role and keeps the ring contained', () => {
+    // The today ring stays on selected range days (owner 2026-12-28 override):
+    // a selected endpoint keeps both the primary indicator and the ring.
     const { container } = render(
       <CalendarRange
         defaultValue={{ from: TODAY, to: new Date(2026, 11, 22) }}
@@ -369,8 +416,30 @@ describe('CalendarRange', () => {
     expect(today.dataset.selected).toBe('true')
     expect(today.dataset.range).toBe('start')
     expect(today.getAttribute('aria-current')).toBe('date')
-    expect(today.className).toContain('bg-primary')
-    expect(today).not.toHaveClass('ring-2')
+    const todayIndicator = indicatorOf(today)
+    expect(todayIndicator.className).toContain('bg-primary')
+    expect(todayIndicator.className).toContain('ring-2')
+    expect(today.className.split(/\s+/).some((cls) => cls.includes('ring'))).toBe(false)
+
+    const { container: middle } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 18), to: new Date(2026, 11, 22) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const middleToday = indicatorOf(dayOf(middle, dayKey(TODAY)))
+    expect(middleToday.className).toContain('ring-2')
+    expect(middleToday.className).not.toContain('bg-primary')
+
+    const { container: pending } = render(
+      <CalendarRange defaultValue={{ from: TODAY }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const pendingToday = indicatorOf(dayOf(pending, dayKey(TODAY)))
+    expect(pendingToday.className).toContain('ring-2')
+    expect(pendingToday.className).toContain('bg-primary')
+    expect(bandOf(dayOf(pending, dayKey(TODAY)))).toBeNull()
 
     const { container: marker } = render(
       <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} today={TODAY} />,
@@ -379,7 +448,118 @@ describe('CalendarRange', () => {
     expect(unselectedToday.dataset.today).toBe('true')
     expect(unselectedToday.dataset.selected).toBeUndefined()
     expect(unselectedToday.getAttribute('aria-current')).toBe('date')
-    expect(unselectedToday).toHaveClass('ring-2')
+    expect(indicatorOf(unselectedToday)).toHaveClass('ring-2')
+  })
+
+  it('rounds the band caps at the week row edges when the range wraps', () => {
+    // December 2026, Monday first: Dec 13 is the Sunday closing its week row,
+    // Dec 14 the Monday opening the next one.
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 11), to: new Date(2026, 11, 15) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const fridayStart = bandOf(dayOf(container, '2026-11-11'))!
+    expect(fridayStart.className).toContain('left-1/2')
+    expect(fridayStart.className).toContain('right-0')
+    expect(fridayStart.className.split(/\s+/).some((cls) => cls.startsWith('rounded-'))).toBe(false)
+    expect(bandOf(dayOf(container, '2026-11-12'))!.className).toContain('inset-x-0')
+    // The Sunday midweek cell closes the visible row segment: rounded right.
+    const sunday = bandOf(dayOf(container, '2026-11-13'))!
+    expect(sunday.className).toContain('inset-x-0')
+    expect(sunday.className).toContain('rounded-r-full')
+    expect(sunday.className).not.toContain('rounded-l-full')
+    // The Monday cell opens the next row segment: rounded left.
+    const monday = bandOf(dayOf(container, '2026-11-14'))!
+    expect(monday.className).toContain('inset-x-0')
+    expect(monday.className).toContain('rounded-l-full')
+    expect(monday.className).not.toContain('rounded-r-full')
+    const tuesdayEnd = bandOf(dayOf(container, '2026-11-15'))!
+    expect(tuesdayEnd.className).toContain('left-0')
+    expect(tuesdayEnd.className).toContain('right-1/2')
+    expect(tuesdayEnd.className.split(/\s+/).some((cls) => cls.startsWith('rounded-'))).toBe(false)
+  })
+
+  it('keeps interior band edges square so same-row bands touch seamlessly', () => {
+    // Dec 8 (Tuesday) to Dec 13 (Sunday): one contiguous row segment, the last
+    // column ends at the range end, so no cap rounds anywhere.
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 8), to: new Date(2026, 11, 13) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const keys = ['2026-11-8', '2026-11-9', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13']
+    const bands = keys.map((key) => bandOf(dayOf(container, key))!)
+    for (const band of bands) {
+      expect(band.className.split(/\s+/).some((cls) => cls.startsWith('rounded-'))).toBe(false)
+    }
+    expect(bands[0]!.className).toContain('left-1/2')
+    for (const band of bands.slice(1, -1)) expect(band.className).toContain('inset-x-0')
+    expect(bands.at(-1)!.className).toContain('right-1/2')
+
+    // A range starting on the last weekday column rounds its half-band right
+    // and the continuing middle band rounds left on the next row.
+    const wrapped = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 13), to: new Date(2026, 11, 16) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const sundayStart = bandOf(dayOf(wrapped.container, '2026-11-13'))!
+    expect(sundayStart.className).toContain('rounded-r-full')
+    expect(sundayStart.className).toContain('left-1/2')
+    const mondayMiddle = bandOf(dayOf(wrapped.container, '2026-11-14'))!
+    expect(mondayMiddle.className).toContain('rounded-l-full')
+    expect(bandOf(dayOf(wrapped.container, '2026-11-16'))!.className).toContain('right-1/2')
+  })
+
+  it('renders the band as border-free and the day visuals without any border class', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 11), to: new Date(2026, 11, 15) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    assertNoBorderClasses(
+      container.querySelector('[data-slot="calendar-range"]'),
+      container.querySelector('[data-slot="calendar-range-grid"]'),
+      container.querySelector('[data-slot="calendar-range-cell"]'),
+      dayOf(container, '2026-11-11'),
+      dayOf(container, '2026-11-13'),
+      bandOf(dayOf(container, '2026-11-11')),
+      bandOf(dayOf(container, '2026-11-13')),
+      indicatorOf(dayOf(container, '2026-11-11')),
+      indicatorOf(dayOf(container, '2026-11-13')),
+      container.querySelector('[data-slot="calendar-range-weekday"]'),
+    )
+    // No root outer padding: overlays and callers own the outer spacing.
+    expect(
+      container
+        .querySelector('[data-slot="calendar-range"]')!
+        .className.split(/\s+/)
+        .some((cls) => cls.startsWith('p-')),
+    ).toBe(false)
+  })
+
+  it('renders no band for pending, single-day and empty ranges', () => {
+    const { container } = render(<CalendarRange locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect([...container.querySelectorAll('[data-slot="calendar-range-band"]')]).toHaveLength(0)
+
+    const { container: pending } = render(
+      <CalendarRange defaultValue={{ from: new Date(2026, 11, 16) }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(pending.querySelectorAll('[data-slot="calendar-range-band"]')).toHaveLength(0)
+    expect(indicatorOf(dayOf(pending, '2026-11-16')).className).toContain('bg-primary')
   })
 
   it('moves focus with arrows, Home/End, PageUp/PageDown and Shift year without selecting', () => {

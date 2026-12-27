@@ -11,7 +11,10 @@ import { Text } from './text'
 
 const calendarStripRecipe = defineVariants({
   slots: {
-    base: 'relative flex w-full gap-space-2',
+    // The scroller padding keeps the outside-painted today and focus rings
+    // (2px, focus adds a 2px offset) inside the scrollport instead of clipped
+    // at the content and scroll edges, in both scroll modes.
+    base: 'relative flex w-full gap-space-2 p-space-1',
     cell: 'flex min-w-0 shrink-0 flex-col items-center gap-space-1',
     day: 'inline-flex h-control-lg w-full min-w-0 flex-col items-center justify-center rounded-control focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     pin: 'flex h-2 items-center justify-center',

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCalendar, IconChevronDown } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { DatePicker, type DatePickerProps, Field, Stack, Text } from '@macrox-pro/minis'
@@ -36,7 +37,15 @@ function DatePickerForm() {
       }}
     >
       <Field label="Pickup date" description="Press the field to choose a day.">
-        <DatePicker name="pickup" value={date} onValueChange={setDate} today={TODAY} locale="en-US" weekStartsOn={1} />
+        <DatePicker
+          name="pickup"
+          value={date}
+          onValueChange={setDate}
+          today={TODAY}
+          locale="en-US"
+          weekStartsOn={1}
+          before={<IconCalendar aria-hidden="true" />}
+        />
       </Field>
       <Text>{formatSelected(date, 'en-US')}</Text>
     </form>
@@ -93,6 +102,25 @@ export const Locale: Story = {
   render: () => <DatePickerDemo locale="ru-RU" placeholder="Pick a day" dialogTitle="Choose a day" />,
   parameters: desc(
     '`locale="ru-RU"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.',
+  ),
+}
+
+export const Icons: Story = {
+  render: () => (
+    <Stack gap="sm" className="max-w-sm">
+      <DatePicker
+        defaultValue={SELECTED}
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        before={<IconCalendar aria-hidden="true" />}
+        after={<IconChevronDown aria-hidden="true" />}
+      />
+      <Text>The icons are decorative and sit inside the trigger padding on each side.</Text>
+    </Stack>
+  ),
+  parameters: desc(
+    'The `before` and `after` slots mirror the Input adornments: each renders a decorative icon inside the leading or trailing padding edge, and the trigger grows its padding on the adorned sides. Keep `aria-hidden="true"` on the icons and name the control through `aria-label` or a `Field` label. The wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity.',
   ),
 }
 

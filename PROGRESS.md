@@ -4,7 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Calendar components.** Added Forms `Calendar`, `CalendarRange`, and `DatePicker` with a shared local-date core, APG date-grid keyboard, range selection, width-based Popover/Sheet presentation and optional host back, per [ADR 0011](docs/decisions/0011-calendar-components.md). `CalendarStrip` shares the date core without API changes. Open PR: [#57](https://github.com/macrox-pro/minis/pull/57).
+- **Calendar polish.** Refined the merged calendar family: continuous cell-layer range band with row caps and circular indicators, border-free day visuals, internal spacing rhythm, shared navigation hook/header/typography/Adorned reuse, DatePicker `before`/`after` icon slots, CalendarStrip ring-containment padding, Storybook icon/range stories and a project-wide [references index](docs/references.md) including Gravity UI. Open PR: [#58](https://github.com/macrox-pro/minis/pull/58).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
@@ -16,6 +16,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **Calendar components.** Added Forms `Calendar`, `CalendarRange`, and `DatePicker` with a shared local-date core, APG date-grid keyboard, range selection, width-based Popover/Sheet presentation and optional host back, per [ADR 0011](docs/decisions/0011-calendar-components.md). `CalendarStrip` shares the date core without API changes. Merged in https://github.com/macrox-pro/minis/pull/57.
 
 - **UI, hooks and Storybook.** Merged in https://github.com/macrox-pro/minis/pull/55. Refined selection, refs, ARIA links, theme cleanup and repeated list and overlay work. Verified TypeScript 7.1 docgen and separate preview and accessibility chunk budgets.
 
