@@ -110,17 +110,27 @@ interface LocaleWeekInfo {
 
 /**
  * The CLDR first day of week from `Intl.Locale` week info when the engine
- * provides it. CLDR numbers Monday 1 through Sunday 7; JS weekday numbers run
- * Sunday 0 through Saturday 6, so only Sunday maps.
+ * provides it. Engines expose two shapes: the standard `getWeekInfo()` method
+ * (current Node/V8) and the legacy `.weekInfo` accessor (older Node, browsers).
+ * CLDR numbers Monday 1 through Sunday 7; JS weekday numbers run Sunday 0
+ * through Saturday 6, so only Sunday maps.
  */
 function weekInfoFirstDay(tag: string): Weekday | null {
+  let locale: Intl.Locale & { getWeekInfo?: () => LocaleWeekInfo; weekInfo?: LocaleWeekInfo }
   try {
-    const firstDay = (new Intl.Locale(tag) as Intl.Locale & { weekInfo?: LocaleWeekInfo }).weekInfo?.firstDay
+    locale = new Intl.Locale(tag)
+  } catch {
+    // An invalid tag falls through to the next candidate.
+    return null
+  }
+  try {
+    const info = typeof locale.getWeekInfo === 'function' ? locale.getWeekInfo() : locale.weekInfo
+    const firstDay = info?.firstDay
     if (typeof firstDay === 'number' && Number.isInteger(firstDay) && firstDay >= 1 && firstDay <= 7) {
       return (firstDay % 7) as Weekday
     }
   } catch {
-    // An invalid tag falls through to the next candidate.
+    // The legacy accessor can reject unexpected receivers; fall through.
   }
   return null
 }

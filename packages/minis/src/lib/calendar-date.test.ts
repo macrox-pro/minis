@@ -19,8 +19,22 @@ import {
   weekdayOrder,
 } from './calendar-date'
 
+/**
+ * Probes week info on an instance, never on the prototype: Node 22 exposes the
+ * legacy `.weekInfo` accessor (which throws on the prototype) and Node 26
+ * exposes the `getWeekInfo()` method instead.
+ */
 function localeSupportsWeekInfo(): boolean {
-  return typeof (Intl.Locale.prototype as { weekInfo?: unknown }).weekInfo === 'object'
+  try {
+    const locale = new Intl.Locale('en-US') as {
+      getWeekInfo?: () => { firstDay?: number }
+      weekInfo?: { firstDay?: number }
+    }
+    const info = typeof locale.getWeekInfo === 'function' ? locale.getWeekInfo() : locale.weekInfo
+    return typeof info?.firstDay === 'number'
+  } catch {
+    return false
+  }
 }
 
 describe('dayKey', () => {
