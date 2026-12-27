@@ -2,6 +2,7 @@ import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { addDays, dayKey } from '../../lib/calendar-date'
 import { defineVariants, tv } from '../../lib/cn'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { Badge } from './badge'
@@ -61,20 +62,9 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   today?: Date
 }
 
-function addDays(value: Date, amount: number) {
-  const next = new Date(value)
-  next.setDate(next.getDate() + amount)
-  next.setHours(0, 0, 0, 0)
-  return next
-}
-
 function calcDates(pivot: Date, length: number) {
   const mid = Math.floor(length / 2)
   return Array.from({ length }, (_, index) => addDays(pivot, index - mid))
-}
-
-function dayKey(value: Date) {
-  return `${value.getFullYear()}-${value.getMonth()}-${value.getDate()}`
 }
 
 function centerIndex(scroller: HTMLDivElement | null, index: number) {

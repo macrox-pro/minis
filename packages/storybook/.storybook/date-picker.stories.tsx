@@ -1,0 +1,147 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+
+import { DatePicker, type DatePickerProps, Field, Stack, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
+
+const TODAY = new Date(2026, 11, 22)
+const SELECTED = new Date(2026, 11, 20)
+
+function formatSelected(date: Date | null, locale?: string) {
+  return date == null ? 'No date selected' : new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
+}
+
+function DatePickerDemo(
+  props: Pick<
+    DatePickerProps,
+    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'placeholder' | 'dialogTitle' | 'size'
+  >,
+) {
+  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  return (
+    <Stack gap="sm" className="max-w-sm">
+      <DatePicker value={date} onValueChange={setDate} today={TODAY} {...props} />
+      <Text>{formatSelected(date, props.locale)}</Text>
+    </Stack>
+  )
+}
+
+function DatePickerForm() {
+  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  return (
+    <form
+      className="flex max-w-sm flex-col gap-space-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+      }}
+    >
+      <Field label="Pickup date" description="Press the field to choose a day.">
+        <DatePicker name="pickup" value={date} onValueChange={setDate} today={TODAY} locale="en-US" weekStartsOn={1} />
+      </Field>
+      <Text>{formatSelected(date, 'en-US')}</Text>
+    </form>
+  )
+}
+
+const meta: Meta<typeof DatePicker> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'DatePicker is a field-styled trigger button presenting the single-date month `Calendar` in an overlay: width is the only adaptive input, so below the `md` breakpoint (48rem) it opens a bottom `Sheet` and at or above it opens a `Popover`. Pressing a day commits the local-midnight date and closes; Escape, outside press, backdrop press and the optional host back button close without committing. `value`/`defaultValue` (`Date | null`), `onValueChange`, and `open`/`defaultOpen`/`onOpenChange` follow the Forms contract.',
+      },
+    },
+  },
+  title: 'Forms/DatePicker',
+  component: DatePicker,
+}
+
+export default meta
+
+type Story = StoryObj<typeof DatePicker>
+
+export const Default: Story = {
+  render: () => <DatePicker today={TODAY} locale="en-US" weekStartsOn={1} />,
+  parameters: desc(
+    'The uncontrolled trigger shows the `Select date` placeholder. Press it to open the overlay: a bottom Sheet below the md width and an anchored Popover at or above it. Focus moves into the calendar; press Escape, an outside area, or the backdrop to close without selecting.',
+  ),
+}
+
+export const WithValue: Story = {
+  render: () => <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />,
+  parameters: desc(
+    '`defaultValue` seeds the uncontrolled selection; the trigger formats December 20, 2026 with `Intl.DateTimeFormat` (`dateStyle: medium`) for the locale.',
+  ),
+}
+
+export const Constraints: Story = {
+  render: () => (
+    <DatePickerDemo
+      locale="en-US"
+      weekStartsOn={1}
+      minDate={new Date(2026, 11, 10)}
+      maxDate={new Date(2026, 11, 24)}
+      isDateDisabled={(date: Date) => date.getDay() === 0 || date.getDay() === 6}
+    />
+  ),
+  parameters: desc(
+    'Inclusive `minDate`/`maxDate` bounds plus `isDateDisabled` weekends: blocked days stay focusable with `aria-disabled` and cannot be committed. The controlled text below updates only when a day is pressed.',
+  ),
+}
+
+export const Locale: Story = {
+  render: () => <DatePickerDemo locale="ru-RU" placeholder="Pick a day" dialogTitle="Choose a day" />,
+  parameters: desc(
+    '`locale="ru-RU"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.',
+  ),
+}
+
+export const Form: Story = {
+  render: () => <DatePickerForm />,
+  parameters: desc(
+    'A Controller-style controlled DatePicker inside a `Field` with a native `name`: the label is associated with the trigger button, clicking the label opens the overlay, and description and error state merge into `aria-describedby`/`aria-invalid`.',
+  ),
+}
+
+export const Disabled: Story = {
+  render: () => <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" disabled />,
+  parameters: desc('`disabled` sets the native disabled attribute, dims the trigger and prevents opening the overlay.'),
+}
+
+export const Narrow: Story = {
+  globals: { viewport: 'mobile2' },
+  render: () => (
+    <div className="w-full max-w-80">
+      <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />
+    </div>
+  ),
+  parameters: desc(
+    'Below the md width (48rem), including a 320px phone viewport, the trigger fills the available width capped at 320px and the overlay is a bottom Sheet with safe-area bottom padding.',
+  ),
+}
+
+export const Wide: Story = {
+  globals: { viewport: 'desktop' },
+  render: () => (
+    <div className="w-[64rem] max-w-full">
+      <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />
+    </div>
+  ),
+  parameters: desc(
+    'At or above the md width (48rem, desktop 1024px here) the overlay is a Popover anchored `bottom-start` to the trigger, with the calendar width capped to the viewport.',
+  ),
+}
+
+export const Dark: Story = {
+  globals: { colorScheme: 'dark' },
+  render: () => <DatePickerDemo locale="en-US" weekStartsOn={1} />,
+  parameters: desc(
+    'The dark color scheme forced through story globals; the trigger, overlay and calendar follow the semantic tokens.',
+  ),
+}
+
+export const Accent: Story = {
+  globals: { accentPreset: 'violet' },
+  render: () => <DatePickerDemo locale="en-US" weekStartsOn={1} />,
+  parameters: desc('The selected day and today ring follow the accent through the semantic tokens.'),
+}

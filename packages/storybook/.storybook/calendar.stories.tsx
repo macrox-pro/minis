@@ -1,0 +1,130 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+
+import { Calendar, type CalendarProps, Stack, Text } from '@macrox-pro/minis'
+import { desc } from '../src/story'
+
+const TODAY = new Date(2026, 11, 22)
+
+function formatSelected(date: Date | null, locale?: string) {
+  return date == null ? 'No date selected' : new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
+}
+
+function CalendarDemo(
+  props: Pick<CalendarProps, 'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled'>,
+) {
+  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  return (
+    <Stack gap="sm">
+      <Calendar value={date} onValueChange={setDate} today={TODAY} {...props} />
+      <Text>{formatSelected(date, props.locale)}</Text>
+    </Stack>
+  )
+}
+
+const meta: Meta<typeof CalendarDemo> = {
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Calendar is the month-grid single-date selector. `value`/`defaultValue` and `onValueChange` carry the selection (uncontrolled when `value` is omitted), `minDate`/`maxDate` and `isDateDisabled` keep days unselectable but focusable, the labels follow `locale`, and the first day of the week derives from the locale until `weekStartsOn` overrides it. The arrows move focus, PageUp/PageDown change the month, and Enter/Space select.',
+      },
+    },
+  },
+  title: 'Forms/Calendar',
+  component: CalendarDemo,
+}
+
+export default meta
+
+type Story = StoryObj<typeof CalendarDemo>
+
+export const Default: Story = {
+  args: { locale: 'en-US' },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    'One selected day and the today ring on December 22. Press a day to commit it, browse with the month arrows, or use the keyboard: Tab once into the grid, Arrow keys by day and week, Home/End on the week, PageUp/PageDown by month, Enter or Space to select.',
+  ),
+}
+
+export const Selected: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Calendar defaultValue={new Date(2026, 11, 20)} today={TODAY} locale="en-US" />
+      <Text>The uncontrolled form keeps its own selection from `defaultValue`.</Text>
+    </Stack>
+  ),
+  parameters: desc(
+    'Without `value` the Calendar is uncontrolled: `defaultValue` seeds the selection and the component keeps it. December 20 is selected and December 22 keeps the today ring.',
+  ),
+}
+
+export const MinMax: Story = {
+  args: { locale: 'en-US', minDate: new Date(2026, 11, 10), maxDate: new Date(2026, 11, 24) },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    'Inclusive bounds: days outside December 10-24 render dimmed and cannot be selected, while the bounds themselves stay selectable. Focus can still travel across them.',
+  ),
+}
+
+export const DisabledDates: Story = {
+  args: {
+    locale: 'en-US',
+    isDateDisabled: (date: Date) => date.getDay() === 0 || date.getDay() === 6,
+  },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    '`isDateDisabled` blocks the weekends here. Disabled days stay in the keyboard path with `aria-disabled` and a press, Enter, or Space on them does nothing.',
+  ),
+}
+
+export const LocaleWeekStart: Story = {
+  args: { locale: 'ru-RU', weekStartsOn: 0 },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    '`locale` drives the month title, the weekday labels and the accessible date names (Russian here). The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.',
+  ),
+}
+
+export const Disabled: Story = {
+  render: () => <Calendar defaultValue={new Date(2026, 11, 20)} today={TODAY} locale="en-US" disabled />,
+  parameters: desc(
+    '`disabled` dims the whole grid, disables the month navigation buttons, and stops every day from committing.',
+  ),
+}
+
+export const Dark: Story = {
+  globals: { colorScheme: 'dark' },
+  render: () => <CalendarDemo locale="en-US" />,
+  parameters: desc('The same calendar with the color scheme forced to dark through the story globals.'),
+}
+
+export const Accent: Story = {
+  globals: { accentPreset: 'violet' },
+  render: () => <CalendarDemo locale="en-US" />,
+  parameters: desc('The selected day and the today ring follow the accent through the semantic tokens.'),
+}
+
+export const Narrow: Story = {
+  globals: { viewport: 'mobile2' },
+  render: () => (
+    <div className="w-full max-w-80">
+      <CalendarDemo locale="en-US" />
+    </div>
+  ),
+  parameters: desc(
+    'At the phone viewport the calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow and the cells shrink while the day buttons keep their control height.',
+  ),
+}
+
+export const Wide: Story = {
+  globals: { viewport: 'desktop' },
+  render: () => (
+    <div className="w-[24rem] max-w-full">
+      <CalendarDemo locale="en-US" />
+    </div>
+  ),
+  parameters: desc(
+    'At the desktop 1024px viewport the calendar sits in a 384px column: the grid keeps its comfortable cell size and the selection text below follows the commits.',
+  ),
+}
