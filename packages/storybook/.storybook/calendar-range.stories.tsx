@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCalendarMonth } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { CalendarRange, type CalendarRangeProps, type CalendarRangeValue, Stack, Text } from '@macrox-pro/minis'
@@ -21,6 +22,10 @@ function CalendarRangeDemo(
   }))
   return (
     <Stack gap="sm">
+      <Text className="flex items-center gap-space-2">
+        <IconCalendarMonth aria-hidden="true" />
+        Stay dates
+      </Text>
       <CalendarRange value={range} onValueChange={setRange} today={TODAY} {...props} />
       <Text>{formatRange(range, props.locale)}</Text>
     </Stack>
@@ -48,7 +53,53 @@ export const Default: Story = {
   args: { locale: 'en-US', weekStartsOn: 1 },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'A completed range from December 14 to 18: the endpoints use the primary fill, the days between use the secondary fill, and the today ring stays on December 22 outside the range.',
+    'A completed range from December 14 to 18: the band paints one continuous secondary strip across the cells with rounded caps, the endpoints keep circular primary indicators, and the today ring stays on December 22 outside the range.',
+  ),
+}
+
+export const PendingRange: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <CalendarRange defaultValue={{ from: new Date(2026, 11, 20) }} today={TODAY} locale="en-US" weekStartsOn={1} />
+      <Text>The pending range shows the primary start indicator only, with no band yet.</Text>
+    </Stack>
+  ),
+  parameters: desc(
+    'A pending `{ from }` after the first press: December 20 carries the circular primary indicator and no band. Press a second day to complete the range; the next press restarts.',
+  ),
+}
+
+export const SingleDayRange: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 16), to: new Date(2026, 11, 16) }}
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+      />
+      <Text>Equal endpoints collapse to one circular indicator with no band.</Text>
+    </Stack>
+  ),
+  parameters: desc(
+    'A single-day complete range (`from` equals `to`): one circular primary indicator on December 16 and no band, with both endpoint data marks on the day.',
+  ),
+}
+
+export const WeekWrapRange: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 11), to: new Date(2026, 11, 15) }}
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+      />
+      <Text>The band rounds its caps at the week row edges and continues seamlessly within a row.</Text>
+    </Stack>
+  ),
+  parameters: desc(
+    'A range from Friday December 11 to Tuesday December 15 crossing the Sunday/Monday row boundary: the Sunday cell rounds its band cap on the right, the Monday cell rounds on the left, and bands of adjacent cells in one row touch edge-to-edge without gaps.',
   ),
 }
 
@@ -76,7 +127,7 @@ export const DisabledDates: Story = {
   },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    '`isDateDisabled` blocks weekends. A range may still span a disabled Saturday or Sunday: the middle day keeps the secondary range fill and `aria-selected`, while pressing a disabled endpoint does nothing.',
+    '`isDateDisabled` blocks weekends. A range may still span a disabled Saturday or Sunday: the cell keeps its band and the day stays `aria-selected`, while the indicator dims and pressing a disabled endpoint does nothing.',
   ),
 }
 
@@ -125,7 +176,7 @@ export const Narrow: Story = {
     </div>
   ),
   parameters: desc(
-    'At the phone viewport the range calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow while the day buttons keep their control height.',
+    'At the phone viewport the range calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow, the band stays continuous across the narrower cells, and the endpoint indicators shrink while their rings stay contained.',
   ),
 }
 

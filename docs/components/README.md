@@ -66,15 +66,15 @@ A horizontal **date strip**, not a month grid. Each cell shows a short weekday a
 
 ### Month calendar — Forms
 
-The month-grid single-date selector beside `CalendarStrip`: one displayed month with as many week rows as the month spans, one selected day, and the value contract of the forms group (`value`/`defaultValue`/`onValueChange`, uncontrolled when `value` is omitted). Inclusive `minDate`/`maxDate` and an `isDateDisabled` predicate keep disabled days focusable but unselectable; labels follow `locale`, the first weekday follows the locale with a `weekStartsOn` override, and the keyboard model is the APG date grid. It belongs in Forms because the committed result is a chosen date for the screen. Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `Calendar`.
+The month-grid single-date selector beside `CalendarStrip`: one displayed month with as many week rows as the month spans, one selected day, and the value contract of the forms group (`value`/`defaultValue`/`onValueChange`, uncontrolled when `value` is omitted). Inclusive `minDate`/`maxDate` and an `isDateDisabled` predicate keep disabled days focusable but unselectable; labels follow `locale`, the first weekday follows the locale with a `weekStartsOn` override, and the keyboard model is the APG date grid. It belongs in Forms because the committed result is a chosen date for the screen. Days render as a border-free full-cell hit target around one circular indicator (owner-approved 2026-12-28 visual polish). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `Calendar`.
 
 ### Month range calendar — Forms
 
-The same month grid selecting `{ from: Date; to?: Date }`: the first press starts a pending range, the second completes it (reversed presses swap), the next press restarts, and disabled days cannot be endpoints. Separate named export instead of a `mode` prop, matching the Forms one-value-per-control contract. Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `CalendarRange`.
+The same month grid selecting `{ from: Date; to?: Date }`: the first press starts a pending range, the second completes it (reversed presses swap), the next press restarts, and disabled days cannot be endpoints. Separate named export instead of a `mode` prop, matching the Forms one-value-per-control contract. The completed range paints one continuous secondary band on the cells with rounded week-row caps and circular primary endpoint indicators (owner-approved 2026-12-28). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `CalendarRange`.
 
 ### Date picker — Forms
 
-A field-styled trigger button that presents the single-date month `Calendar` in an overlay: a `Popover` at or above the `md` width and a bottom `Sheet` below it (width is the only adaptive input; no platform detection). Pressing a day commits and closes; Escape, outside press, backdrop, and the host back button close without committing. Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `DatePicker`.
+A field-styled trigger button that presents the single-date month `Calendar` in an overlay: a `Popover` at or above the `md` width and a bottom `Sheet` below it (width is the only adaptive input; no platform detection). Pressing a day commits and closes; Escape, outside press, backdrop, and the host back button close without committing. Optional decorative `before`/`after` icon slots mirror Input and Select inside a stable `date-picker-field` wrapper (owner-approved 2026-12-28). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `DatePicker`.
 
 ### Card and Banner — Display, provisional
 
@@ -304,7 +304,7 @@ When a group doc cites other libraries:
 4. A component is implemented only from an approved spec. Then note the export path and update `docs/llms.txt` in that implementation task.
 5. Keep this README as the only cross-group overview.
 6. Locked design decisions in this README bind later specs. They are not a build queue and not permission to implement. Token values stay out of this catalog until an approved spec.
-7. Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.
+7. Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names. External research sources are indexed in [`docs/references.md`](../references.md).
 
 ---
 
@@ -345,6 +345,7 @@ Owner decision 2026-12-20 authorized building the held rows in the same pass and
 - `docs/plans/ROADMAP.md` — goals
 - `PROGRESS.md` — in-flight work
 - `docs/plans/component-spec-template.md` — mandatory spec before building a UI component
+- [`docs/references.md`](../references.md) — project-wide external design-system and accessibility references (Gravity UI, Telegram UI/Mini Apps, VKUI, shadcn, MUI, Ant Design, Radix, React Aria, DayPicker, APG and others)
 - `docs/llms.txt` — machine-readable export / docs index
 - `docs/decisions/0003-cn-and-tailwind-variants-lite.md` — class merging and variants
 - `docs/decisions/0004-routing-adapter-and-tanstack.md` — router-agnostic navigation, adaptive split's layer

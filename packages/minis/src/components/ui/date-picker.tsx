@@ -1,5 +1,5 @@
 import { useMergeRefs } from '@floating-ui/react'
-import type { ComponentProps, MouseEvent } from 'react'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { useHostBackButton } from '../../hooks/use-host-back-button'
@@ -7,6 +7,7 @@ import { formatDateMedium, startOfDay } from '../../lib/calendar-date'
 import { useControllableState } from '../../lib/controllable-state'
 import { cn, tv } from '../../lib/cn'
 import { useMediaQuery } from '../../lib/use-media-query'
+import { Adorned, adornedPad } from './adornment'
 import { Calendar } from './calendar'
 import { fieldBase, fieldSizes } from './control'
 import { useFieldControl } from './field-context'
@@ -30,7 +31,9 @@ const datePickerVariants = tv({
  * shows the formatted date or placeholder and presents `Calendar` in a
  * `Popover` at or above the `md` width (48rem) or a bottom `Sheet` below it.
  * Pressing a day commits and closes; Escape, outside press, backdrop and the
- * host back button close without committing.
+ * host back button close without committing. Optional `before`/`after` slots
+ * mirror the Input adornments: the trigger stays the focusable root inside a
+ * `date-picker-field` wrapper that stays mounted across decoration changes.
  */
 type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'children'> & {
   /** The selected local day, or `null` for no selection. */
@@ -43,6 +46,10 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   locale?: string
   /** Text shown while no date is selected. Defaults to `"Select date"`. */
   placeholder?: string
+  /** Content rendered inside the leading padding edge. */
+  before?: ReactNode
+  /** Content rendered inside the trailing padding edge. */
+  after?: ReactNode
   /** First day of the week; derived from the locale when omitted. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   /** Inclusive lower bound. */
@@ -74,6 +81,8 @@ function DatePicker(controlProps: DatePickerProps) {
     onValueChange,
     locale,
     placeholder = 'Select date',
+    before,
+    after,
     weekStartsOn,
     minDate,
     maxDate,
@@ -147,6 +156,11 @@ function DatePicker(controlProps: DatePickerProps) {
     setIsOpen(!isOpen)
   }
 
+  const adorned = before != null || after != null
+
+  // The button stays the single field root in both overlay paths; the adornment
+  // wrapper only adds the decoration spans around it, so toggling icons never
+  // remounts the trigger or moves its focus.
   const trigger = (
     <button
       ref={mergedTriggerRef}
@@ -154,7 +168,11 @@ function DatePicker(controlProps: DatePickerProps) {
       data-slot="date-picker"
       data-placeholder={selected == null || undefined}
       disabled={disabled}
-      className={datePickerVariants({ size, empty: selected == null, className })}
+      className={datePickerVariants({
+        size,
+        empty: selected == null,
+        className: cn(className, adorned ? adornedPad(size, before != null, after != null) : undefined),
+      })}
       {...props}
       aria-haspopup="dialog"
       aria-expanded={isOpen}
@@ -181,18 +199,20 @@ function DatePicker(controlProps: DatePickerProps) {
   if (wide) {
     return (
       <>
-        <Popover
-          ref={overlayRef}
-          open={isOpen}
-          onOpenChange={setIsOpen}
-          trigger={trigger}
-          placement="bottom-start"
-          id={overlayId}
-          aria-label={dialogTitle}
-          className="w-[min(20rem,calc(100vw-1rem))]"
-        >
-          {calendar}
-        </Popover>
+        <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
+          <Popover
+            open={isOpen}
+            onOpenChange={setIsOpen}
+            trigger={trigger}
+            placement="bottom-start"
+            id={overlayId}
+            aria-label={dialogTitle}
+            className="w-[min(20rem,calc(100vw-1rem))]"
+            ref={overlayRef}
+          >
+            {calendar}
+          </Popover>
+        </Adorned>
         {backButton}
       </>
     )
@@ -200,7 +220,9 @@ function DatePicker(controlProps: DatePickerProps) {
 
   return (
     <>
-      {trigger}
+      <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
+        {trigger}
+      </Adorned>
       <Sheet ref={overlayRef} open={isOpen} onOpenChange={setIsOpen} title={dialogTitle} id={overlayId}>
         {calendar}
       </Sheet>

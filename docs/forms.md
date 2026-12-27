@@ -227,10 +227,11 @@ hidden input.
         value={field.value ?? null}
         onValueChange={field.onChange}
         onBlur={field.onBlur}
+        before={<IconCalendar aria-hidden="true" />}
       />
     </Field>
   )}
 />
 ```
 
-The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm.
+The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm.
