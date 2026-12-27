@@ -33,7 +33,9 @@
       "agent": "zcode",
       "surface": "chat",
       "folders": [],
-      "instructions": "Primary developer on ZCode for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns; make the smallest complete change with focused regression tests. When paired, build on developer-middle's work and verify the combined change; if it is unavailable, the lead may reassign its files to you. Report paths, evidence per criterion, exit status, warnings and skipped checks. If blocked or rate-limited, report early so the lead can reassign to developer-middle."
+      "instructions": "Primary developer on ZCode for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns; make the smallest complete change with focused regression tests. When paired, build on developer-middle's work and verify the combined change; if it is unavailable, the lead may reassign its files to you. Report paths, evidence per criterion, exit status, warnings and skipped checks. If blocked or rate-limited, report early so the lead can reassign to developer-middle.",
+      "model": "account:zai-individual-coding-plan/GLM-5.3-Flash",
+      "effort": "high"
     },
     {
       "name": "developer-middle",
@@ -54,11 +56,12 @@
       "instructions": "Read only. Independently check the combined diff, tests and evidence against each criterion. Check React state, keyboard access and ARIA where relevant; compare visual changes in Storybook with approved references. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps; reject only the responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits. If Codex is rate-limited or blocked, report it immediately so the lead can switch to reviewer-zcode."
     },
     {
-      "name": "reviewer-zcode",
-      "agent": "zcode",
+      "name": "reviewer-big",
+      "agent": "opencode",
       "surface": "chat",
       "folders": [],
-      "instructions": "Read only. Fallback and secondary reviewer on ZCode. Use for docs or story-only and low-risk reviews, or when the Codex reviewer is limited. Independently check the combined diff, tests and evidence against each criterion; check React state, keyboard access and ARIA and compare Storybook visuals with approved references where relevant. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps; reject only responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits. Do not duplicate reviewer work unless assigned."
+      "instructions": "Read only. Fallback and secondary reviewer on ZCode. Use for docs or story-only and low-risk reviews, or when the Codex reviewer is limited. Independently check the combined diff, tests and evidence against each criterion; check React state, keyboard access and ARIA and compare Storybook visuals with approved references where relevant. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps; reject only responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits. Do not duplicate reviewer work unless assigned.",
+      "model": "opencode-go/subq-savant-1.5"
     },
     {
       "name": "architect-astra",
