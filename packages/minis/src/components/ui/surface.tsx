@@ -22,12 +22,13 @@ const surfaceVariants = tv({
  * Card: `surface` is the bordered fill, `outlined` is a border without fill,
  * `elevated` is a borderless fill with the `elevated` shadow, and `subtle` is a
  * secondary fill without a border. Surface owns `rounded-surface` and has no
- * padding axis.
+ * padding axis. Omitting `data-slot` or passing `undefined` defaults it to
+ * `surface`; passing `null` omits the DOM attribute.
  */
 type SurfaceElement = keyof HTMLElementTagNameMap & keyof JSX.IntrinsicElements
 
 type SurfaceAppearance = VariantProps<typeof surfaceVariants> & {
-  'data-slot'?: string
+  'data-slot'?: string | null
   className?: string
 }
 
@@ -48,7 +49,7 @@ function Surface({
 }: SurfaceAppearance & { Component?: SurfaceElement }) {
   return createElement(Component, {
     ...props,
-    'data-slot': slot,
+    ...(slot === null ? {} : { 'data-slot': slot }),
     className: surfaceVariants({ variant, className }),
   })
 }

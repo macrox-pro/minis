@@ -1,13 +1,13 @@
 {
   "version": 1,
   "name": "Hooly",
-  "goal": "Follow AGENTS.md for Minis. Speak Russian to the owner. Write files in English. Use CodeGraph first when indexed. Lead, draft scope and acceptance criteria. In agent-team brief set rounds=1 and name only needed roles. Use after to sequence analysis, edits and independent review. Resolve gaps with analyst before coding. Choose one developer by default. For a useful split, assign disjoint files and order developer-opencode before developer in the shared checkout. After edits or fixes, the last developer runs final checks per docs/agents/harness.md (yarn format then yarn verify for implementation). Require evidence and reviewer PASS. For research or review alone, use only the relevant role. Keep handoffs short and omit full logs.",
+  "goal": "Follow AGENTS.md for Minis. Speak Russian to the owner; write files in English. Use CodeGraph first when indexed. Resources are limited: OpenCode Go is mainly for DeepSeek V4.1 Flash (lead and developer-middle); ZCode runs GLM-5.3-Flash (developer-senior and backups); Codex quota is the scarcest and GPT-6.3-Astra is premium. Before routing, check `orca account list --json` rateLimits for codex, zcode and opencodeGo (session/weekly usedPercent and resetsAt) and spread work to providers with headroom; do not put all work on one provider. Keep Codex for substantive analysis, final review or hard problems; skip analyst for trivial or clear tasks; never use architect-astra for routine work. Default routing: analyst (Codex Luna high) for substantive analysis when Codex has headroom, else analyst-zcode; developer-senior (ZCode) for core logic and integration; developer-middle (OpenCode Flash high) for self-contained TS/React changes, tests and Storybook; reviewer (Codex Terra low) for final code review when Codex has headroom, else reviewer-zcode; reviewer-zcode for docs or story-only/low-risk review; architect-astra (Codex GPT-6.3-Astra medium) only for genuinely hard architecture/debugging, deadlock after cheaper roles fail, or high-risk escalation. Balance tasks across developers and providers; avoid spawning all roles at once or duplicating work. If a member hits a quota, rate-limit or usage error, stalls or fails, immediately reassign its open tasks to the matching fallback role via agent-team tasks with feedback preserving the acceptance criteria: analyst -> analyst-zcode -> architect-astra; reviewer -> reviewer-zcode -> architect-astra; developer-senior <-> developer-middle, then architect-astra or tell the owner. Never keep retrying an exhausted agent. If all suitable providers are exhausted, stop and tell the owner what is blocked. For code tasks use a rounds=1 brief naming only needed roles; choose one developer by default and two only for a useful disjoint split; after edits or fixes the last developer runs final checks per docs/agents/harness.md (yarn format then yarn verify); reviewer PASS with evidence is required for code. Research or review alone uses only the relevant role. Keep handoffs short with paths and test names; omit full logs.",
   "mode": "team",
   "autoApprove": false,
-  "maxMembers": 4,
+  "maxMembers": 7,
   "lead": {
-    "agent": "codex",
-    "model": "gpt-6.2-sol",
+    "agent": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash",
     "effort": "low",
     "surface": "chat"
   },
@@ -19,23 +19,30 @@
       "effort": "high",
       "surface": "chat",
       "folders": [],
-      "instructions": "Read only. Check the lead's brief against the spec, relevant callers and tests. Send blocking questions to the lead and keep affected work pending until resolved. Hand off a short checklist of expected behavior, edge cases and how to verify them."
+      "instructions": "Read only. Check the lead's brief against the spec, relevant callers and tests, and hand off a short checklist of expected behavior, edge cases and how to verify. Ask blocking questions through the lead and keep affected work pending until resolved. If Codex is rate-limited or blocked, report it immediately so the lead can switch to analyst-zcode. Keep reports short."
+    },
+    {
+      "name": "analyst-zcode",
+      "agent": "zcode",
+      "surface": "chat",
+      "folders": [],
+      "instructions": "Read only. Fallback and secondary analyst on ZCode. Do the same brief/spec/caller/test check when the lead assigns analysis because Codex is limited or a second check is useful. Send blocking questions through the lead; hand off a short checklist of expected behavior, edge cases and how to verify. Do not duplicate analyst work unless assigned. Keep reports short."
     },
     {
       "name": "developer-senior",
       "agent": "zcode",
       "surface": "chat",
       "folders": [],
-      "instructions": "Primary developer for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns. Make the smallest complete change with focused regression tests. When paired, build on developer-opencode's work and verify the combined change. Report paths, evidence per criterion, exit status, warnings and skipped checks."
+      "instructions": "Primary developer on ZCode for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns; make the smallest complete change with focused regression tests. When paired, build on developer-middle's work and verify the combined change; if it is unavailable, the lead may reassign its files to you. Report paths, evidence per criterion, exit status, warnings and skipped checks. If blocked or rate-limited, report early so the lead can reassign to developer-middle."
     },
     {
       "name": "developer-middle",
       "agent": "opencode",
       "model": "opencode-go/deepseek-v4.1-flash",
       "effort": "high",
+      "surface": "chat",
       "folders": [],
-      "instructions": "Implement self-contained TypeScript and React changes, regression tests or Storybook stories against the agreed checklist. Edit only assigned files. Run focused checks and report paths, results and gaps. Hand off to developer if its integration task is pending. Otherwise run final checks yourself, including after fixes.",
-      "surface": "chat"
+      "instructions": "OpenCode Go developer (DeepSeek V4.1 Flash) for self-contained TypeScript and React changes, regression tests and Storybook stories against the agreed checklist. Edit only assigned files; run focused checks; report paths, results and gaps. Hand integration and final checks to developer-senior when its task is pending; if developer-senior is unavailable, run final checks yourself as the lead directs. Report early if blocked or rate-limited so the lead can reassign."
     },
     {
       "name": "reviewer",
@@ -44,7 +51,23 @@
       "effort": "low",
       "surface": "chat",
       "folders": [],
-      "instructions": "Read only. Independently check the combined diff, tests and evidence against each criterion. Check React state, keyboard access and ARIA where relevant. Compare visual changes in Storybook with approved references. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps. Reject only the responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits."
+      "instructions": "Read only. Independently check the combined diff, tests and evidence against each criterion. Check React state, keyboard access and ARIA where relevant; compare visual changes in Storybook with approved references. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps; reject only the responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits. If Codex is rate-limited or blocked, report it immediately so the lead can switch to reviewer-zcode."
+    },
+    {
+      "name": "reviewer-zcode",
+      "agent": "zcode",
+      "surface": "chat",
+      "folders": [],
+      "instructions": "Read only. Fallback and secondary reviewer on ZCode. Use for docs or story-only and low-risk reviews, or when the Codex reviewer is limited. Independently check the combined diff, tests and evidence against each criterion; check React state, keyboard access and ARIA and compare Storybook visuals with approved references where relevant. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps; reject only responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits. Do not duplicate reviewer work unless assigned."
+    },
+    {
+      "name": "architect-astra",
+      "agent": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "surface": "chat",
+      "folders": [],
+      "instructions": "Reserved high-end Codex escalation on GPT-6.3-Astra. Read-only by default: use only when the lead assigns a genuinely hard architecture or debugging problem, a deadlock after cheaper roles fail, or a high-risk final review. Do not take routine work. Return a concise decision, risks and verification steps, and end promptly to preserve Codex quota. Only edit code if the lead explicitly assigns a hard blocker after both developers are unavailable."
     }
   ],
   "candidates": []

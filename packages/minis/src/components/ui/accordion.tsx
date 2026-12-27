@@ -6,6 +6,7 @@ import { useControllableState } from '../../lib/controllable-state'
 import { ChevronDownIcon } from './icons'
 import { Collapse } from './collapse'
 import { Subheadline } from './subheadline'
+import { Surface } from './surface'
 
 const accordionVariants = tv({
   base: 'flex w-full flex-col divide-y divide-border rounded-surface border border-border bg-surface',
@@ -85,8 +86,14 @@ function Accordion({
     })
   }
 
+  // data-slot reaches props only through spreads, so its presence is read off
+  // the runtime object: explicit undefined and null must keep omitting the
+  // attribute, as they did on the native div.
+  const slotProps = props as AccordionProps & { 'data-slot'?: string | null }
+  const slot = 'data-slot' in slotProps ? (slotProps['data-slot'] ?? null) : 'accordion'
+
   return (
-    <div data-slot="accordion" className={accordionVariants({ className })} {...props}>
+    <Surface {...slotProps} data-slot={slot} className={accordionVariants({ className })}>
       {items?.map((item, index) => {
         const expanded = expandedValues.has(item.value)
         const triggerId = `${baseId}-${index}-trigger`
@@ -125,7 +132,7 @@ function Accordion({
         )
       })}
       {items == null ? children : null}
-    </div>
+    </Surface>
   )
 }
 
