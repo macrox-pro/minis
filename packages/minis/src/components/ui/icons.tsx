@@ -34,4 +34,20 @@ function CloseIcon({ className }: IconProps) {
   )
 }
 
-export { CheckIcon, ChevronDownIcon, CloseIcon }
+function ChevronLeftIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
+      <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function ChevronRightIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
+      <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+export { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon }

@@ -1,0 +1,140 @@
+import type { Weekday } from '../../lib/calendar-date'
+import {
+  addDays,
+  buildMonthGrid,
+  dayKey,
+  formatDateFull,
+  formatWeekdayNarrow,
+  startOfWeek,
+  weekdayOrder,
+} from '../../lib/calendar-date'
+
+/**
+ * Parent-computed state for one day of the grid. The recipe class is resolved
+ * by the owner component so `Calendar` and `CalendarRange` keep their own
+ * variants without this shared grid knowing a recipe.
+ */
+interface CalendarDayState {
+  selected: boolean
+  today: boolean
+  disabled: boolean
+  className: string
+}
+
+type CalendarGridProps = {
+  /** The displayed month; the grid renders exactly the weeks it spans. */
+  viewDate: Date
+  weekStartsOn: Weekday
+  locale?: string
+  /** Prefix for every `data-slot` (`calendar`, `calendar-range`). */
+  slotPrefix: string
+  /** Id of the month title element, referenced by the grid's `aria-labelledby`. */
+  titleId?: string
+  /** Key of the roving tab stop; the owner resolves focused/selected/today/first. */
+  tabStopKey: string
+  /** Declares multiple selected cells (CalendarRange); single selection omits it. */
+  multiselectable?: boolean
+  dayState: (day: Date) => CalendarDayState
+  /** Extra data attributes for range marks (`data-range`, `data-range-end`). */
+  dayData?: (day: Date) => Record<string, string | undefined>
+  onSelect: (day: Date) => void
+  onDayFocus: (day: Date) => void
+  gridClassName: string
+  weekdaysClassName: string
+  weekdayClassName: string
+  rowClassName: string
+  cellClassName: string
+}
+
+/**
+ * The month grid shared by `Calendar` and `CalendarRange`. Presentational and
+ * keyboard-free on purpose: the owner attaches one `onKeyDown` on its root so
+ * the caller's handler runs first (the CalendarStrip contract) and owns the
+ * roving focus state through `tabStopKey` / `onDayFocus`. Week rows span only
+ * the weeks of the displayed month; leading and trailing cells stay empty and
+ * inert — there is no out-of-month day button.
+ */
+function CalendarGrid({
+  viewDate,
+  weekStartsOn,
+  locale,
+  slotPrefix,
+  titleId,
+  tabStopKey,
+  multiselectable = false,
+  dayState,
+  dayData,
+  onSelect,
+  onDayFocus,
+  gridClassName,
+  weekdaysClassName,
+  weekdayClassName,
+  rowClassName,
+  cellClassName,
+}: CalendarGridProps) {
+  const rows = buildMonthGrid(viewDate, weekStartsOn)
+  const gridStart = startOfWeek(viewDate, weekStartsOn)
+  const weekdays = weekdayOrder(weekStartsOn)
+
+  return (
+    <div
+      data-slot={`${slotPrefix}-grid`}
+      role="grid"
+      aria-labelledby={titleId}
+      aria-multiselectable={multiselectable ? 'true' : undefined}
+      className={gridClassName}
+    >
+      <div role="row" aria-hidden="true" data-slot={`${slotPrefix}-weekdays`} className={weekdaysClassName}>
+        {weekdays.map((weekday, index) => (
+          <div key={weekday} data-slot={`${slotPrefix}-weekday`} className={weekdayClassName}>
+            {formatWeekdayNarrow(addDays(gridStart, index), locale)}
+          </div>
+        ))}
+      </div>
+      {rows.map((row, rowIndex) => (
+        <div key={rowIndex} role="row" data-slot={`${slotPrefix}-row`} className={rowClassName}>
+          {row.map((day, cellIndex) => {
+            if (day == null) {
+              return <div key={cellIndex} role="gridcell" data-slot={`${slotPrefix}-cell`} className={cellClassName} />
+            }
+            const state = dayState(day)
+            const key = dayKey(day)
+            return (
+              <div
+                key={key}
+                role="gridcell"
+                data-slot={`${slotPrefix}-cell`}
+                aria-selected={state.selected}
+                className={cellClassName}
+              >
+                <button
+                  type="button"
+                  data-slot={`${slotPrefix}-day`}
+                  data-day={key}
+                  data-selected={state.selected || undefined}
+                  data-today={state.today || undefined}
+                  data-disabled={state.disabled || undefined}
+                  {...dayData?.(day)}
+                  aria-label={formatDateFull(day, locale)}
+                  aria-current={state.today ? 'date' : undefined}
+                  aria-disabled={state.disabled || undefined}
+                  tabIndex={key === tabStopKey ? 0 : -1}
+                  className={state.className}
+                  onClick={() => {
+                    if (!state.disabled) onSelect(day)
+                  }}
+                  onFocus={() => onDayFocus(day)}
+                >
+                  {day.getDate()}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export { CalendarGrid }
+export type { CalendarDayState, CalendarGridProps }

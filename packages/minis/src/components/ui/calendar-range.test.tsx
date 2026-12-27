@@ -1,0 +1,524 @@
+import { fireEvent, render } from '@testing-library/react'
+import { createRef } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { dayKey } from '../../lib/calendar-date'
+import { CalendarRange, calendarRangeVariants } from './calendar-range'
+import type { CalendarRangeProps, CalendarRangeValue } from './calendar-range'
+import { Field } from './field'
+
+const TODAY = new Date(2026, 11, 20)
+const FROM = new Date(2026, 11, 14)
+const TO = new Date(2026, 11, 18)
+
+function dayOf(container: HTMLElement, key: string): HTMLButtonElement {
+  const day = container.querySelector<HTMLButtonElement>(`[data-slot="calendar-range-day"][data-day="${key}"]`)
+  expect(day, `day ${key} should render`).not.toBeNull()
+  return day as HTMLButtonElement
+}
+
+function tabStops(container: HTMLElement): HTMLButtonElement[] {
+  return [...container.querySelectorAll<HTMLButtonElement>('[data-slot="calendar-range-day"]')].filter(
+    (day) => day.getAttribute('tabindex') === '0',
+  )
+}
+
+function cellOf(day: HTMLButtonElement): HTMLElement {
+  return day.closest('[data-slot="calendar-range-cell"]') as HTMLElement
+}
+
+function ControlledRange({
+  value,
+  onValueChange,
+  ...props
+}: {
+  value: CalendarRangeValue | null
+  onValueChange?: (value: CalendarRangeValue) => void
+} & Pick<CalendarRangeProps, 'locale' | 'weekStartsOn' | 'today'>) {
+  return <CalendarRange value={value} onValueChange={onValueChange} today={TODAY} {...props} />
+}
+
+describe('CalendarRange', () => {
+  it('renders the calendar-range slots with the caller class and ref', () => {
+    const ref = createRef<HTMLDivElement>()
+    const { container } = render(
+      <CalendarRange
+        ref={ref}
+        defaultValue={{ from: FROM, to: TO }}
+        className="max-w-sm"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const root = container.querySelector('[data-slot="calendar-range"]') as HTMLElement
+    expect(root).not.toBeNull()
+    expect(root.className).toContain('max-w-sm')
+    expect(ref.current).toBe(root)
+    expect(container.querySelector('[data-slot="calendar-range-header"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="calendar-range-title"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="calendar-range-grid"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="calendar-range-weekdays"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="calendar-range-row"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="calendar-range-cell"]')).not.toBeNull()
+    expect(calendarRangeVariants().day()).toContain('h-control-lg')
+  })
+
+  it('starts a pending range on the first press', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    fireEvent.click(dayOf(container, '2026-11-14'))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    const value = onValueChange.mock.calls[0]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-14')
+    expect(value.to).toBeUndefined()
+    expect(value.from.getHours()).toBe(0)
+    const pending = dayOf(container, '2026-11-14')
+    expect(pending.dataset.range).toBe('start')
+    expect(pending.dataset.selected).toBe('true')
+    expect(pending.dataset.rangeEnd).toBeUndefined()
+    expect(cellOf(pending).getAttribute('aria-selected')).toBe('true')
+    expect(cellOf(dayOf(container, '2026-11-15')).getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('completes an ascending range and marks start, middle and end', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    fireEvent.click(dayOf(container, '2026-11-14'))
+    fireEvent.click(dayOf(container, '2026-11-18'))
+    expect(onValueChange).toHaveBeenCalledTimes(2)
+    const value = onValueChange.mock.calls[1]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-14')
+    expect(dayKey(value.to as Date)).toBe('2026-11-18')
+    expect(dayOf(container, '2026-11-14').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-15').dataset.range).toBe('middle')
+    expect(dayOf(container, '2026-11-16').dataset.range).toBe('middle')
+    expect(dayOf(container, '2026-11-17').dataset.range).toBe('middle')
+    expect(dayOf(container, '2026-11-18').dataset.range).toBe('end')
+    expect(dayOf(container, '2026-11-13').dataset.range).toBeUndefined()
+    expect(dayOf(container, '2026-11-19').dataset.range).toBeUndefined()
+    for (const key of ['2026-11-14', '2026-11-15', '2026-11-16', '2026-11-17', '2026-11-18']) {
+      expect(cellOf(dayOf(container, key)).getAttribute('aria-selected')).toBe('true')
+    }
+    expect(cellOf(dayOf(container, '2026-11-13')).getAttribute('aria-selected')).toBe('false')
+    expect(dayOf(container, '2026-11-15').className).toContain('bg-secondary')
+    expect(dayOf(container, '2026-11-14').className).toContain('bg-primary')
+    expect(dayOf(container, '2026-11-18').className).toContain('bg-primary')
+  })
+
+  it('declares a multiselectable grid for a completed range', () => {
+    const { container, getByRole } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 20), to: new Date(2026, 11, 22) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const grid = getByRole('grid', { name: 'December 2026' })
+    expect(grid).toHaveAttribute('aria-multiselectable', 'true')
+    const selectedCells = [...container.querySelectorAll('[role="gridcell"][aria-selected="true"]')]
+    expect(selectedCells).toHaveLength(3)
+    expect(
+      selectedCells.map((cell) => cell.querySelector('[data-slot="calendar-range-day"]')?.getAttribute('data-day')),
+    ).toEqual(['2026-11-20', '2026-11-21', '2026-11-22'])
+  })
+
+  it('swaps reversed endpoints so from <= to and displays the normalized range', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    fireEvent.click(dayOf(container, '2026-11-18'))
+    fireEvent.click(dayOf(container, '2026-11-14'))
+    const value = onValueChange.mock.calls[1]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-14')
+    expect(dayKey(value.to as Date)).toBe('2026-11-18')
+    expect(dayOf(container, '2026-11-14').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-18').dataset.range).toBe('end')
+  })
+
+  it('treats a same-day second press as an equal range and marks both endpoints', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    fireEvent.click(dayOf(container, '2026-11-16'))
+    fireEvent.click(dayOf(container, '2026-11-16'))
+    const value = onValueChange.mock.calls[1]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-16')
+    expect(dayKey(value.to as Date)).toBe('2026-11-16')
+    const same = dayOf(container, '2026-11-16')
+    expect(same.dataset.range).toBe('start')
+    expect(same.dataset.rangeEnd).toBe('true')
+    expect(same.dataset.selected).toBe('true')
+    expect(same.className).toContain('bg-primary')
+    expect(cellOf(same).getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('restarts a pending range on the press after a complete range', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    fireEvent.click(dayOf(container, '2026-11-14'))
+    fireEvent.click(dayOf(container, '2026-11-18'))
+    fireEvent.click(dayOf(container, '2026-11-22'))
+    const value = onValueChange.mock.calls[2]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-22')
+    expect(value.to).toBeUndefined()
+    expect(dayOf(container, '2026-11-14').dataset.range).toBeUndefined()
+    expect(dayOf(container, '2026-11-22').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-22').dataset.selected).toBe('true')
+  })
+
+  it('normalizes controlled values and ignores updates until the caller changes them', () => {
+    const onValueChange = vi.fn()
+    const { container, rerender } = render(
+      <ControlledRange value={{ from: TO, to: FROM }} onValueChange={onValueChange} locale="en-US" weekStartsOn={1} />,
+    )
+    expect(dayOf(container, '2026-11-14').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-18').dataset.range).toBe('end')
+    fireEvent.click(dayOf(container, '2026-11-22'))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(dayOf(container, '2026-11-14').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-22').dataset.range).toBeUndefined()
+
+    rerender(
+      <ControlledRange
+        value={{ from: new Date(2027, 1, 10), to: new Date(2027, 1, 12) }}
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+      />,
+    )
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toBe('February 2027')
+    expect(dayOf(container, '2027-1-10').dataset.range).toBe('start')
+    expect(dayOf(container, '2027-1-12').dataset.range).toBe('end')
+  })
+
+  it('renders no selection for null values and clears when a controlled value becomes null', () => {
+    const view = render(<ControlledRange value={null} locale="en-US" weekStartsOn={1} />)
+    expect(view.container.querySelectorAll('[data-selected="true"]')).toHaveLength(0)
+    view.rerender(<ControlledRange value={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} />)
+    expect(view.container.querySelectorAll('[data-selected="true"]')).toHaveLength(5)
+    view.rerender(<ControlledRange value={null} locale="en-US" weekStartsOn={1} />)
+    expect(view.container.querySelectorAll('[data-selected="true"]')).toHaveLength(0)
+  })
+
+  it('normalizes default values on mount and does not render a selection when omitted', () => {
+    const { container } = render(
+      <CalendarRange defaultValue={{ from: TO, to: FROM }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(dayOf(container, '2026-11-14').dataset.range).toBe('start')
+    expect(dayOf(container, '2026-11-18').dataset.range).toBe('end')
+    const { container: empty } = render(<CalendarRange locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect(empty.querySelectorAll('[data-selected="true"]')).toHaveLength(0)
+  })
+
+  it('keeps one tab stop: focused day, else the range start, else today, else the first of the month', () => {
+    const { container } = render(
+      <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(tabStops(container)).toHaveLength(1)
+    expect(tabStops(container)[0]!.dataset.day).toBe(dayKey(FROM))
+
+    const { container: pending } = render(
+      <CalendarRange defaultValue={{ from: FROM }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(tabStops(pending)[0]!.dataset.day).toBe(dayKey(FROM))
+
+    const { container: todayStop } = render(<CalendarRange locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect(tabStops(todayStop)[0]!.dataset.day).toBe(dayKey(TODAY))
+    fireEvent.click(todayStop.querySelector('[aria-label="Previous month"]') as HTMLElement)
+    expect(tabStops(todayStop)[0]!.dataset.day).toBe('2026-10-1')
+  })
+
+  it('focuses the focused day after roving so the tab stop follows', () => {
+    const { container } = render(
+      <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const next = dayOf(container, '2026-11-21')
+    fireEvent.focus(next)
+    expect(tabStops(container)[0]).toBe(next)
+  })
+
+  it('navigates months with the header buttons without changing the value', () => {
+    const onValueChange = vi.fn()
+    const { container, getByLabelText, getByRole } = render(
+      <CalendarRange
+        defaultValue={{ from: FROM, to: TO }}
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const grid = getByRole('grid', { name: 'December 2026' })
+    const title = container.querySelector('[data-slot="calendar-range-title"]') as HTMLElement
+    expect(title.id).not.toBe('')
+    expect(grid.getAttribute('aria-labelledby')).toBe(title.id)
+    expect(title.getAttribute('aria-live')).toBe('polite')
+    fireEvent.click(getByLabelText('Previous month'))
+    expect(title.textContent).toBe('November 2026')
+    fireEvent.click(getByLabelText('Next month'))
+    expect(container.querySelectorAll('[data-selected="true"]')).toHaveLength(5)
+    fireEvent.click(getByLabelText('Next month'))
+    expect(title.textContent).toBe('January 2027')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('blocks disabled endpoints but keeps a disabled middle day in the selected range', () => {
+    const onValueChange = vi.fn()
+    const isDateDisabled = (date: Date) => dayKey(date) === '2026-11-18' || dayKey(date) === '2026-11-22'
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: FROM, to: new Date(2026, 11, 20) }}
+        isDateDisabled={isDateDisabled}
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const disabled = dayOf(container, '2026-11-18')
+    expect(disabled.dataset.range).toBe('middle')
+    expect(disabled.dataset.disabled).toBe('true')
+    expect(disabled.getAttribute('aria-disabled')).toBe('true')
+    expect(cellOf(disabled).getAttribute('aria-selected')).toBe('true')
+    expect(disabled.className).toContain('opacity-disabled')
+    expect(disabled.className).not.toContain('bg-primary')
+    fireEvent.click(disabled)
+    fireEvent.keyDown(disabled, { key: 'Enter' })
+    fireEvent.keyDown(disabled, { key: ' ' })
+    // A disabled endpoint is blocked too.
+    fireEvent.click(dayOf(container, '2026-11-22'))
+    expect(onValueChange).not.toHaveBeenCalled()
+    // A disabled day stays focusable in the roving path.
+    fireEvent.keyDown(disabled, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-19'))
+    fireEvent.click(dayOf(container, '2026-11-19'))
+    fireEvent.click(dayOf(container, '2026-11-23'))
+    expect(onValueChange).toHaveBeenCalledTimes(2)
+    const value = onValueChange.mock.calls[1]![0] as CalendarRangeValue
+    expect(dayKey(value.from)).toBe('2026-11-19')
+    expect(dayKey(value.to as Date)).toBe('2026-11-23')
+  })
+
+  it('disables days outside inclusive minDate and maxDate bounds', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 10), to: new Date(2026, 11, 24) }}
+        minDate={new Date(2026, 11, 10)}
+        maxDate={new Date(2026, 11, 24)}
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(dayOf(container, '2026-11-10').dataset.disabled).toBeUndefined()
+    expect(dayOf(container, '2026-11-24').dataset.disabled).toBeUndefined()
+    expect(dayOf(container, '2026-11-9').dataset.disabled).toBe('true')
+    expect(dayOf(container, '2026-11-25').dataset.disabled).toBe('true')
+    fireEvent.click(dayOf(container, '2026-11-25'))
+    expect(onValueChange).not.toHaveBeenCalled()
+    fireEvent.click(dayOf(container, '2026-11-24'))
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(dayKey((onValueChange.mock.calls[0]![0] as CalendarRangeValue).from)).toBe('2026-11-24')
+  })
+
+  it('disables navigation and every day when the root is disabled', () => {
+    const onValueChange = vi.fn()
+    const { container, getByLabelText } = render(
+      <CalendarRange
+        defaultValue={{ from: FROM, to: TO }}
+        disabled
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const root = container.querySelector('[data-slot="calendar-range"]') as HTMLElement
+    expect(root.dataset.disabled).toBe('true')
+    expect((getByLabelText('Previous month') as HTMLButtonElement).disabled).toBe(true)
+    expect((getByLabelText('Next month') as HTMLButtonElement).disabled).toBe(true)
+    const disabledDays = container.querySelectorAll('[data-slot="calendar-range-day"][data-disabled="true"]')
+    expect(disabledDays.length).toBe(container.querySelectorAll('[data-slot="calendar-range-day"]').length)
+    fireEvent.click(dayOf(container, '2026-11-22'))
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('marks today independently and keeps the ring off selected range days', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: TODAY, to: new Date(2026, 11, 22) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const today = dayOf(container, dayKey(TODAY))
+    expect(today.dataset.today).toBe('true')
+    expect(today.dataset.selected).toBe('true')
+    expect(today.dataset.range).toBe('start')
+    expect(today.getAttribute('aria-current')).toBe('date')
+    expect(today.className).toContain('bg-primary')
+    expect(today).not.toHaveClass('ring-2')
+
+    const { container: marker } = render(
+      <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const unselectedToday = dayOf(marker, dayKey(TODAY))
+    expect(unselectedToday.dataset.today).toBe('true')
+    expect(unselectedToday.dataset.selected).toBeUndefined()
+    expect(unselectedToday.getAttribute('aria-current')).toBe('date')
+    expect(unselectedToday).toHaveClass('ring-2')
+  })
+
+  it('moves focus with arrows, Home/End, PageUp/PageDown and Shift year without selecting', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: FROM, to: TO }}
+        onValueChange={onValueChange}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    fireEvent.keyDown(dayOf(container, '2026-11-14'), { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-15'))
+    fireEvent.keyDown(dayOf(container, '2026-11-14'), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-21'))
+    fireEvent.keyDown(dayOf(container, '2026-11-16'), { key: 'Home' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-14'))
+    fireEvent.keyDown(dayOf(container, '2026-11-14'), { key: 'End' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-20'))
+    // Dec 1 is a Tuesday: one week up lands in November and updates the view.
+    fireEvent.keyDown(dayOf(container, '2026-11-1'), { key: 'ArrowUp' })
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toBe('November 2026')
+    expect(document.activeElement).toBe(dayOf(container, '2026-10-24'))
+    fireEvent.keyDown(dayOf(container, '2026-10-24'), { key: 'PageDown' })
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toBe('December 2026')
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-24'))
+    fireEvent.keyDown(dayOf(container, '2026-11-24'), { key: 'PageUp', shiftKey: true })
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toBe('December 2025')
+    expect(document.activeElement).toBe(dayOf(container, '2025-11-24'))
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('clamps the day of month on PageUp/PageDown from January 31', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2027, 0, 31), to: new Date(2027, 0, 31) }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    fireEvent.keyDown(dayOf(container, '2027-0-31'), { key: 'PageDown' })
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toBe('February 2027')
+    expect(document.activeElement).toBe(dayOf(container, '2027-1-28'))
+  })
+
+  it('selects with Enter and Space through native button activation', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <CalendarRange onValueChange={onValueChange} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const day = dayOf(container, '2026-11-24')
+    fireEvent.keyDown(day, { key: 'Enter' })
+    fireEvent.keyDown(day, { key: ' ' })
+    expect(onValueChange).not.toHaveBeenCalled()
+    fireEvent.click(day)
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(dayKey((onValueChange.mock.calls[0]![0] as CalendarRangeValue).from)).toBe('2026-11-24')
+  })
+
+  it('respects caller cancellation on onKeyDown', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: FROM, to: TO }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight' || event.key === 'Home') event.preventDefault()
+        }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const day = dayOf(container, '2026-11-16')
+    day.focus()
+    fireEvent.keyDown(day, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(day)
+    fireEvent.keyDown(day, { key: 'Home' })
+    expect(document.activeElement).toBe(day)
+    fireEvent.keyDown(day, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(dayOf(container, '2026-11-23'))
+  })
+
+  it('formats labels with locale and follows weekStartsOn', () => {
+    const { container } = render(
+      <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="ru-RU" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(container.querySelector('[data-slot="calendar-range-title"]')!.textContent).toContain('декабрь')
+    const mondayLabels = [...container.querySelectorAll('[data-slot="calendar-range-weekday"]')].map(
+      (cell) => cell.textContent,
+    )
+    const expected = [1, 2, 3, 4, 5, 6, 0].map((weekday) =>
+      new Intl.DateTimeFormat('ru-RU', { weekday: 'narrow' }).format(new Date(2026, 11, 20 + weekday)),
+    )
+    expect(mondayLabels).toEqual(expected)
+    expect(dayOf(container, dayKey(FROM)).getAttribute('aria-label')).toContain('декабря')
+
+    const { container: sunday } = render(
+      <CalendarRange defaultValue={{ from: FROM, to: TO }} locale="ru-RU" weekStartsOn={0} today={TODAY} />,
+    )
+    const sundayLabels = [...sunday.querySelectorAll('[data-slot="calendar-range-weekday"]')].map(
+      (cell) => cell.textContent,
+    )
+    expect(sundayLabels[0]).toBe(mondayLabels[6])
+    expect(sundayLabels.at(-1)).toBe(mondayLabels[5])
+  })
+
+  it('names the group from the Field label and merges the field state', () => {
+    const { getByRole } = render(
+      <Field label="Stay dates" error="Required">
+        <CalendarRange id="stay" defaultValue={{ from: FROM, to: TO }} locale="en-US" weekStartsOn={1} today={TODAY} />
+      </Field>,
+    )
+    const group = getByRole('group', { name: 'Stay dates' })
+    expect(group.id).toBe('stay')
+    expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group.getAttribute('aria-describedby')).not.toBeNull()
+  })
+
+  it('forwards ref and onBlur and keeps week rows for the displayed month', () => {
+    const ref = createRef<HTMLDivElement>()
+    const onBlur = vi.fn()
+    const { container } = render(
+      <CalendarRange
+        ref={ref}
+        defaultValue={{ from: FROM, to: TO }}
+        onBlur={onBlur}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(container.querySelectorAll('[data-slot="calendar-range-row"]')).toHaveLength(5)
+    expect(container.querySelectorAll('[role="gridcell"]')).toHaveLength(35)
+    const weekdays = container.querySelector('[data-slot="calendar-range-weekdays"]') as HTMLElement
+    expect(weekdays.getAttribute('aria-hidden')).toBe('true')
+    fireEvent.blur(container.querySelector('[data-slot="calendar-range"]') as HTMLElement)
+    expect(onBlur).toHaveBeenCalledTimes(1)
+    expect(ref.current).toBe(container.querySelector('[data-slot="calendar-range"]'))
+  })
+})
