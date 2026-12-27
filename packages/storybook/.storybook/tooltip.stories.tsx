@@ -75,6 +75,7 @@ export const Delay: Story = {
 }
 
 export const Controlled: Story = {
+  tags: ['!autodocs'],
   render: function ControlledTooltip() {
     return (
       <Tooltip

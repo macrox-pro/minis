@@ -14,20 +14,27 @@ const switchVariants = tv({
       lg: 'h-control-md w-[calc(var(--minis-size-control-lg)+var(--minis-size-icon-md))]',
     },
     checked: {
-      true: 'justify-end bg-primary',
-      false: 'justify-start bg-secondary',
+      true: 'bg-primary',
+      false: 'bg-secondary',
     },
   },
   defaultVariants: { size: 'md', checked: false },
 })
 
+/*
+ * The thumb translates instead of the track jumping via justify-content. Each
+ * size derives its travel inside the track's content box: track width minus
+ * thumb size, the px-0.5 track padding (the space-1 step), and the 2 * 1px
+ * border the `border` utility adds under border-box sizing, so the thumb lands
+ * symmetrically inset on both edges for every size.
+ */
 const thumbVariants = tv({
   base: 'minis-motion-switch-thumb rounded-full bg-background',
   variants: {
     size: {
-      sm: 'size-icon-md',
-      md: 'size-icon-lg',
-      lg: 'size-control-sm',
+      sm: 'size-icon-md [--minis-switch-travel:calc(var(--minis-size-control-md)_-_var(--minis-size-icon-md)_-_var(--minis-space-1)_-_2px)]',
+      md: 'size-icon-lg [--minis-switch-travel:calc(var(--minis-size-control-lg)_-_var(--minis-size-icon-lg)_-_var(--minis-space-1)_-_2px)]',
+      lg: 'size-control-sm [--minis-switch-travel:calc(var(--minis-size-control-lg)_+_var(--minis-size-icon-md)_-_var(--minis-size-control-sm)_-_var(--minis-space-1)_-_2px)]',
     },
   },
   defaultVariants: { size: 'md' },
@@ -96,6 +103,7 @@ function Switch(controlProps: SwitchProps) {
       <span
         data-slot="switch-control"
         aria-hidden="true"
+        data-state={isChecked ? 'checked' : 'unchecked'}
         className={switchVariants({ size, checked: isChecked, className })}
       >
         <span data-slot="switch-thumb" className={thumbVariants({ size })} />

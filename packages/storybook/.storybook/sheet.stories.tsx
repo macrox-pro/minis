@@ -46,6 +46,7 @@ export const Default: Story = {
 }
 
 export const InitiallyOpen: Story = {
+  tags: ['!autodocs'],
   args: { title: 'Uncontrolled' },
   render: function InitiallyOpenStory(args) {
     const [attempt, setAttempt] = useState(0)

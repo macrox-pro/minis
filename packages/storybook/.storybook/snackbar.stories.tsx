@@ -54,6 +54,7 @@ export const Default: Story = {
 }
 
 export const Pinned: Story = {
+  tags: ['!autodocs'],
   render: function PinnedSnackbar() {
     const [open, setOpen] = useState(true)
     return (
@@ -92,6 +93,7 @@ export const Uncontrolled: Story = {
 }
 
 export const WithIcon: Story = {
+  tags: ['!autodocs'],
   render: function IconSnackbar() {
     const [open, setOpen] = useState(true)
     return (
@@ -107,6 +109,7 @@ export const WithIcon: Story = {
 }
 
 export const WithAction: Story = {
+  tags: ['!autodocs'],
   render: function ActionSnackbar() {
     const [open, setOpen] = useState(true)
     return (
@@ -134,6 +137,7 @@ export const WithAction: Story = {
 }
 
 export const LongText: Story = {
+  tags: ['!autodocs'],
   render: function LongSnackbar() {
     const [open, setOpen] = useState(true)
     return (
@@ -151,6 +155,7 @@ export const LongText: Story = {
 }
 
 export const Stacked: Story = {
+  tags: ['!autodocs'],
   render: function StackedSnackbars() {
     const [open, setOpen] = useState([true, true, true])
     return (

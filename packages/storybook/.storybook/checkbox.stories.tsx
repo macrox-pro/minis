@@ -8,7 +8,7 @@ const meta: Meta<typeof Checkbox> = {
     docs: {
       description: {
         component:
-          'Checkbox is a native checkbox with square icon sizing and a four-pixel radius so the mark stays square. It stays uncontrolled without `checked` and works with `register()`.',
+          'Checkbox is a native checkbox with square icon sizing and a four-pixel radius so the mark stays square. Checking scales the check mark from 0% to 100% and transitions the fill and border over 160ms ease-out in CSS only, so toggling mid-animation stays interruptible. Reduced motion disables the transition and forced colors keeps the native check mark. It stays uncontrolled without `checked` and works with `register()`.',
       },
     },
   },
@@ -88,4 +88,19 @@ export const Disabled: Story = {
     </Field>
   ),
   parameters: desc('A disabled checkbox cannot be toggled by the user; its value still submits with the form.'),
+}
+
+export const Motion: Story = {
+  render: () => (
+    <Stack gap="sm">
+      {sizeControl.options.map((size) => (
+        <Field key={size} orientation="horizontal" label={`Toggle ${size} checkbox`}>
+          <Checkbox size={size} />
+        </Field>
+      ))}
+    </Stack>
+  ),
+  parameters: desc(
+    'Toggle a checkbox to see the CSS-only state motion: the check mark scales from 0% to 100% while the fill and border transition over 160ms ease-out. Re-toggling mid-animation reverses from the current frame. Under `prefers-reduced-motion: reduce` the state changes without motion; in forced colors the native check mark stays visible.',
+  ),
 }

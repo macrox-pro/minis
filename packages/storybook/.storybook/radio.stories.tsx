@@ -8,7 +8,7 @@ const meta: Meta<typeof Radio> = {
     docs: {
       description: {
         component:
-          'Radio is a native radio input for caller-owned groups. It stays uncontrolled without `checked` and works with `register()`.',
+          'Radio is a native radio input for caller-owned groups. Selecting scales the center dot from 0% to 100% and transitions the fill and border over 180ms ease-out in CSS only, so changing selection stays interruptible. Reduced motion disables the transition and forced colors keeps the native radio dot. It stays uncontrolled without `checked` and works with `register()`.',
       },
     },
   },
@@ -84,4 +84,24 @@ export const Disabled: Story = {
     </Field>
   ),
   parameters: desc('A disabled radio keeps its selection visible and cannot be changed by the user.'),
+}
+
+export const Motion: Story = {
+  render: () => (
+    <Stack gap="sm">
+      {sizeControl.options.map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-space-4">
+          <Field orientation="horizontal" label={`${size} option one`}>
+            <Radio name={`motion-${size}`} value="one" size={size} defaultChecked />
+          </Field>
+          <Field orientation="horizontal" label={`${size} option two`}>
+            <Radio name={`motion-${size}`} value="two" size={size} />
+          </Field>
+        </div>
+      ))}
+    </Stack>
+  ),
+  parameters: desc(
+    'Switch between the two radios in each size row: the center dot scales from 0% to 100% while the border and fill transition over 180ms ease-out. The transition is CSS-only and interruptible; reduced motion changes selection without motion and forced colors keeps the native radio dot.',
+  ),
 }
