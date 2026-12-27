@@ -4,6 +4,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Calendar components.** Added Forms `Calendar`, `CalendarRange`, and `DatePicker` with a shared local-date core, APG date-grid keyboard, range selection, width-based Popover/Sheet presentation and optional host back, per [ADR 0011](docs/decisions/0011-calendar-components.md). `CalendarStrip` shares the date core without API changes. Open PR: [#57](https://github.com/macrox-pro/minis/pull/57).
+
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
 - **Catalog follow-up.** Steps aligns markers to the required title. CalendarStrip supports typed pins and one keyboard stop. Field and adornment changes preserve edits. Composite labels name groups. Updated native slider steps, row activation, sheet insets, dismissal and navigation. Wide Docs controls scroll locally. Banner aligns icons to the first title line and groups copy before actions. See [component review](docs/component-review.md).

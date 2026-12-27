@@ -17,7 +17,7 @@ Use one control per Field. With sibling Label and Input elements, Field supplies
 
 Changing orientation preserves the mounted control. Horizontal descriptions and errors align with the label. A false or empty error does not mark the control invalid. Input, Select, Textarea, PinInput and Slider keep their adornment wrapper mounted even without icons. Use the control's own ref or data slot when targeting the native element.
 
-Field labels name the group for SegmentedControl, PinInput, CalendarStrip and a range Slider. Clicking the label does not select the first option. Individual radio labels and digit and thumb names stay available.
+Field labels name the group for SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange and a range Slider. Clicking the label does not select the first option. A DatePicker trigger is a native button, so its label names the control and clicking the label opens the overlay. Individual radio labels and digit and thumb names stay available.
 
 Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-weight label beside it. Existing forms that relied on automatic placement need to set this prop. Vertical labels default to semibold.
 
@@ -31,8 +31,8 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
    component (or across inputs `react-hook-form` never sees), so `register()`
    cannot feed them: `defaultValues` and `reset()` are not reflected in the UI
    and `getValues()` diverges from what is rendered. Switch, Slider (single and
-   range), SegmentedControl, PinInput, and CalendarStrip are wired through
-   `Controller` with their value-first callback.
+   range), SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange,
+   and DatePicker are wired through `Controller` with their value-first callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
    `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
@@ -41,19 +41,22 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 
 ## Control matrix
 
-| Control            | Native element                           | `register()` | `Controller`      | Callback payload                                         |
-| ------------------ | ---------------------------------------- | ------------ | ----------------- | -------------------------------------------------------- |
-| `Input`            | `input`                                  | yes          | optional          | `onChange` event                                         |
-| `Textarea`         | `textarea`                               | yes          | optional          | `onChange` event                                         |
-| `Select`           | `select`                                 | yes          | optional          | `onChange` event                                         |
-| `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                         |
-| `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                         |
-| `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                |
-| `Slider` single    | `input type=range`                       | no           | `onValueChange`   | number through `onValueChange`, event through `onChange` |
-| `Slider` range     | two thumbs sharing `name`                | no           | `onValueChange`   | `[number, number]`                                       |
-| `SegmentedControl` | one radio per item under one `name`      | no           | `onValueChange`   | `string`                                                 |
-| `PinInput`         | digit cells                              | no           | `onValueChange`   | `string`                                                 |
-| `CalendarStrip`    | buttons                                  | no           | `date`/`onChange` | `Date`                                                   |
+| Control            | Native element                           | `register()` | `Controller`      | Callback payload                                               |
+| ------------------ | ---------------------------------------- | ------------ | ----------------- | -------------------------------------------------------------- |
+| `Input`            | `input`                                  | yes          | optional          | `onChange` event                                               |
+| `Textarea`         | `textarea`                               | yes          | optional          | `onChange` event                                               |
+| `Select`           | `select`                                 | yes          | optional          | `onChange` event                                               |
+| `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                               |
+| `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                               |
+| `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                      |
+| `Slider` single    | `input type=range`                       | no           | `onValueChange`   | number through `onValueChange`, event through `onChange`       |
+| `Slider` range     | two thumbs sharing `name`                | no           | `onValueChange`   | `[number, number]`                                             |
+| `SegmentedControl` | one radio per item under one `name`      | no           | `onValueChange`   | `string`                                                       |
+| `PinInput`         | digit cells                              | no           | `onValueChange`   | `string`                                                       |
+| `CalendarStrip`    | buttons                                  | no           | `date`/`onChange` | `Date`                                                         |
+| `Calendar`         | buttons                                  | no           | `onValueChange`   | `Date` (value accepts `Date \| null`)                          |
+| `CalendarRange`    | buttons                                  | no           | `onValueChange`   | `{ from: Date; to?: Date }` (value accepts `null`)             |
+| `DatePicker`       | button trigger                           | no           | `onValueChange`   | `Date` (value accepts `Date \| null`; open via `onOpenChange`) |
 
 Native form submission: `Switch`, `SegmentedControl`, and range `Slider` submit
 under one `name` (the range submits two entries). `PinInput` submits through its
@@ -185,4 +188,49 @@ hidden input.
 />
 ```
 
-The working example lives in the Storybook story `Forms/Form` → ReactHookForm.
+```tsx
+// Calendar — Controller, the value is a Date | null
+<Controller
+  name="startDate"
+  control={control}
+  render={({ field }) => (
+    <Field label="Start date">
+      <Calendar value={field.value ?? null} onValueChange={field.onChange} />
+    </Field>
+  )}
+/>
+```
+
+```tsx
+// CalendarRange — Controller, the value is { from, to? } | null
+<Controller
+  name="stay"
+  control={control}
+  render={({ field }) => (
+    <Field label="Stay dates">
+      <CalendarRange value={field.value ?? null} onValueChange={field.onChange} />
+    </Field>
+  )}
+/>
+```
+
+```tsx
+// DatePicker — Controller, the value is a Date | null
+<Controller
+  name="pickup"
+  control={control}
+  render={({ field }) => (
+    <Field label="Pickup date">
+      <DatePicker
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? null}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+      />
+    </Field>
+  )}
+/>
+```
+
+The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm.

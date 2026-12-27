@@ -56,6 +56,9 @@ import {
   Tabbar,
   ProseList,
   CalendarStrip,
+  Calendar,
+  CalendarRange,
+  DatePicker,
   Timeline,
   Card,
   Surface,
@@ -118,6 +121,9 @@ import {
   tabbarVariants,
   proseListVariants,
   calendarStripVariants,
+  calendarVariants,
+  calendarRangeVariants,
+  datePickerVariants,
   timelineVariants,
   cardVariants,
   surfaceVariants,
@@ -184,6 +190,9 @@ describe('ui barrel root exports', () => {
     expect(typeof Tabbar).toBe('function')
     expect(typeof ProseList).toBe('function')
     expect(typeof CalendarStrip).toBe('function')
+    expect(typeof Calendar).toBe('function')
+    expect(typeof CalendarRange).toBe('function')
+    expect(typeof DatePicker).toBe('function')
     expect(typeof Timeline).toBe('function')
     expect(typeof Card).toBe('function')
     expect(typeof Surface).toBe('function')
@@ -248,6 +257,9 @@ describe('ui barrel root exports', () => {
     expect(typeof tabbarVariants).toBe('function')
     expect(typeof proseListVariants).toBe('function')
     expect(typeof calendarStripVariants).toBe('function')
+    expect(typeof calendarVariants).toBe('function')
+    expect(typeof calendarRangeVariants).toBe('function')
+    expect(typeof datePickerVariants).toBe('function')
     expect(typeof timelineVariants).toBe('function')
     expect(typeof cardVariants).toBe('function')
     expect(typeof surfaceVariants).toBe('function')
