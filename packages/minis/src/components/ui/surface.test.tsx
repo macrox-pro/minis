@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Surface, surfaceVariants } from './surface'
@@ -90,5 +90,86 @@ describe('Surface', () => {
     expect(ref.current).toBe(link)
     fireEvent.click(link)
     expect(click).toHaveBeenCalledWith(expect.stringMatching(/#docs$/))
+  })
+
+  it('defaults omitted and explicit undefined data-slot to surface', () => {
+    const { container, rerender } = render(<Surface>Body</Surface>)
+    const el = container.firstElementChild as HTMLElement
+    expect(el).toHaveAttribute('data-slot', 'surface')
+
+    rerender(<Surface data-slot={undefined}>Body</Surface>)
+    expect(container.firstElementChild).toBe(el)
+    expect(el).toHaveAttribute('data-slot', 'surface')
+  })
+
+  it('omits data-slot for null while preserving the native node, ref, props, events, focus, and descendant state', () => {
+    const ref = createRef<HTMLDivElement>()
+    const onRootClick = vi.fn()
+    function Counter() {
+      const [count, setCount] = useState(0)
+      return (
+        <button type="button" onClick={() => setCount((value) => value + 1)}>
+          {count}
+        </button>
+      )
+    }
+    const surface = (slot?: string | null) => (
+      <Surface ref={ref} data-slot={slot} role="group" aria-label="Composer" onClick={onRootClick}>
+        <Counter />
+      </Surface>
+    )
+    const { container, getByRole, rerender } = render(surface('composer'))
+    const el = container.firstElementChild as HTMLDivElement
+    const className = el.className
+    const button = getByRole('button')
+
+    expect(el).toHaveAttribute('data-slot', 'composer')
+    fireEvent.click(button)
+    expect(button).toHaveTextContent('1')
+    expect(onRootClick).toHaveBeenCalledTimes(1)
+    button.focus()
+    expect(button).toHaveFocus()
+
+    rerender(surface(null))
+
+    expect(container.firstElementChild).toBe(el)
+    expect(ref.current).toBe(el)
+    expect(el).not.toHaveAttribute('data-slot')
+    expect(el).toHaveAttribute('role', 'group')
+    expect(el).toHaveAccessibleName('Composer')
+    expect(el.className).toBe(className)
+    expect(getByRole('button')).toBe(button)
+    expect(button).toHaveTextContent('1')
+    expect(button).toHaveFocus()
+    fireEvent.click(button)
+    expect(button).toHaveTextContent('2')
+    expect(onRootClick).toHaveBeenCalledTimes(2)
+
+    rerender(surface('composer'))
+    expect(container.firstElementChild).toBe(el)
+    expect(el).toHaveAttribute('data-slot', 'composer')
+
+    rerender(surface(undefined))
+    expect(container.firstElementChild).toBe(el)
+    expect(el).toHaveAttribute('data-slot', 'surface')
+    expect(button).toHaveTextContent('2')
+    expect(button).toHaveFocus()
+
+    rerender(
+      <Surface ref={ref} role="group" aria-label="Composer" onClick={onRootClick}>
+        <Counter />
+      </Surface>,
+    )
+    expect(container.firstElementChild).toBe(el)
+    expect(el).toHaveAttribute('data-slot', 'surface')
+    expect(button).toHaveTextContent('2')
+    expect(button).toHaveFocus()
+  })
+
+  it('omits data-slot for null on a caller-chosen element', () => {
+    const { container } = render(<Surface Component="section" data-slot={null} />)
+    const el = container.firstElementChild as HTMLElement
+    expect(el.tagName).toBe('SECTION')
+    expect(el).not.toHaveAttribute('data-slot')
   })
 })
