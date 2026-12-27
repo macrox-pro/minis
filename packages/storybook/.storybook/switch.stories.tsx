@@ -9,7 +9,7 @@ const meta: Meta<typeof Switch> = {
     docs: {
       description: {
         component:
-          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes; wire the value through `Controller` with `checked` and `onCheckedChange`, and the focus and disabled visuals follow the input.',
+          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes; wire the value through `Controller` with `checked` and `onCheckedChange`, and the focus and disabled visuals follow the input. The thumb translates between track ends with token-derived travel per size over 180ms cubic-bezier(0.32, 0.72, 0, 1) while the track color transitions over 150ms; reduced motion disables both and forced colors keeps the track border and thumb visible.',
       },
     },
   },
@@ -29,7 +29,7 @@ export const Default: Story = {
     </Field>
   ),
   parameters: desc(
-    'An off switch inside `Field`: click the label or the switch to toggle it. The thumb slides with a short motion.',
+    'An off switch inside `Field`: click the label or the switch to toggle it. The thumb translates between track ends over 180ms while the track color fades over 150ms.',
   ),
 }
 
@@ -106,5 +106,20 @@ export const Controlled: Story = {
   },
   parameters: desc(
     'Controlled with `checked` and `onCheckedChange`: the owner holds the state and the callback reports the next boolean.',
+  ),
+}
+
+export const Motion: Story = {
+  render: () => (
+    <Stack gap="sm">
+      {sizeControl.options.map((size) => (
+        <Field key={size} orientation="horizontal" label={`Toggle ${size} switch`}>
+          <Switch size={size} />
+        </Field>
+      ))}
+    </Stack>
+  ),
+  parameters: desc(
+    'Toggle each size: the thumb translates along the track using token-derived travel (`14px`/`18px`/`30px` for `sm`/`md`/`lg` at the default 16px root, symmetric 3px insets) over 180ms cubic-bezier(0.32, 0.72, 0, 1) instead of jumping with `justify-content`, while the track color transitions over 150ms. The `translateX` travel assumes left-to-right layout. Motion stops under `prefers-reduced-motion: reduce` and forced colors keeps the track border and thumb visible.',
   ),
 }

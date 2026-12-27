@@ -32,4 +32,15 @@ describe('Radio', () => {
     expect(el.className).not.toContain('size-control-md')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
   })
+
+  it('keeps checked:border-primary in the recipe while the dot is painted in motion.css', () => {
+    const { container } = render(<Radio type="radio" defaultChecked />)
+    const el = container.firstElementChild as HTMLInputElement
+    expect(el.checked).toBe(true)
+    expect(el.className).toContain('checked:border-primary')
+    expect(el.className).toContain('bg-background')
+    // The center dot and its 0% -> 100% scale live in styles/motion.css.
+    expect(el.className).not.toContain('radial-gradient')
+    expect(el.className).not.toContain('transition')
+  })
 })

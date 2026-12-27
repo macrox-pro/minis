@@ -1,10 +1,14 @@
 /*
- * Component motion for overlays, accordion, switch, and progress.
+ * Component motion for overlays, accordion, form controls, progress, and Button effects.
  * Durations stay short. `prefers-reduced-motion: reduce` turns the motion off.
- * The checked Checkbox mark lives here so the native control can paint a check.
+ * The Checkbox mark and Radio dot live here so the native inputs can paint and
+ * animate them: the image is always present and `background-size` transitions
+ * from 0% to 100% on `:checked`, which keeps the state change interruptible.
  *
  * Keyframes never translate an element that positioning owns: the float and dialog
- * animations scale an inner (float) or centered (dialog) element only.
+ * animations scale an inner (float) or centered (dialog) element only. The Switch
+ * thumb translates along the flow axis on purpose: the track no longer jumps via
+ * `justify-content`, so the thumb really moves for every size.
  */
 
 @keyframes minis-fade-in {
@@ -179,10 +183,36 @@
   pointer-events: none;
 }
 
-[data-slot='checkbox']:checked {
+/* The Checkbox mark is always painted and scaled from 0% to 100% on `:checked`
+ * so checking and unchecking stay interruptible. The image itself is invisible at
+ * 0% size, so the unchecked control keeps its flat look. */
+[data-slot='checkbox'] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+  background-size: 0% 0%;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out,
+    background-size 160ms ease-out;
+}
+
+[data-slot='checkbox']:checked {
+  background-size: 100% 100%;
+}
+
+/* The Radio dot follows the same 0% -> 100% scale so the center dot grows and
+ * shrinks with the state change instead of popping. */
+[data-slot='radio'] {
+  background-image: radial-gradient(circle, var(--minis-primary) 0 38%, transparent 40%);
   background-position: center;
   background-repeat: no-repeat;
+  background-size: 0% 0%;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    background-size 180ms ease-out;
+}
+
+[data-slot='radio']:checked {
   background-size: 100% 100%;
 }
 
@@ -210,7 +240,12 @@
 }
 
 .minis-motion-switch-thumb {
-  transition: transform 160ms ease;
+  transform: translateX(0);
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+[data-slot='switch-control'][data-state='checked'] .minis-motion-switch-thumb {
+  transform: translateX(var(--minis-switch-travel, 0px));
 }
 
 @keyframes minis-skeleton-pulse {
@@ -227,6 +262,247 @@
   animation: minis-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
+/*
+ * Button effects (`effect`): 'sheen' sweeps a highlight band across the surface,
+ * 'flow' pans the gradient fill (with an extra stop from `color`, or a derived
+ * highlight when `color` is omitted), and 'border' runs a highlight around the
+ * perimeter. All effects are decorative, clipped to the control radius, and
+ * cause no layout shift: the decorations are absolutely positioned pseudo
+ * elements or background painting on the button. The isolated stacking context
+ * plus z-index: -1 keeps every decoration above the button background but below
+ * the label, before/after icons, and spinner, and pointer-events: none keeps it
+ * out of hit testing, so content can never be obscured or blocked.
+ * `--minis-button-effect-duration` and `--minis-button-effect-color` come from
+ * the Button props; `data-effect-trigger='hover'` pauses each animation until
+ * hover or focus-visible, and disabled, loading, and aria-disabled buttons stay
+ * still.
+ */
+
+@property --minis-button-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes minis-button-sheen {
+  from {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-12deg);
+  }
+}
+
+@keyframes minis-button-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes minis-button-border-beam {
+  from {
+    --minis-button-border-angle: 0deg;
+  }
+  to {
+    --minis-button-border-angle: 360deg;
+  }
+}
+
+[data-slot='button'][data-effect] {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+[data-slot='button'][data-effect='sheen']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: 40%;
+  background: var(--minis-button-effect-color, rgb(255 255 255 / 0.35));
+  pointer-events: none;
+  transform: translateX(-120%) skewX(-12deg);
+  animation: minis-button-sheen var(--minis-button-effect-duration, 2000ms) ease-in-out infinite;
+}
+
+/*
+ * The default light theme resolves --minis-primary and --minis-accent to the
+ * same color, so a flow built only from the two token stops pans an invisible
+ * flat fill. When `effect.color` is omitted, the mid stop therefore derives a
+ * highlight from the gradient `to` stop mixed with --minis-primary-foreground
+ * (25% in oklch), which moves visibly across the surface in every theme. An
+ * explicit `effect.color` keeps precedence through the var() fallback.
+ */
+[data-slot='button'][data-effect='flow'] {
+  background-image: linear-gradient(
+    var(--minis-button-gradient-deg, 135deg),
+    var(--minis-button-gradient-from, var(--minis-primary)),
+    var(
+      --minis-button-effect-color,
+      color-mix(in oklch, var(--minis-button-gradient-to, var(--minis-accent)), var(--minis-primary-foreground) 25%)
+    ),
+    var(--minis-button-gradient-to, var(--minis-accent))
+  );
+  background-size: 220% 220%;
+  animation: minis-button-flow var(--minis-button-effect-duration, 3000ms) ease-in-out infinite;
+}
+
+/*
+ * `gradient.hover` stops must also reach a flowing button. This stylesheet is
+ * unlayered, so the flow fill above always beats the layered Tailwind hover
+ * utility; the hover fill is therefore restated here with the same mid stop,
+ * driven by the hover variables that fall back to the main stops. A flow
+ * without hover stops keeps the very same gradient on hover. Explicit hover
+ * modes never read the stops, so the rule stays scoped to data-hover='auto',
+ * and it follows the utilities in applying only on hover-capable devices.
+ */
+@media (hover: hover) {
+  [data-slot='button'][data-effect='flow'][data-hover='auto']:not(:disabled):not([data-loading]):not(
+      [aria-disabled='true']
+    ):hover {
+    background-image: linear-gradient(
+      var(--minis-button-gradient-hover-deg, var(--minis-button-gradient-deg, 135deg)),
+      var(--minis-button-gradient-hover-from, var(--minis-button-gradient-from, var(--minis-primary))),
+      var(
+        --minis-button-effect-color,
+        color-mix(
+          in oklch,
+          var(--minis-button-gradient-hover-to, var(--minis-button-gradient-to, var(--minis-accent))),
+          var(--minis-primary-foreground) 25%
+        )
+      ),
+      var(--minis-button-gradient-hover-to, var(--minis-button-gradient-to, var(--minis-accent)))
+    );
+  }
+}
+
+[data-slot='button'][data-effect='border']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--minis-button-border-angle),
+    transparent 0turn 0.7turn,
+    var(--minis-button-effect-color, rgb(255 255 255 / 0.6)) 0.85turn,
+    transparent 1turn
+  );
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: minis-button-border-beam var(--minis-button-effect-duration, 2500ms) linear infinite;
+}
+
+/* The 'hover' trigger keeps every effect still until hover or focus-visible.
+ * The running rules require an enabled button: disabled, loading, and
+ * anchor-disabled states must never resume the animation, not even under
+ * hover, so :not() gates keep them below the paused state of those states. */
+[data-slot='button'][data-effect][data-effect-trigger='hover'] {
+  animation-play-state: paused;
+}
+
+[data-slot='button'][data-effect][data-effect-trigger='hover']:not(:disabled):not([data-loading]):not(
+    [aria-disabled='true']
+  ):hover,
+[data-slot='button'][data-effect][data-effect-trigger='hover']:not(:disabled):not([data-loading]):not(
+    [aria-disabled='true']
+  ):focus-visible {
+  animation-play-state: running;
+}
+
+[data-slot='button'][data-effect][data-effect-trigger='hover']::before {
+  animation-play-state: paused;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+[data-slot='button'][data-effect][data-effect-trigger='hover']:not(:disabled):not([data-loading]):not(
+    [aria-disabled='true']
+  ):hover::before,
+[data-slot='button'][data-effect][data-effect-trigger='hover']:not(:disabled):not([data-loading]):not(
+    [aria-disabled='true']
+  ):focus-visible::before {
+  animation-play-state: running;
+  opacity: 1;
+}
+
+/* Disabled, loading, and anchor-disabled buttons stop every effect. */
+[data-slot='button'][data-effect]:disabled,
+[data-slot='button'][data-effect][data-loading],
+[data-slot='button'][data-effect][aria-disabled='true'] {
+  animation-play-state: paused;
+}
+
+[data-slot='button'][data-effect]:disabled::before,
+[data-slot='button'][data-effect][data-loading]::before,
+[data-slot='button'][data-effect][aria-disabled='true']::before {
+  animation-play-state: paused;
+  opacity: 0;
+}
+
+/*
+ * Cursor-following glow (`hover='glow'`): the Button writes the mouse or pen
+ * position to --minis-button-cursor-x/-y and reveals the layer through
+ * --minis-button-glow-opacity, so the highlight tracks the pointer without a
+ * React render. It paints on ::after, which leaves ::before to the sheen and
+ * border effects, and shares their isolated stacking context and radius clip:
+ * z-index: -1 keeps it above the fill (including a flowing gradient) and below
+ * the label, before/after icons, and spinner. The default highlight is a
+ * translucent mix of the button's own foreground, so it stays visible on every
+ * variant and theme; --minis-button-glow-color (from `gradient.glow`) replaces
+ * it. Only enabled buttons reveal the layer: disabled, loading, and
+ * aria-disabled controls keep it transparent even if a frame left values
+ * behind.
+ */
+[data-slot='button'][data-hover='glow'] {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+[data-slot='button'][data-hover='glow']::after {
+  --minis-button-glow-at: var(--minis-button-cursor-x, 50%) var(--minis-button-cursor-y, 50%);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /*
+   * `transparent` leads the mix on purpose: the build derives its fallback for
+   * engines without color-mix from the first operand, and an opaque
+   * currentColor blob would hide same-colored labels. Leading with transparent
+   * leaves those engines without a glow; an explicit --minis-button-glow-color
+   * still paints there. Both orders yield the same 20% foreground highlight.
+   */
+  background: radial-gradient(
+    circle 7rem at var(--minis-button-glow-at),
+    var(--minis-button-glow-color, color-mix(in oklch, transparent, currentColor 20%)),
+    transparent
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+[data-slot='button'][data-hover='glow']:not(:disabled):not([data-loading]):not([aria-disabled='true'])::after {
+  opacity: var(--minis-button-glow-opacity, 0);
+}
+
+[data-slot='button'][data-hover='glow']:disabled::after,
+[data-slot='button'][data-hover='glow'][data-loading]::after,
+[data-slot='button'][data-hover='glow'][aria-disabled='true']::after {
+  opacity: 0;
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .minis-motion-backdrop,
   .minis-motion-dialog,
@@ -238,8 +514,28 @@
   .minis-motion-accordion,
   .minis-motion-progress,
   .minis-motion-switch-thumb,
-  .minis-motion-skeleton {
+  .minis-motion-skeleton,
+  [data-slot='checkbox'],
+  [data-slot='radio'],
+  [data-slot='button'][data-effect],
+  [data-slot='button'][data-effect]::before,
+  [data-slot='button'][data-hover='glow']::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  [data-slot='button'][data-effect='flow'] {
+    background-size: auto;
+  }
+
+  /* The glow keeps its hover affordance but stops following the pointer: it
+   * rests as a static centered highlight with no fade. */
+  [data-slot='button'][data-hover='glow']::after {
+    --minis-button-glow-at: 50% 50%;
+  }
+
+  [data-slot='button'][data-effect='sheen']::before,
+  [data-slot='button'][data-effect='border']::before {
+    display: none;
   }
 }

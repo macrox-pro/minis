@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it } from 'vitest'
 
@@ -32,5 +32,26 @@ describe('Checkbox', () => {
     expect(el.className).not.toContain('size-control-md')
     expect(el.className).toContain('checked:bg-primary')
     expect(el.querySelector('[data-slot="text"]')).toBeNull()
+  })
+
+  it('keeps the checked color and border contracts the animated mark reads', () => {
+    const { container } = render(<Checkbox type="checkbox" defaultChecked />)
+    const el = container.firstElementChild as HTMLInputElement
+    expect(el.tagName).toBe('INPUT')
+    expect(el.checked).toBe(true)
+    expect(el.className).toContain('checked:bg-primary')
+    expect(el.className).toContain('checked:border-primary')
+    expect(el.className).toContain('border-muted-foreground/40')
+    // The mark itself and its 0% -> 100% scale live in styles/motion.css.
+    expect(el.className).not.toContain('transition')
+  })
+
+  it('toggles like a native input so the motion stays interruptible', () => {
+    const { container } = render(<Checkbox type="checkbox" defaultChecked={false} />)
+    const el = container.firstElementChild as HTMLInputElement
+    fireEvent.click(el)
+    expect(el.checked).toBe(true)
+    fireEvent.click(el)
+    expect(el.checked).toBe(false)
   })
 })

@@ -4,6 +4,17 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { Switch, switchVariants } from './switch'
 
+/*
+ * Travel = track width - thumb size - 2 * px-0.5 track padding (the space-1
+ * step) - 2 * 1px border, derived from the same tokens and utilities the track
+ * and thumb consume, so the thumb keeps the same inset on both edges.
+ */
+const TRAVEL = {
+  sm: '[--minis-switch-travel:calc(var(--minis-size-control-md)_-_var(--minis-size-icon-md)_-_var(--minis-space-1)_-_2px)]',
+  md: '[--minis-switch-travel:calc(var(--minis-size-control-lg)_-_var(--minis-size-icon-lg)_-_var(--minis-space-1)_-_2px)]',
+  lg: '[--minis-switch-travel:calc(var(--minis-size-control-lg)_+_var(--minis-size-icon-md)_-_var(--minis-size-control-sm)_-_var(--minis-space-1)_-_2px)]',
+} as const
+
 describe('Switch', () => {
   it('renders a native checkbox with role switch and the track span', () => {
     const { container, getByText } = render(<Switch className="text-muted-foreground">On</Switch>)
@@ -80,5 +91,31 @@ describe('Switch', () => {
 
     rerender(<Switch checked onCheckedChange={onCheckedChange} />)
     expect(input.checked).toBe(true)
+  })
+
+  it('moves the thumb by transform travel instead of a justify-content jump', () => {
+    const { container } = render(<Switch checked />)
+    const control = container.querySelector('[data-slot="switch-control"]') as HTMLElement
+    const thumb = container.querySelector('[data-slot="switch-thumb"]') as HTMLElement
+
+    expect(control.className).not.toContain('justify-end')
+    expect(control.className).not.toContain('justify-start')
+    expect(control.className).toContain('transition-colors')
+    expect(thumb.className).toContain('minis-motion-switch-thumb')
+  })
+
+  it('derives the thumb travel from tokens for every size and reports data-state', () => {
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const { container } = render(<Switch size={size} />)
+      const control = container.querySelector('[data-slot="switch-control"]') as HTMLElement
+      const thumb = container.querySelector('[data-slot="switch-thumb"]') as HTMLElement
+      const input = container.querySelector('[data-slot="switch"]') as HTMLInputElement
+
+      expect(thumb.className).toContain(TRAVEL[size])
+      expect(control).toHaveAttribute('data-state', 'unchecked')
+
+      fireEvent.click(input)
+      expect(control).toHaveAttribute('data-state', 'checked')
+    }
   })
 })
