@@ -56,4 +56,21 @@ describe('Section', () => {
     const button = getByRole('button', { name: 'Clear' })
     expect(button.closest('[data-slot="section-footer"]')).not.toBeNull()
   })
+  it('preserves borderless Surface styling and caller overrides on a single section root', () => {
+    const { container, getByRole, rerender } = render(<Section header="Mail">Inbox</Section>)
+    const section = getByRole('region', { name: 'Mail' })
+    expect(container.childElementCount).toBe(1)
+    expect(section.tagName).toBe('SECTION')
+    expect(section).toHaveClass('rounded-surface', 'bg-surface', 'border-0', 'p-space-4')
+    expect(section).not.toHaveClass('border')
+    expect(section.querySelector('[data-slot="surface"]')).toBeNull()
+    rerender(
+      <Section header="Mail" aria-labelledby="override" className="border bg-secondary p-0">
+        Inbox
+      </Section>,
+    )
+    expect(section).toHaveAttribute('aria-labelledby', 'override')
+    expect(section).toHaveClass('bg-secondary', 'p-0', 'border')
+    expect(section).not.toHaveClass('bg-surface', 'p-space-4', 'border-0')
+  })
 })

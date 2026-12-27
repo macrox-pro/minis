@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Surface, surfaceVariants } from './surface'
 
@@ -67,5 +67,28 @@ describe('Surface', () => {
     const el = container.firstElementChild as HTMLElement
     expect(el.className).toContain('bg-secondary')
     expect(el.className).toContain('border-transparent')
+  })
+  it('supports native element props, refs and a custom slot', () => {
+    const ref = createRef<HTMLAnchorElement>()
+    const click = vi.fn()
+    const { getByRole } = render(
+      <Surface
+        Component="a"
+        href="#docs"
+        ref={ref}
+        data-slot="docs-card"
+        variant="outlined"
+        onClick={(event) => click(event.currentTarget.href)}
+      >
+        Docs
+      </Surface>,
+    )
+    const link = getByRole('link', { name: 'Docs' })
+    expect(link).toHaveAttribute('href', '#docs')
+    expect(link).toHaveAttribute('data-slot', 'docs-card')
+    expect(link).toHaveClass('bg-transparent')
+    expect(ref.current).toBe(link)
+    fireEvent.click(link)
+    expect(click).toHaveBeenCalledWith(expect.stringMatching(/#docs$/))
   })
 })
