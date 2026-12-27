@@ -32,7 +32,8 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
    cannot feed them: `defaultValues` and `reset()` are not reflected in the UI
    and `getValues()` diverges from what is rendered. Switch, Slider (single and
    range), SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange,
-   and DatePicker are wired through `Controller` with their value-first callback.
+   DatePicker, DateInput, and TimeInput are wired through `Controller` with their
+   value-first callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
    `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
@@ -57,10 +58,13 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 | `Calendar`         | buttons                                  | no           | `onValueChange`   | `Date` (value accepts `Date \| null`)                          |
 | `CalendarRange`    | buttons                                  | no           | `onValueChange`   | `{ from: Date; to?: Date }` (value accepts `null`)             |
 | `DatePicker`       | button trigger                           | no           | `onValueChange`   | `Date` (value accepts `Date \| null`; open via `onOpenChange`) |
+| `DateInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `Date \| null` (value accepts `Date \| null`)                  |
+| `TimeInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
 
 Native form submission: `Switch`, `SegmentedControl`, and range `Slider` submit
 under one `name` (the range submits two entries). `PinInput` submits through its
-hidden input.
+hidden input. `DateInput` and `TimeInput` submit their displayed masked string
+under `name`; the optional picker button is `type="button"` and never submits.
 
 ## Recipes
 
@@ -234,4 +238,46 @@ hidden input.
 />
 ```
 
-The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm.
+```tsx
+// DateInput — Controller, the value is a Date | null
+<Controller
+  name="startDate"
+  control={control}
+  render={({ field }) => (
+    <Field label="Start date">
+      <DateInput
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? null}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        locale="en-US"
+        picker
+      />
+    </Field>
+  )}
+/>
+```
+
+```tsx
+// TimeInput — Controller, the value is 'HH:mm' | null
+<Controller
+  name="startTime"
+  control={control}
+  render={({ field }) => (
+    <Field label="Start time">
+      <TimeInput
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? null}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        picker
+        minuteStep={15}
+      />
+    </Field>
+  )}
+/>
+```
+
+The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm. The date and time inputs live in `Forms/DateInput` → Form and `Forms/TimeInput` → Form.

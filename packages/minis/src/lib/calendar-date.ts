@@ -191,6 +191,7 @@ export {
   buildMonthGrid,
   compareDay,
   dayKey,
+  daysInMonth,
   formatDateFull,
   formatDateMedium,
   formatMonthYear,

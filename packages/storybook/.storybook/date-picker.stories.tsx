@@ -15,7 +15,18 @@ function formatSelected(date: Date | null, locale?: string) {
 function DatePickerDemo(
   props: Pick<
     DatePickerProps,
-    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'placeholder' | 'dialogTitle' | 'size'
+    | 'locale'
+    | 'weekStartsOn'
+    | 'minDate'
+    | 'maxDate'
+    | 'isDateDisabled'
+    | 'placeholder'
+    | 'dialogTitle'
+    | 'size'
+    | 'pins'
+    | 'pinTypes'
+    | 'dayType'
+    | 'dayTypes'
   >,
 ) {
   const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
@@ -102,6 +113,22 @@ export const Locale: Story = {
   render: () => <DatePickerDemo locale="ru-RU" placeholder="Pick a day" dialogTitle="Choose a day" />,
   parameters: desc(
     '`locale="ru-RU"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.',
+  ),
+}
+
+export const PinsAndDayTypes: Story = {
+  render: () => (
+    <DatePickerDemo
+      locale="en-US"
+      weekStartsOn={1}
+      pins={[new Date(2026, 11, 20), { date: new Date(2026, 11, 10), type: 'holiday' }]}
+      pinTypes={{ holiday: { color: 'var(--minis-destructive)' } }}
+      dayType={(date: Date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
+      dayTypes={{ weekend: { color: 'var(--minis-destructive)', background: 'var(--minis-secondary-background)' } }}
+    />
+  ),
+  parameters: desc(
+    '`pins` and `dayType`/`dayTypes` forward into the overlay calendar: December 20 keeps its selected primary fill with the contrast pin dot, the typed `holiday` pin uses its `pinTypes` color, and weekend numbers tint `destructive` over the secondary background. Open the overlay to see the decorated grid.',
   ),
 }
 

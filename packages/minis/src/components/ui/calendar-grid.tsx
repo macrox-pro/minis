@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 import type { Weekday } from '../../lib/calendar-date'
 import {
   addDays,
@@ -8,6 +10,7 @@ import {
   startOfWeek,
   weekdayOrder,
 } from '../../lib/calendar-date'
+import { Badge } from './badge'
 import { Caption } from './caption'
 import { Text } from './text'
 
@@ -28,6 +31,12 @@ interface CalendarDayState {
   indicatorClassName: string
   /** The cell-layer range band classes; absent outside multi-day ranges. */
   bandClassName?: string
+  /** Inline day-type colors for the indicator; absent when day types are ignored. */
+  indicatorStyle?: CSSProperties
+  /** Present on a pinned day; `contrast` swaps the default dot to `primary-foreground`. */
+  pin?: { color?: string; contrast: boolean }
+  /** The resolved day type name, echoed onto the day button as `data-day-type`. */
+  dayTypeName?: string
 }
 
 type CalendarGridProps = {
@@ -126,6 +135,8 @@ function CalendarGrid({
                   data-selected={state.selected || undefined}
                   data-today={state.today || undefined}
                   data-disabled={state.disabled || undefined}
+                  data-pinned={state.pin != null ? 'true' : undefined}
+                  data-day-type={state.dayTypeName}
                   {...dayData?.(day)}
                   aria-label={formatDateFull(day, locale)}
                   aria-current={state.today ? 'date' : undefined}
@@ -137,8 +148,26 @@ function CalendarGrid({
                   }}
                   onFocus={() => onDayFocus(day)}
                 >
-                  <span data-slot={`${slotPrefix}-day-indicator`} className={state.indicatorClassName}>
+                  <span
+                    data-slot={`${slotPrefix}-day-indicator`}
+                    className={state.indicatorClassName}
+                    style={state.indicatorStyle}
+                  >
                     <Text weight="2">{day.getDate()}</Text>
+                    {state.pin != null ? (
+                      <span
+                        aria-hidden="true"
+                        data-slot={`${slotPrefix}-pin`}
+                        className="absolute inset-x-0 bottom-1 flex justify-center"
+                      >
+                        <Badge
+                          type="dot"
+                          size="sm"
+                          className={state.pin.contrast ? 'bg-primary-foreground' : undefined}
+                          style={state.pin.color != null ? { backgroundColor: state.pin.color } : undefined}
+                        />
+                      </span>
+                    ) : null}
                   </span>
                 </button>
               </div>

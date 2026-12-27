@@ -34,6 +34,37 @@ function CloseIcon({ className }: IconProps) {
   )
 }
 
+function CalendarIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
+      <rect x="2.25" y="3.25" width="11.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M2.25 6.5h11.5M5.5 1.75v3M10.5 1.75v3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function ClockIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
+      <circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M8 4.75V8l2.25 1.25"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function ChevronLeftIcon({ className }: IconProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
@@ -50,4 +81,4 @@ function ChevronRightIcon({ className }: IconProps) {
   )
 }
 
-export { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon }
+export { CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseIcon }

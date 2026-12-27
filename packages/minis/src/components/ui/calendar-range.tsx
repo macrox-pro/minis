@@ -1,6 +1,6 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps } from 'react'
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 
 import { useCalendarNavigation } from '../../hooks/use-calendar-navigation'
 import {
@@ -16,6 +16,7 @@ import {
   startOfMonth,
   type Weekday,
 } from '../../lib/calendar-date'
+import { buildPinIndex, dayTypeIndicatorStyle, pinColor, type DayTypeStyle, type Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { defineVariants, tv } from '../../lib/cn'
 import { CalendarGrid } from './calendar-grid'
@@ -78,7 +79,7 @@ const calendarRangeRecipe = defineVariants({
     cell: 'relative flex h-control-lg min-w-0 items-center justify-center',
     day: 'group absolute inset-0 z-10 flex items-center justify-center p-0.5 focus-visible:outline-none',
     indicator:
-      'flex aspect-square w-full max-w-control-md items-center justify-center rounded-full text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring',
+      'relative flex aspect-square w-full max-w-control-md items-center justify-center rounded-full text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring',
     band: 'pointer-events-none absolute inset-y-1 bg-secondary',
   },
   variants: {
@@ -152,6 +153,14 @@ type CalendarRangeProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange
   today?: Date
   /** Disables navigation and makes every day unselectable. */
   disabled?: boolean
+  /** One pin per local day. The last entry for a day wins. */
+  pins?: Pin | readonly Pin[]
+  /** Custom dot colors. Missing types fall back to default, then the kit color. */
+  pinTypes?: Record<string, { color: string }>
+  /** The day type name used to look up `dayTypes`; `undefined` leaves the day untyped. */
+  dayType?: (date: Date) => string | undefined
+  /** Per-type day coloring; the range middle takes only `color`. */
+  dayTypes?: Record<string, DayTypeStyle>
 }
 
 function CalendarRange(controlProps: CalendarRangeProps) {
@@ -166,6 +175,10 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     isDateDisabled,
     today,
     disabled = false,
+    pins,
+    pinTypes,
+    dayType,
+    dayTypes,
     className,
     ref,
     onKeyDown,
@@ -227,6 +240,8 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     }
   }
 
+  const pinsByDay = useMemo(() => buildPinIndex(pins), [pins])
+
   const dayState = (day: Date): CalendarDayState => {
     const range = rangeRole(day)
     const isToday = isSameDay(day, todayDate)
@@ -238,6 +253,13 @@ function CalendarRange(controlProps: CalendarRangeProps) {
       banded && selected.to != null
         ? bandCaps(day, range, selected.from, selected.to, resolvedWeekStart)
         : { left: false, right: false }
+    // Primary-filled endpoints (including the pending start and the single-day
+    // range) ignore day types; middle days keep the band and take only the
+    // text color; unselected days take both, dimmed by `opacity-disabled`.
+    const typeName = dayType?.(day)
+    const typedStyle = typeName != null ? dayTypes?.[typeName] : undefined
+    const pinDot = pinsByDay.get(dayKey(day))
+    const dotColor = pinDot == null ? undefined : pinColor(pinTypes, pinDot)
     const slots = calendarRangeVariants({
       range,
       bandRange: banded ? range : 'none',
@@ -253,6 +275,12 @@ function CalendarRange(controlProps: CalendarRangeProps) {
       className: slots.day(),
       indicatorClassName: slots.indicator(),
       bandClassName: banded ? slots.band() : undefined,
+      indicatorStyle: dayTypeIndicatorStyle(typedStyle, range === 'start' || range === 'end', range === 'middle'),
+      pin:
+        pinDot == null
+          ? undefined
+          : { color: dotColor, contrast: (range === 'start' || range === 'end') && dotColor == null },
+      dayTypeName: typeName,
     }
   }
 
