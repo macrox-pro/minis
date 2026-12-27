@@ -266,7 +266,10 @@ describe('button cursor glow', () => {
     // currentColor blob there would hide same-colored labels.
     expect(background).not.toContain('color-mix(inoklch,currentColor')
     expect(layer).toContain('opacity:0')
-    expect(layer).toContain('transition:opacity150msease-out')
+    expect(layer).toContain('transition:opacityvar(--minis-button-glow-duration,334ms)ease-in-out;')
+    expect(layer).toContain(
+      'transition-delay:calc(var(--minis-button-glow-opacity,0)*var(--minis-button-glow-enter-delay,0ms)+(1-var(--minis-button-glow-opacity,0))*var(--minis-button-glow-exit-delay,0ms));',
+    )
 
     // ::before stays with the sheen and border effects, so glow composes with them.
     for (const kind of ['sheen', 'border']) {

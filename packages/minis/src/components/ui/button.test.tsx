@@ -873,7 +873,7 @@ describe('Button', () => {
     }
     vi.stubGlobal('MutationObserver', StubMutationObserver)
     try {
-      const { container, unmount } = render(
+      const { container, rerender, unmount } = render(
         <Button variant="gradient" autoContrast>
           Hi
         </Button>,
@@ -890,8 +890,30 @@ describe('Button', () => {
       expect(appendChild.mock.calls.length).toBe(4)
       expect(el.style.getPropertyValue('--minis-button-foreground')).toBe('')
 
-      unmount()
+      rerender(
+        <Button variant="gradient" autoContrast gradient={{ from: '#fff', to: '#eee' }}>
+          Hi
+        </Button>,
+      )
       expect(observer.disconnected).toBe(true)
+      expect(el.style.getPropertyValue('--minis-button-foreground')).toBe('var(--minis-contrast-dark)')
+      rerender(
+        <Button variant="gradient" autoContrast foreground="red">
+          Hi
+        </Button>,
+      )
+      expect(el.style.getPropertyValue('--minis-button-foreground')).toBe('red')
+      expect(StubMutationObserver.instances).toHaveLength(1)
+
+      rerender(
+        <Button variant="gradient" autoContrast>
+          Hi
+        </Button>,
+      )
+      expect(el.style.getPropertyValue('--minis-button-foreground')).toBe('')
+      expect(StubMutationObserver.instances).toHaveLength(2)
+      unmount()
+      expect(StubMutationObserver.instances[1]?.disconnected).toBe(true)
     } finally {
       vi.unstubAllGlobals()
     }
@@ -957,6 +979,33 @@ describe('Button', () => {
     expect(el).toHaveAttribute('data-effect', 'sheen')
   })
 
+  it('preserves zero angles and duration and drops inactive styles on rerender', () => {
+    const gradient = { deg: 0, hover: { deg: 0 } }
+    const effect = { kind: 'flow', duration: 0, color: 'red' } as const
+    const { getByRole, rerender } = render(
+      <Button variant="gradient" gradient={gradient} effect={effect}>
+        Hi
+      </Button>,
+    )
+    const button = getByRole('button')
+    expect(button.style.getPropertyValue('--minis-button-gradient-deg')).toBe('0deg')
+    expect(button.style.getPropertyValue('--minis-button-gradient-hover-deg')).toBe('0deg')
+    expect(button.style.getPropertyValue('--minis-button-effect-duration')).toBe('0ms')
+    expect(button).toHaveAttribute('data-effect-trigger', 'always')
+
+    rerender(
+      <Button gradient={gradient} effect={effect}>
+        Hi
+      </Button>,
+    )
+    expect(button).not.toHaveAttribute('data-effect')
+    expect(button).not.toHaveAttribute('data-effect-trigger')
+    expect(button.style.getPropertyValue('--minis-button-gradient-deg')).toBe('')
+    expect(button.style.getPropertyValue('--minis-button-gradient-hover-deg')).toBe('')
+    expect(button.style.getPropertyValue('--minis-button-effect-duration')).toBe('')
+    expect(button.style.getPropertyValue('--minis-button-effect-color')).toBe('')
+  })
+
   it('flow keeps the hover mode and the gradient.hover stops reach a flowing button', () => {
     // The stops ride on the enabled-gated utility plus the flow hover rule in
     // motion.css; the mode attribute is what that rule keys on.
@@ -1019,15 +1068,15 @@ describe('Button', () => {
 
     // Frames become a queue the test paints by hand. vitest's jsdom exposes a
     // real requestAnimationFrame that never fires inside a synchronous test.
-    function stubFrames() {
+    function stubFrames(firstHandle = 1) {
       const frames: FrameRequestCallback[] = []
       const cancelled: number[] = []
-      let next = 0
+      let next = firstHandle
       vi.stubGlobal(
         'requestAnimationFrame',
         vi.fn((callback: FrameRequestCallback) => {
           frames.push(callback)
-          return ++next
+          return next++
         }),
       )
       vi.stubGlobal('cancelAnimationFrame', (handle: number) => {
@@ -1124,6 +1173,66 @@ describe('Button', () => {
       }
     })
 
+    it('sets independent glow delays and removes stale settings on rerender', () => {
+      const glow = { color: '#fde68a', delay: { enter: 120, exit: 240 }, duration: 450 }
+      const { getByRole, rerender } = render(
+        <Button hover="glow" gradient={{ glow }} effect={{ kind: 'sheen', duration: 900 }}>
+          Hi
+        </Button>,
+      )
+      const button = getByRole('button')
+      const settings = () =>
+        ['color', 'enter-delay', 'exit-delay', 'duration'].map((name) =>
+          button.style.getPropertyValue(`--minis-button-glow-${name}`),
+        )
+      expect(settings()).toEqual(['#fde68a', '120ms', '240ms', '450ms'])
+      expect(button.style.getPropertyValue('--minis-button-effect-duration')).toBe('900ms')
+
+      rerender(
+        <Button variant="gradient" hover="glow" gradient={{ glow: { delay: { exit: 0 }, duration: 0 } }}>
+          Hi
+        </Button>,
+      )
+      expect(settings()).toEqual(['', '', '0ms', '0ms'])
+      rerender(
+        <Button hover="glow" gradient={{ glow: { delay: { enter: 0 } } }}>
+          Hi
+        </Button>,
+      )
+      expect(settings()).toEqual(['', '0ms', '', ''])
+      rerender(
+        <Button hover="glow" gradient={{ glow: 'red' }}>
+          Hi
+        </Button>,
+      )
+      expect(settings()).toEqual(['red', '', '', ''])
+      rerender(
+        <Button hover="glow" gradient={{ glow: {} }}>
+          Hi
+        </Button>,
+      )
+      expect(settings()).toEqual(['', '', '', ''])
+      rerender(
+        <Button hover="none" gradient={{ glow }}>
+          Hi
+        </Button>,
+      )
+      expect(settings()).toEqual(['', '', '', ''])
+    })
+
+    it('falls back to CSS defaults for invalid glow timings', () => {
+      const glow = { delay: { enter: -1, exit: Infinity }, duration: NaN }
+      const { getByRole } = render(
+        <Button hover="glow" gradient={{ glow }}>
+          Hi
+        </Button>,
+      )
+      const button = getByRole('button')
+      expect(button.style.getPropertyValue('--minis-button-glow-enter-delay')).toBe('')
+      expect(button.style.getPropertyValue('--minis-button-glow-exit-delay')).toBe('')
+      expect(button.style.getPropertyValue('--minis-button-glow-duration')).toBe('')
+    })
+
     it('writes the mouse and pen position relative to the root and reveals the layer', () => {
       const { frames, paint } = stubFrames()
       try {
@@ -1212,7 +1321,7 @@ describe('Button', () => {
       try {
         const { container } = render(<Button hover="glow">Hi</Button>)
         const el = container.firstElementChild as HTMLElement
-        place(el)
+        const rect = place(el)
 
         fireEvent.pointerEnter(el, { pointerType: 'mouse', clientX: 110, clientY: 60 })
         fireEvent.pointerMove(el, { pointerType: 'mouse', clientX: 120, clientY: 60 })
@@ -1220,15 +1329,18 @@ describe('Button', () => {
         // Nothing is revealed before the frame, so the glow never flashes at
         // the fallback center before it reaches the pointer.
         expect(requestAnimationFrame).toHaveBeenCalledTimes(1)
+        expect(rect).not.toHaveBeenCalled()
         expect(glowVars(el)).toEqual(NO_GLOW)
 
         paint()
+        expect(rect).toHaveBeenCalledTimes(1)
         expect(glowVars(el)).toEqual({ x: '30px', y: '20px', opacity: '1' })
 
         fireEvent.pointerMove(el, { pointerType: 'mouse', clientX: 150, clientY: 70 })
         expect(requestAnimationFrame).toHaveBeenCalledTimes(2)
         expect(frames).toHaveLength(1)
         paint()
+        expect(rect).toHaveBeenCalledTimes(2)
         expect(glowVars(el)).toEqual({ x: '50px', y: '20px', opacity: '1' })
       } finally {
         vi.unstubAllGlobals()
@@ -1280,6 +1392,27 @@ describe('Button', () => {
         fireEvent.pointerLeave(el)
         expect(cancelled).toEqual([1])
         expect(glowVars(el)).toEqual(NO_GLOW)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    it('coalesces and cancels a pending frame with handle zero when loading starts', () => {
+      const { frames, cancelled } = stubFrames(0)
+      try {
+        const { getByRole, rerender } = render(<Button hover="glow">Hi</Button>)
+        const button = getByRole('button')
+        fireEvent.pointerMove(button, { pointerType: 'mouse', clientX: 10 })
+        fireEvent.pointerMove(button, { pointerType: 'mouse', clientX: 20 })
+        expect(frames).toHaveLength(1)
+
+        rerender(
+          <Button hover="glow" loading>
+            Hi
+          </Button>,
+        )
+        expect(cancelled).toEqual([0])
+        expect(glowVars(button)).toEqual(NO_GLOW)
       } finally {
         vi.unstubAllGlobals()
       }

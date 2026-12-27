@@ -38,6 +38,7 @@ Implementation is done only when `yarn verify` exits `0` with zero warnings and 
 ## Architecture Invariants
 
 - Respect the acyclic layer DAG: `styles (tokens)` → `lib (cn/tv)` → `primitives (provider/portal)` → `navigation` → `components/ui`. Never import upward.
+- In `packages/minis/src/`, place standalone algorithms in `lib/` and extracted React hooks in `hooks/use-*.ts`, even with one caller. Keep JSX, recipes and prop wiring in `components/ui/`.
 - Core components and primitives stay **router-agnostic**; router integrations live under `src/navigation/` as optional subpath entries (primary: `@macrox-pro/minis/router-tanstack`).
 - Style every component with tailwind-variants recipes through `src/lib/cn.ts`: `import { tv } from '../../lib/cn'` (relative to `src/components/ui/`; `defineVariants` for slot recipes). Never import `tailwind-variants`, `tailwind-merge`, or `clsx` directly.
 - Keep Tailwind utilities literal at their point of use. Do not extract class strings or fragments into standalone constants or lookup objects. Reuse a compatible component or compose complete recipes.

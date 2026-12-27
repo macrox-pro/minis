@@ -10,7 +10,7 @@ const meta: Meta<typeof Button> = {
     docs: {
       description: {
         component:
-          'Button is the Actions group control with six variants and three sizes. `outline` is a transparent bordered fill, `gradient` paints a semantic-token gradient with optional custom stops, hover stops, and a glow color, `hover` selects auto, brighten, darken, glow, or none feedback, `loading` swaps the label for a spinner, and `Component="a"` with `href` renders a link. Enabled controls use a pointer cursor; disabled and aria-disabled controls use a not-allowed cursor with no hover or active change. CSS-only `effect` adds a decorative sheen, gradient flow, or border highlight without layout shift; decorative layers paint behind the label, before/after icons, and spinner.',
+          'Button is the Actions group control with six variants and three sizes. `outline` is a transparent bordered fill, `gradient` paints a semantic-token gradient with optional custom stops, hover stops, and glow settings, `hover` selects auto, brighten, darken, glow, or none feedback, `loading` swaps the label for a spinner, and `Component="a"` with `href` renders a link. Enabled controls use a pointer cursor; disabled and aria-disabled controls use a not-allowed cursor with no hover or active change. CSS-only `effect` adds a decorative sheen, gradient flow, or border highlight without layout shift; decorative layers paint behind the label, before/after icons, and spinner.',
       },
     },
   },
@@ -447,10 +447,14 @@ export const HoverModes: Story = {
 }
 
 export const GlowHover: Story = {
-  render: () => (
+  args: { gradient: { glow: { color: '#fde68a', delay: { enter: 120, exit: 240 }, duration: 450 } } },
+  render: (args) => (
     <div className="flex flex-wrap items-center gap-space-3">
       <Button hover="glow" before={<IconSparkles aria-hidden="true" />} after={<IconArrowRight aria-hidden="true" />}>
         Pointer glow
+      </Button>
+      <Button hover="glow" gradient={args.gradient}>
+        Delayed glow
       </Button>
       <Button
         variant="gradient"
@@ -516,7 +520,7 @@ export const GlowHover: Story = {
     </div>
   ),
   parameters: desc(
-    'Move the pointer across these buttons in Canvas to drive the live cursor-following glow. `hover="glow"` tracks a mouse or pen pointer (touch pointers are ignored) and writes `--minis-button-cursor-x`/`--minis-button-cursor-y` in pixels from the root top-left corner plus `--minis-button-glow-opacity: 1` straight to the root once per animation frame without re-rendering; leaving, a cancelled pointer, or blur clears only `--minis-button-glow-opacity` so the layer fades out at the retained `--minis-button-cursor-x`/`--minis-button-cursor-y` position without snapping to center; unmount or turning tracking off (disabled/loading/`aria-disabled`/leaving glow mode) removes all three so stale glow cannot reappear. The default highlight is `color-mix(in oklch, transparent, currentColor 20%)`; `gradient.glow` sets `--minis-button-glow-color` and applies to every variant while the mode is `glow`. `Flow glow` combines flow animation with a custom glow color and ignores its `gradient.hover` stops; `Sheen glow` composes the glow with the sheen overlay. The glow layer paints on `::after` with `z-index: -1`, `pointer-events: none`, and an isolated radius clip, so the label, before/after icons, and spinner stay above it and inherit the foreground color. Disabled, loading, and `aria-disabled` controls (including a caller-supplied `aria-disabled` prop with boolean `true` or string `"true"`) never show the layer and keep the not-allowed cursor: the layer hides immediately without an opacity tail, tracking turns off clears the cursor/opacity properties, and re-enabling starts without stale glow until the pointer moves again; `prefers-reduced-motion: reduce` stops following the pointer and shows a static centered highlight with no fade; `forced-colors: active` hides the glow layer. Focus-visible ring, active press brightness, and the demo anchor `preventDefault` handler remain intact.',
+    'Move the pointer across the buttons to compare the fades. `Pointer glow` uses the defaults of 0 ms delay and a 334 ms fade in each direction. In Controls, edit `gradient.glow` for `Delayed glow`. Set `delay.enter` and `delay.exit` independently and use `duration` for both fades. All times are in milliseconds. Pass a color string for the default timing with a custom color, or omit `color` to use the translucent foreground. The glow follows the mouse or pen without delaying movement. On leave, cancellation or blur it fades at the last position. Touch is ignored. Disabled and loading controls hide the glow immediately. Reduced motion keeps it static and centered without delay or fading. Forced colors hide it.',
   ),
 }
 

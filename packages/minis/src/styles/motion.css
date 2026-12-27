@@ -489,7 +489,13 @@
   );
   pointer-events: none;
   opacity: 0;
-  transition: opacity 150ms ease-out;
+  transition: opacity var(--minis-button-glow-duration, 334ms) ease-in-out;
+  /* The target is 1 on entry and 0 on leave, blur or pointer cancellation.
+     Select the delay from that target so it also works without :hover. */
+  transition-delay: calc(
+    var(--minis-button-glow-opacity, 0) * var(--minis-button-glow-enter-delay, 0ms) +
+      (1 - var(--minis-button-glow-opacity, 0)) * var(--minis-button-glow-exit-delay, 0ms)
+  );
 }
 
 [data-slot='button'][data-hover='glow']:not(:disabled):not([data-loading]):not([aria-disabled='true'])::after {
