@@ -52,3 +52,62 @@ runtime dependencies: the overlays reuse `@floating-ui/react` Popover/Sheet, and
 host back integration reuses `@unibridge/react`. The internal date core is not
 re-exported and may change without a release. `CalendarStrip` keeps its public API;
 adding bounds to it would need a new approved spec.
+
+## Update (2026-12-28): calendar family polish
+
+The owner approved a visual and reuse pass over the merged family (team run
+R4F2EB039), keeping every public value/selection contract of this ADR unchanged.
+
+- **Range band.** `CalendarRange` no longer fills day buttons: the completed
+  multi-day range paints one continuous secondary band on the cell layer
+  (an `aria-hidden` span per ranged cell, `data-slot="calendar-range-band"`,
+  no border). Endpoint and middle cells contribute half/full band segments,
+  interior edges stay square so same-row bands touch seamlessly, and the
+  visible segment rounds (`rounded-full`) at the week row's first/last column
+  — a range crossing Saturday→Sunday rounds at the row edge and re-opens
+  rounded on the next row. Endpoints, a pending start and a single-day range
+  render one circular primary indicator each; `data-range`/`data-range-end`
+  marks, `aria-selected` and `aria-multiselectable` are unchanged.
+- **Day visuals.** `Calendar` and `CalendarRange` share the same day structure:
+  an unpainted full-cell hit target button (`absolute inset-0` inside a
+  `h-control-lg` cell, a 2px inner gutter) around one circular indicator span
+  (`aspect-square w-full max-w-control-md`, capped so the circle plus its 2px
+  rings fit inside ~38.6px columns at a 320px Popover and ~39.7px inside the
+  Sheet). No `border*` utility remains on day buttons, indicators, cells,
+  bands, weekday cells or grid wrappers; selected/today/hover/disabled states
+  use fill, opacity and contained rings only, and the focus ring sits on the
+  indicator (`group-focus-visible`) with no offset spill. The today ring is
+  independent of the selection in both components, including selected range
+  days (owner override of the earlier CalendarRange wording).
+- **Internal spacing.** Roots keep no outer padding (Popover `p-space-4`, Sheet
+  `p-space-5` and callers own the outer spacing); the internal rhythm is root
+  `gap-space-3`, grid `gap-y-space-1`, weekday row `h-control-md`, cells
+  `h-control-lg`, indicators up to `size-control-md` (40px) at desktop.
+- **Reuse.** The duplicated navigation state moved into the internal
+  `src/hooks/use-calendar-navigation.ts` hook and the duplicated header markup
+  into the internal `calendar-header.tsx` (`IconButton` + `Subheadline`);
+  weekday labels render through `Caption` and day numbers through `Text`. No
+  new public exports or runtime dependencies.
+- **DatePicker adornments.** `DatePickerProps` gains additive `before?: ReactNode`
+  and `after?: ReactNode` slots mirroring Input/Select: the wrapper
+  `span[data-slot="date-picker-field"]` stays mounted across decoration changes
+  (toggling icons never remounts the trigger or moves its focus), slotted
+  content renders in `date-picker-before`/`date-picker-after`, and the trigger
+  `button[data-slot="date-picker"]` keeps its `ref`, `id`, ARIA links, sizes
+  and single field border while `adornedPad` grows its padding on the adorned
+  sides. Icons are decorative caller content (`aria-hidden="true"` in docs and
+  stories).
+- **CalendarStrip ring containment.** The strip scroller gained token padding
+  (`p-space-1`) so the outside-painted today ring (2px) and the focus ring plus
+  its 2px offset fit inside the scrollport in both `scroll` modes instead of
+  being clipped at the content and scroll edges; the API, ring distinction,
+  borders, radius and recycling behavior are unchanged.
+- **Performance contract.** All new visuals are CSS-only (static spans plus
+  pseudo-class states): no JavaScript measurements, observers, per-day effects
+  or hover React state; `CalendarGrid` renders only the 4–6 week rows of the
+  displayed month with memoized month/key maps; a closed `DatePicker` mounts no
+  calendar grid or portal.
+- **External references.** The project-wide source index lives in
+  [`docs/references.md`](../references.md); calendar research drew on Gravity UI
+  (`uikit` and `date-components`), VKUI, MUI X, Ant Design, DayPicker, Vuetify,
+  React Aria, WAI-ARIA APG, Telegram Mini Apps and the native picker guides.
