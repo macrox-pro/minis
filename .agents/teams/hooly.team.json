@@ -1,17 +1,48 @@
 {
   "version": 1,
   "name": "Hooly",
-  "goal": "",
-  "mode": "auto",
+  "goal": "Follow AGENTS.md for Minis. Speak Russian to the owner. Write files in English. Use CodeGraph first when indexed. Lead, draft scope and acceptance criteria. In agent-team brief set rounds=1 and name only needed roles. Use after to sequence analysis, edits and independent review. Resolve gaps with analyst before coding. Choose one developer by default. For a useful split, assign disjoint files and order developer-opencode before developer in the shared checkout. After edits or fixes, the last developer runs final checks per docs/agents/harness.md (yarn format then yarn verify for implementation). Require evidence and reviewer PASS. For research or review alone, use only the relevant role. Keep handoffs short and omit full logs.",
+  "mode": "team",
+  "autoApprove": false,
+  "maxMembers": 4,
   "lead": {
-    "agent": "claude"
+    "agent": "codex",
+    "model": "gpt-6.2-sol",
+    "effort": "low"
   },
-  "roles": [],
-  "candidates": [
+  "roles": [
     {
-      "agent": "claude",
-      "name": "claude",
-      "notes": ""
+      "name": "analyst",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "folders": [],
+      "instructions": "Read only. Check the lead's brief against the spec, relevant callers and tests. Send blocking questions to the lead and keep affected work pending until resolved. Hand off a short checklist of expected behavior, edge cases and how to verify them."
+    },
+    {
+      "name": "developer-senior",
+      "agent": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "folders": [],
+      "instructions": "Primary developer for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns. Make the smallest complete change with focused regression tests. When paired, build on developer-opencode's work and verify the combined change. Report paths, evidence per criterion, exit status, warnings and skipped checks."
+    },
+    {
+      "name": "developer-middle",
+      "agent": "opencode",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "effort": "low",
+      "folders": [],
+      "instructions": "Implement self-contained TypeScript and React changes, regression tests or Storybook stories against the agreed checklist. Edit only assigned files. Run focused checks and report paths, results and gaps. Hand off to developer if its integration task is pending. Otherwise run final checks yourself, including after fixes."
+    },
+    {
+      "name": "reviewer",
+      "agent": "codex",
+      "model": "gpt-6.1-terra",
+      "effort": "low",
+      "folders": [],
+      "instructions": "Read only. Independently check the combined diff, tests and evidence against each criterion. Check React state, keyboard access and ARIA where relevant. Compare visual changes in Storybook with approved references. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps. Reject only the responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits."
     }
-  ]
+  ],
+  "candidates": []
 }
