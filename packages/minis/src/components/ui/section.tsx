@@ -3,9 +3,10 @@ import { useId } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { Subheadline } from './subheadline'
+import { Surface, surfaceVariants } from './surface'
 
 const sectionVariants = tv({
-  base: 'flex flex-col gap-space-2 rounded-surface bg-surface p-space-4',
+  base: surfaceVariants({ className: 'flex flex-col gap-space-2 border-0 p-space-4' }),
 })
 
 const sectionRecipe = defineVariants({
@@ -33,7 +34,8 @@ function Section({ header, footer, className, children, ...props }: SectionProps
   const headerId = useId()
   const slots = sectionSlotVariants()
   return (
-    <section
+    <Surface
+      Component="section"
       data-slot="section"
       aria-labelledby={header != null ? headerId : undefined}
       className={sectionVariants({ className })}
@@ -52,7 +54,7 @@ function Section({ header, footer, className, children, ...props }: SectionProps
       ) : null}
       {children}
       {footer != null ? <div data-slot="section-footer">{footer}</div> : null}
-    </section>
+    </Surface>
   )
 }
 

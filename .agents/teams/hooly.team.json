@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "name": "Hooly",
+  "goal": "",
+  "mode": "auto",
+  "lead": {
+    "agent": "claude"
+  },
+  "roles": [],
+  "candidates": [
+    {
+      "agent": "claude",
+      "name": "claude",
+      "notes": ""
+    }
+  ]
+}

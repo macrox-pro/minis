@@ -8,7 +8,7 @@ const meta: Meta<typeof Surface> = {
     docs: {
       description: {
         component:
-          'Surface is the shared look block. Variants match Card: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Surface owns `rounded-surface` and has no padding axis.',
+          'Surface is the shared look block. Variants match Card: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Surface owns `rounded-surface`. The optional `Component` selects a native HTML root and `data-slot` names it for composition.',
       },
     },
   },
@@ -53,5 +53,24 @@ export const Variants: Story = {
   ),
   parameters: desc(
     'The four variants against the two page canvases Card OnSurface already uses: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.',
+  ),
+}
+
+export const Semantic: Story = {
+  render: () => (
+    <Surface
+      Component="article"
+      data-slot="release-note"
+      aria-labelledby="release-note-title"
+      className="max-w-sm p-space-4"
+    >
+      <h2 id="release-note-title" className="text-size-headline leading-headline">
+        Release notes
+      </h2>
+      <p>Saved items are now available offline.</p>
+    </Surface>
+  ),
+  parameters: desc(
+    'An article root takes native attributes and uses a caller-defined data slot. The same Surface recipe sets the appearance.',
   ),
 }

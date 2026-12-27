@@ -1,4 +1,5 @@
-import type { ComponentProps } from 'react'
+import { createElement } from 'react'
+import type { ComponentProps, JSX, ReactElement } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
@@ -23,10 +24,33 @@ const surfaceVariants = tv({
  * secondary fill without a border. Surface owns `rounded-surface` and has no
  * padding axis.
  */
-type SurfaceProps = ComponentProps<'div'> & VariantProps<typeof surfaceVariants>
+type SurfaceElement = keyof HTMLElementTagNameMap & keyof JSX.IntrinsicElements
 
-function Surface({ variant, className, ...props }: SurfaceProps) {
-  return <div data-slot="surface" className={surfaceVariants({ variant, className })} {...props} />
+type SurfaceAppearance = VariantProps<typeof surfaceVariants> & {
+  'data-slot'?: string
+  className?: string
+}
+
+type SurfaceProps<Tag extends SurfaceElement = 'div'> = ComponentProps<Tag> &
+  SurfaceAppearance &
+  (Tag extends 'div' ? { Component?: Tag } : { Component: Tag })
+
+function Surface<Tag extends SurfaceElement>(
+  props: { Component: Tag } & ComponentProps<NoInfer<Tag>> & SurfaceAppearance,
+): ReactElement
+function Surface(props: SurfaceProps): ReactElement
+function Surface({
+  Component = 'div',
+  variant,
+  className,
+  'data-slot': slot = 'surface',
+  ...props
+}: SurfaceAppearance & { Component?: SurfaceElement }) {
+  return createElement(Component, {
+    ...props,
+    'data-slot': slot,
+    className: surfaceVariants({ variant, className }),
+  })
 }
 
 export { Surface, surfaceVariants }
