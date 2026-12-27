@@ -8,17 +8,26 @@ import {
   startOfWeek,
   weekdayOrder,
 } from '../../lib/calendar-date'
+import { Caption } from './caption'
+import { Text } from './text'
 
 /**
- * Parent-computed state for one day of the grid. The recipe class is resolved
- * by the owner component so `Calendar` and `CalendarRange` keep their own
- * variants without this shared grid knowing a recipe.
+ * Parent-computed state for one day of the grid. The recipe classes are
+ * resolved by the owner component so `Calendar` and `CalendarRange` keep their
+ * own variants without this shared grid knowing a recipe. The button is an
+ * unpainted full-cell hit target; the indicator span is the only painted day
+ * shape and the optional band span paints the range layer on the cell.
  */
 interface CalendarDayState {
   selected: boolean
   today: boolean
   disabled: boolean
+  /** The day button (hit target) classes. */
   className: string
+  /** The inner circular indicator classes. */
+  indicatorClassName: string
+  /** The cell-layer range band classes; absent outside multi-day ranges. */
+  bandClassName?: string
 }
 
 type CalendarGridProps = {
@@ -87,7 +96,7 @@ function CalendarGrid({
       <div role="row" aria-hidden="true" data-slot={`${slotPrefix}-weekdays`} className={weekdaysClassName}>
         {weekdays.map((weekday, index) => (
           <div key={weekday} data-slot={`${slotPrefix}-weekday`} className={weekdayClassName}>
-            {formatWeekdayNarrow(addDays(gridStart, index), locale)}
+            <Caption>{formatWeekdayNarrow(addDays(gridStart, index), locale)}</Caption>
           </div>
         ))}
       </div>
@@ -107,6 +116,9 @@ function CalendarGrid({
                 aria-selected={state.selected}
                 className={cellClassName}
               >
+                {state.bandClassName != null ? (
+                  <span aria-hidden="true" data-slot={`${slotPrefix}-band`} className={state.bandClassName} />
+                ) : null}
                 <button
                   type="button"
                   data-slot={`${slotPrefix}-day`}
@@ -125,7 +137,9 @@ function CalendarGrid({
                   }}
                   onFocus={() => onDayFocus(day)}
                 >
-                  {day.getDate()}
+                  <span data-slot={`${slotPrefix}-day-indicator`} className={state.indicatorClassName}>
+                    <Text weight="2">{day.getDate()}</Text>
+                  </span>
                 </button>
               </div>
             )

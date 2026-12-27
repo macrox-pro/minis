@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCalendarEvent } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Calendar, type CalendarProps, Stack, Text } from '@macrox-pro/minis'
@@ -16,6 +17,10 @@ function CalendarDemo(
   const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
   return (
     <Stack gap="sm">
+      <Text className="flex items-center gap-space-2">
+        <IconCalendarEvent aria-hidden="true" />
+        Start date
+      </Text>
       <Calendar value={date} onValueChange={setDate} today={TODAY} {...props} />
       <Text>{formatSelected(date, props.locale)}</Text>
     </Stack>
@@ -113,7 +118,7 @@ export const Narrow: Story = {
     </div>
   ),
   parameters: desc(
-    'At the phone viewport the calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow and the cells shrink while the day buttons keep their control height.',
+    'At the phone viewport the calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow, each day keeps its full-cell hit target, and the circular indicators shrink while their today and focus rings stay contained in the padded cells.',
   ),
 }
 
