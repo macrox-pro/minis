@@ -23,6 +23,10 @@
  * Pressed-brightness tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier.
  * The light default is `0.92`. The dark default is `1.08`.
  *
+ * Contrast tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier and the
+ * defaults are the same in light and dark. Button `autoContrast` reads `--minis-contrast-light`
+ * (`#ffffff`) and `--minis-contrast-dark` (`#09090b`) to pick a readable foreground over gradient fills.
+ *
  * Spacing tokens resolve `--minis-override-*` then `--minis-default-*`; there is no host tier; defaults are
  * the same in light and dark. `@theme inline` maps `--spacing-space-1` … `--spacing-space-6` to
  * `--minis-space-1` … `--minis-space-6`. Components read the six-step layout scale with `gap-space-<n>`,
@@ -66,6 +70,10 @@
   --minis-default-success: #16a34a;
   --minis-default-success-foreground: #ffffff;
   --minis-default-border: #e4e4e7;
+
+  /* Contrast pair for autoContrast fills (scheme-independent) */
+  --minis-default-contrast-light: #ffffff;
+  --minis-default-contrast-dark: #09090b;
 
   /* Radius and size defaults (scheme-independent) */
   --minis-default-radius-control: 0.5rem;
@@ -217,6 +225,10 @@
   --minis-success-foreground: var(--minis-override-success-foreground, var(--minis-default-success-foreground));
   --minis-border: var(--minis-override-border, var(--ub-theme-separator, var(--minis-default-border)));
   --minis-ring: var(--minis-override-ring, var(--minis-accent));
+
+  /* Contrast pair for autoContrast fills (override then scheme-independent default, no host tier) */
+  --minis-contrast-light: var(--minis-override-contrast-light, var(--minis-default-contrast-light));
+  --minis-contrast-dark: var(--minis-override-contrast-dark, var(--minis-default-contrast-dark));
 
   /* Safe-area insets */
   --minis-safe-top: var(--ub-safe-top, env(safe-area-inset-top, 0px));

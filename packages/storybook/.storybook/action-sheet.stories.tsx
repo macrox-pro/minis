@@ -80,6 +80,7 @@ export const WithoutTitle: Story = {
 }
 
 export const InitiallyOpen: Story = {
+  tags: ['!autodocs'],
   args: { title: 'Share' },
   render: function InitiallyOpenStory(args) {
     const [attempt, setAttempt] = useState(0)

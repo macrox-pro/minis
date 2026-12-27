@@ -651,6 +651,25 @@ describe('tokens.css button', () => {
     expect(out).toContain('height: var(--minis-size-icon-md);')
     expect(out).not.toContain('in oklab')
   })
+
+  it('compiles the gradient variant and foreground override custom property utilities', async () => {
+    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
+    const out = compiler
+      .build([
+        'bg-[linear-gradient(var(--minis-button-gradient-deg,135deg),var(--minis-button-gradient-from,var(--minis-primary)),var(--minis-button-gradient-to,var(--minis-accent)))]',
+        'text-[color:var(--minis-button-foreground,var(--minis-primary-foreground))]',
+        '[--minis-switch-travel:calc(var(--minis-size-control-md)_-_var(--minis-size-icon-md)_-_var(--minis-space-1)_-_2px)]',
+      ])
+      .replace(/\s+/g, ' ')
+
+    expect(out).toContain(
+      'linear-gradient(var(--minis-button-gradient-deg,135deg),var(--minis-button-gradient-from,var(--minis-primary)),var(--minis-button-gradient-to,var(--minis-accent)))',
+    )
+    expect(out).toContain('color: var(--minis-button-foreground,var(--minis-primary-foreground))')
+    expect(out).toContain(
+      '--minis-switch-travel: calc(var(--minis-size-control-md) - var(--minis-size-icon-md) - var(--minis-space-1) - 2px)',
+    )
+  })
 })
 
 const SPACE_STEPS = ['1', '2', '3', '4', '5', '6'] as const
@@ -764,5 +783,30 @@ describe('tokens.css spacing and elevation', () => {
     expect(out).toContain('var(--minis-shadow-overlay)')
     expect(out).toContain('var(--minis-shadow-bar)')
     expect(out).toContain('.py-4 { padding-block: calc(var(--spacing) * 4); }')
+  })
+})
+
+describe('tokens.css contrast', () => {
+  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
+  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
+  const scopedBlock = block(
+    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
+  )
+
+  it('declares scheme-independent contrast defaults #ffffff and #09090b on :root', () => {
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-contrast-light')).toBe('#ffffff')
+    expect(readDeclarationInBlock(rootBlock, '--minis-default-contrast-dark')).toBe('#09090b')
+  })
+
+  it('keeps the contrast defaults out of the dark block', () => {
+    expect(darkBlock).not.toContain('--minis-default-contrast-')
+  })
+
+  it('resolves each contrast token as override then default with no host tier inside the scoped block', () => {
+    for (const name of ['contrast-light', 'contrast-dark'] as const) {
+      const value = readDeclarationInBlock(scopedBlock, `--minis-${name}`).replace(/\s+/g, '')
+      expect(value).toBe(`var(--minis-override-${name},var(--minis-default-${name}))`)
+      expect(value).not.toContain('--ub-')
+    }
   })
 })

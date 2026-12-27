@@ -5,6 +5,7 @@ import { lazy, useEffect, useRef } from 'react'
 
 import { MinisProvider, fromTelegramThemeParams } from '../../minis/src/index'
 import type { MinisAccent, MinisColorScheme, MinisThemeOverrides } from '../../minis/src/index'
+import { MinisDocsContainer } from './docs-container'
 import './storybook.css'
 
 type StorybookHostTheme = ThemeFeature & {
@@ -136,7 +137,7 @@ const preview: Preview = {
   ],
   parameters: {
     layout: 'fullscreen',
-    docs: { page: lazy(() => import('../src/docs-page')) },
+    docs: { container: MinisDocsContainer, page: lazy(() => import('../src/docs-page')) },
     controls: {
       matchers: {
         color: /(background|color)$/i,

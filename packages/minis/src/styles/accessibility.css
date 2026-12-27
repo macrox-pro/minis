@@ -19,4 +19,20 @@
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+
+  /* Decorative Button effects stay off in forced colors; the static fill remains. */
+  [data-slot='button'][data-effect]::before {
+    display: none;
+  }
+
+  [data-slot='button'][data-effect='flow'] {
+    animation: none;
+    background-position: 0 0;
+    background-size: auto;
+  }
+
+  /* The cursor glow is an authored highlight with no system equivalent. */
+  [data-slot='button'][data-hover='glow']::after {
+    display: none;
+  }
 }
