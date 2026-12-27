@@ -3,16 +3,16 @@ import { IconArchive, IconChevronRight, IconInbox, IconSettings } from '@tabler/
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Badge, Cell, List } from '@macrox-pro/minis'
+import { Badge, Cell, List, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 /**
  * Cell is a rounded row with no divider of its own. List already separates rows
- * with a gap. The padded surface below is the story canvas, so a selected fill
+ * with a gap. The padded Surface below is the story canvas, so a selected fill
  * keeps the row radius inside a rounded container.
  */
 function Canvas({ children }: { children: ReactNode }) {
-  return <div className="max-w-sm rounded-surface bg-surface p-space-2">{children}</div>
+  return <Surface className="max-w-sm border-0 p-space-2">{children}</Surface>
 }
 
 const meta: Meta<typeof Cell> = {

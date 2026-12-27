@@ -3,16 +3,16 @@ import { IconArchive, IconChevronRight, IconInbox, IconSettings, IconTrash } fro
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Badge, Cell, List } from '@macrox-pro/minis'
+import { Badge, Cell, List, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 /**
- * List adds no surface of its own: it is a bare `ul` with a gap. The rounded
- * surface below is the story canvas, so the rows read the way they do inside a
- * Section or a Card.
+ * List adds no surface of its own: it is a bare `ul` with a gap. The Surface
+ * below is the story canvas, so the rows read the way they do inside a Section
+ * or a Card.
  */
 function Canvas({ children }: { children: ReactNode }) {
-  return <div className="max-w-sm rounded-surface bg-surface p-space-2">{children}</div>
+  return <Surface className="max-w-sm border-0 p-space-2">{children}</Surface>
 }
 
 function SelectableList() {

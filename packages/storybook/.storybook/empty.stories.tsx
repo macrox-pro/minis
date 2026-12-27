@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconInbox, IconSearch } from '@tabler/icons-react'
 
-import { Button, Empty } from '@macrox-pro/minis'
+import { Button, Caption, Empty, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Empty> = {
@@ -68,7 +68,11 @@ export const WithChildren: Story = {
     before: <IconInbox aria-hidden="true" />,
     title: 'Nothing here',
     description: 'New items will show up in this list.',
-    children: <span className="text-size-caption-2 text-muted-foreground">Last checked just now</span>,
+    children: (
+      <Caption level="2" className="text-muted-foreground">
+        Last checked just now
+      </Caption>
+    ),
     action: <Button size="sm">Refresh</Button>,
   },
   parameters: desc('Children render between the description and the action for an extra line or node.'),
@@ -77,25 +81,27 @@ export const WithChildren: Story = {
 export const AllStates: Story = {
   render: () => (
     <div className="grid max-w-2xl grid-cols-2 gap-space-4">
-      <Empty className="rounded-surface bg-surface" title="Title only" />
-      <Empty
-        className="rounded-surface bg-surface"
-        title="Title and description"
-        description="A longer description explains what will appear here later."
-      />
-      <Empty
-        className="rounded-surface bg-surface"
-        before={<IconInbox aria-hidden="true" />}
-        title="With icon"
-        description="Icon, title, and description."
-      />
-      <Empty
-        className="rounded-surface bg-surface"
-        before={<IconSearch aria-hidden="true" />}
-        title="Full"
-        description="Icon, title, description, and action."
-        action={<Button size="sm">Refresh</Button>}
-      />
+      <Surface className="border-0">
+        <Empty title="Title only" />
+      </Surface>
+      <Surface className="border-0">
+        <Empty title="Title and description" description="A longer description explains what will appear here later." />
+      </Surface>
+      <Surface className="border-0">
+        <Empty
+          before={<IconInbox aria-hidden="true" />}
+          title="With icon"
+          description="Icon, title, and description."
+        />
+      </Surface>
+      <Surface className="border-0">
+        <Empty
+          before={<IconSearch aria-hidden="true" />}
+          title="Full"
+          description="Icon, title, description, and action."
+          action={<Button size="sm">Refresh</Button>}
+        />
+      </Surface>
     </div>
   ),
   parameters: desc(

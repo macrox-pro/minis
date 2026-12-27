@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconPhoto } from '@tabler/icons-react'
 
-import { Button, Placeholder } from '@macrox-pro/minis'
+import { Button, Placeholder, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Placeholder> = {
@@ -79,23 +79,29 @@ export const HeaderOnly: Story = {
 export const AllStates: Story = {
   render: () => (
     <div className="grid max-w-2xl grid-cols-2 gap-space-4">
-      <Placeholder className="rounded-surface bg-surface" header="Header only" />
-      <Placeholder
-        className="rounded-surface bg-surface"
-        header="Header and description"
-        description="A longer description explains what will appear here later."
-      />
-      <Placeholder className="rounded-surface bg-surface" header="With visual" description="An icon above the copy.">
-        <IconPhoto aria-hidden="true" className="size-avatar-lg" />
-      </Placeholder>
-      <Placeholder
-        className="rounded-surface bg-surface"
-        header="Full"
-        description="Visual, header, description, and action."
-        action={<Button size="sm">Browse catalog</Button>}
-      >
-        <IconPhoto aria-hidden="true" className="size-avatar-lg" />
-      </Placeholder>
+      <Surface className="border-0">
+        <Placeholder header="Header only" />
+      </Surface>
+      <Surface className="border-0">
+        <Placeholder
+          header="Header and description"
+          description="A longer description explains what will appear here later."
+        />
+      </Surface>
+      <Surface className="border-0">
+        <Placeholder header="With visual" description="An icon above the copy.">
+          <IconPhoto aria-hidden="true" className="size-avatar-lg" />
+        </Placeholder>
+      </Surface>
+      <Surface className="border-0">
+        <Placeholder
+          header="Full"
+          description="Visual, header, description, and action."
+          action={<Button size="sm">Browse catalog</Button>}
+        >
+          <IconPhoto aria-hidden="true" className="size-avatar-lg" />
+        </Placeholder>
+      </Surface>
     </div>
   ),
   parameters: desc(

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Caption, Headline, LargeTitle, Subheadline, Text, Title } from '@macrox-pro/minis'
+import { Caption, Headline, LargeTitle, Subheadline, Surface, Text, Title } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const ROLES = [
@@ -82,7 +82,7 @@ export const Weights: Story = {
 
 export const InContext: Story = {
   render: () => (
-    <article className="flex max-w-md flex-col gap-space-2 rounded-surface bg-surface p-space-4">
+    <Surface Component="article" className="flex max-w-md flex-col gap-space-2 border-0 p-space-4">
       <Caption className="text-muted-foreground">Order 1042</Caption>
       <LargeTitle>Shipping soon</LargeTitle>
       <Subheadline className="text-muted-foreground">Packed at the Berlin warehouse</Subheadline>
@@ -90,7 +90,7 @@ export const InContext: Story = {
       <Caption level="2" className="text-muted-foreground">
         Updated 5 minutes ago
       </Caption>
-    </article>
+    </Surface>
   ),
   parameters: desc(
     'The roles together in one block: a caption label, a large title, a supporting subheadline, body text, and a timestamp caption.',

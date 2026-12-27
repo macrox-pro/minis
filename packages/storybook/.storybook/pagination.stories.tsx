@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { Pagination } from '@macrox-pro/minis'
+import { Button, Pagination } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 function PaginationDemo({
@@ -87,9 +87,9 @@ export const WithoutPageCount: Story = {
   render: () => (
     <div className="max-w-md">
       <Pagination>
-        <button type="button" className="h-control-sm rounded-control bg-secondary px-space-3">
+        <Button size="sm" variant="secondary">
           Load more
-        </button>
+        </Button>
       </Pagination>
     </div>
   ),

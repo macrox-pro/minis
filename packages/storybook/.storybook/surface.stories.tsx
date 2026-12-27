@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite'
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 
 import { Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
@@ -31,26 +31,39 @@ export const Default: Story = {
   parameters: desc('The default `surface` look with caller content. Padding comes from the caller `className`.'),
 }
 
-function VariantRow({ canvas }: { canvas: string }) {
-  return (
-    <div className={`flex flex-wrap gap-space-4 ${canvas}`}>
-      {(['surface', 'outlined', 'elevated', 'subtle'] as const).map((variant) => (
-        <Surface key={variant} variant={variant} className="max-w-48 p-space-4">
-          <span className="text-size-caption-1 leading-caption-1">{variant}</span>
-          <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Surface copy.</p>
-        </Surface>
-      ))}
+const VariantsCanvas: Decorator = (Story) => (
+  <div className="flex flex-col gap-space-4">
+    <div className="flex flex-wrap gap-space-4 rounded-surface bg-background p-space-4">
+      <Story />
     </div>
-  )
-}
+    <div className="flex flex-wrap gap-space-4 rounded-surface bg-secondary p-space-4">
+      <Story />
+    </div>
+  </div>
+)
 
 export const Variants: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-4">
-      <VariantRow canvas="rounded-surface bg-background p-space-4" />
-      <VariantRow canvas="rounded-surface bg-secondary p-space-4" />
-    </div>
+    <>
+      <Surface variant="surface" className="max-w-48 p-space-4">
+        <span className="text-size-caption-1 leading-caption-1">surface</span>
+        <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Surface copy.</p>
+      </Surface>
+      <Surface variant="outlined" className="max-w-48 p-space-4">
+        <span className="text-size-caption-1 leading-caption-1">outlined</span>
+        <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Surface copy.</p>
+      </Surface>
+      <Surface variant="elevated" className="max-w-48 p-space-4">
+        <span className="text-size-caption-1 leading-caption-1">elevated</span>
+        <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Surface copy.</p>
+      </Surface>
+      <Surface variant="subtle" className="max-w-48 p-space-4">
+        <span className="text-size-caption-1 leading-caption-1">subtle</span>
+        <p className="text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">Surface copy.</p>
+      </Surface>
+    </>
   ),
+  decorators: [VariantsCanvas],
   parameters: desc(
     'The four variants against the two page canvases Card OnSurface already uses: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.',
   ),

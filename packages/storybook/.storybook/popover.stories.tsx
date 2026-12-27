@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Divider, Popover } from '@macrox-pro/minis'
+import { Button, Divider, Popover, Subheadline } from '@macrox-pro/minis'
 import { desc, placementControl } from '../src/story'
 
 const meta: Meta<typeof Popover> = {
@@ -40,7 +40,7 @@ export const WithActions: Story = {
   render: () => (
     <Popover trigger={<Button variant="outline">Share</Button>}>
       <div className="flex flex-col gap-space-2">
-        <p className="m-0 text-size-subheadline-1">Send a copy of this document.</p>
+        <Subheadline Component="p">Send a copy of this document.</Subheadline>
         <Divider />
         <div className="flex gap-space-2">
           <Button size="sm">Copy link</Button>

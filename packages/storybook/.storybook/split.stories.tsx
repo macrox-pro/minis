@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconArchive, IconInbox, IconSettings } from '@tabler/icons-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Cell, Divider, Split, Tabbar, Text, Title, List, useSplit } from '@macrox-pro/minis'
+import { Cell, Divider, List, Split, Tabbar, Text, Title, useSplit } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 type Section = 'inbox' | 'archive' | 'settings'
@@ -17,8 +17,7 @@ const sections = [
 /**
  * The section switch for both layouts. Split exposes its width mode through
  * `useSplit()`: from the desktop width the menu is a list of Cells with icons
- * and a Divider between rows, below it the same items turn into a Tabbar at
- * the bottom.
+ * and dividers between rows. Below it the same items turn into a Tabbar.
  */
 function Menu({ value, onValueChange }: { value: Section; onValueChange: (value: Section) => void }) {
   const { narrow } = useSplit()
@@ -39,7 +38,7 @@ function Menu({ value, onValueChange }: { value: Section; onValueChange: (value:
     <nav aria-label="Sections" className="flex flex-col p-space-2">
       <List>
         {sections.map((item, index) => (
-          <Fragment key={item.value}>
+          <li key={item.value} className="flex flex-col gap-space-2">
             {index > 0 ? <Divider /> : null}
             <Cell
               selected={item.value === value}
@@ -48,7 +47,7 @@ function Menu({ value, onValueChange }: { value: Section; onValueChange: (value:
             >
               {item.label}
             </Cell>
-          </Fragment>
+          </li>
         ))}
       </List>
     </nav>

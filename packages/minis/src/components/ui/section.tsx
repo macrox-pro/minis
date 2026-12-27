@@ -6,7 +6,7 @@ import { Subheadline } from './subheadline'
 import { Surface, surfaceVariants } from './surface'
 
 const sectionVariants = tv({
-  base: surfaceVariants({ className: 'flex flex-col gap-space-2 border-0 p-space-4' }),
+  base: surfaceVariants({ className: 'flex flex-col gap-space-2 p-space-4' }),
 })
 
 const sectionRecipe = defineVariants({
