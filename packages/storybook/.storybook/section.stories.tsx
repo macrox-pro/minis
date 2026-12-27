@@ -1,6 +1,5 @@
-import { Fragment } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Divider, Button, Caption, Cell, Field, Input, List, Section, Stack, Surface, Text } from '@macrox-pro/minis'
+import { Button, Caption, Cell, Field, Input, List, Section, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Section> = {
@@ -8,7 +7,7 @@ const meta: Meta<typeof Section> = {
     docs: {
       description: {
         component:
-          'Section is a padded, rounded surface block. An optional `header` names the section through `aria-labelledby`: text renders as a level-two subheadline, and a component renders as given. An optional `footer` sits after the children. The content is composed by the caller.',
+          'Section renders one semantic section through Surface with rounded corners, fill, padding, and spacing. An optional `header` names the section through `aria-labelledby`: text renders as a level-two subheadline, and a component renders as given. An optional `footer` sits after the children. The content is composed by the caller.',
       },
     },
   },
@@ -26,18 +25,13 @@ type Story = StoryObj<typeof Section>
 
 function CellRows({ labels }: { labels: string[] }) {
   return (
-    <Surface variant="subtle" className="p-space-2">
-      <List>
-        {labels.map((label, index) => (
-          <Fragment key={label}>
-            {index > 0 ? <Divider /> : null}
-            <li>
-              <Cell onClick={() => {}}>{label}</Cell>
-            </li>
-          </Fragment>
-        ))}
-      </List>
-    </Surface>
+    <List>
+      {labels.map((label) => (
+        <li key={label}>
+          <Cell onClick={() => {}}>{label}</Cell>
+        </li>
+      ))}
+    </List>
   )
 }
 
@@ -46,7 +40,9 @@ export const Default: Story = {
     header: 'Mail',
     children: <CellRows labels={['Inbox', 'Archive']} />,
   },
-  parameters: desc('A header above a List of Cells on a subtle Surface, so the rows read against the Section fill.'),
+  parameters: desc(
+    'A header above a List of Cells directly inside the Section surface, so the pressable rows read against its fill.',
+  ),
 }
 
 export const WithoutHeader: Story = {

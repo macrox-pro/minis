@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { AspectRatio, Image } from '@macrox-pro/minis'
+import { AspectRatio, Image, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const PHOTO =
@@ -80,9 +80,9 @@ export const Ratios: Story = {
 export const WithContent: Story = {
   render: () => (
     <AspectRatio ratio={16 / 9} className="max-w-sm">
-      <div className="flex size-full items-center justify-center rounded-surface bg-secondary text-muted-foreground">
+      <Surface variant="subtle" className="flex size-full items-center justify-center border-0 text-muted-foreground">
         Any content keeps the ratio
-      </div>
+      </Surface>
     </AspectRatio>
   ),
   parameters: desc(

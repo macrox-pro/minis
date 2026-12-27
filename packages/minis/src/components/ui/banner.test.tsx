@@ -24,8 +24,10 @@ describe('Banner', () => {
   it('defaults to content and applies promo', () => {
     const { container: def } = render(<Banner>Action</Banner>)
     expect((def.firstElementChild as HTMLElement).className).toBe(bannerVariants({ variant: 'content' }))
+    expect(def.firstElementChild).toHaveClass('rounded-surface', 'bg-surface')
     const { container } = render(<Banner variant="promo">Action</Banner>)
     expect((container.firstElementChild as HTMLElement).className).toBe(bannerVariants({ variant: 'promo' }))
+    expect(container.firstElementChild).toHaveClass('rounded-surface', 'bg-secondary')
   })
 
   it('renders Telegram-style slots', () => {

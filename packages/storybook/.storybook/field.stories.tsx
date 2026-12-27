@@ -91,7 +91,7 @@ export const AllStates: Story = {
         <Input name="email" placeholder="you@example.com" />
       </Field>
       <Field label="Email" error="Enter a valid email.">
-        <Input name="email" placeholder="you@example.com" aria-invalid />
+        <Input name="email" placeholder="you@example.com" />
       </Field>
       <Field label="Notes" description="Visible to the warehouse team.">
         <Textarea name="notes" placeholder="Please include a gift receipt." />

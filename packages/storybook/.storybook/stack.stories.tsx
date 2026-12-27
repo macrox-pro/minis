@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Stack } from '@macrox-pro/minis'
+import { Button, Stack, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Stack> = {
@@ -81,12 +81,14 @@ export const Alignments: Story = {
       {(['start', 'center', 'end', 'stretch'] as const).map((align) => (
         <Stack key={align} gap="sm">
           <span className="text-muted-foreground">align: {align}</span>
-          <Stack direction="row" align={align} className="h-16 rounded-surface bg-secondary">
-            <Button size="sm" variant="outline">
-              Button
-            </Button>
-            <span className="self-auto text-muted-foreground">Text</span>
-          </Stack>
+          <Surface variant="subtle" className="h-16 border-0">
+            <Stack direction="row" align={align} className="h-full">
+              <Button size="sm" variant="outline">
+                Button
+              </Button>
+              <span className="self-auto text-muted-foreground">Text</span>
+            </Stack>
+          </Surface>
         </Stack>
       ))}
     </Stack>
@@ -98,19 +100,21 @@ export const Alignments: Story = {
 
 export const Nested: Story = {
   render: () => (
-    <Stack gap="md" className="max-w-sm rounded-surface bg-surface p-space-4">
-      <span className="font-weight-2">Shipping address</span>
-      <Stack direction="row" gap="sm" align="center">
-        <Button size="sm">Save</Button>
-        <Button size="sm" variant="ghost">
-          Cancel
-        </Button>
+    <Surface className="max-w-sm border-0 p-space-4">
+      <Stack gap="md">
+        <span className="font-weight-2">Shipping address</span>
+        <Stack direction="row" gap="sm" align="center">
+          <Button size="sm">Save</Button>
+          <Button size="sm" variant="ghost">
+            Cancel
+          </Button>
+        </Stack>
+        <Stack gap="sm">
+          <span className="text-muted-foreground">Line one</span>
+          <span className="text-muted-foreground">Line two</span>
+        </Stack>
       </Stack>
-      <Stack gap="sm">
-        <span className="text-muted-foreground">Line one</span>
-        <span className="text-muted-foreground">Line two</span>
-      </Stack>
-    </Stack>
+    </Surface>
   ),
-  parameters: desc('Stacks compose: a row of actions inside a column inside a padded surface block.'),
+  parameters: desc('Stacks compose: a row of actions inside a column inside a padded Surface block.'),
 }

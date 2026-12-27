@@ -35,6 +35,13 @@ const cardSlotVariants = tv(cardRecipe)
  * `elevated`, and `subtle`; Card nests Surface and passes that variant through.
  * Four padding steps set the inner gap and padding. Slot content renders media,
  * header, body, and footer in that order; `body` replaces `children`.
+ *
+ * The root `div[data-slot="card"]` wrapper stays: it is the element callers
+ * style and attach props and refs to, and tests and stories select it, so
+ * removing it would change the DOM. Full-bleed media and the `overflow-hidden`
+ * clip need the inner padded element, and Surface deliberately has no padding
+ * axis, so the four padding steps have no identical segment to lift into
+ * Surface.
  */
 type CardProps = ComponentProps<'div'> &
   VariantProps<typeof cardVariants> & {

@@ -54,4 +54,11 @@ describe('Sheet', () => {
     const { getByRole } = render(<Sheet open title="Actions" />)
     expect(getByRole('dialog')).toHaveClass('pb-[calc(var(--minis-space-5)+var(--minis-safe-bottom))]')
   })
+
+  it('renders the shared bottom dialog base on the surface', () => {
+    const { getByRole } = render(<Sheet open title="Actions" />)
+    expect(getByRole('dialog')).toHaveClass(
+      'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface shadow-overlay outline-none',
+    )
+  })
 })

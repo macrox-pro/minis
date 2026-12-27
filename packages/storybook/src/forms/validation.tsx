@@ -17,12 +17,7 @@ export default function FormValidation() {
   return (
     <Form className="max-w-md" onSubmit={handleSubmit(() => undefined)} noValidate>
       <Field label="Email" error={errors.email?.message}>
-        <Input
-          type="email"
-          placeholder="you@example.com"
-          aria-invalid={errors.email ? true : undefined}
-          {...register('email', { required: 'Enter your email.' })}
-        />
+        <Input type="email" placeholder="you@example.com" {...register('email', { required: 'Enter your email.' })} />
       </Field>
       <Field orientation="horizontal" label="Free plan" error={errors.plan?.message}>
         <Radio value="free" {...register('plan', { required: 'Pick a plan.' })} />

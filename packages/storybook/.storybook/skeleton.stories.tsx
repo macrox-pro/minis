@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Avatar, Skeleton, Stack, Text, Title } from '@macrox-pro/minis'
+import { Avatar, Skeleton, Stack, Surface, Text, Title } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Skeleton> = {
@@ -85,17 +85,19 @@ export const Shapes: Story = {
 
 export const ListRows: Story = {
   render: () => (
-    <Stack className="w-full max-w-sm rounded-surface bg-surface" aria-busy="true" aria-label="Loading list">
-      {[64, 80, 48].map((width) => (
-        <Stack key={width} direction="row" align="center" gap="md" className="px-space-4 py-space-3">
-          <Skeleton className="size-avatar-sm min-h-0 rounded-full" style={{ minHeight: 0 }} />
-          <Stack className="flex-1" gap="sm">
-            <Skeleton className="h-4" style={{ minHeight: 0, width }} />
-            <Skeleton className="h-3 w-24" style={{ minHeight: 0 }} />
+    <Surface className="w-full max-w-sm border-0">
+      <Stack aria-busy="true" aria-label="Loading list">
+        {[64, 80, 48].map((width) => (
+          <Stack key={width} direction="row" align="center" gap="md" className="px-space-4 py-space-3">
+            <Skeleton className="size-avatar-sm min-h-0 rounded-full" style={{ minHeight: 0 }} />
+            <Stack className="flex-1" gap="sm">
+              <Skeleton className="h-4" style={{ minHeight: 0, width }} />
+              <Skeleton className="h-3 w-24" style={{ minHeight: 0 }} />
+            </Stack>
           </Stack>
-        </Stack>
-      ))}
-    </Stack>
+        ))}
+      </Stack>
+    </Surface>
   ),
   parameters: desc(
     'Rows composed into a list placeholder: an avatar circle and two lines per row, each line with its own width.',

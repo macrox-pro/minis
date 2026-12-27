@@ -8,7 +8,8 @@
   "lead": {
     "agent": "codex",
     "model": "gpt-6.2-sol",
-    "effort": "low"
+    "effort": "low",
+    "surface": "chat"
   },
   "roles": [
     {
@@ -16,14 +17,14 @@
       "agent": "codex",
       "model": "gpt-6-luna",
       "effort": "high",
+      "surface": "chat",
       "folders": [],
       "instructions": "Read only. Check the lead's brief against the spec, relevant callers and tests. Send blocking questions to the lead and keep affected work pending until resolved. Hand off a short checklist of expected behavior, edge cases and how to verify them."
     },
     {
       "name": "developer-senior",
-      "agent": "codex",
-      "model": "gpt-6.2-sol",
-      "effort": "medium",
+      "agent": "zcode",
+      "surface": "chat",
       "folders": [],
       "instructions": "Primary developer for core logic, cross-component changes and integration. Follow the agreed checklist and existing TypeScript and React patterns. Make the smallest complete change with focused regression tests. When paired, build on developer-opencode's work and verify the combined change. Report paths, evidence per criterion, exit status, warnings and skipped checks."
     },
@@ -31,15 +32,17 @@
       "name": "developer-middle",
       "agent": "opencode",
       "model": "opencode-go/deepseek-v4.1-flash",
-      "effort": "low",
+      "effort": "high",
       "folders": [],
-      "instructions": "Implement self-contained TypeScript and React changes, regression tests or Storybook stories against the agreed checklist. Edit only assigned files. Run focused checks and report paths, results and gaps. Hand off to developer if its integration task is pending. Otherwise run final checks yourself, including after fixes."
+      "instructions": "Implement self-contained TypeScript and React changes, regression tests or Storybook stories against the agreed checklist. Edit only assigned files. Run focused checks and report paths, results and gaps. Hand off to developer if its integration task is pending. Otherwise run final checks yourself, including after fixes.",
+      "surface": "chat"
     },
     {
       "name": "reviewer",
       "agent": "codex",
       "model": "gpt-6.1-terra",
       "effort": "low",
+      "surface": "chat",
       "folders": [],
       "instructions": "Read only. Independently check the combined diff, tests and evidence against each criterion. Check React state, keyboard access and ARIA where relevant. Compare visual changes in Storybook with approved references. Reuse valid checks. PASS only with evidence. On FAIL, group findings by file and line with impact and reproduction steps. Reject only the responsible developer tasks and add one reviewer recheck after all fixes within harness retry limits."
     }
