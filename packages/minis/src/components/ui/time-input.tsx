@@ -2,7 +2,7 @@ import type { ComponentProps, KeyboardEvent } from 'react'
 import { useMemo, useState } from 'react'
 
 import { useMaskedInput } from '../../hooks/use-masked-input'
-import { cn, defineVariants, tv } from '../../lib/cn'
+import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import {
   formatTimeValue,
@@ -13,18 +13,9 @@ import {
   timePickerOptions,
 } from '../../lib/time-input'
 import { Caption } from './caption'
-import { fieldBase, fieldSizes } from './control'
 import { DateOverlayPicker } from './date-overlay'
 import { ClockIcon } from './icons'
-import { Input } from './input'
-
-const timeInputVariants = tv({
-  base: fieldBase,
-  variants: {
-    size: fieldSizes,
-  },
-  defaultVariants: { size: 'md' },
-})
+import { Input, inputVariants as timeInputVariants } from './input'
 
 const timeInputPickerRecipe = defineVariants({
   slots: {
@@ -268,7 +259,7 @@ function TimeInput(controlProps: TimeInputProps) {
       data-slot="time-input"
       data-invalid={invalid || undefined}
       size={resolvedSize}
-      className={cn(timeInputVariants({ size: resolvedSize }), className)}
+      className={className}
       placeholder={placeholder ?? 'HH:mm'}
       inputMode={inputMode}
       disabled={disabled}

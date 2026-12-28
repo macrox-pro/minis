@@ -2,7 +2,7 @@ import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
-import { addDays, dayKey } from '../../lib/calendar-date'
+import { addDays, calcDates, dayKey } from '../../lib/calendar-date'
 import { buildPinIndex, pinColor, type Pin } from '../../lib/calendar-pins'
 import { defineVariants, tv } from '../../lib/cn'
 import { useFieldControl, useFieldGroup } from './field-context'
@@ -62,11 +62,6 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   scroll?: boolean
   /** The day that renders the today ring; defaults to the current date. */
   today?: Date
-}
-
-function calcDates(pivot: Date, length: number) {
-  const mid = Math.floor(length / 2)
-  return Array.from({ length }, (_, index) => addDays(pivot, index - mid))
 }
 
 function centerIndex(scroller: HTMLDivElement | null, index: number) {

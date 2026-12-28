@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   addDays,
   addMonths,
   daysInMonth,
   buildMonthGrid,
+  calcDates,
   compareDay,
   dayKey,
   formatDateMedium,
@@ -60,6 +61,19 @@ describe('addDays', () => {
 
   it('works at extreme years', () => {
     expect(dayKey(addDays(new Date(2042, 11, 31), 1))).toBe('2043-0-1')
+  })
+})
+
+describe('calcDates', () => {
+  const pivot = new Date(2027, 0, 1, 15, 30)
+
+  it('centers an odd window on the pivot day across a year boundary', () => {
+    expect(calcDates(pivot, 3)).toEqual([new Date(2026, 11, 31), new Date(2027, 0, 1), new Date(2027, 0, 2)])
+  })
+
+  it('keeps one more day before the pivot in an even window', () => {
+    expect(calcDates(pivot, 4).map(dayKey)).toEqual(['2026-11-30', '2026-11-31', '2027-0-1', '2027-0-2'])
+    expect(calcDates(pivot, 0)).toEqual([])
   })
 })
 
@@ -236,6 +250,67 @@ describe('formatters', () => {
 
   it('uses the runtime locale when none is given', () => {
     expect(formatMonthYear(new Date(2026, 11, 20)).length).toBeGreaterThan(0)
+  })
+})
+
+describe('formatter cache', () => {
+  async function trackFormatters() {
+    vi.resetModules()
+    const calendarDate = await import('./calendar-date')
+    const constructor = vi.spyOn(Intl, 'DateTimeFormat')
+    return { calendarDate, constructor }
+  }
+
+  afterEach(() => vi.restoreAllMocks())
+
+  it('constructs one formatter per locale and options across repeated day renders', async () => {
+    const { calendarDate, constructor } = await trackFormatters()
+    const date = new Date(2026, 11, 20)
+    const formatters = [
+      calendarDate.formatWeekdayNarrow,
+      calendarDate.formatWeekdayLong,
+      calendarDate.formatMonthYear,
+      calendarDate.formatDateMedium,
+      calendarDate.formatDateFull,
+    ]
+    for (let day = 0; day < 42; day += 1) {
+      const renderedDay = addDays(date, day)
+      for (const format of formatters) format(renderedDay, 'en-US')
+    }
+    expect(constructor).toHaveBeenCalledTimes(5)
+
+    const englishMonth = calendarDate.formatMonthYear(date, 'en-US')
+    expect(calendarDate.formatMonthYear(date, 'fr-FR')).toBe('décembre 2026')
+    expect(calendarDate.formatMonthYear(date, 'en-US')).toBe(englishMonth)
+    expect(() => calendarDate.formatMonthYear(new Date(NaN), 'en-US')).toThrow(RangeError)
+    expect(constructor).toHaveBeenCalledTimes(6)
+  })
+
+  it('reuses the runtime formatter for malformed and omitted locales', async () => {
+    const { calendarDate, constructor } = await trackFormatters()
+    const date = new Date(2026, 11, 20)
+    const malformed = 'en_US'
+    const fallback = calendarDate.formatDateFull(date, malformed)
+    expect(constructor).toHaveBeenNthCalledWith(1, malformed, { dateStyle: 'full' })
+    expect(constructor).toHaveBeenNthCalledWith(2, undefined, { dateStyle: 'full' })
+    expect(calendarDate.formatDateFull(date)).toBe(fallback)
+    expect(calendarDate.formatDateFull(date, malformed)).toBe(fallback)
+    expect(constructor).toHaveBeenCalledTimes(2)
+  })
+
+  it('evicts the oldest locale and options entry when the cache fills', async () => {
+    const { calendarDate, constructor } = await trackFormatters()
+    const date = new Date(2026, 11, 20)
+    for (let index = 0; index < 65; index += 1) {
+      calendarDate.formatDateFull(date, `en-US-x-test-${index}`)
+    }
+    expect(constructor).toHaveBeenCalledTimes(65)
+
+    calendarDate.formatDateFull(date, 'en-US-x-test-64')
+    expect(constructor).toHaveBeenCalledTimes(65)
+    calendarDate.formatDateFull(date, 'en-US-x-test-0')
+    calendarDate.formatDateFull(date, 'en-US-x-test-0')
+    expect(constructor).toHaveBeenCalledTimes(66)
   })
 })
 
