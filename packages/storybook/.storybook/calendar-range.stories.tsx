@@ -171,7 +171,7 @@ export const DisabledDates: Story = {
 }
 
 export const Locale: Story = {
-  args: { locale: 'ru-RU', weekStartsOn: 0 },
+  args: { locale: 'ru-RU', weekStartsOn: 1 },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
     '`locale` drives the month title, weekday labels and accessible date names (Russian here), and `weekStartsOn={0}` starts the week on Sunday.',

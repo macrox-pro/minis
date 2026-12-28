@@ -8,7 +8,7 @@
   "lead": {
     "agent": "opencode",
     "model": "opencode-go/deepseek-v4.1-flash",
-    "effort": "low",
+    "effort": "high",
     "surface": "chat"
   },
   "roles": [
