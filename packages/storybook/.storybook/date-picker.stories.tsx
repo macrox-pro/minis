@@ -5,8 +5,11 @@ import { useState } from 'react'
 import { DatePicker, type DatePickerProps, Field, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
-const TODAY = new Date(2026, 11, 22)
-const SELECTED = new Date(2026, 11, 20)
+function addDays(date: Date, amount: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + amount)
+  return next
+}
 
 function formatSelected(date: Date | null, locale?: string) {
   return date == null ? 'No date selected' : new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
@@ -29,17 +32,17 @@ function DatePickerDemo(
     | 'dayTypes'
   >,
 ) {
-  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  const [date, setDate] = useState<Date | null>(() => new Date())
   return (
     <Stack gap="sm" className="max-w-sm">
-      <DatePicker value={date} onValueChange={setDate} today={TODAY} {...props} />
+      <DatePicker value={date} onValueChange={setDate} {...props} />
       <Text>{formatSelected(date, props.locale)}</Text>
     </Stack>
   )
 }
 
 function DatePickerForm() {
-  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  const [date, setDate] = useState<Date | null>(() => new Date())
   return (
     <form
       className="flex max-w-sm flex-col gap-space-4"
@@ -52,7 +55,6 @@ function DatePickerForm() {
           name="pickup"
           value={date}
           onValueChange={setDate}
-          today={TODAY}
           locale="en-US"
           weekStartsOn={1}
           before={<IconCalendar aria-hidden="true" />}
@@ -81,16 +83,16 @@ export default meta
 type Story = StoryObj<typeof DatePicker>
 
 export const Default: Story = {
-  render: () => <DatePicker today={TODAY} locale="en-US" weekStartsOn={1} />,
+  render: () => <DatePicker locale="en-US" weekStartsOn={1} />,
   parameters: desc(
     'The uncontrolled trigger shows the `Select date` placeholder. Press it to open the overlay: a bottom Sheet below the md width and an anchored Popover at or above it. Focus moves into the calendar; press Escape, an outside area, or the backdrop to close without selecting.',
   ),
 }
 
 export const WithValue: Story = {
-  render: () => <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />,
+  render: () => <DatePicker defaultValue={new Date()} locale="en-US" weekStartsOn={1} />,
   parameters: desc(
-    '`defaultValue` seeds the uncontrolled selection; the trigger formats December 20, 2026 with `Intl.DateTimeFormat` (`dateStyle: medium`) for the locale.',
+    '`defaultValue` seeds the uncontrolled selection; the trigger formats the day with `Intl.DateTimeFormat` (`dateStyle: medium`) for the locale. The overlay calendar marks the live current day with the today ring by default.',
   ),
 }
 
@@ -99,13 +101,13 @@ export const Constraints: Story = {
     <DatePickerDemo
       locale="en-US"
       weekStartsOn={1}
-      minDate={new Date(2026, 11, 10)}
-      maxDate={new Date(2026, 11, 24)}
+      minDate={addDays(new Date(), -7)}
+      maxDate={addDays(new Date(), 7)}
       isDateDisabled={(date: Date) => date.getDay() === 0 || date.getDay() === 6}
     />
   ),
   parameters: desc(
-    'Inclusive `minDate`/`maxDate` bounds plus `isDateDisabled` weekends: blocked days stay focusable with `aria-disabled` and cannot be committed. The controlled text below updates only when a day is pressed.',
+    'Inclusive `minDate`/`maxDate` bounds around today plus `isDateDisabled` weekends: blocked days stay focusable with `aria-disabled` and cannot be committed. The controlled text below updates only when a day is pressed.',
   ),
 }
 
@@ -121,14 +123,14 @@ export const PinsAndDayTypes: Story = {
     <DatePickerDemo
       locale="en-US"
       weekStartsOn={1}
-      pins={[new Date(2026, 11, 20), { date: new Date(2026, 11, 10), type: 'holiday' }]}
+      pins={[new Date(), { date: addDays(new Date(), -10), type: 'holiday' }]}
       pinTypes={{ holiday: { color: 'var(--minis-destructive)' } }}
       dayType={(date: Date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
       dayTypes={{ weekend: { color: 'var(--minis-destructive)', background: 'var(--minis-secondary-background)' } }}
     />
   ),
   parameters: desc(
-    '`pins` and `dayType`/`dayTypes` forward into the overlay calendar: December 20 keeps its selected primary fill with the contrast pin dot, the typed `holiday` pin uses its `pinTypes` color, and weekend numbers tint `destructive` over the secondary background. Open the overlay to see the decorated grid.',
+    '`pins` and `dayType`/`dayTypes` forward into the overlay calendar: the selected day keeps its primary fill with the contrast pin dot, the typed `holiday` pin uses its `pinTypes` color, and weekend numbers tint `destructive` over the secondary background. Open the overlay to see the decorated grid.',
   ),
 }
 
@@ -136,8 +138,7 @@ export const Icons: Story = {
   render: () => (
     <Stack gap="sm" className="max-w-sm">
       <DatePicker
-        defaultValue={SELECTED}
-        today={TODAY}
+        defaultValue={new Date()}
         locale="en-US"
         weekStartsOn={1}
         before={<IconCalendar aria-hidden="true" />}
@@ -159,7 +160,7 @@ export const Form: Story = {
 }
 
 export const Disabled: Story = {
-  render: () => <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" disabled />,
+  render: () => <DatePicker defaultValue={new Date()} locale="en-US" disabled />,
   parameters: desc('`disabled` sets the native disabled attribute, dims the trigger and prevents opening the overlay.'),
 }
 
@@ -167,7 +168,7 @@ export const Narrow: Story = {
   globals: { viewport: 'mobile2' },
   render: () => (
     <div className="w-full max-w-80">
-      <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />
+      <DatePicker defaultValue={new Date()} locale="en-US" weekStartsOn={1} />
     </div>
   ),
   parameters: desc(
@@ -179,7 +180,7 @@ export const Wide: Story = {
   globals: { viewport: 'desktop' },
   render: () => (
     <div className="w-[64rem] max-w-full">
-      <DatePicker defaultValue={SELECTED} today={TODAY} locale="en-US" weekStartsOn={1} />
+      <DatePicker defaultValue={new Date()} locale="en-US" weekStartsOn={1} />
     </div>
   ),
   parameters: desc(

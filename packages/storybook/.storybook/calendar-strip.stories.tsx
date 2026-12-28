@@ -4,6 +4,12 @@ import { useState } from 'react'
 import { CalendarStrip, type CalendarStripProps, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
+function addDays(date: Date, amount: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + amount)
+  return next
+}
+
 function formatSelected(date: Date, locale?: string) {
   return new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
 }
@@ -14,9 +20,10 @@ function CalendarStripDemo({
   pins,
   pinTypes,
   scroll,
+  animation,
   today,
-}: Pick<CalendarStripProps, 'days' | 'locale' | 'pins' | 'pinTypes' | 'scroll' | 'today'>) {
-  const [date, setDate] = useState(() => new Date(2026, 11, 20))
+}: Pick<CalendarStripProps, 'days' | 'locale' | 'pins' | 'pinTypes' | 'scroll' | 'animation' | 'today'>) {
+  const [date, setDate] = useState(() => new Date())
   return (
     <Stack gap="sm">
       <CalendarStrip
@@ -27,6 +34,7 @@ function CalendarStripDemo({
         pins={pins}
         pinTypes={pinTypes}
         scroll={scroll}
+        animation={animation}
         today={today}
       />
       <Text>{formatSelected(date, locale)}</Text>
@@ -39,7 +47,7 @@ const meta: Meta<typeof CalendarStripDemo> = {
     docs: {
       description: {
         component:
-          'CalendarStrip is a controlled horizontal date strip with a recycling scroll window. `date` and `onChange` carry the selection, the Arrow keys move it, `pins` draws dots under days, and `today` draws the today ring.',
+          'CalendarStrip is a controlled horizontal date strip with a recycling scroll window. `date` and `onChange` carry the selection, the Arrow keys move it, `pins` draws dots under days, and `today` draws the today ring (defaulting to the live current local day). `animation` smooths the centering on press, Arrow keys and external `date` changes: default 300ms `ease-out`, `false` jumps, an object sets `duration` and a CSS easing string, and reduced motion always jumps.',
       },
     },
   },
@@ -55,7 +63,23 @@ export const Default: Story = {
   args: { locale: 'en-US' },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    'Seven visible days on a long scrolling window. Press a day to select it, swipe to browse without changing the date, or focus the strip and use ArrowLeft and ArrowRight. The selected date shows below.',
+    'Seven visible days on a long scrolling window, centered on today with the today ring. Press a day to select it (the strip glides the pressed day to the middle), swipe to browse without changing the date, or focus the strip and use ArrowLeft and ArrowRight. The selected date shows below.',
+  ),
+}
+
+export const AnimationOff: Story = {
+  args: { locale: 'en-US', animation: false },
+  render: (args) => <CalendarStripDemo {...args} />,
+  parameters: desc(
+    '`animation={false}` snaps the centering instantly: every press and Arrow press lands on the selected day without any glide. The default smooth scroll stays available by omitting the prop.',
+  ),
+}
+
+export const AnimationConfig: Story = {
+  args: { locale: 'en-US', animation: { duration: 600, easing: 'cubic-bezier(0.2, 0, 0.4, 1)' } },
+  render: (args) => <CalendarStripDemo {...args} />,
+  parameters: desc(
+    'The object form configures the motion: 600ms with a custom `cubic-bezier` easing string here (compare the default 300ms `ease-out`). Invalid easing strings fall back to `ease-out`, `prefers-reduced-motion` forces the instant jump, and user scrolling cancels a running glide.',
   ),
 }
 
@@ -68,13 +92,12 @@ export const DaysFive: Story = {
 export const Pins: Story = {
   args: {
     locale: 'en-US',
-    pins: [new Date(2026, 11, 20), { date: new Date(2026, 11, 22), type: 'event' }],
+    pins: [new Date(), { date: addDays(new Date(), 2), type: 'event' }],
     pinTypes: { default: { color: 'var(--minis-primary)' }, event: { color: 'var(--minis-destructive)' } },
-    today: new Date(2026, 11, 22),
   },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    '`pins` accepts dates and typed entries. `pinTypes` colors the default and event dots and `today` draws the ring on that day. December 20 is both selected and pinned; December 22 is pinned and today.',
+    '`pins` accepts dates and typed entries. `pinTypes` colors the default and event dots and the live today keeps the ring. Today is both selected and pinned; the day after tomorrow is pinned as an event.',
   ),
 }
 
@@ -87,9 +110,9 @@ export const ScrollOff: Story = {
 }
 
 export const Locale: Story = {
-  args: { locale: 'de-DE', today: new Date(2026, 11, 22) },
+  args: { locale: 'de-DE' },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    '`locale` (a BCP 47 tag) drives the weekday and day labels: German here, with the today ring on December 22.',
+    '`locale` (a BCP 47 tag) drives the weekday and day labels: German here, with the today ring on the live current day.',
   ),
 }

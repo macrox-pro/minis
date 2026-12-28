@@ -54,6 +54,7 @@ Implementation is done only when `yarn verify` exits `0` with zero warnings and 
 - Inline a simple calculation only when it has one call site. Reuse a local constant when the same result is needed more than once in one scope.
 - Share a helper when multiple callers need the same calculation or rule, even if it is a single expression. Check actual callers before extracting for reuse. Keep single-use functions when they isolate a distinct algorithm or require stable callback identity.
 - Bound work by the rendered items. Check repeated lookups, DOM measurements and allocations in render and event handlers. Verify an optimization with a call count or a reproducible measurement.
+- Every test must catch a distinct regression at its owning layer; do not duplicate the same behavior across lib, hook and component tests. Use table-driven cases for equivalent inputs and merge or remove redundant tests in review. See [stories and tests](docs/agents/stories-and-tests.md).
 - Test transitions as well as initial renders. Cover relevant empty, disabled, reordered and shrinking inputs, batched edits and no-op callbacks. Keep valid falsy values distinct from missing state.
 - Preserve React 19 ref cleanup, caller event cancellation and existing ARIA links. Test rerender and unmount for subscriptions, timers, observers and changes to shared DOM state.
 

@@ -19,10 +19,12 @@ interface UseCalendarNavigationOptions {
   weekStartsOn: Weekday
   /** Roving fallback after the focused day: the selected day or the range start. */
   anchorKey: string | null
-  /** Roving fallback before the anchor: the today key. */
-  todayKey: string
-  /** Initial displayed month: the resolved selection's month, else today's. */
+  /** Roving fallback before the anchor: the today key, `null` before the client resolves it. */
+  todayKey: string | null
+  /** Initial displayed month: the resolved selection's month, else today's, else the documented fallback. */
   initialMonth: Date
+  /** The live today's month when resolved, `null` before that; a first arrival corrects a fallback view. */
+  todayMonth: Date | null
   /** The controlled value's month; a change moves the displayed month during render. */
   valueMonth: Date | null
   /** Days the kit must not commit; Enter/Space on them is prevented. */
@@ -57,6 +59,7 @@ function useCalendarNavigation({
   anchorKey,
   todayKey,
   initialMonth,
+  todayMonth,
   valueMonth,
   isDayDisabled,
   onKeyDown,
@@ -77,6 +80,18 @@ function useCalendarNavigation({
     if (valueMonth != null) setViewDate(valueMonth)
   }
 
+  // The server/hydration view seeds the caller's deterministic fallback month;
+  // when the live today first resolves there, the view moves to it once —
+  // and only while no selection anchors the view. Pure client renders start
+  // on the real today month, so this correction is a no-op for them.
+  const [seededMonthKey] = useState(() => dayKey(initialMonth))
+  const todayMonthKey = todayMonth == null ? null : dayKey(todayMonth)
+  const [lastTodayMonthKey, setLastTodayMonthKey] = useState<string | null>(todayMonthKey)
+  if (todayMonth != null && todayMonthKey !== lastTodayMonthKey) {
+    setLastTodayMonthKey(todayMonthKey)
+    if (anchorKey == null && dayKey(viewDate) === seededMonthKey) setViewDate(startOfMonth(todayMonth))
+  }
+
   const monthDays = useMemo(() => buildMonthGrid(viewDate, weekStartsOn), [viewDate, weekStartsOn])
   const keyDays = useMemo(() => {
     const days = new Map<string, Date>()
@@ -93,7 +108,7 @@ function useCalendarNavigation({
   const tabStopKey = useMemo(() => {
     if (focusedKey != null && keyDays.has(focusedKey)) return focusedKey
     if (anchorKey != null && keyDays.has(anchorKey)) return anchorKey
-    if (keyDays.has(todayKey)) return todayKey
+    if (todayKey != null && keyDays.has(todayKey)) return todayKey
     return dayKey(viewDate)
   }, [focusedKey, keyDays, anchorKey, todayKey, viewDate])
 

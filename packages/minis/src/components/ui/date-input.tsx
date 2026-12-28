@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
-import { useState } from 'react'
 
 import { useMaskedInput } from '../../hooks/use-masked-input'
+import { useToday } from '../../hooks/use-today'
 import { dayKey, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import type { VariantProps } from '../../lib/cn'
@@ -11,7 +11,7 @@ import {
   isDateTextComplete,
   maskDateDigits,
   parseMaskedDate,
-  resolveDateFormat,
+  resolveDateInputFormat,
 } from '../../lib/date-input'
 import { Calendar } from './calendar'
 import { DateOverlayPicker } from './date-overlay'
@@ -26,6 +26,15 @@ type DateInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     defaultValue?: Date | null
     /** Called with the committed local-midnight day, or `null` when the field becomes empty. */
     onValueChange?: (date: Date | null) => void
+    /**
+     * Explicit entry mask with the `DD`/`MM`/`YYYY` tokens exactly once each
+     * in any order and punctuation/space literal separators with no ASCII
+     * letters or digits (empty ones allowed, `DD.MM-YYYY`-style mixed ones
+     * too). The placeholder is the mask itself and a mask change reformats
+     * the committed value. Omitted keeps the locale-derived pattern; a
+     * malformed mask falls back to it.
+     */
+    mask?: string
     /** BCP 47 locale deriving the segment order, separator and placeholder pattern. */
     locale?: string
     /** Inclusive lower bound applied before committing. */
@@ -36,7 +45,7 @@ type DateInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     isDateDisabled?: (date: Date) => boolean
     /** Shows the trailing calendar button and opens the date overlay. Defaults to `false`. */
     picker?: boolean
-    /** The day marked as today inside the picker calendar; defaults to the current date. */
+    /** The day marked as today inside the picker calendar; defaults to the live current local day. */
     today?: Date
     /** One pin per local day, forwarded to the picker calendar. The last entry for a day wins. */
     pins?: Pin | readonly Pin[]
@@ -52,7 +61,7 @@ type DateInputPickerProps = {
   disabled: boolean
   value: Date | null
   locale?: string
-  today: Date
+  today: Date | null
   minDate?: Date
   maxDate?: Date
   isDateDisabled?: (date: Date) => boolean
@@ -103,7 +112,7 @@ function DateInputPicker({
           minDate={minDate}
           maxDate={maxDate}
           isDateDisabled={isDateDisabled}
-          today={today}
+          today={today ?? undefined}
           pins={pins}
           pinTypes={pinTypes}
           dayType={dayType}
@@ -117,21 +126,23 @@ function DateInputPicker({
 /**
  * The masked date field of the Forms group: digits are woven into the
  * locale-derived pattern (`Intl.DateTimeFormat.formatToParts` order and
- * separator) and a complete entry validates strict calendar arithmetic and the
- * optional bounds before committing a local-midnight `Date`. Partial text
- * never commits, empty text commits `null`, and complete invalid text marks
- * the native input invalid while keeping the draft on blur for correction. The
- * optional picker adds a trailing calendar button that opens the shared
- * `Popover`/`Sheet` overlay over `Calendar`; choosing a day commits and closes,
- * while dismissal closes without committing and returns focus to the trigger.
- * The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur`, `onFocus` and
- * the submitted masked string.
+ * separator) or the explicit `mask` token pattern, and a complete entry
+ * validates strict calendar arithmetic and the optional bounds before
+ * committing a local-midnight `Date`. Partial text never commits, empty text
+ * commits `null`, and complete invalid text marks the native input invalid
+ * while keeping the draft on blur for correction. The optional picker adds a
+ * trailing calendar button that opens the shared `Popover`/`Sheet` overlay
+ * over `Calendar`; choosing a day commits and closes, while dismissal closes
+ * without committing and returns focus to the trigger. The native input owns
+ * `id`, `ref`, `name`, `aria-*`, `onBlur`, `onFocus` and the submitted masked
+ * string.
  */
 function DateInput(controlProps: DateInputProps) {
   const {
     value,
     defaultValue,
     onValueChange,
+    mask,
     locale,
     minDate,
     maxDate,
@@ -150,9 +161,8 @@ function DateInput(controlProps: DateInputProps) {
     'aria-invalid': ariaInvalid,
     ...props
   } = controlProps
-  const [fallbackToday] = useState(() => new Date())
-  const todayDate = startOfDay(today ?? fallbackToday)
-  const format = resolveDateFormat(locale)
+  const todayDate = useToday(today)
+  const format = resolveDateInputFormat(mask, locale)
   const normalizedValue = value === undefined ? undefined : value === null ? null : startOfDay(value)
   const normalizedDefault = defaultValue == null ? null : startOfDay(defaultValue)
   const {
