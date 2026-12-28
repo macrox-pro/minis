@@ -812,3 +812,354 @@ describe('CalendarRange pins and day types', () => {
     expect(indicator.className).toContain('ring-ring')
   })
 })
+
+describe('CalendarRange highlight colors', () => {
+  const RANGE = { from: new Date(2026, 11, 14), to: new Date(2026, 11, 18) }
+  const START = dayKey(new Date(2026, 11, 14))
+  const MIDDLE = dayKey(new Date(2026, 11, 16))
+  const END = dayKey(new Date(2026, 11, 18))
+
+  function inlineOf(element: HTMLElement): { color: string; backgroundColor: string } {
+    return { color: element.style.color, backgroundColor: element.style.backgroundColor }
+  }
+
+  it('keeps the default output free of inline styles', () => {
+    const { container } = render(<CalendarRange defaultValue={RANGE} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    for (const key of [START, MIDDLE, END]) {
+      const day = dayOf(container, key)
+      expect(inlineOf(indicatorOf(day))).toEqual({ color: '', backgroundColor: '' })
+    }
+    const band = bandOf(dayOf(container, MIDDLE)) as HTMLElement
+    expect(band.style.backgroundColor).toBe('')
+    // The band keeps its secondary token from the recipe.
+    expect(band.className).toContain('bg-secondary')
+  })
+
+  it('applies rangeColor to filled indicators only', () => {
+    const { container } = render(
+      <CalendarRange defaultValue={RANGE} rangeColor="rgb(1, 2, 3)" locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(container, START))).backgroundColor).toBe('rgb(1, 2, 3)')
+    expect(inlineOf(indicatorOf(dayOf(container, END))).backgroundColor).toBe('rgb(1, 2, 3)')
+    // Middle indicators stay transparent behind the band.
+    expect(inlineOf(indicatorOf(dayOf(container, MIDDLE))).backgroundColor).toBe('')
+
+    const single = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 16), to: new Date(2026, 11, 16) }}
+        rangeColor="rgb(1, 2, 3)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(single.container, MIDDLE))).backgroundColor).toBe('rgb(1, 2, 3)')
+
+    const pending = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 20) }}
+        rangeColor="rgb(1, 2, 3)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(pending.container, dayKey(new Date(2026, 11, 20))))).backgroundColor).toBe(
+      'rgb(1, 2, 3)',
+    )
+  })
+
+  it('paints the middle band spans with rangeBackground across a week wrap', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 19), to: new Date(2026, 11, 22) }}
+        rangeBackground="rgb(4, 5, 6)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    for (const key of [dayKey(new Date(2026, 11, 20)), dayKey(new Date(2026, 11, 21))]) {
+      const band = bandOf(dayOf(container, key)) as HTMLElement
+      expect(band).not.toBeNull()
+      expect(band.style.backgroundColor).toBe('rgb(4, 5, 6)')
+    }
+    // A single-day range paints no band span, with or without a custom color.
+    const single = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 16), to: new Date(2026, 11, 16) }}
+        rangeBackground="rgb(4, 5, 6)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(bandOf(dayOf(single.container, MIDDLE))).toBeNull()
+  })
+
+  it('preserves custom highlight colors when navigating a range across a month boundary', () => {
+    const from = new Date(2026, 11, 30)
+    const to = new Date(2027, 0, 2)
+    const rangeColor = 'rgb(1, 2, 3)'
+    const rangeBackground = 'rgb(4, 5, 6)'
+    const rangeForeground = 'rgb(7, 8, 9)'
+    const { container, getByLabelText } = render(
+      <CalendarRange
+        defaultValue={{ from, to }}
+        rangeColor={rangeColor}
+        rangeBackground={rangeBackground}
+        rangeForeground={rangeForeground}
+        locale="en-US"
+        weekStartsOn={5}
+        today={TODAY}
+      />,
+    )
+
+    const start = dayOf(container, dayKey(from))
+    expect(inlineOf(indicatorOf(start))).toEqual({ color: rangeForeground, backgroundColor: rangeColor })
+    expect(bandOf(start)?.style.backgroundColor).toBe(rangeBackground)
+    const decemberMiddle = dayOf(container, dayKey(new Date(2026, 11, 31)))
+    expect(inlineOf(indicatorOf(decemberMiddle))).toEqual({ color: rangeForeground, backgroundColor: '' })
+    expect(bandOf(decemberMiddle)?.style.backgroundColor).toBe(rangeBackground)
+
+    fireEvent.click(getByLabelText('Next month'))
+
+    const januaryMiddle = dayOf(container, dayKey(new Date(2027, 0, 1)))
+    expect(inlineOf(indicatorOf(januaryMiddle))).toEqual({ color: rangeForeground, backgroundColor: '' })
+    expect(bandOf(januaryMiddle)?.style.backgroundColor).toBe(rangeBackground)
+    const end = dayOf(container, dayKey(to))
+    expect(inlineOf(indicatorOf(end))).toEqual({ color: rangeForeground, backgroundColor: rangeColor })
+    expect(bandOf(end)?.style.backgroundColor).toBe(rangeBackground)
+  })
+
+  it('applies rangeForeground to filled states and middle day numbers', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeColor="rgb(1, 2, 3)"
+        rangeBackground="rgb(4, 5, 6)"
+        rangeForeground="rgb(7, 8, 9)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(container, START))).color).toBe('rgb(7, 8, 9)')
+    expect(inlineOf(indicatorOf(dayOf(container, END))).color).toBe('rgb(7, 8, 9)')
+    expect(inlineOf(indicatorOf(dayOf(container, MIDDLE))).color).toBe('rgb(7, 8, 9)')
+  })
+
+  it('resolves the middle text color from rangeForeground, then dayTypes.color', () => {
+    const dayType = () => 'weekend' as const
+    const beaten = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeForeground="rgb(7, 8, 9)"
+        dayType={dayType}
+        dayTypes={{ weekend: { color: 'rgb(0, 0, 1)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(beaten.container, MIDDLE))).color).toBe('rgb(7, 8, 9)')
+
+    const fallback = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        dayType={dayType}
+        dayTypes={{ weekend: { color: 'rgb(0, 0, 1)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(inlineOf(indicatorOf(dayOf(fallback.container, MIDDLE))).color).toBe('rgb(0, 0, 1)')
+  })
+
+  it('keeps dayTypes ignored on filled endpoints even with custom colors', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeColor="rgb(1, 2, 3)"
+        dayType={() => 'weekend'}
+        dayTypes={{ weekend: { color: 'rgb(0, 0, 1)', background: 'rgb(2, 2, 2)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const start = indicatorOf(dayOf(container, START))
+    expect(start.style.backgroundColor).toBe('rgb(1, 2, 3)')
+    // No rangeForeground and no day-type color: the class token stays.
+    expect(start.style.color).toBe('')
+    expect(start.className).toContain('text-primary-foreground')
+  })
+
+  it('falls the endpoint contrast pin dot back to rangeForeground while custom pinTypes win', () => {
+    const withFallback = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeForeground="rgb(7, 8, 9)"
+        pins={[new Date(2026, 11, 14)]}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const startDot = withFallback.container.querySelector<HTMLElement>(
+      `[data-day="${START}"] [data-slot="calendar-range-pin"] [data-slot="badge"]`,
+    ) as HTMLElement
+    expect(startDot.style.backgroundColor).toBe('rgb(7, 8, 9)')
+    expect(startDot.className).not.toContain('bg-primary-foreground')
+
+    const custom = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeForeground="rgb(7, 8, 9)"
+        pins={[{ date: new Date(2026, 11, 14), type: 'event' }]}
+        pinTypes={{ event: { color: 'rgb(1, 1, 2)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const customDot = custom.container.querySelector<HTMLElement>(
+      `[data-day="${START}"] [data-slot="calendar-range-pin"] [data-slot="badge"]`,
+    ) as HTMLElement
+    expect(customDot.style.backgroundColor).toBe('rgb(1, 1, 2)')
+
+    // Without rangeForeground the contrast class stays (previous behavior).
+    const contrast = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        pins={[new Date(2026, 11, 14)]}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const contrastDot = contrast.container.querySelector<HTMLElement>(
+      `[data-day="${START}"] [data-slot="calendar-range-pin"] [data-slot="badge"]`,
+    ) as HTMLElement
+    expect(contrastDot.className).toContain('bg-primary-foreground')
+
+    // A pin outside the range is unaffected by the highlight colors.
+    const outside = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeForeground="rgb(7, 8, 9)"
+        pins={[new Date(2026, 11, 22)]}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const outsideDot = outside.container.querySelector<HTMLElement>(
+      `[data-day="${dayKey(new Date(2026, 11, 22))}"] [data-slot="calendar-range-pin"] [data-slot="badge"]`,
+    ) as HTMLElement
+    expect(outsideDot.style.backgroundColor).toBe('')
+    expect(outsideDot.className).not.toContain('bg-primary-foreground')
+  })
+
+  it('keeps disabled middle opacity, today ring and range marks unchanged under colors', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeColor="rgb(1, 2, 3)"
+        rangeBackground="rgb(4, 5, 6)"
+        rangeForeground="rgb(7, 8, 9)"
+        isDateDisabled={(date) => isSameDay(date, new Date(2026, 11, 16))}
+        today={new Date(2026, 11, 20)}
+        locale="en-US"
+        weekStartsOn={1}
+      />,
+    )
+    const middleDay = dayOf(container, MIDDLE)
+    const middle = indicatorOf(middleDay)
+    expect(middle.style.color).toBe('rgb(7, 8, 9)')
+    expect(middle.className).toContain('opacity-disabled')
+    expect((bandOf(middleDay) as HTMLElement).style.backgroundColor).toBe('rgb(4, 5, 6)')
+    // The today ring stays on its day, independent of the highlight.
+    const today = indicatorOf(dayOf(container, dayKey(new Date(2026, 11, 20))))
+    expect(today.className).toContain('ring-2')
+    // Range marks and ARIA selection are unchanged.
+    expect(dayOf(container, START)).toHaveAttribute('data-range', 'start')
+    expect(dayOf(container, MIDDLE)).toHaveAttribute('data-range', 'middle')
+    expect(dayOf(container, END)).toHaveAttribute('data-range', 'end')
+    expect(container.querySelector('[data-slot="calendar-range-grid"]')).toHaveAttribute('aria-multiselectable', 'true')
+  })
+
+  it('updates the applied styles on rerender with changed colors', () => {
+    const view = render(
+      <CalendarRange defaultValue={RANGE} rangeColor="rgb(1, 2, 3)" locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const start = indicatorOf(dayOf(view.container, START))
+    expect(start.style.backgroundColor).toBe('rgb(1, 2, 3)')
+    view.rerender(
+      <CalendarRange defaultValue={RANGE} rangeColor="rgb(9, 9, 9)" locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    expect(indicatorOf(dayOf(view.container, START)).style.backgroundColor).toBe('rgb(9, 9, 9)')
+    view.rerender(<CalendarRange defaultValue={RANGE} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    expect(indicatorOf(dayOf(view.container, START)).style.backgroundColor).toBe('')
+  })
+})
+
+describe('CalendarRange highlight band on endpoint cells', () => {
+  const RANGE = { from: new Date(2026, 11, 14), to: new Date(2026, 11, 18) }
+  const START = dayKey(new Date(2026, 11, 14))
+  const MIDDLE = dayKey(new Date(2026, 11, 16))
+  const END = dayKey(new Date(2026, 11, 18))
+
+  it('paints the endpoint half-band spans with rangeBackground like the middle', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        rangeBackground="rgb(4, 5, 6)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    // The completed range paints half segments on the endpoint cells and full
+    // segments on middle cells; every band span takes the custom background.
+    for (const key of [START, MIDDLE, END]) {
+      const band = bandOf(dayOf(container, key)) as HTMLElement
+      expect(band, `band of ${key} should render`).not.toBeNull()
+      expect(band.style.backgroundColor).toBe('rgb(4, 5, 6)')
+    }
+    // The endpoint indicators keep the recipe primary fill (no rangeColor).
+    expect(indicatorOf(dayOf(container, START)).style.backgroundColor).toBe('')
+  })
+
+  it('keeps endpoint band spans style-free without rangeBackground', () => {
+    const { container } = render(<CalendarRange defaultValue={RANGE} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    for (const key of [START, MIDDLE, END]) {
+      expect(((bandOf(dayOf(container, key)) ?? null) as HTMLElement | null)?.style.backgroundColor).toBe('')
+    }
+  })
+
+  it('paints no band span for pending and single-day ranges even with rangeBackground', () => {
+    const pending = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 20) }}
+        rangeBackground="rgb(4, 5, 6)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(bandOf(dayOf(pending.container, dayKey(new Date(2026, 11, 20))))).toBeNull()
+
+    const single = render(
+      <CalendarRange
+        defaultValue={{ from: new Date(2026, 11, 16), to: new Date(2026, 11, 16) }}
+        rangeBackground="rgb(4, 5, 6)"
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    expect(bandOf(dayOf(single.container, MIDDLE))).toBeNull()
+  })
+})
