@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as minis from '@macrox-pro/minis'
 import { Field } from './field'
 import { Form } from './form'
+import { inputVariants } from './input'
 import { TimeInput, timeInputVariants } from './time-input'
 
 function stubMatchMedia(matchesMd: boolean) {
@@ -61,6 +62,10 @@ afterEach(() => {
 })
 
 describe('TimeInput', () => {
+  it('exports the shared Input recipe', () => {
+    expect(timeInputVariants).toBe(inputVariants)
+  })
+
   it('does not export a public TimePicker', () => {
     expect('TimePicker' in minis).toBe(false)
   })
@@ -233,7 +238,7 @@ describe('TimeInput', () => {
 
   it('exposes the picker trigger button contract', async () => {
     stubMatchMedia(false)
-    const { container } = render(<TimeInput picker aria-label="Time" />)
+    const { container } = render(<TimeInput picker aria-label="Time" size="lg" className="h-14 pe-0" />)
     const trigger = pickerOf(container)
     expect(trigger).toHaveAttribute('type', 'button')
     expect(trigger).toHaveAttribute('aria-label', 'Open time picker')
@@ -243,6 +248,9 @@ describe('TimeInput', () => {
     expect(trigger.className).toContain('size-control-sm')
     expect(container.querySelector('[data-slot="input-after"]')!.contains(trigger)).toBe(true)
     expect(inputOf(container).className).toContain('pe-[calc(')
+    expect(inputOf(container)).toHaveClass('h-14')
+    expect(inputOf(container)).not.toHaveClass('h-control-lg')
+    expect(inputOf(container)).not.toHaveClass('pe-0')
     fireEvent.click(trigger)
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
     expect(trigger).toHaveAttribute('aria-expanded', 'true')

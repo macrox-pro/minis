@@ -8,6 +8,7 @@ import { dayKey } from '../../lib/calendar-date'
 import { DateInput, dateInputVariants } from './date-input'
 import { Field } from './field'
 import { Form } from './form'
+import { inputVariants } from './input'
 
 const TODAY = new Date(2026, 11, 20)
 const SELECTED = new Date(2026, 11, 20)
@@ -56,6 +57,10 @@ afterEach(() => {
 })
 
 describe('DateInput', () => {
+  it('exports the shared Input recipe', () => {
+    expect(dateInputVariants).toBe(inputVariants)
+  })
+
   it('renders the native input with slots, ref, native props and recipe classes', () => {
     const ref = createRef<HTMLInputElement>()
     const onFocus = vi.fn()
@@ -309,7 +314,7 @@ describe('DateInput', () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
     const { container } = render(
       <form onSubmit={onSubmit}>
-        <DateInput locale="en-US" picker today={TODAY} aria-label="Date" />
+        <DateInput locale="en-US" picker today={TODAY} aria-label="Date" size="lg" className="h-14 pe-0" />
       </form>,
     )
     const trigger = pickerOf(container)
@@ -322,6 +327,9 @@ describe('DateInput', () => {
     const after = container.querySelector('[data-slot="input-after"]') as HTMLElement
     expect(after.contains(trigger)).toBe(true)
     expect(inputOf(container).className).toContain('pe-[calc(')
+    expect(inputOf(container)).toHaveClass('h-14')
+    expect(inputOf(container)).not.toHaveClass('h-control-lg')
+    expect(inputOf(container)).not.toHaveClass('pe-0')
     fireEvent.click(trigger)
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
     expect(trigger).toHaveAttribute('aria-expanded', 'true')

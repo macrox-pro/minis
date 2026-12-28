@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useMaskedInput } from '../../hooks/use-masked-input'
 import { dayKey, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
-import { cn, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import {
   formatDateForInput,
@@ -15,18 +14,9 @@ import {
   resolveDateFormat,
 } from '../../lib/date-input'
 import { Calendar } from './calendar'
-import { fieldBase, fieldSizes } from './control'
 import { DateOverlayPicker } from './date-overlay'
 import { CalendarIcon } from './icons'
-import { Input } from './input'
-
-const dateInputVariants = tv({
-  base: fieldBase,
-  variants: {
-    size: fieldSizes,
-  },
-  defaultVariants: { size: 'md' },
-})
+import { Input, inputVariants as dateInputVariants } from './input'
 
 type DateInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'> &
   VariantProps<typeof dateInputVariants> & {
@@ -208,7 +198,7 @@ function DateInput(controlProps: DateInputProps) {
       data-slot="date-input"
       data-invalid={invalid || undefined}
       size={resolvedSize}
-      className={cn(dateInputVariants({ size: resolvedSize }), className)}
+      className={className}
       placeholder={placeholder ?? format.pattern}
       inputMode={inputMode}
       disabled={disabled}

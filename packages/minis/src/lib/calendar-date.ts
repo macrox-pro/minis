@@ -35,6 +35,11 @@ function addDays(date: Date, amount: number): Date {
   return next
 }
 
+function calcDates(pivot: Date, length: number): Date[] {
+  const mid = Math.floor(length / 2)
+  return Array.from({ length }, (_, index) => addDays(pivot, index - mid))
+}
+
 function daysInMonth(year: number, month: number): number {
   return localDate(year, month + 1, 0).getDate()
 }
@@ -156,13 +161,33 @@ function resolveWeekStartsOn(locale: string | undefined, explicit?: Weekday): We
   return 1
 }
 
-function safeFormat(date: Date, locale: string | undefined, options: Intl.DateTimeFormatOptions): string {
+const maxDateFormatters = 64
+const dateFormatters = new Map<string, Intl.DateTimeFormat>()
+
+function resolveDateFormatter(locale: string | undefined, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = JSON.stringify([locale, options])
+  const cached = dateFormatters.get(key)
+  if (cached !== undefined) return cached
+
+  let formatter: Intl.DateTimeFormat
   try {
-    return new Intl.DateTimeFormat(locale, options).format(date)
-  } catch {
+    formatter = new Intl.DateTimeFormat(locale, options)
+  } catch (error) {
+    if (locale === undefined) throw error
     // An invalid BCP 47 tag falls back to the runtime locale.
-    return new Intl.DateTimeFormat(undefined, options).format(date)
+    formatter = resolveDateFormatter(undefined, options)
   }
+
+  if (dateFormatters.size >= maxDateFormatters) {
+    const oldest = dateFormatters.keys().next()
+    if (!oldest.done) dateFormatters.delete(oldest.value)
+  }
+  dateFormatters.set(key, formatter)
+  return formatter
+}
+
+function safeFormat(date: Date, locale: string | undefined, options: Intl.DateTimeFormatOptions): string {
+  return resolveDateFormatter(locale, options).format(date)
 }
 
 function formatWeekdayNarrow(date: Date, locale?: string): string {
@@ -189,6 +214,7 @@ export {
   addDays,
   addMonths,
   buildMonthGrid,
+  calcDates,
   compareDay,
   dayKey,
   daysInMonth,
