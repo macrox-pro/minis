@@ -4,7 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Calendar refactor.** Added live default `today` with DST-safe midnight/visibility/focus refresh and SSR-safe snapshot, `CalendarStrip` `animation` (duration/easing, click/keyboard/external date, cancel/reduced-motion, `scroll={false}` recentering), configurable `DateInput`/`TimeInput` masks, and public inline `TimePicker` wheel reused by `TimeInput` in Popover/Sheet, per [ADR 0014](docs/decisions/0014-calendar-refactor.md); kept native Date/Intl per research, added Test economy rule and trimmed redundant tests. Open PR: [#64](https://github.com/macrox-pro/minis/pull/64).
+- **CalendarStrip smooth animation.** Suspended mandatory native scroll snap during programmatic glides and coalesced same-target press animations so centering interpolates smoothly frame-by-frame, with lifecycle regression tests and updated ADR 0014/docs. Open PR: [#65](https://github.com/macrox-pro/minis/pull/65).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
@@ -16,6 +16,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **Calendar refactor.** Added live default `today` with DST-safe midnight/visibility/focus refresh and SSR-safe snapshot, `CalendarStrip` `animation` (duration/easing, click/keyboard/external date, cancel/reduced-motion, `scroll={false}` recentering), configurable `DateInput`/`TimeInput` masks, and public inline `TimePicker` wheel reused by `TimeInput` in Popover/Sheet, per [ADR 0014](docs/decisions/0014-calendar-refactor.md); kept native Date/Intl per research, added Test economy rule and trimmed redundant tests. Merged in https://github.com/macrox-pro/minis/pull/64.
 
 - **Adaptive NavBar.** Added Layout `NavBar` composing `FixedBar` with fluid width, `leading`/`title`/`actions` slots, `auto`/`never`/`always` fallback back control, and caller-composed `Split` placements (full width above or inside `Split` content). Includes ADR 0013, ADR 0006 update, Storybook stories, and browser/axe evidence. Merged in https://github.com/macrox-pro/minis/pull/62.
 

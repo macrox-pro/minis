@@ -199,4 +199,42 @@ describe('animateScrollLeft', () => {
     queue.flush(2, 100, 50)
     expect(scroller.scrollLeft).toBe(afterSecondFrame)
   })
+
+  it('calls onFinish once on completion and instant paths, never on cancel', () => {
+    const instant = makeScroller(0)
+    const instantFinish = vi.fn()
+    animateScrollLeft({
+      element: instant,
+      to: 280,
+      duration: 300,
+      easing: 'linear',
+      prefersReducedMotion: true,
+      onFinish: instantFinish,
+    })
+    expect(instant.scrollLeft).toBe(280)
+    expect(instantFinish).toHaveBeenCalledTimes(1)
+
+    const animated = makeScroller(0)
+    const finish = vi.fn()
+    animateScrollLeft({ element: animated, to: 280, duration: 100, easing: 'linear', onFinish: finish })
+    queue.flush(2, 0, 50)
+    expect(finish).not.toHaveBeenCalled()
+    queue.flush(2, 100, 50)
+    expect(animated.scrollLeft).toBe(280)
+    expect(finish).toHaveBeenCalledTimes(1)
+
+    const cancelled = makeScroller(0)
+    const never = vi.fn()
+    const cancel = animateScrollLeft({
+      element: cancelled,
+      to: 280,
+      duration: 100,
+      easing: 'linear',
+      onFinish: never,
+    })
+    queue.flush(2, 0, 50)
+    cancel()
+    queue.flush(2, 100, 50)
+    expect(never).not.toHaveBeenCalled()
+  })
 })
