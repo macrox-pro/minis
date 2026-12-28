@@ -897,6 +897,41 @@ describe('CalendarRange highlight colors', () => {
     expect(bandOf(dayOf(single.container, MIDDLE))).toBeNull()
   })
 
+  it('preserves custom highlight colors when navigating a range across a month boundary', () => {
+    const from = new Date(2026, 11, 30)
+    const to = new Date(2027, 0, 2)
+    const rangeColor = 'rgb(1, 2, 3)'
+    const rangeBackground = 'rgb(4, 5, 6)'
+    const rangeForeground = 'rgb(7, 8, 9)'
+    const { container, getByLabelText } = render(
+      <CalendarRange
+        defaultValue={{ from, to }}
+        rangeColor={rangeColor}
+        rangeBackground={rangeBackground}
+        rangeForeground={rangeForeground}
+        locale="en-US"
+        weekStartsOn={5}
+        today={TODAY}
+      />,
+    )
+
+    const start = dayOf(container, dayKey(from))
+    expect(inlineOf(indicatorOf(start))).toEqual({ color: rangeForeground, backgroundColor: rangeColor })
+    expect(bandOf(start)?.style.backgroundColor).toBe(rangeBackground)
+    const decemberMiddle = dayOf(container, dayKey(new Date(2026, 11, 31)))
+    expect(inlineOf(indicatorOf(decemberMiddle))).toEqual({ color: rangeForeground, backgroundColor: '' })
+    expect(bandOf(decemberMiddle)?.style.backgroundColor).toBe(rangeBackground)
+
+    fireEvent.click(getByLabelText('Next month'))
+
+    const januaryMiddle = dayOf(container, dayKey(new Date(2027, 0, 1)))
+    expect(inlineOf(indicatorOf(januaryMiddle))).toEqual({ color: rangeForeground, backgroundColor: '' })
+    expect(bandOf(januaryMiddle)?.style.backgroundColor).toBe(rangeBackground)
+    const end = dayOf(container, dayKey(to))
+    expect(inlineOf(indicatorOf(end))).toEqual({ color: rangeForeground, backgroundColor: rangeColor })
+    expect(bandOf(end)?.style.backgroundColor).toBe(rangeBackground)
+  })
+
   it('applies rangeForeground to filled states and middle day numbers', () => {
     const { container } = render(
       <CalendarRange
