@@ -149,3 +149,43 @@ type?: string }`, the last entry per local day wins, and a typed color
   `use-date-overlay` hook plus a `date-overlay` branch component so the
   `DateInput`/`TimeInput` pickers (ADR 0012) reuse one implementation; the
   `DatePicker` DOM, ARIA links, focus and dismissal contracts are unchanged.
+
+## Update (2026-12-28): CalendarRange highlight colors
+
+The owner approved optional highlight colors for `CalendarRange` only (spec:
+calendar-range-colors, team run RE0B65121). The props are additive fields on
+the existing `CalendarRangeProps`; `Calendar`, `DatePicker`, and `DateInput`
+keep no range-color customization, and no new tokens, exports, or dependencies
+are added.
+
+- **Props.** `rangeColor?: string` fills the indicator of the filled range
+  states (endpoints, single-day ranges, pending starts) and defaults to the
+  `primary` token; `rangeBackground?: string` fills the continuous range band —
+  the middle cells and the half-band segments on the endpoint cells of a
+  completed range — and defaults to the secondary background token; `rangeForeground?: string`
+  colors the day numbers on the selected range and defaults to
+  `primary-foreground` on filled states and the day-type/`foreground`
+  resolution on middle days. Any CSS color or `var()` string is accepted, the
+  same ergonomics as `pinTypes`/`dayTypes`.
+- **Defaults and precedence.** Omitted props render exactly the previous
+  output: inline styles apply only for provided props, so the recipe classes
+  and tokens stay untouched by default. Filled states take `rangeColor` as the
+  indicator background and `rangeForeground` over `primary-foreground`;
+  `dayTypes` remains ignored on filled endpoints. The band — middle cells
+  and endpoint half segments alike — takes `rangeBackground` when provided,
+  and middle days resolve the day-number color as
+  `rangeForeground` → `dayTypes[type].color` → `text-foreground`; a day type's
+  `.background` still never beats the band; disabled middle days keep
+  `opacity-disabled`. Today ring, focus ring, hover, disabled opacity,
+  `data-range` marks and all selection/keyboard/ARIA behavior are unchanged.
+- **Pins.** The default contrast pin dot on a filled endpoint uses
+  `rangeForeground` when provided, else `primary-foreground`; a custom
+  `pinTypes` color still wins. Off-range pins are unaffected.
+- **Caller contrast.** There is no automatic contrast computation: the caller
+  pairs custom fills with a readable `rangeForeground` (documented in the
+  JSDoc, `docs/llms.txt`, `docs/forms.md`, and the `CustomHighlight` story).
+- **Single source of truth.** The precedence lives in the pure
+  `rangeHighlightStyles` helper in `src/lib/calendar-pins.ts` (unit-tested),
+  `CalendarGrid` accepts an optional `bandStyle` on the band span only, and
+  the colors resolve once per rendered day (≤42) with no new hooks, effects,
+  observers, or state.

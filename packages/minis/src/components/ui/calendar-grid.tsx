@@ -31,6 +31,8 @@ interface CalendarDayState {
   indicatorClassName: string
   /** The cell-layer range band classes; absent outside multi-day ranges. */
   bandClassName?: string
+  /** Inline band background for a custom range highlight; absent without one. */
+  bandStyle?: CSSProperties
   /** Inline day-type colors for the indicator; absent when day types are ignored. */
   indicatorStyle?: CSSProperties
   /** Present on a pinned day; `contrast` swaps the default dot to `primary-foreground`. */
@@ -126,7 +128,12 @@ function CalendarGrid({
                 className={cellClassName}
               >
                 {state.bandClassName != null ? (
-                  <span aria-hidden="true" data-slot={`${slotPrefix}-band`} className={state.bandClassName} />
+                  <span
+                    aria-hidden="true"
+                    data-slot={`${slotPrefix}-band`}
+                    className={state.bandClassName}
+                    style={state.bandStyle}
+                  />
                 ) : null}
                 <button
                   type="button"

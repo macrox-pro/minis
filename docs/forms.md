@@ -218,6 +218,13 @@ under `name`; the optional picker button is `type="button"` and never submits.
 />
 ```
 
+`CalendarRange` also takes optional highlight colors: `rangeColor` fills the
+endpoint/pending/single-day indicators, `rangeBackground` fills the continuous
+band (the middle cells and the half segments on the endpoint cells of a
+completed range), and `rangeForeground` colors the selected-range day numbers
+(and the default endpoint pin dot). Omitted props keep the default tokens; pair custom
+fills with a readable `rangeForeground` — the kit does not compute contrast.
+
 ```tsx
 // DatePicker — Controller, the value is a Date | null
 <Controller

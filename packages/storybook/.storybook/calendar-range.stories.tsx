@@ -16,7 +16,18 @@ function formatRange(value: CalendarRangeValue | null, locale?: string) {
 function CalendarRangeDemo(
   props: Pick<
     CalendarRangeProps,
-    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'pins' | 'pinTypes' | 'dayType' | 'dayTypes'
+    | 'locale'
+    | 'weekStartsOn'
+    | 'minDate'
+    | 'maxDate'
+    | 'isDateDisabled'
+    | 'pins'
+    | 'pinTypes'
+    | 'dayType'
+    | 'dayTypes'
+    | 'rangeColor'
+    | 'rangeBackground'
+    | 'rangeForeground'
   >,
 ) {
   const [range, setRange] = useState<CalendarRangeValue | null>(() => ({
@@ -147,6 +158,22 @@ export const DayTypesRange: Story = {
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
     'Typed day coloring on the range: the primary endpoints ignore day types, the December 16 middle day keeps the band and takes only the holiday text color, weekend numbers outside the range tint `destructive` with their secondary background, and the today ring stays independent.',
+  ),
+}
+
+export const CustomHighlight: Story = {
+  args: {
+    locale: 'en-US',
+    weekStartsOn: 1,
+    rangeColor: 'var(--minis-accent)',
+    rangeBackground: 'color-mix(in oklch, var(--minis-accent) 75%, var(--minis-foreground))',
+    rangeForeground: 'var(--minis-accent-foreground)',
+    pins: [new Date(2026, 11, 14), { date: new Date(2026, 11, 18), type: 'arrival' }],
+    pinTypes: { arrival: { color: 'var(--minis-destructive)' } },
+  },
+  render: (args) => <CalendarRangeDemo {...args} />,
+  parameters: desc(
+    'Custom range highlight: `rangeColor` fills the endpoint, pending-start and single-day indicators, `rangeBackground` fills the whole continuous band (the middle cells and the half segments on the endpoint cells) in a mixed accent tone distinct from the default secondary band, and `rangeForeground` colors the selected-range day numbers. Pins show the dot behavior: the bare pin on December 14 takes `rangeForeground` as its default dot color on the filled indicator, while the typed `arrival` pin on December 18 keeps its custom `pinTypes` color. Inline styles apply only for provided props, so omitted props keep the primary, secondary-background and primary-foreground tokens. The caller picks a readable `rangeForeground` for custom fills — the kit does not compute contrast.',
   ),
 }
 

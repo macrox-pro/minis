@@ -45,5 +45,55 @@ function dayTypeIndicatorStyle(
   return { color: style.color, backgroundColor: style.background }
 }
 
-export { buildPinIndex, dayTypeIndicatorStyle, pinColor }
-export type { DayTypeStyle, Pin }
+/** The caller-provided highlight colors of a custom-styled `CalendarRange`. */
+type RangeHighlight = { rangeColor?: string; rangeBackground?: string; rangeForeground?: string }
+
+/** The range role a highlight resolves for: filled endpoints, middle, or off-range. */
+type RangeHighlightRole = 'filled' | 'middle' | 'none'
+
+type RangeHighlightStyles = {
+  /** Inline indicator colors, or nothing to keep the recipe classes. */
+  indicator?: { color?: string; backgroundColor?: string }
+  /** Inline band background, or nothing to keep the `bg-secondary` token. */
+  band?: { backgroundColor: string }
+}
+
+/**
+ * Inline colors for one day of a highlighted `CalendarRange`. Filled states
+ * (endpoints, single-day ranges, pending starts) take the range fill and
+ * foreground and ignore day types; their band halves (endpoint cells of a
+ * completed range) take the band background like the middle does. The middle
+ * keeps its band token and resolves the day-number color from the range
+ * foreground, then the day type, then nothing (a day-type background never
+ * beats the band); every other day keeps the plain day-type colors. Colors
+ * apply only when provided, so an empty resolution keeps the default output
+ * style-free.
+ */
+function rangeHighlightStyles(
+  role: RangeHighlightRole,
+  highlight: RangeHighlight,
+  dayTypeStyle: DayTypeStyle | undefined,
+): RangeHighlightStyles {
+  if (role === 'filled') {
+    const { rangeColor, rangeBackground, rangeForeground } = highlight
+    if (rangeColor == null && rangeBackground == null && rangeForeground == null) return {}
+    return {
+      indicator:
+        rangeColor == null && rangeForeground == null
+          ? undefined
+          : { backgroundColor: rangeColor, color: rangeForeground },
+      band: rangeBackground != null ? { backgroundColor: rangeBackground } : undefined,
+    }
+  }
+  if (role === 'middle') {
+    const color = highlight.rangeForeground ?? dayTypeStyle?.color
+    return {
+      indicator: color != null ? { color } : undefined,
+      band: highlight.rangeBackground != null ? { backgroundColor: highlight.rangeBackground } : undefined,
+    }
+  }
+  return { indicator: dayTypeIndicatorStyle(dayTypeStyle, false, false) }
+}
+
+export { buildPinIndex, dayTypeIndicatorStyle, pinColor, rangeHighlightStyles }
+export type { DayTypeStyle, Pin, RangeHighlight, RangeHighlightRole, RangeHighlightStyles }
