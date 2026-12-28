@@ -27,6 +27,7 @@ yarn verify                                      # Full verification gate
 
 ## Documentation
 
+- [Storybook](https://macrox-pro.github.io/minis/storybook/) — Published component catalog and interactive examples.
 - [Component review](./docs/component-review.md) — Source findings and verification coverage.
 
 - [Spacing, sizes and typography](./docs/sizing.md) — Layout steps, control sizes and type roles.
