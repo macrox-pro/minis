@@ -70,7 +70,7 @@ export default defineMain({
         'Navigation',
         ['Tabs', 'Tabbar', 'SegmentedControl', 'Breadcrumbs', 'Pagination', 'Link', '*'],
         'Layout',
-        ['Stack', 'FixedBar', 'Split', '*'],
+        ['Stack', 'FixedBar', 'NavBar', 'Split', '*'],
         '*',
       ],
     },
