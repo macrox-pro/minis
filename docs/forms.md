@@ -322,7 +322,8 @@ accepts `mask="YYYY-MM-DD"`-style entry patterns (`DD`/`MM`/`YYYY` tokens each
 once, any order, punctuation/space separators with no ASCII letters or digits; the placeholder is the mask; malformed
 masks fall back to the locale pattern), and `TimeInput` accepts the same over
 `HH`/`mm` — committed values stay `Date | null` and `'HH:mm' | null`.
-`CalendarStrip` takes `animation` (default smooth 300ms `ease-out`; `false`
-jumps; `{ duration, easing }` configures the glide; reduced motion jumps).
+`CalendarStrip` takes `animation` (default smooth 360ms `ease-in-out`; `false`
+jumps; `{ duration, easing }` configures the glide; retargeting preserves its
+current speed; reduced motion jumps).
 
 The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm. The date and time inputs live in `Forms/DateInput` → Form and `Forms/TimeInput` → Form.

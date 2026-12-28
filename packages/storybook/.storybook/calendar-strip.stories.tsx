@@ -47,7 +47,7 @@ const meta: Meta<typeof CalendarStripDemo> = {
     docs: {
       description: {
         component:
-          'CalendarStrip is a controlled horizontal date strip with a recycling scroll window. `date` and `onChange` carry the selection, the Arrow keys move it, `pins` draws dots under days, and `today` draws the today ring (defaulting to the live current local day). `animation` smooths the centering on press, Arrow keys and external `date` changes: default 300ms `ease-out`, `false` jumps, an object sets `duration` and a CSS easing string, and reduced motion always jumps.',
+          'CalendarStrip is a controlled horizontal date strip with a recycling scroll window. `date` and `onChange` carry the selection, the Arrow keys move it, `pins` draws dots under days, and `today` draws the today ring (defaulting to the live current local day). `animation` smooths the centering on press, Arrow keys and external `date` changes: default 360ms `ease-in-out`, `false` jumps, an object sets `duration` and a CSS easing string, a changed target keeps the current glide speed, and reduced motion always jumps.',
       },
     },
   },
@@ -71,7 +71,7 @@ export const AnimationOff: Story = {
   args: { locale: 'en-US', animation: false },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    '`animation={false}` snaps the centering instantly: every press and Arrow press lands on the selected day without any glide. The default smooth scroll stays available by omitting the prop.',
+    '`animation={false}` snaps the centering instantly: every press and Arrow press lands on the selected day without any glide. The default 360ms `ease-in-out` glide stays available by omitting the prop.',
   ),
 }
 
@@ -79,7 +79,7 @@ export const AnimationConfig: Story = {
   args: { locale: 'en-US', animation: { duration: 600, easing: 'cubic-bezier(0.2, 0, 0.4, 1)' } },
   render: (args) => <CalendarStripDemo {...args} />,
   parameters: desc(
-    'The object form configures the motion: 600ms with a custom `cubic-bezier` easing string here (compare the default 300ms `ease-out`). Invalid easing strings fall back to `ease-out`, `prefers-reduced-motion` forces the instant jump, and user scrolling cancels a running glide.',
+    'The object form configures the motion: 600ms with a custom `cubic-bezier` easing string here (compare the default 360ms `ease-in-out`). Invalid easing strings fall back to `ease-in-out`, `prefers-reduced-motion` forces the instant jump, and user scrolling cancels a running glide.',
   ),
 }
 

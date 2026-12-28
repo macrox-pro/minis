@@ -206,9 +206,12 @@ keyboard and ARIA contract above stays unchanged.
   date render server-side; with no selection the grids seed the documented
   `2000-01` fallback month and follow the resolved today once on the client.
 - **CalendarStrip animation.** `CalendarStrip` gains additive
-  `animation?: boolean | { duration?: number; easing?: string }` (default smooth
-  300ms `ease-out`; `false` instant; configured duration/easing, `0` duration
-  instant, invalid easing/duration falls back to the default; reduced motion
-  including a mid-flight switch, initial mount, the recycle restore and
-  `scroll={false}` stay instant; user pointer/touch/wheel cancels). The pure
-  interpolation/easing helpers live in the internal `src/lib/scroll-animation.ts`.
+  `animation?: boolean | { duration?: number; easing?: string }`. Its original
+  default was 300ms `ease-out`; the 2026-12-28 refinement in [ADR 0014](0014-calendar-refactor.md)
+  sets the current default to 360ms `ease-in-out` and preserves the running
+  glide's position and velocity when a new target arrives. `false` is instant;
+  configured duration/easing, `0` duration instant, invalid easing/duration
+  falls back to the current default; reduced motion including a mid-flight
+  switch, initial mount, the recycle restore and `scroll={false}` stay instant;
+  user pointer/touch/wheel cancels. The pure interpolation/easing helpers live
+  in the internal `src/lib/scroll-animation.ts`.

@@ -25,7 +25,7 @@ const keywordEasings = new Map<string, ScrollEasing>(
   Object.entries(keywordCurves).map(([name, curve]) => [name, cubicBezier(...curve)]),
 )
 
-const defaultEasing: ScrollEasing = keywordEasings.get('ease-out') ?? cubicBezier(0, 0, 0.58, 1)
+const defaultEasing: ScrollEasing = keywordEasings.get('ease-in-out') ?? cubicBezier(0.42, 0, 0.58, 1)
 
 /**
  * The one-dimensional cubic Bezier `y(t)` for a fixed x curve, solved by
@@ -69,7 +69,7 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number): ScrollEasi
 /**
  * The easing function for a CSS easing string: the `linear`/`ease*` keywords
  * or `cubic-bezier(x1, y1, x2, y2)`. Anything else (including non-strings and
- * out-of-domain control points) falls back to `ease-out`.
+ * out-of-domain control points) falls back to `ease-in-out`.
  */
 function resolveEasing(easing: unknown): ScrollEasing {
   if (typeof easing !== 'string') return defaultEasing
@@ -93,14 +93,14 @@ interface ScrollAnimation {
 }
 
 /** The default smooth animation for the date strip. */
-const defaultAnimation: ScrollAnimation = { duration: 300, easing: 'ease-out' }
+const defaultAnimation: ScrollAnimation = { duration: 360, easing: 'ease-in-out' }
 
 /**
  * The resolved strip animation for an `animation` prop value: omitted or
  * `true` is the default smooth scroll, `false` is instant, and an object
  * configures duration in ms (finite >= 0; `0` is instant, negative or
  * non-finite falls back to the default) and easing (invalid strings fall back
- * to `ease-out` when the animation starts).
+ * to `ease-in-out` when the animation starts).
  */
 function resolveStripAnimation(animation?: boolean | { duration?: number; easing?: string }): ScrollAnimation | null {
   if (animation === false) return null
@@ -128,11 +128,17 @@ interface AnimateScrollLeftOptions {
   onFinish?: () => void
 }
 
+interface ScrollAnimationHandle {
+  cancel(): void
+  retarget(to: number): void
+}
+
 /**
  * Animate `element.scrollLeft` to the target over `duration` ms with the CSS
- * easing curve. The start position is read once; every frame only writes
- * `scrollLeft`. Returns the cancel function (idempotent); reduced motion, a
- * non-positive duration or a zero distance jump instantly.
+ * easing curve. A changed target preserves the latest displayed position and
+ * velocity with a cubic Hermite segment. Geometry is read by the caller; each
+ * frame only writes `scrollLeft`. Reduced motion, a non-positive duration or a
+ * zero distance jump instantly.
  */
 function animateScrollLeft({
   element,
@@ -141,34 +147,67 @@ function animateScrollLeft({
   easing,
   prefersReducedMotion = false,
   onFinish,
-}: AnimateScrollLeftOptions): () => void {
-  const from = element.scrollLeft
-  const distance = Math.abs(to - from)
+}: AnimateScrollLeftOptions): ScrollAnimationHandle {
+  let from = element.scrollLeft
+  let target = to
+  let currentPosition = from
+  let velocity = 0
+  let initialVelocity = 0
+  let previousTime: number | null = null
+  let segmentStartedAt: number | null = null
+  let retargeted = false
+  let rafId = 0
+  const distance = Math.abs(target - from)
   if (prefersReducedMotion || duration <= 0 || distance < 1) {
-    element.scrollLeft = to
+    element.scrollLeft = target
     onFinish?.()
-    return () => undefined
+    return { cancel: () => undefined, retarget: () => undefined }
   }
   const ease = resolveEasing(easing)
-  let rafId = 0
-  let startedAt: number | null = null
   const step = (now: number) => {
-    if (startedAt == null) startedAt = now
-    const progress = Math.min(1, (now - startedAt) / duration)
-    element.scrollLeft = from + (to - from) * ease(progress)
+    if (segmentStartedAt == null) segmentStartedAt = now
+    const progress = Math.min(1, Math.max(0, (now - segmentStartedAt) / duration))
+    let position: number
+    if (retargeted) {
+      const squared = progress * progress
+      const cubed = squared * progress
+      const fromWeight = 2 * cubed - 3 * squared + 1
+      const velocityWeight = cubed - 2 * squared + progress
+      const targetWeight = -2 * cubed + 3 * squared
+      position = fromWeight * from + velocityWeight * duration * initialVelocity + targetWeight * target
+    } else {
+      position = from + (target - from) * ease(progress)
+    }
+    const elapsed = previousTime == null ? 0 : now - previousTime
+    if (elapsed > 0) velocity = (position - currentPosition) / elapsed
+    currentPosition = position
+    previousTime = now
+    element.scrollLeft = position
     if (progress < 1) {
       rafId = requestAnimationFrame(step)
     } else {
       rafId = 0
+      element.scrollLeft = target
+      currentPosition = target
+      velocity = 0
       onFinish?.()
     }
   }
   rafId = requestAnimationFrame(step)
-  return () => {
-    if (rafId !== 0) {
+  return {
+    cancel() {
+      if (rafId === 0) return
       cancelAnimationFrame(rafId)
       rafId = 0
-    }
+    },
+    retarget(nextTarget) {
+      if (rafId === 0 || nextTarget === target) return
+      from = currentPosition
+      initialVelocity = velocity
+      target = nextTarget
+      segmentStartedAt = previousTime
+      retargeted = true
+    },
   }
 }
 
