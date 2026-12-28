@@ -12,7 +12,7 @@ import {
 import { createMockBridge } from '@unibridge/core/mock'
 import { UnibridgeProvider } from '@unibridge/react'
 import { useState } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import {
   Button,
@@ -28,7 +28,7 @@ import {
   Text,
   useSplit,
 } from '@macrox-pro/minis'
-import { desc } from '../src/story'
+import { desc, previewSafeAreaStyle } from '../src/story'
 
 type HostPlatform = 'browser' | 'telegram'
 
@@ -124,16 +124,7 @@ const meta: Meta<typeof NavBar> = {
   // Story frames preview their own viewport, not a host device: reset the preview Telegram mock's 44px inset locally.
   decorators: [
     (Story) => (
-      <div
-        style={
-          {
-            '--minis-safe-top': '0px',
-            '--minis-safe-right': '0px',
-            '--minis-safe-bottom': '0px',
-            '--minis-safe-left': '0px',
-          } as CSSProperties
-        }
-      >
+      <div style={previewSafeAreaStyle}>
         <Story />
       </div>
     ),
