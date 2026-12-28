@@ -4,6 +4,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
+- **Adaptive NavBar.** Added Layout `NavBar` composing `FixedBar` with fluid width, `leading`/`title`/`actions` slots, `auto`/`never`/`always` fallback back control, and caller-composed `Split` placements (full width above or inside `Split` content). Includes ADR 0013, ADR 0006 update, Storybook stories, and browser/axe evidence. Open PR: [#62](https://github.com/macrox-pro/minis/pull/62).
+
 - **Calendar quality cleanup.** Cached and reused `Intl.DateTimeFormat` in the shared date helpers (removing per-day formatter construction), moved `calcDates` into `src/lib/calendar-date.ts`, and reused `inputVariants` in `DateInput`/`TimeInput` instead of duplicating the field recipe. Open PR: [#61](https://github.com/macrox-pro/minis/pull/61).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
