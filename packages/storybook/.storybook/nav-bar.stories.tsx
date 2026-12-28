@@ -12,7 +12,7 @@ import {
 import { createMockBridge } from '@unibridge/core/mock'
 import { UnibridgeProvider } from '@unibridge/react'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import {
   Button,
@@ -121,6 +121,23 @@ const meta: Meta<typeof NavBar> = {
   },
   title: 'Layout/NavBar',
   component: NavBar,
+  // Story frames preview their own viewport, not a host device: reset the preview Telegram mock's 44px inset locally.
+  decorators: [
+    (Story) => (
+      <div
+        style={
+          {
+            '--minis-safe-top': '0px',
+            '--minis-safe-right': '0px',
+            '--minis-safe-bottom': '0px',
+            '--minis-safe-left': '0px',
+          } as CSSProperties
+        }
+      >
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     title: { control: false },
     leading: { control: false },
