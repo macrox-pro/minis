@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 
 import { Button, FixedBar } from '@macrox-pro/minis'
-import { desc } from '../src/story'
+import { desc, previewSafeAreaStyle } from '../src/story'
 
 const meta: Meta<typeof FixedBar> = {
   parameters: {
@@ -15,6 +15,14 @@ const meta: Meta<typeof FixedBar> = {
   },
   title: 'Layout/FixedBar',
   component: FixedBar,
+  // Story frames preview their own viewport, not a host device: reset the preview Telegram mock's insets locally.
+  decorators: [
+    (Story) => (
+      <div style={previewSafeAreaStyle}>
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     side: { control: 'inline-radio', options: ['top', 'bottom'] },
     position: { control: 'inline-radio', options: ['sticky', 'fixed'] },

@@ -28,7 +28,7 @@ import {
   Text,
   useSplit,
 } from '@macrox-pro/minis'
-import { desc } from '../src/story'
+import { desc, previewSafeAreaStyle } from '../src/story'
 
 type HostPlatform = 'browser' | 'telegram'
 
@@ -121,6 +121,14 @@ const meta: Meta<typeof NavBar> = {
   },
   title: 'Layout/NavBar',
   component: NavBar,
+  // Story frames preview their own viewport, not a host device: reset the preview Telegram mock's 44px inset locally.
+  decorators: [
+    (Story) => (
+      <div style={previewSafeAreaStyle}>
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     title: { control: false },
     leading: { control: false },
