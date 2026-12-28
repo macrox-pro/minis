@@ -124,6 +124,8 @@ interface AnimateScrollLeftOptions {
   easing: string
   /** `prefers-reduced-motion: reduce` forces the instant path. */
   prefersReducedMotion?: boolean
+  /** Called once when the target is written (final frame or the instant path); not on cancel. */
+  onFinish?: () => void
 }
 
 /**
@@ -138,11 +140,13 @@ function animateScrollLeft({
   duration,
   easing,
   prefersReducedMotion = false,
+  onFinish,
 }: AnimateScrollLeftOptions): () => void {
   const from = element.scrollLeft
   const distance = Math.abs(to - from)
   if (prefersReducedMotion || duration <= 0 || distance < 1) {
     element.scrollLeft = to
+    onFinish?.()
     return () => undefined
   }
   const ease = resolveEasing(easing)
@@ -152,7 +156,12 @@ function animateScrollLeft({
     if (startedAt == null) startedAt = now
     const progress = Math.min(1, (now - startedAt) / duration)
     element.scrollLeft = from + (to - from) * ease(progress)
-    if (progress < 1) rafId = requestAnimationFrame(step)
+    if (progress < 1) {
+      rafId = requestAnimationFrame(step)
+    } else {
+      rafId = 0
+      onFinish?.()
+    }
   }
   rafId = requestAnimationFrame(step)
   return () => {
