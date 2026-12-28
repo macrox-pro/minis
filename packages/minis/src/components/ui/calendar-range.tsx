@@ -16,7 +16,7 @@ import {
   startOfMonth,
   type Weekday,
 } from '../../lib/calendar-date'
-import { buildPinIndex, dayTypeIndicatorStyle, pinColor, type DayTypeStyle, type Pin } from '../../lib/calendar-pins'
+import { buildPinIndex, pinColor, rangeHighlightStyles, type DayTypeStyle, type Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { defineVariants, tv } from '../../lib/cn'
 import { CalendarGrid } from './calendar-grid'
@@ -161,6 +161,20 @@ type CalendarRangeProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange
   dayType?: (date: Date) => string | undefined
   /** Per-type day coloring; the range middle takes only `color`. */
   dayTypes?: Record<string, DayTypeStyle>
+  /**
+   * Indicator background of the filled range states (endpoints, single-day
+   * ranges, pending starts). Defaults to the `primary` token. Pair it with a
+   * readable `rangeForeground`; the contrast is the caller's responsibility.
+   */
+  rangeColor?: string
+  /**
+   * Background of the continuous range band: the middle cells and the
+   * half-band segments on the endpoint cells of a completed range. Defaults
+   * to the secondary background token.
+   */
+  rangeBackground?: string
+  /** Day-number color on the selected range (filled states and middle days). */
+  rangeForeground?: string
 }
 
 function CalendarRange(controlProps: CalendarRangeProps) {
@@ -179,6 +193,9 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     pinTypes,
     dayType,
     dayTypes,
+    rangeColor,
+    rangeBackground,
+    rangeForeground,
     className,
     ref,
     onKeyDown,
@@ -254,12 +271,21 @@ function CalendarRange(controlProps: CalendarRangeProps) {
         ? bandCaps(day, range, selected.from, selected.to, resolvedWeekStart)
         : { left: false, right: false }
     // Primary-filled endpoints (including the pending start and the single-day
-    // range) ignore day types; middle days keep the band and take only the
-    // text color; unselected days take both, dimmed by `opacity-disabled`.
+    // range) ignore day types; middle days keep the band and resolve their
+    // text color from the range foreground, then the day type; unselected
+    // days take the day-type colors, dimmed by `opacity-disabled`.
     const typeName = dayType?.(day)
     const typedStyle = typeName != null ? dayTypes?.[typeName] : undefined
+    const filled = range === 'start' || range === 'end'
+    const highlight = rangeHighlightStyles(
+      filled ? 'filled' : range,
+      { rangeColor, rangeBackground, rangeForeground },
+      typedStyle,
+    )
     const pinDot = pinsByDay.get(dayKey(day))
-    const dotColor = pinDot == null ? undefined : pinColor(pinTypes, pinDot)
+    // A filled endpoint's default contrast dot follows the range foreground
+    // when provided; a custom `pinTypes` color still wins.
+    const dotColor = pinDot == null ? undefined : (pinColor(pinTypes, pinDot) ?? (filled ? rangeForeground : undefined))
     const slots = calendarRangeVariants({
       range,
       bandRange: banded ? range : 'none',
@@ -275,11 +301,9 @@ function CalendarRange(controlProps: CalendarRangeProps) {
       className: slots.day(),
       indicatorClassName: slots.indicator(),
       bandClassName: banded ? slots.band() : undefined,
-      indicatorStyle: dayTypeIndicatorStyle(typedStyle, range === 'start' || range === 'end', range === 'middle'),
-      pin:
-        pinDot == null
-          ? undefined
-          : { color: dotColor, contrast: (range === 'start' || range === 'end') && dotColor == null },
+      bandStyle: banded ? highlight.band : undefined,
+      indicatorStyle: highlight.indicator,
+      pin: pinDot == null ? undefined : { color: dotColor, contrast: filled && dotColor == null },
       dayTypeName: typeName,
     }
   }

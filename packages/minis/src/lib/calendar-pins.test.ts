@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dayKey, localDate } from './calendar-date'
-import { buildPinIndex, dayTypeIndicatorStyle, pinColor, type Pin } from './calendar-pins'
+import { buildPinIndex, dayTypeIndicatorStyle, pinColor, rangeHighlightStyles, type Pin } from './calendar-pins'
 
 describe('buildPinIndex', () => {
   it('indexes a bare Date and a typed pin', () => {
@@ -74,5 +74,61 @@ describe('dayTypeIndicatorStyle', () => {
     expect(dayTypeIndicatorStyle(undefined, false, false)).toBeUndefined()
     expect(dayTypeIndicatorStyle({}, false, false)).toBeUndefined()
     expect(dayTypeIndicatorStyle({}, false, true)).toBeUndefined()
+  })
+})
+
+describe('rangeHighlightStyles', () => {
+  const typed = { color: 'var(--minis-destructive)', background: 'var(--minis-secondary-background)' }
+
+  it('applies the range fill and foreground on filled states and ignores day types', () => {
+    expect(rangeHighlightStyles('filled', { rangeColor: 'red', rangeForeground: 'white' }, typed)).toEqual({
+      indicator: { backgroundColor: 'red', color: 'white' },
+    })
+    expect(rangeHighlightStyles('filled', { rangeColor: 'red' }, typed)).toEqual({
+      indicator: { backgroundColor: 'red', color: undefined },
+    })
+    expect(rangeHighlightStyles('filled', { rangeForeground: 'white' }, typed)).toEqual({
+      indicator: { backgroundColor: undefined, color: 'white' },
+    })
+    // Day types stay ignored on filled states, with or without highlight props.
+    expect(rangeHighlightStyles('filled', {}, typed)).toEqual({})
+  })
+
+  it('returns the band background for filled states so endpoint halves match the middle', () => {
+    expect(rangeHighlightStyles('filled', { rangeBackground: 'blue' }, typed)).toEqual({
+      indicator: undefined,
+      band: { backgroundColor: 'blue' },
+    })
+    expect(
+      rangeHighlightStyles('filled', { rangeColor: 'red', rangeBackground: 'blue', rangeForeground: 'white' }, typed),
+    ).toEqual({
+      indicator: { backgroundColor: 'red', color: 'white' },
+      band: { backgroundColor: 'blue' },
+    })
+    expect(rangeHighlightStyles('filled', {}, typed).band).toBeUndefined()
+  })
+
+  it('resolves the middle text color from the range foreground, then the day type', () => {
+    expect(rangeHighlightStyles('middle', { rangeForeground: 'white', rangeBackground: 'blue' }, typed)).toEqual({
+      indicator: { color: 'white' },
+      band: { backgroundColor: 'blue' },
+    })
+    // Without a range foreground the day-type text color still applies.
+    expect(rangeHighlightStyles('middle', {}, typed).indicator).toEqual({ color: 'var(--minis-destructive)' })
+    // A day-type background never beats the band.
+    expect(rangeHighlightStyles('middle', { rangeBackground: 'blue' }, typed)).toEqual({
+      indicator: { color: 'var(--minis-destructive)' },
+      band: { backgroundColor: 'blue' },
+    })
+    expect(rangeHighlightStyles('middle', {}, undefined)).toEqual({ indicator: undefined, band: undefined })
+  })
+
+  it('keeps plain day-type colors off the range', () => {
+    expect(
+      rangeHighlightStyles('none', { rangeColor: 'red', rangeBackground: 'blue', rangeForeground: 'white' }, typed),
+    ).toEqual({
+      indicator: { color: 'var(--minis-destructive)', backgroundColor: 'var(--minis-secondary-background)' },
+    })
+    expect(rangeHighlightStyles('none', {}, undefined)).toEqual({ indicator: undefined })
   })
 })
