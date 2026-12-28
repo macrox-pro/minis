@@ -4,7 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **CalendarStrip smooth animation.** Uses a 360ms `ease-in-out` default and retargets active glides from the current position and velocity, while keeping same-target coalescing, native snap lifecycle and refresh-aware `requestAnimationFrame` updates. Verified with a rapid-reversal Storybook trace on the 120Hz browser display and focused helper/component regressions. PR in progress.
+- **CalendarStrip smooth animation.** Uses a 360ms `ease-in-out` default and retargets active glides from the current position and velocity, while keeping same-target coalescing, native snap lifecycle and refresh-aware `requestAnimationFrame` updates. Verified with a rapid-reversal Storybook trace on the 120Hz browser display and focused helper/component regressions. Open PR: [#66](https://github.com/macrox-pro/minis/pull/66).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
