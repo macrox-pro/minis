@@ -41,10 +41,15 @@ jobs:
       - name: Build Storybook
         run: yarn build:storybook
 
+      - name: Stage Storybook under /storybook
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/storybook"
+          cp -R storybook-static/. "$RUNNER_TEMP/site/storybook/"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: storybook-static
+          path: ${{ runner.temp }}/site
 
   deploy:
     needs: build
