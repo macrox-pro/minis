@@ -4,9 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **Adaptive NavBar.** Added Layout `NavBar` composing `FixedBar` with fluid width, `leading`/`title`/`actions` slots, `auto`/`never`/`always` fallback back control, and caller-composed `Split` placements (full width above or inside `Split` content). Includes ADR 0013, ADR 0006 update, Storybook stories, and browser/axe evidence. Open PR: [#62](https://github.com/macrox-pro/minis/pull/62).
-
-- **Calendar quality cleanup.** Cached and reused `Intl.DateTimeFormat` in the shared date helpers (removing per-day formatter construction), moved `calcDates` into `src/lib/calendar-date.ts`, and reused `inputVariants` in `DateInput`/`TimeInput` instead of duplicating the field recipe. Open PR: [#61](https://github.com/macrox-pro/minis/pull/61).
+- **Calendar refactor.** Added live default `today` with DST-safe midnight/visibility/focus refresh and SSR-safe snapshot, `CalendarStrip` `animation` (duration/easing, click/keyboard/external date, cancel/reduced-motion, `scroll={false}` recentering), configurable `DateInput`/`TimeInput` masks, and public inline `TimePicker` wheel reused by `TimeInput` in Popover/Sheet, per [ADR 0014](docs/decisions/0014-calendar-refactor.md); kept native Date/Intl per research, added Test economy rule and trimmed redundant tests. Open PR: [#64](https://github.com/macrox-pro/minis/pull/64).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
@@ -18,6 +16,10 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **Adaptive NavBar.** Added Layout `NavBar` composing `FixedBar` with fluid width, `leading`/`title`/`actions` slots, `auto`/`never`/`always` fallback back control, and caller-composed `Split` placements (full width above or inside `Split` content). Includes ADR 0013, ADR 0006 update, Storybook stories, and browser/axe evidence. Merged in https://github.com/macrox-pro/minis/pull/62.
+
+- **Calendar quality cleanup.** Cached and reused `Intl.DateTimeFormat` in the shared date helpers (removing per-day formatter construction), moved `calcDates` into `src/lib/calendar-date.ts`, and reused `inputVariants` in `DateInput`/`TimeInput` instead of duplicating the field recipe. Merged in https://github.com/macrox-pro/minis/pull/61.
 
 - **CalendarRange highlight colors.** Added additive `rangeColor`, `rangeBackground` and `rangeForeground` props to `CalendarRange` (filled endpoints/single/pending indicators, the whole continuous band including endpoint half-segments, selected-range day numbers, endpoint pin fallback), per the ADR 0011 update, with helper tests, Storybook `CustomHighlight` and docs. Merged in https://github.com/macrox-pro/minis/pull/60.
 

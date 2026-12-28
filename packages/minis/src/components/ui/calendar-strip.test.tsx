@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react'
 import { createRef, useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { renderToString } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CalendarStrip, calendarStripVariants } from './calendar-strip'
 import { Stack } from './stack'
@@ -366,5 +367,393 @@ describe('CalendarStrip', () => {
     day.blur()
     rerender(<CalendarStrip date={new Date(2026, 11, 21)} onChange={() => {}} />)
     expect(getByRole('button', { pressed: true })).not.toHaveFocus()
+  })
+})
+
+/**
+ * A deterministic rAF queue for the strip animation tests: frames only advance
+ * when flushed with a timestamp, and `cancelAnimationFrame` drops them.
+ */
+function installFrameQueue() {
+  const frames = new Map<number, (timestamp: number) => void>()
+  let nextId = 1
+  const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
+    const id = nextId
+    nextId += 1
+    frames.set(id, (timestamp) => callback(timestamp))
+    return id
+  })
+  const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((handle: number) => {
+    frames.delete(handle)
+  })
+  return {
+    get frameCount() {
+      return frames.size
+    },
+    flush(count: number, startAt: number, stepMs: number) {
+      let timestamp = startAt
+      for (let index = 0; index < count; index += 1) {
+        const first = frames.entries().next()
+        if (first.done) break
+        frames.delete(first.value[0])
+        first.value[1](timestamp)
+        timestamp += stepMs
+      }
+      return timestamp
+    },
+    restore() {
+      rafSpy.mockRestore()
+      cancelSpy.mockRestore()
+    },
+  }
+}
+
+// `mockStripMetrics` centers cell `index` at `index * 48 - 120` in a 280px
+// scrollport; the selected day starts at index 24, the next at 25.
+const initialScrollLeft = 24 * 48 - 120
+const nextScrollLeft = 25 * 48 - 120
+
+/**
+ * Geometry-true strip metrics at the HTMLElement prototype level: every
+ * rendered `calendar-strip-cell` reports its offset from its live sibling
+ * index, the way a real flex row lays out, so a rebuilt window actually
+ * shifts the cells and any teleport becomes observable. The scroller is a
+ * 280px scrollport and cells are 40px wide.
+ */
+function installPrototypeStripMetrics() {
+  const saved = {
+    offsetLeft: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetLeft'),
+    offsetWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth'),
+    clientWidth: Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth'),
+  }
+  Object.defineProperty(HTMLElement.prototype, 'offsetLeft', {
+    configurable: true,
+    get(this: HTMLElement) {
+      if (this.dataset.slot === 'calendar-strip-cell' && this.parentElement != null) {
+        const index = Array.prototype.indexOf.call(this.parentElement.children, this)
+        return index * 48
+      }
+      return saved.offsetLeft?.get?.call(this) ?? 0
+    },
+  })
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get(this: HTMLElement) {
+      if (this.dataset.slot === 'calendar-strip-cell') return 40
+      return saved.offsetWidth?.get?.call(this) ?? 0
+    },
+  })
+  Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+    configurable: true,
+    get(this: HTMLElement) {
+      if (this.dataset.slot === 'calendar-strip') return 280
+      return saved.clientWidth?.get?.call(this) ?? 0
+    },
+  })
+  return () => {
+    for (const [name, descriptor] of Object.entries(saved)) {
+      if (descriptor == null) Reflect.deleteProperty(HTMLElement.prototype, name)
+      else Object.defineProperty(HTMLElement.prototype, name, descriptor)
+    }
+  }
+}
+
+describe('CalendarStrip animation', () => {
+  let queue: ReturnType<typeof installFrameQueue>
+  let restoreMetrics: () => void
+
+  beforeEach(() => {
+    queue = installFrameQueue()
+    restoreMetrics = installPrototypeStripMetrics()
+  })
+
+  afterEach(() => {
+    queue.restore()
+    restoreMetrics()
+    vi.restoreAllMocks()
+  })
+
+  function renderStrip(props: Partial<Parameters<typeof CalendarStrip>[0]> = {}) {
+    const view = render(<CalendarStrip date={date} onChange={vi.fn()} locale="en-US" {...props} />)
+    const scroller = view.container.firstElementChild as HTMLDivElement
+    // The initial mount centers instantly, before any animation frame.
+    expect(scroller.scrollLeft).toBe(initialScrollLeft)
+    expect(queue.frameCount).toBe(0)
+    return { view, scroller }
+  }
+
+  function pressNextDay(scroller: HTMLDivElement) {
+    const selected = scroller.querySelector('[aria-pressed="true"]') as HTMLElement
+    return selected.parentElement?.nextElementSibling?.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement
+  }
+
+  /** The first rendered day's key; a window rebuild changes it. */
+  function firstRenderedDay(scroller: HTMLDivElement): string | null {
+    return scroller.querySelector('[data-slot="calendar-strip-cell"]')?.getAttribute('data-day') ?? null
+  }
+
+  /** Drain scheduled frames on an advancing timeline starting at `from`. */
+  function flushAll(from = 0) {
+    let timestamp = from
+    let guard = 0
+    while (queue.frameCount > 0 && guard < 20) {
+      timestamp = queue.flush(1, timestamp, 50)
+      guard += 1
+    }
+    expect(guard).toBeLessThan(20)
+  }
+
+  it('centers the pressed day through animation frames by default', () => {
+    const { scroller } = renderStrip()
+    const firstDay = firstRenderedDay(scroller)
+    fireEvent.click(pressNextDay(scroller))
+    // The target is only reached through scheduled frames.
+    expect(queue.frameCount).toBeGreaterThan(0)
+    // In-window selection never rebuilds the window or shifts the cells.
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+    const afterFirst = queue.flush(2, 1000, 50)
+    expect(scroller.scrollLeft).toBeGreaterThan(initialScrollLeft)
+    expect(scroller.scrollLeft).toBeLessThan(nextScrollLeft)
+    flushAll(afterFirst)
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+  })
+
+  it('jumps instantly when animation is false', () => {
+    const { scroller } = renderStrip({ animation: false })
+    fireEvent.click(pressNextDay(scroller))
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(queue.frameCount).toBe(0)
+  })
+
+  it('configures duration and easing', () => {
+    const { scroller } = renderStrip({ animation: { duration: 200, easing: 'linear' } })
+    fireEvent.click(pressNextDay(scroller))
+    // Half the configured duration: exactly half the distance with `linear`.
+    queue.flush(2, 0, 100)
+    expect(scroller.scrollLeft).toBeCloseTo((initialScrollLeft + nextScrollLeft) / 2, 4)
+    queue.flush(2, 200, 100)
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+  })
+
+  it('jumps instantly under prefers-reduced-motion', () => {
+    const mediaSpy = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as unknown as MediaQueryList)
+    const { scroller } = renderStrip()
+    fireEvent.click(pressNextDay(scroller))
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(queue.frameCount).toBe(0)
+    mediaSpy.mockRestore()
+  })
+
+  it('animates the external date change of a controlled rerender within the window', () => {
+    const onChange = vi.fn()
+    const { view, scroller } = renderStrip({ onChange })
+    const firstDay = firstRenderedDay(scroller)
+    // Browsing away from the selection leaves the next external change a real
+    // recentering distance; the window itself stays stable and never jumps.
+    scroller.scrollLeft = 2000
+    view.rerender(<CalendarStrip date={new Date(2026, 11, 21)} onChange={onChange} locale="en-US" />)
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+    expect(queue.frameCount).toBeGreaterThan(0)
+    queue.flush(2, 0, 50)
+    expect(scroller.scrollLeft).toBeLessThan(2000)
+    expect(scroller.scrollLeft).toBeGreaterThan(nextScrollLeft)
+    flushAll(100)
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
+  })
+
+  it('cancels a running animation on user pointer down and wheel', () => {
+    const { scroller } = renderStrip()
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    const midFlight = scroller.scrollLeft
+    expect(midFlight).toBeGreaterThan(initialScrollLeft)
+    fireEvent.pointerDown(scroller, { clientX: 20 })
+    queue.flush(10, 100, 50)
+    expect(scroller.scrollLeft).toBe(midFlight)
+
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    expect(queue.frameCount).toBeGreaterThan(0)
+    fireEvent.wheel(scroller, { deltaY: 40 })
+    const beforeWheel = scroller.scrollLeft
+    queue.flush(10, 100, 50)
+    expect(scroller.scrollLeft).toBe(beforeWheel)
+  })
+
+  it('keeps the recycle restore instant and unfought by a running animation', () => {
+    const { scroller } = renderStrip()
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    // Scroll straight to the window edge without pointer/wheel intent.
+    Object.defineProperty(scroller, 'scrollWidth', { configurable: true, value: 49 * 48 })
+    const edge = 49 * 48 - 280
+    scroller.scrollLeft = edge
+    const cells = [...scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')]
+    const pivot = cells
+      .map((cell, index) => ({ cell, index, distance: Math.abs(cell.offsetLeft + 20 - (edge + 140)) }))
+      .reduce((best, entry) => (entry.distance < best.distance ? entry : best))
+    const pivotKey = pivot.cell.getAttribute('data-day')
+    const viewportOffset = pivot.cell.offsetLeft - edge
+    fireEvent.scroll(scroller)
+    // The rebuild recenters the pivot cell; the restore pins its exact
+    // pre-rebuild viewport offset directly and leftover frames do not fight it.
+    const restoredCell = scroller.querySelector<HTMLElement>(`[data-day="${pivotKey}"]`)
+    expect(restoredCell).not.toBeNull()
+    expect(pivot.index).toBeGreaterThan(24)
+    const restored = scroller.scrollLeft
+    expect(restoredCell!.offsetLeft - restored).toBe(viewportOffset)
+    flushAll()
+    expect(scroller.scrollLeft).toBe(restored)
+    expect(restoredCell!.offsetLeft - scroller.scrollLeft).toBe(viewportOffset)
+  })
+
+  it('animates the keyboard arrow selection through one glide', () => {
+    const view = render(<CalendarStripDemo locale="en-US" />)
+    const scroller = view.container.querySelector('[data-slot="calendar-strip"]') as HTMLDivElement
+    const firstDay = firstRenderedDay(scroller)
+    expect(scroller.scrollLeft).toBe(initialScrollLeft)
+    fireEvent.keyDown(scroller, { key: 'ArrowRight' })
+    expect(queue.frameCount).toBeGreaterThan(0)
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+    flushAll()
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(firstRenderedDay(scroller)).toBe(firstDay)
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
+  })
+
+  it('animates an external date outside the window after rebuilding, without an instant jump', () => {
+    const onChange = vi.fn()
+    const { view, scroller } = renderStrip({ onChange })
+    const firstDay = firstRenderedDay(scroller)
+    // Dec 20 + 30 days = Jan 19 2027, outside the Dec 20 ±24 day window.
+    scroller.scrollLeft = 200
+    view.rerender(<CalendarStrip date={new Date(2027, 0, 19)} onChange={onChange} locale="en-US" />)
+    // The rebuilt window renders new cells around Jan 19 but keeps the current
+    // offset until frames advance, so the glide has no instant jump.
+    expect(firstRenderedDay(scroller)).not.toBe(firstDay)
+    expect(scroller.scrollLeft).toBe(200)
+    expect(queue.frameCount).toBeGreaterThan(0)
+    // The rebuilt window centers Jan 19 at index 24: 24 * 48 - 120.
+    queue.flush(2, 0, 50)
+    expect(scroller.scrollLeft).toBeGreaterThan(200)
+    expect(scroller.scrollLeft).toBeLessThan(initialScrollLeft)
+    flushAll(100)
+    expect(scroller.scrollLeft).toBe(initialScrollLeft)
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('19')
+  })
+
+  it('cancels the animation on touch start and unmount', () => {
+    const { view, scroller } = renderStrip()
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    const beforeTouch = scroller.scrollLeft
+    fireEvent.touchStart(scroller)
+    flushAll()
+    expect(scroller.scrollLeft).toBe(beforeTouch)
+
+    view.rerender(<CalendarStrip date={date} onChange={vi.fn()} locale="en-US" />)
+    fireEvent.click(scroller.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement)
+    expect(queue.frameCount).toBeGreaterThan(0)
+    view.unmount()
+    expect(queue.frameCount).toBe(0)
+  })
+
+  it('finishes instantly when reduced motion turns on mid-flight', () => {
+    const listeners: Array<() => void> = []
+    const query = {
+      matches: false,
+      media: '(prefers-reduced-motion: reduce)',
+      addEventListener: (_type: string, listener: () => void) => {
+        listeners.push(listener)
+      },
+      removeEventListener: () => undefined,
+    } as unknown as MediaQueryList
+    const mediaSpy = vi.spyOn(window, 'matchMedia').mockReturnValue(query)
+    const { scroller } = renderStrip()
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    expect(scroller.scrollLeft).toBeLessThan(nextScrollLeft)
+    Object.defineProperty(query, 'matches', { configurable: true, value: true })
+    listeners[0]?.()
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(queue.frameCount).toBe(0)
+    mediaSpy.mockRestore()
+  })
+
+  it('recenters the fixed scroll=false window on click, Arrow and external dates without scrolling or animating', () => {
+    const renderedDays = (scroller: HTMLElement) =>
+      Array.from(scroller.querySelectorAll<HTMLElement>('[data-slot="calendar-strip-cell"]')).map(
+        (cell) => cell.dataset.day,
+      )
+    const centerKey = (scroller: HTMLElement) =>
+      scroller.querySelectorAll('[data-slot="calendar-strip-cell"]')[3]?.getAttribute('data-day')
+    const onChange = vi.fn()
+    const view = render(<CalendarStrip date={date} onChange={onChange} days={7} scroll={false} locale="en-US" />)
+    const scroller = view.container.querySelector('[data-slot="calendar-strip"]') as HTMLDivElement
+    expect(renderedDays(scroller)).toEqual([
+      '2026-11-17',
+      '2026-11-18',
+      '2026-11-19',
+      '2026-11-20',
+      '2026-11-21',
+      '2026-11-22',
+      '2026-11-23',
+    ])
+
+    fireEvent.click(pressNextDay(scroller))
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 11, 21))
+    view.rerender(
+      <CalendarStrip date={new Date(2026, 11, 21)} onChange={onChange} days={7} scroll={false} locale="en-US" />,
+    )
+    expect(renderedDays(scroller)).toEqual([
+      '2026-11-18',
+      '2026-11-19',
+      '2026-11-20',
+      '2026-11-21',
+      '2026-11-22',
+      '2026-11-23',
+      '2026-11-24',
+    ])
+    expect(centerKey(scroller)).toBe('2026-11-21')
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
+    expect(scroller.scrollLeft).toBe(0)
+    expect(queue.frameCount).toBe(0)
+
+    fireEvent.keyDown(scroller, { key: 'ArrowRight' })
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 11, 22))
+    view.rerender(
+      <CalendarStrip date={new Date(2026, 11, 22)} onChange={onChange} days={7} scroll={false} locale="en-US" />,
+    )
+    expect(renderedDays(scroller)[0]).toBe('2026-11-19')
+    expect(renderedDays(scroller)[6]).toBe('2026-11-25')
+    expect(centerKey(scroller)).toBe('2026-11-22')
+    expect(scroller.scrollLeft).toBe(0)
+    expect(queue.frameCount).toBe(0)
+
+    // External controlled date changes recenter the fixed window and reset any scroll offset.
+    scroller.scrollLeft = 120
+    view.rerender(
+      <CalendarStrip date={new Date(2026, 11, 25)} onChange={onChange} days={7} scroll={false} locale="en-US" />,
+    )
+    expect(renderedDays(scroller)).toEqual([
+      '2026-11-22',
+      '2026-11-23',
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
+      '2026-11-28',
+    ])
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('25')
+    expect(scroller.scrollLeft).toBe(0)
+    expect(queue.frameCount).toBe(0)
+  })
+
+  it('renders no today ring on the server snapshot', () => {
+    const html = renderToString(<CalendarStrip date={new Date()} onChange={() => undefined} locale="en-US" />)
+    expect(html).not.toContain('data-today="true"')
   })
 })

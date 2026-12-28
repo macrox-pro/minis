@@ -22,7 +22,7 @@ const meta: Meta<typeof TimeInput> = {
     docs: {
       description: {
         component:
-          'TimeInput is the masked 24-hour time field of the Forms group. Digits are woven into `HH:mm`; complete entries validate 00-23 and 00-59, partial text never commits, empty text commits `null`, complete invalid text marks the native input invalid without committing and stays on blur for correction, and a controlled `value` resynchronizes the text. `minuteStep` (integer 1-60, default 1) shapes only the picker minute column. The optional `picker` adds a trailing clock button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) with internal hour and minute option columns: selecting commits immediately while the overlay stays open, dismissal keeps committed values, and focus returns to the trigger. There is no public `TimePicker` export. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
+          'TimeInput is the masked 24-hour time field of the Forms group. Digits are woven into the explicit `mask` pattern (`HH`/`mm` tokens with separators with no ASCII letters or digits) or the default `HH:mm`; complete entries validate 00-23 and 00-59, partial text never commits, empty text commits `null`, complete invalid text marks the native input invalid without committing and stays on blur for correction, and a controlled `value` resynchronizes the text. `minuteStep` (integer 1-60, default 1) shapes only the picker minute column. The optional `picker` adds a trailing clock button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) hosting the public wheel `TimePicker` with the field mask’s column order and separator: selecting commits immediately while the overlay stays open, dismissal keeps committed values, and focus returns to the trigger. Manual typing and wheel selection stay in sync, including reordered masks such as `mm-HH`. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
       },
     },
   },
@@ -52,7 +52,7 @@ export const Default: Story = {
 export const WithPicker: Story = {
   render: () => <TimeInputDemo picker minuteStep={15} />,
   parameters: desc(
-    'The field keeps manual typing and adds a trailing clock button inside the padding. Pressing it opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it. The overlay shows hour `00-23` and minute options by `minuteStep`; clicking an hour commits immediately while the overlay stays open so the minute column can be set next, and dismissing keeps the committed value.',
+    'The field keeps manual typing and adds a trailing clock button inside the padding. Pressing it opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next, and dismissing keeps the committed value and returns focus to the trigger.',
   ),
 }
 
@@ -72,6 +72,38 @@ export const MinuteStep: Story = {
   ),
   parameters: desc(
     '`minuteStep` changes the picker minute column only. Manual typing still accepts any valid minute, an off-step current minute stays visible and selected in sorted position, and out-of-range or fractional steps normalize (values below 1 or non-finite become 1, values above 60 become 60, fractions truncate).',
+  ),
+}
+
+export const CustomMask: Story = {
+  render: () => (
+    <Stack gap="md" className="max-w-sm">
+      <Field label="Dot separator" description="Type the time as HH.mm, for example 09.30.">
+        <TimeInput name="dotTime" mask="HH.mm" />
+      </Field>
+      <Field label="Minutes first" description="Type the minutes, then the hours: mm-HH, for example 30-09 for 09:30.">
+        <TimeInput name="minutesFirst" mask="mm-HH" />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    '`mask` reorders and re-separates the entry: `HH`/`mm` tokens each appear exactly once in any order with literal separators with no ASCII letters or digits (empty and varied separators allowed), the placeholder is the mask itself, and committed values stay canonical 24-hour `HH:mm`. A malformed mask (wrong case, missing or duplicate tokens, lettered or numeric separators) falls back to `HH:mm`, and changing `mask` reformats a committed value.',
+  ),
+}
+
+export const PickerReorderedMask: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Field
+        label="Start time"
+        description="Mask mm-HH: the minutes column comes first with a dash separator in both the text field and the wheel picker."
+      >
+        <TimeInput name="startTime" defaultValue="14:30" mask="mm-HH" picker minuteStep={5} />
+      </Field>
+    </div>
+  ),
+  parameters: desc(
+    'The field mask drives the picker wheel too: `mm-HH` prints `30-14` and places the minutes column before the hours column with a dash separator. Typing a new time updates the wheel selection, and wheel selection rewrites the masked text while the canonical `HH:mm` value stays unchanged.',
   ),
 }
 

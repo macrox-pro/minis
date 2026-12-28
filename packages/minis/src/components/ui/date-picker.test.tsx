@@ -544,3 +544,24 @@ describe('DatePicker pins and day types', () => {
     expect(indicator!.style.backgroundColor).toBe('rgb(7, 8, 9)')
   })
 })
+
+describe('DatePicker live today', () => {
+  it('marks the real current day in the overlay calendar when today is omitted', async () => {
+    stubMatchMedia(true)
+    try {
+      const now = new Date()
+      const { container } = render(<DatePicker locale="en-US" weekStartsOn={1} />)
+      fireEvent.click(triggerOf(container))
+      const dialog = await waitFor(() => {
+        const popover = document.querySelector('[data-slot="popover"]') as HTMLElement | null
+        expect(popover).not.toBeNull()
+        return popover as HTMLElement
+      })
+      const today = dayIn(dialog, dayKey(now))
+      expect(today).toHaveAttribute('data-today', 'true')
+      expect(today).toHaveAttribute('aria-current', 'date')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})

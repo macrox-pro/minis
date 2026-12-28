@@ -1,9 +1,12 @@
 import { useMergeRefs } from '@floating-ui/react'
-import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentProps, KeyboardEvent, TouchEvent, UIEvent, WheelEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { useToday } from '../../hooks/use-today'
 import { addDays, calcDates, dayKey } from '../../lib/calendar-date'
 import { buildPinIndex, pinColor, type Pin } from '../../lib/calendar-pins'
+import { prefersReducedMotion } from '../../lib/reduced-motion'
+import { animateScrollLeft, resolveStripAnimation } from '../../lib/scroll-animation'
 import { defineVariants, tv } from '../../lib/cn'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { Badge } from './badge'
@@ -58,17 +61,23 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   pins?: Pin | readonly Pin[]
   /** Custom dot colors. Missing types fall back to default, then the kit color. */
   pinTypes?: Record<string, { color: string }>
-  /** Long scrolling window when true (default), exactly `days` dates when false. */
+  /**
+   * Long recycling window when true (default); when false, exactly `days`
+   * dates centered on the selected date, recentered on click, Arrow keys and
+   * external `date` changes without horizontal scrolling.
+   */
   scroll?: boolean
-  /** The day that renders the today ring; defaults to the current date. */
+  /**
+   * Smooth centering of the selected day on press, Arrow keys and external
+   * `date` changes: omitted or `true` animates (300ms, `ease-out`), `false`
+   * jumps, an object configures the duration in ms and a CSS easing string
+   * (`ease-out`, `cubic-bezier(...)`; invalid easings fall back to
+   * `ease-out`). `prefers-reduced-motion` and the initial mount always center
+   * instantly; user scrolling cancels a running animation.
+   */
+  animation?: boolean | { duration?: number; easing?: string }
+  /** The day that renders the today ring; defaults to the live current local day. */
   today?: Date
-}
-
-function centerIndex(scroller: HTMLDivElement | null, index: number) {
-  const cell = scroller?.children[index]
-  if (!scroller || !(cell instanceof HTMLElement)) return
-  const left = cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2
-  scroller.scrollLeft = Math.max(0, left)
 }
 
 /** The horizontal date strip of the Forms group. */
@@ -81,6 +90,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
     pins,
     pinTypes,
     scroll = true,
+    animation,
     today,
     className,
     ref,
@@ -88,6 +98,8 @@ function CalendarStrip(controlProps: CalendarStripProps) {
     onScroll,
     onPointerDown,
     onPointerMove,
+    onWheel,
+    onTouchStart,
     ...props
   } = useFieldControl(controlProps)
   const labelledBy = useFieldGroup(props)
@@ -95,47 +107,126 @@ function CalendarStrip(controlProps: CalendarStripProps) {
   const keyboardTarget = useRef<string | null>(null)
   const swipeRef = useRef({ moved: false, startX: 0 })
   const restoreRef = useRef<{ key: string; offset: number } | null>(null)
+  const cancelAnimationRef = useRef<(() => void) | null>(null)
+  const animationTargetRef = useRef<number | null>(null)
+  const mountedRef = useRef(false)
   const visible = Number.isFinite(days) ? Math.max(1, Math.trunc(days)) : 7
   const windowLength = scroll ? Math.max(31, visible * 7) : visible
   const selectedKey = dayKey(date)
-  const [fallbackToday] = useState(() => new Date())
-  const todayKey = dayKey(today ?? fallbackToday)
-  const appliedRef = useRef({ key: selectedKey, visible, scroll })
+  const todayDate = useToday(today)
+  const todayKey = todayDate == null ? null : dayKey(todayDate)
+  const animationConfig = useMemo(() => resolveStripAnimation(animation), [animation])
+  const appliedRef = useRef({ visible, scroll })
   const [windowDates, setWindowDates] = useState(() => calcDates(date, windowLength))
   const pinsByDay = useMemo(() => buildPinIndex(pins), [pins])
-
-  useEffect(() => {
-    const applied = appliedRef.current
-    if (applied.key === selectedKey && applied.visible === visible && applied.scroll === scroll) return
-    appliedRef.current = { key: selectedKey, visible, scroll }
-    restoreRef.current = null
-    setWindowDates(calcDates(date, windowLength))
-  }, [date, selectedKey, visible, scroll, windowLength])
 
   const selectedIndex = useMemo(
     () => windowDates.findIndex((day) => dayKey(day) === selectedKey),
     [windowDates, selectedKey],
   )
+
+  /** Stop a running centering animation and leave the scroll where it is. */
+  const stopAnimation = useCallback(() => {
+    cancelAnimationRef.current?.()
+    cancelAnimationRef.current = null
+    animationTargetRef.current = null
+  }, [])
+
+  // A running animation never outlives the strip.
+  useEffect(() => () => stopAnimation(), [stopAnimation])
+
+  // Switching reduced motion on mid-flight finishes at the target instantly.
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const handleChange = () => {
+      if (!query.matches || cancelAnimationRef.current == null) return
+      const target = animationTargetRef.current
+      stopAnimation()
+      if (target != null && scrollerRef.current != null) scrollerRef.current.scrollLeft = target
+    }
+    if (typeof query.addEventListener === 'function') query.addEventListener('change', handleChange)
+    return () => {
+      if (typeof query.removeEventListener === 'function') query.removeEventListener('change', handleChange)
+    }
+  }, [stopAnimation])
+
+  useLayoutEffect(() => {
+    const applied = appliedRef.current
+    const resized = applied.visible !== visible || applied.scroll !== scroll
+    appliedRef.current = { visible, scroll }
+    // A scrolling window keeps its rendered cells stable while the selected
+    // day is inside it and simply glides to that cell; it is rebuilt only
+    // when the day left the window or the strip geometry changed. The fixed
+    // window (`scroll={false}`) is always exactly `days` dates centered on the
+    // selection, so any selection change recenters it. A rebuild cancels any
+    // pending recycle restore because it replaces the window.
+    const fixedCenter = windowDates[Math.floor(visible / 2)]
+    const fixedCentered =
+      windowDates.length === visible && fixedCenter !== undefined && dayKey(fixedCenter) === selectedKey
+    if (!resized && (scroll ? selectedIndex >= 0 : fixedCentered)) return
+    restoreRef.current = null
+    setWindowDates(calcDates(date, windowLength))
+  }, [date, scroll, selectedIndex, selectedKey, visible, windowDates, windowLength])
+
+  /** Center the cell at `index`, animated per the strip animation or instantly. */
+  const centerOn = useCallback(
+    (index: number, animated: boolean) => {
+      const scroller = scrollerRef.current
+      if (scroller == null || !scroll) return
+      const cell = scroller.children[index]
+      if (!(cell instanceof HTMLElement)) return
+      const left = Math.max(0, cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2)
+      stopAnimation()
+      if (!animated || animationConfig == null) {
+        scroller.scrollLeft = left
+        return
+      }
+      animationTargetRef.current = left
+      cancelAnimationRef.current = animateScrollLeft({
+        element: scroller,
+        to: left,
+        duration: animationConfig.duration,
+        easing: animationConfig.easing,
+        prefersReducedMotion: prefersReducedMotion(),
+      })
+    },
+    [animationConfig, scroll, stopAnimation],
+  )
+
   useLayoutEffect(() => {
     const scroller = scrollerRef.current
     if (scroller == null) return
-    if (keyboardTarget.current === selectedKey && selectedIndex >= 0) {
+    const index = windowDates.findIndex((day) => dayKey(day) === selectedKey)
+    if (keyboardTarget.current === selectedKey && index >= 0) {
       keyboardTarget.current = null
       scroller.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true })
     }
     if (!scroll) {
+      stopAnimation()
       scroller.scrollLeft = 0
       return
     }
     const restore = restoreRef.current
     if (restore != null) {
       restoreRef.current = null
+      // The recycle restore pins the exact pre-rebuild offset; a running
+      // animation would fight the written position, so it never survives it.
+      stopAnimation()
       const cell = scroller.querySelector<HTMLElement>(`[data-day="${restore.key}"]`)
       if (cell != null) scroller.scrollLeft = Math.max(0, cell.offsetLeft - restore.offset)
       return
     }
-    centerIndex(scroller, selectedIndex >= 0 ? selectedIndex : Math.floor(windowDates.length / 2))
-  }, [scroll, selectedIndex, selectedKey, windowDates])
+    // An external date outside the window rebuilds the window in the layout
+    // effect above; wait for the rebuilt cells so the glide starts once.
+    if (index < 0) return
+    // The initial mount centers instantly; presses, Arrow keys and external
+    // `date` changes animate to the selected cell. Rebuilt cells (resize) are
+    // centered too because the window dates are a dependency.
+    const initial = !mountedRef.current
+    mountedRef.current = true
+    centerOn(index, !initial)
+  }, [centerOn, scroll, selectedKey, stopAnimation, windowDates])
 
   function recycleIfNeeded() {
     if (!scroll) return
@@ -202,13 +293,23 @@ function CalendarStrip(controlProps: CalendarStripProps) {
       }}
       onPointerDown={(event) => {
         onPointerDown?.(event)
+        // User scroll intent wins over a running centering animation.
+        stopAnimation()
         swipeRef.current = { moved: false, startX: event.clientX }
+      }}
+      onTouchStart={(event: TouchEvent<HTMLDivElement>) => {
+        onTouchStart?.(event)
+        stopAnimation()
       }}
       onPointerMove={(event) => {
         onPointerMove?.(event)
         // Hover moves carry no pressed button and never count as a swipe.
         if (event.buttons === 0) return
         if (Math.abs(event.clientX - swipeRef.current.startX) >= 4) swipeRef.current.moved = true
+      }}
+      onWheel={(event: WheelEvent<HTMLDivElement>) => {
+        onWheel?.(event)
+        stopAnimation()
       }}
       onScroll={(event: UIEvent<HTMLDivElement>) => {
         onScroll?.(event)
@@ -221,7 +322,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
         const pinType = pinsByDay.get(key)
         const isPinned = pinType !== undefined
         const color = isPinned ? pinColor(pinTypes, pinType) : undefined
-        const isToday = key === todayKey
+        const isToday = todayKey != null && key === todayKey
         const daySlots = calendarStripVariants({ selected: isSelected, today: isToday, scroll })
         return (
           <div
@@ -245,7 +346,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
                 if (event.detail > 0 && swipeRef.current.moved) return
                 keyboardTarget.current = null
                 onChange(day)
-                centerIndex(scrollerRef.current, index)
+                centerOn(index, true)
               }}
             >
               <span data-slot="calendar-strip-weekday">

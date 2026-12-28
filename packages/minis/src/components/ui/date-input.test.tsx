@@ -48,7 +48,7 @@ function dayIn(overlay: HTMLElement, key: string): HTMLButtonElement {
   return day as HTMLButtonElement
 }
 
-function type(input: HTMLInputElement, value: string) {
+function typeText(input: HTMLInputElement, value: string) {
   fireEvent.change(input, { target: { value } })
 }
 
@@ -105,7 +105,7 @@ describe('DateInput', () => {
     expect(ruInput).toHaveAttribute('placeholder', 'DD.MM.YYYY')
     const onRu = vi.fn()
     const ruControlled = render(<DateInput locale="ru-RU" onValueChange={onRu} aria-label="Date" />)
-    type(inputOf(ruControlled.container), '31122026')
+    typeText(inputOf(ruControlled.container), '31122026')
     expect(inputOf(ruControlled.container)).toHaveValue('31.12.2026')
     const committed = onRu.mock.calls[0]![0] as Date
     expect(committed.getFullYear()).toBe(2026)
@@ -115,7 +115,7 @@ describe('DateInput', () => {
 
     const onUs = vi.fn()
     const us = render(<DateInput locale="en-US" onValueChange={onUs} aria-label="Date" />)
-    type(inputOf(us.container), '12312026')
+    typeText(inputOf(us.container), '12312026')
     expect(inputOf(us.container)).toHaveValue('12/31/2026')
     expect(dayKey(onUs.mock.calls[0]![0] as Date)).toBe('2026-11-31')
   })
@@ -124,10 +124,10 @@ describe('DateInput', () => {
     const onValueChange = vi.fn()
     const { container } = render(<DateInput locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
     const input = inputOf(container)
-    type(input, '12/31/2026 extra letters')
+    typeText(input, '12/31/2026 extra letters')
     expect(input).toHaveValue('12/31/2026')
     expect(onValueChange).toHaveBeenCalledTimes(1)
-    type(input, '1231202699')
+    typeText(input, '1231202699')
     expect(input).toHaveValue('12/31/2026')
     expect(onValueChange).toHaveBeenCalledTimes(2)
   })
@@ -139,14 +139,14 @@ describe('DateInput', () => {
       <DateInput locale="en-US" onValueChange={onValueChange} onBlur={onBlur} aria-label="Date" />,
     )
     const input = inputOf(container)
-    type(input, '12')
+    typeText(input, '12')
     expect(input).toHaveValue('12')
     fireEvent.blur(input)
     expect(input).toHaveValue('12')
     expect(input).not.toHaveAttribute('data-invalid')
     expect(onValueChange).not.toHaveBeenCalled()
     expect(onBlur).toHaveBeenCalledTimes(1)
-    type(input, '12/3')
+    typeText(input, '12/3')
     expect(input).toHaveValue('12/3')
     expect(onValueChange).not.toHaveBeenCalled()
   })
@@ -154,7 +154,7 @@ describe('DateInput', () => {
   it('commits a local-midnight Date in controlled and uncontrolled modes', () => {
     const onUncontrolled = vi.fn()
     const uncontrolled = render(<DateInput locale="en-US" onValueChange={onUncontrolled} aria-label="Date" />)
-    type(inputOf(uncontrolled.container), '12202026')
+    typeText(inputOf(uncontrolled.container), '12202026')
     expect(inputOf(uncontrolled.container)).toHaveValue('12/20/2026')
     const committed = onUncontrolled.mock.calls[0]![0] as Date
     expect(dayKey(committed)).toBe('2026-11-20')
@@ -166,7 +166,7 @@ describe('DateInput', () => {
       <DateInput locale="en-US" value={SELECTED} onValueChange={onControlled} aria-label="Date" />,
     )
     expect(inputOf(controlled.container)).toHaveValue('12/20/2026')
-    type(inputOf(controlled.container), '12212026')
+    typeText(inputOf(controlled.container), '12212026')
     expect(onControlled).toHaveBeenCalledTimes(1)
     expect(dayKey(onControlled.mock.calls[0]![0] as Date)).toBe('2026-11-21')
     // The controlled value still owns the field until the parent updates it.
@@ -186,7 +186,7 @@ describe('DateInput', () => {
     )
     const input = inputOf(container)
     expect(input).toHaveValue('12/20/2026')
-    type(input, '')
+    typeText(input, '')
     expect(input).toHaveValue('')
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(onValueChange).toHaveBeenCalledWith(null)
@@ -198,7 +198,7 @@ describe('DateInput', () => {
     const onValueChange = vi.fn()
     const { container } = render(<DateInput locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
     const input = inputOf(container)
-    type(input, '02312026')
+    typeText(input, '02312026')
     expect(input).toHaveValue('02/31/2026')
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(input).toHaveAttribute('aria-invalid', 'true')
@@ -208,12 +208,12 @@ describe('DateInput', () => {
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(input).toHaveAttribute('aria-invalid', 'true')
 
-    type(input, '02292026')
+    typeText(input, '02292026')
     expect(input).toHaveValue('02/29/2026')
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(onValueChange).not.toHaveBeenCalled()
 
-    type(input, '02282026')
+    typeText(input, '02282026')
     expect(input).toHaveValue('02/28/2026')
     expect(input).not.toHaveAttribute('data-invalid')
     expect(input).not.toHaveAttribute('aria-invalid')
@@ -224,13 +224,13 @@ describe('DateInput', () => {
   it('validates leap years and keeps century years verbatim', () => {
     const leap = vi.fn()
     const calendar = render(<DateInput locale="en-US" onValueChange={leap} aria-label="Date" />)
-    type(inputOf(calendar.container), '02292024')
+    typeText(inputOf(calendar.container), '02292024')
     expect(inputOf(calendar.container)).toHaveValue('02/29/2024')
     expect(dayKey(leap.mock.calls[0]![0] as Date)).toBe('2024-1-29')
 
     const century = vi.fn()
     const old = render(<DateInput locale="en-US" onValueChange={century} aria-label="Date" />)
-    type(inputOf(old.container), '01020042')
+    typeText(inputOf(old.container), '01020042')
     expect(inputOf(old.container)).toHaveValue('01/02/0042')
     const committed = century.mock.calls[0]![0] as Date
     expect(committed.getFullYear()).toBe(42)
@@ -251,20 +251,20 @@ describe('DateInput', () => {
       />,
     )
     const input = inputOf(container)
-    type(input, '12092026')
+    typeText(input, '12092026')
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(onValueChange).not.toHaveBeenCalled()
 
-    type(input, '12252026')
+    typeText(input, '12252026')
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(onValueChange).not.toHaveBeenCalled()
 
     // December 20, 2026 is a Sunday, blocked by the predicate.
-    type(input, '12202026')
+    typeText(input, '12202026')
     expect(input).toHaveAttribute('data-invalid', 'true')
     expect(onValueChange).not.toHaveBeenCalled()
 
-    type(input, '12102026')
+    typeText(input, '12102026')
     expect(input).not.toHaveAttribute('data-invalid')
     expect(dayKey(onValueChange.mock.calls[0]![0] as Date)).toBe('2026-11-10')
   })
@@ -297,7 +297,7 @@ describe('DateInput', () => {
     expect(describedBy).toContain(container.querySelector('[data-slot="field-description"]')!.id)
     expect(describedBy).toContain(container.querySelector('[data-slot="field-error"]')!.id)
     expect(getByText('Birthday')).toBe(label)
-    type(input, '12202026')
+    typeText(input, '12202026')
     expect(new FormData(container.querySelector('form') as HTMLFormElement).get('birthday')).toBe('12/20/2026')
   })
 
@@ -494,5 +494,133 @@ describe('DateInput', () => {
 
     const readOnly = render(<DateInput locale="en-US" readOnly aria-label="Date" />)
     expect(inputOf(readOnly.container)).toHaveAttribute('readonly')
+  })
+})
+
+describe('DateInput mask', () => {
+  it('weaves digits into an explicit day-first mask and commits canonically', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <DateInput mask="DD.MM.YYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
+    )
+    const input = inputOf(container)
+    expect(input).toHaveAttribute('placeholder', 'DD.MM.YYYY')
+    typeText(input, '20122026')
+    expect(input.value).toBe('20.12.2026')
+    const committed = onValueChange.mock.calls[0]?.[0] as Date
+    expect(dayKey(committed)).toBe('2026-11-20')
+    typeText(input, '20132026')
+    expect(input.value).toBe('20.13.2026')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
+  })
+
+  it('weaves a year-first reordered mask in mask order', () => {
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <DateInput mask="YYYY-MM-DD" locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
+    )
+    const input = inputOf(container)
+    expect(input).toHaveAttribute('placeholder', 'YYYY-MM-DD')
+    typeText(input, '20261220')
+    expect(input.value).toBe('2026-12-20')
+    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
+  })
+
+  it('supports varied and empty separators', () => {
+    const onValueChange = vi.fn()
+    const mixed = render(<DateInput mask="DD.MM-YYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
+    const mixedInput = inputOf(mixed.container)
+    typeText(mixedInput, '20122026')
+    expect(mixedInput.value).toBe('20.12-2026')
+    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
+
+    const compact = render(<DateInput mask="DDMMYYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
+    const compactInput = inputOf(compact.container)
+    expect(compactInput).toHaveAttribute('placeholder', 'DDMMYYYY')
+    typeText(compactInput, '20122026')
+    expect(compactInput.value).toBe('20122026')
+    expect(dayKey(onValueChange.mock.calls[1]?.[0] as Date)).toBe('2026-11-20')
+  })
+
+  it('falls back to the locale format for a malformed mask, including numeric literals', () => {
+    const { container } = render(<DateInput mask="DDxMMxYYYY" locale="en-US" aria-label="Date" />)
+    const input = inputOf(container)
+    expect(input).toHaveAttribute('placeholder', 'MM/DD/YYYY')
+    typeText(input, '12202026')
+    expect(input.value).toBe('12/20/2026')
+    const { container: numeric } = render(<DateInput mask="DD1MMYYYY" locale="en-US" aria-label="Date" />)
+    const numericInput = inputOf(numeric)
+    expect(numericInput).toHaveAttribute('placeholder', 'MM/DD/YYYY')
+    typeText(numericInput, '12202026')
+    expect(numericInput.value).toBe('12/20/2026')
+    const { container: ru } = render(<DateInput mask="hh:mm" locale="ru-RU" aria-label="Date" />)
+    expect(inputOf(ru)).toHaveAttribute('placeholder', 'DD.MM.YYYY')
+  })
+
+  it('resynchronizes the text when the mask changes on a committed value', () => {
+    const onValueChange = vi.fn()
+    const view = render(
+      <DateInput defaultValue={TODAY} locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
+    )
+    const input = inputOf(view.container)
+    expect(input.value).toBe('12/20/2026')
+    view.rerender(
+      <DateInput
+        defaultValue={TODAY}
+        mask="DD.MM.YYYY"
+        locale="en-US"
+        onValueChange={onValueChange}
+        aria-label="Date"
+      />,
+    )
+    expect(input.value).toBe('20.12.2026')
+    view.rerender(
+      <DateInput
+        defaultValue={TODAY}
+        mask="YYYY/MM/DD"
+        locale="en-US"
+        onValueChange={onValueChange}
+        aria-label="Date"
+      />,
+    )
+    expect(input.value).toBe('2026/12/20')
+  })
+
+  it('keeps picker commits canonical while a custom mask prints the field text', async () => {
+    stubMatchMedia(false)
+    const onValueChange = vi.fn()
+    const { container } = render(
+      <DateInput mask="DD.MM.YYYY" picker locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
+    )
+    const input = inputOf(container)
+    fireEvent.click(pickerOf(container))
+    const sheet = await waitFor(() => {
+      const overlay = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
+      expect(overlay, 'date sheet should open').not.toBeNull()
+      return overlay as HTMLElement
+    })
+    fireEvent.click(dayIn(sheet, '2026-11-24'))
+    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-24')
+    expect(input.value).toBe('24.12.2026')
+  })
+
+  it('marks the live current day inside the picker calendar when today is omitted', async () => {
+    stubMatchMedia(false)
+    try {
+      const now = new Date()
+      const { container } = render(<DateInput picker locale="en-US" aria-label="Date" />)
+      fireEvent.click(pickerOf(container))
+      const sheet = await waitFor(() => {
+        const overlay = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
+        expect(overlay, 'date sheet should open').not.toBeNull()
+        return overlay as HTMLElement
+      })
+      const today = sheet.querySelector(`[data-day="${dayKey(now)}"]`)
+      expect(today).not.toBeNull()
+      expect(today!.getAttribute('data-today')).toBe('true')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

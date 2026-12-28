@@ -1,33 +1,111 @@
+import { joinWithLiterals, parseTokenMask } from './token-mask'
+
 /**
- * Masked 24-hour time entry shared by the time input: fixed `HH:mm` digits,
- * canonical `'HH:mm'` values, and the minute-step option list for the picker.
+ * Masked 24-hour time entry shared by the time input: an explicit `HH`/`mm`
+ * token mask when the caller passes one, otherwise the fixed `HH:mm` digits.
+ * The canonical value stays `'HH:mm'` in 24-hour terms no matter how the mask
+ * orders or separates the segments, and the minute-step option list for the
+ * picker lives here too.
  */
 
-/** Weave digits into the `HH:mm` mask; extra digits beyond four drop. */
-function maskTimeDigits(digits: string): string {
-  let rest = digits
-  const parts: string[] = []
-  for (const length of [2, 2]) {
-    if (rest.length === 0) break
-    parts.push(rest.slice(0, length))
-    rest = rest.slice(length)
-  }
-  return parts.join(':')
+type TimeSegment = 'hours' | 'minutes'
+
+interface TimeFormat {
+  /** Segment order as the mask prints it. */
+  order: readonly TimeSegment[]
+  /** Literal separators between adjacent segments, one per gap. */
+  literals: readonly string[]
+  /** Digit pattern, e.g. `HH:mm`; doubles as the input placeholder. */
+  pattern: string
 }
 
-/** Parse a complete `HH:mm` text, or `null` unless both segments are in range. */
-function parseMaskedTime(text: string): string | null {
-  const segments = text.split(':')
-  if (segments.length !== 2) return null
-  const [hours, minutes] = segments
-  if (!/^\d{2}$/.test(hours ?? '') || !/^\d{2}$/.test(minutes ?? '')) return null
+/** The omitted-mask format: canonical 24-hour `HH:mm`. */
+const defaultTimeFormat: TimeFormat = { order: ['hours', 'minutes'], literals: [':'], pattern: 'HH:mm' }
+
+const timeTokenLengths: Record<TimeSegment, number> = { hours: 2, minutes: 2 }
+
+const segmentByToken: Record<string, TimeSegment> = { HH: 'hours', mm: 'minutes' }
+
+/**
+ * The time format for an explicit `HH`/`mm` mask in any token order, or the
+ * default `HH:mm` when the mask is omitted or malformed (wrong case, missing
+ * or duplicate tokens, leading/trailing literal, alphanumeric literals).
+ */
+function resolveTimeInputFormat(mask: string | undefined): TimeFormat {
+  if (mask == null) return defaultTimeFormat
+  const parsed = parseTokenMask(mask, ['HH', 'mm'])
+  if (parsed == null) return defaultTimeFormat
+  return {
+    order: parsed.order.map((token) => segmentByToken[token] ?? 'hours'),
+    literals: parsed.literals,
+    pattern: parsed.pattern,
+  }
+}
+
+/** Weave digits into the format; extra digits beyond the pattern drop. */
+function maskTimeDigits(digits: string, format: TimeFormat = defaultTimeFormat): string {
+  let rest = digits
+  const parts: string[] = []
+  for (const segment of format.order) {
+    if (rest.length === 0) break
+    parts.push(rest.slice(0, timeTokenLengths[segment]))
+    rest = rest.slice(timeTokenLengths[segment])
+  }
+  return joinWithLiterals(parts, format.literals)
+}
+
+/** Whether the text fills the format shape (still not necessarily in range). */
+function isTimeTextComplete(text: string, format: TimeFormat = defaultTimeFormat): boolean {
+  let cursor = 0
+  for (const [index, segment] of format.order.entries()) {
+    const length = timeTokenLengths[segment]
+    const value = text.slice(cursor, cursor + length)
+    if (!/^\d{2}$/.test(value)) return false
+    cursor += length
+    const literal = format.literals[index]
+    if (literal != null) {
+      if (!text.startsWith(literal, cursor)) return false
+      cursor += literal.length
+    }
+  }
+  return cursor === text.length
+}
+
+/**
+ * Parse a complete masked time into the canonical 24-hour `'HH:mm'`, or
+ * `null` unless both segments are in range regardless of their mask order.
+ */
+function parseMaskedTime(text: string, format: TimeFormat = defaultTimeFormat): string | null {
+  let cursor = 0
+  const values = new Map<TimeSegment, string>()
+  for (const [index, segment] of format.order.entries()) {
+    const length = timeTokenLengths[segment]
+    const raw = text.slice(cursor, cursor + length)
+    if (!/^\d{2}$/.test(raw)) return null
+    values.set(segment, raw)
+    cursor += length
+    const literal = format.literals[index]
+    if (literal != null) {
+      if (!text.startsWith(literal, cursor)) return null
+      cursor += literal.length
+    }
+  }
+  if (cursor !== text.length) return null
+  const hours = values.get('hours')
+  const minutes = values.get('minutes')
+  if (hours == null || minutes == null) return null
   if (Number(hours) > 23 || Number(minutes) > 59) return null
   return `${hours}:${minutes}`
 }
 
-/** Whether the text fills the mask shape (still not necessarily in range). */
-function isTimeTextComplete(text: string): boolean {
-  return /^\d{2}:\d{2}$/.test(text)
+/** Print the canonical `'HH:mm'` value in the format order and separators. */
+function formatTimeForInput(value: string, format: TimeFormat): string {
+  const [hours = '', minutes = ''] = value.split(':')
+  const tokens: Record<TimeSegment, string> = { hours, minutes }
+  return joinWithLiterals(
+    format.order.map((segment) => tokens[segment]),
+    format.literals,
+  )
 }
 
 /** Canonicalize a candidate `'H:mm'`/`'HH:mm'` value, or `null` when invalid. */
@@ -69,4 +147,15 @@ function timePickerOptions(step: number, current?: string | null): { hours: stri
   return { hours, minutes }
 }
 
-export { formatTimeValue, isTimeTextComplete, maskTimeDigits, normalizeMinuteStep, parseMaskedTime, timePickerOptions }
+export {
+  defaultTimeFormat,
+  formatTimeForInput,
+  formatTimeValue,
+  isTimeTextComplete,
+  maskTimeDigits,
+  normalizeMinuteStep,
+  parseMaskedTime,
+  resolveTimeInputFormat,
+  timePickerOptions,
+}
+export type { TimeFormat, TimeSegment }

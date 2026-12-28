@@ -7,8 +7,11 @@ import FormDateInput from '../src/forms/date-input'
 import dateInputSource from '../src/forms/date-input.tsx?raw'
 import { desc, sizeControl } from '../src/story'
 
-const TODAY = new Date(2026, 11, 20)
-const SELECTED = new Date(2026, 11, 20)
+function addDays(date: Date, amount: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + amount)
+  return next
+}
 
 function formatSelected(date: Date | null, locale?: string) {
   return date == null ? 'No date selected' : new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)
@@ -22,7 +25,7 @@ function DateInputDemo(
     | 'maxDate'
     | 'isDateDisabled'
     | 'picker'
-    | 'today'
+    | 'mask'
     | 'pins'
     | 'pinTypes'
     | 'dayType'
@@ -32,7 +35,7 @@ function DateInputDemo(
     | 'placeholder'
   >,
 ) {
-  const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  const [date, setDate] = useState<Date | null>(() => new Date())
   return (
     <Stack gap="sm" className="max-w-sm">
       <DateInput aria-label="Start date" value={date} onValueChange={setDate} {...props} />
@@ -46,7 +49,7 @@ const meta: Meta<typeof DateInput> = {
     docs: {
       description: {
         component:
-          'DateInput is the masked date field of the Forms group. Digits are woven into the locale pattern derived from `Intl.DateTimeFormat.formatToParts` (segment order and separator), a complete entry validates strict calendar dates, century years, `minDate`/`maxDate` and `isDateDisabled` before committing a local-midnight `Date`, and partial text never commits. Empty text commits `null`; complete invalid text sets `data-invalid`/`aria-invalid` without committing and stays on blur for correction. The optional `picker` adds a trailing calendar button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) over `Calendar`; choosing a day commits and closes, dismissal closes without committing and returns focus to the trigger. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
+          'DateInput is the masked date field of the Forms group. Digits are woven into the explicit `mask` pattern (`DD`/`MM`/`YYYY` tokens with separators with no ASCII letters or digits) or, when the mask is omitted, the locale pattern derived from `Intl.DateTimeFormat.formatToParts`; a malformed mask falls back to the locale pattern and a mask change reformats the committed value. A complete entry validates strict calendar dates, century years, `minDate`/`maxDate` and `isDateDisabled` before committing a local-midnight `Date`, and partial text never commits. Empty text commits `null`; complete invalid text sets `data-invalid`/`aria-invalid` without committing and stays on blur for correction. The optional `picker` adds a trailing calendar button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) over `Calendar`, which marks the live current local day (the `today` prop) with its ring; choosing a day commits and closes, dismissal closes without committing and returns focus to the trigger. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
       },
     },
   },
@@ -77,10 +80,10 @@ export const Locale: Story = {
   render: () => (
     <Stack gap="md" className="max-w-sm">
       <Field label="US format (en-US)" description="Month first with a slash separator.">
-        <DateInput locale="en-US" defaultValue={SELECTED} name="us-date" />
+        <DateInput locale="en-US" defaultValue={new Date()} name="us-date" />
       </Field>
       <Field label="Russian format (ru-RU)" description="Day first with a dot separator.">
-        <DateInput locale="ru-RU" defaultValue={SELECTED} name="ru-date" />
+        <DateInput locale="ru-RU" defaultValue={new Date()} name="ru-date" />
       </Field>
     </Stack>
   ),
@@ -89,8 +92,24 @@ export const Locale: Story = {
   ),
 }
 
+export const CustomMask: Story = {
+  render: () => (
+    <Stack gap="md" className="max-w-sm">
+      <Field label="ISO order" description="Type the date as YYYY-MM-DD, for example 2026-12-20.">
+        <DateInput locale="en-US" name="isoDate" mask="YYYY-MM-DD" />
+      </Field>
+      <Field label="Compact order" description="Type all eight digits; separators are optional in a mask (DDMMYYYY).">
+        <DateInput locale="en-US" name="compactDate" mask="DDMMYYYY" />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    '`mask` reorders the entry: `DD`/`MM`/`YYYY` tokens each appear exactly once in any order with literal separators with no ASCII letters or digits (mixed per gap and empty separators allowed), the placeholder is the mask itself, and the committed value stays a local-midnight `Date`. A malformed mask (wrong case, missing or duplicate tokens, lettered or numeric separators) falls back to the locale pattern, and changing `mask` reformats a committed value.',
+  ),
+}
+
 export const WithPicker: Story = {
-  render: () => <DateInputDemo picker locale="en-US" today={TODAY} />,
+  render: () => <DateInputDemo picker locale="en-US" />,
   parameters: desc(
     'The field keeps manual typing and adds a trailing calendar button inside the input padding. Pressing it opens the same width-based overlay as DatePicker: below 48rem a bottom Sheet, at or above 48rem a Popover anchored to the field. Choosing a day commits it, fills the text in the locale pattern, closes the overlay and returns focus to the button; Escape, outside press, backdrop and host back close without committing.',
   ),
@@ -101,29 +120,27 @@ export const PickerPinsAndDayTypes: Story = {
     <DateInputDemo
       picker
       locale="en-US"
-      today={TODAY}
-      pins={[new Date(2026, 11, 20), { date: new Date(2026, 11, 10), type: 'holiday' }]}
+      pins={[new Date(), { date: addDays(new Date(), -10), type: 'holiday' }]}
       pinTypes={{ holiday: { color: 'var(--minis-destructive)' } }}
       dayType={(date: Date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
       dayTypes={{ weekend: { color: 'var(--minis-destructive)', background: 'var(--minis-secondary-background)' } }}
     />
   ),
   parameters: desc(
-    '`pins`, `pinTypes`, `dayType` and `dayTypes` forward into the picker calendar: December 20 keeps the selected primary fill with a contrast pin dot, the typed holiday pin uses its custom color, and weekend days tint the day number over the secondary background. Open the picker to inspect the decorated calendar.',
+    '`pins`, `pinTypes`, `dayType` and `dayTypes` forward into the picker calendar: the selected day keeps the primary fill with a contrast pin dot, the typed holiday pin uses its custom color, and weekend days tint the day number over the secondary background. The picker marks the live current day with the today ring. Open the picker to inspect the decorated calendar.',
   ),
 }
 
 export const MinMax: Story = {
   render: () => (
     <div className="max-w-sm">
-      <Field label="Booking date" description="Only December 10-24, 2026 can be committed.">
+      <Field label="Booking date" description="Only the week before and after today can be committed.">
         <DateInput
           locale="en-US"
           name="booking"
-          minDate={new Date(2026, 11, 10)}
-          maxDate={new Date(2026, 11, 24)}
+          minDate={addDays(new Date(), -7)}
+          maxDate={addDays(new Date(), 7)}
           picker
-          today={TODAY}
         />
       </Field>
     </div>
@@ -135,12 +152,7 @@ export const MinMax: Story = {
 
 export const DisabledDates: Story = {
   render: () => (
-    <DateInputDemo
-      picker
-      locale="en-US"
-      today={TODAY}
-      isDateDisabled={(date) => date.getDay() === 0 || date.getDay() === 6}
-    />
+    <DateInputDemo picker locale="en-US" isDateDisabled={(date) => date.getDay() === 0 || date.getDay() === 6} />
   ),
   parameters: desc(
     '`isDateDisabled` blocks weekends before committing and inside the picker calendar, where disabled days stay focusable with `aria-disabled` but cannot be chosen.',
@@ -175,7 +187,7 @@ export const Disabled: Story = {
   render: () => (
     <div className="max-w-sm">
       <Field label="Start date">
-        <DateInput locale="en-US" name="startDate" defaultValue={SELECTED} picker disabled />
+        <DateInput locale="en-US" name="startDate" defaultValue={new Date()} picker disabled />
       </Field>
     </div>
   ),
@@ -186,13 +198,13 @@ export const Disabled: Story = {
 
 export const Dark: Story = {
   globals: { colorScheme: 'dark' },
-  render: () => <DateInputDemo picker locale="en-US" today={TODAY} />,
+  render: () => <DateInputDemo picker locale="en-US" />,
   parameters: desc('The dark color scheme forced through story globals; the field and overlay follow semantic tokens.'),
 }
 
 export const Accent: Story = {
   globals: { accentPreset: 'violet' },
-  render: () => <DateInputDemo picker locale="en-US" today={TODAY} />,
+  render: () => <DateInputDemo picker locale="en-US" />,
   parameters: desc('The accent preset changes the focus ring and the selected day fill in the picker calendar.'),
 }
 
@@ -201,7 +213,7 @@ export const Narrow: Story = {
   render: () => (
     <div className="w-full max-w-80">
       <Field label="Start date" description="Open the calendar at the 320px phone viewport.">
-        <DateInput locale="en-US" name="startDate" picker today={TODAY} defaultValue={SELECTED} />
+        <DateInput locale="en-US" name="startDate" picker defaultValue={new Date()} />
       </Field>
     </div>
   ),
@@ -215,7 +227,7 @@ export const Wide: Story = {
   render: () => (
     <div className="w-[64rem] max-w-sm">
       <Field label="Start date" description="Open the calendar at the 1024px desktop viewport.">
-        <DateInput locale="en-US" name="startDate" picker today={TODAY} defaultValue={SELECTED} />
+        <DateInput locale="en-US" name="startDate" picker defaultValue={new Date()} />
       </Field>
     </div>
   ),
@@ -232,7 +244,7 @@ export const Icons: Story = {
         Calendar icon in surrounding copy
       </Text>
       <Field label="Start date" description="The field itself keeps its trailing picker button.">
-        <DateInput locale="en-US" name="startDate" picker today={TODAY} />
+        <DateInput locale="en-US" name="startDate" picker />
       </Field>
     </Stack>
   ),
