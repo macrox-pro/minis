@@ -2,7 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { dayKey, localDate, resolveWeekStartsOn } from '../../lib/calendar-date'
+import { dayKey, isSameDay, localDate, resolveWeekStartsOn } from '../../lib/calendar-date'
 import { Calendar, calendarVariants } from './calendar'
 import { Field } from './field'
 
@@ -525,5 +525,165 @@ describe('Calendar century safety', () => {
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'PageDown' })
     expect(container.querySelector('[data-slot="calendar-title"]')!.textContent).toBe('January 43')
     expect(document.activeElement).toBe(dayOf(container, '43-0-14'))
+  })
+})
+
+describe('Calendar pins', () => {
+  const PIN_DAY = new Date(2026, 11, 8)
+  const OTHER_PIN = new Date(2026, 11, 9)
+
+  function dotOf(day: HTMLButtonElement): HTMLElement {
+    const pin = day.querySelector<HTMLElement>('[data-slot="calendar-pin"]')
+    expect(pin, `pin span of ${day.dataset.day} should render`).not.toBeNull()
+    // The dot lives inside the round indicator, absolutely positioned.
+    expect(pin!.className).toContain('absolute')
+    const badge = pin!.querySelector<HTMLElement>('[data-slot="badge"]')
+    expect(badge, 'pin dot should render').not.toBeNull()
+    return badge as HTMLElement
+  }
+
+  it('renders the dot inside the indicator with typed colors and last-wins resolution', () => {
+    const { container } = render(
+      <Calendar
+        defaultValue={SELECTED}
+        pins={[PIN_DAY, { date: OTHER_PIN, type: 'holiday' }, { date: OTHER_PIN, type: 'birthday' }]}
+        pinTypes={{ holiday: { color: 'rgb(0, 0, 1)' }, birthday: { color: 'rgb(1, 2, 3)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const pinned = dayOf(container, dayKey(PIN_DAY))
+    const other = dayOf(container, dayKey(OTHER_PIN))
+    expect(pinned).toHaveAttribute('data-pinned', 'true')
+    expect(other).toHaveAttribute('data-pinned', 'true')
+    // Untyped days carry no pin mark.
+    expect(dayOf(container, dayKey(SELECTED))).not.toHaveAttribute('data-pinned')
+    // The pinned indicator keeps its text content and geometry classes, so the
+    // dot never shifts the day number.
+    const indicator = indicatorOf(pinned, 'calendar')
+    expect(indicator.textContent).toBe('8')
+    expect(indicator.className).toContain('aspect-square')
+    expect(indicator.className).toContain('rounded-full')
+    // A bare pin falls back to the kit color: no inline style, no contrast.
+    const defaultDot = dotOf(pinned)
+    expect(defaultDot.style.backgroundColor).toBe('')
+    expect(defaultDot.className).not.toContain('bg-primary-foreground')
+    // The last entry for the day wins: `birthday` colors the dot.
+    expect(dotOf(other).style.backgroundColor).toBe('rgb(1, 2, 3)')
+  })
+
+  it('turns the default dot contrast on the selected indicator and keeps custom colors', () => {
+    const selected = render(
+      <Calendar defaultValue={SELECTED} pins={[SELECTED]} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const selectedDot = dotOf(dayOf(selected.container, dayKey(SELECTED)))
+    expect(selectedDot.className).toContain('bg-primary-foreground')
+
+    const custom = render(
+      <Calendar
+        defaultValue={SELECTED}
+        pins={[{ date: SELECTED, type: 'event' }]}
+        pinTypes={{ event: { color: 'rgb(7, 8, 9)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const customDot = dotOf(dayOf(custom.container, dayKey(SELECTED)))
+    expect(customDot.style.backgroundColor).toBe('rgb(7, 8, 9)')
+    expect(customDot.className).not.toContain('bg-primary-foreground')
+
+    // An unselected untyped pin keeps the kit color without the contrast swap.
+    const plain = render(
+      <Calendar defaultValue={SELECTED} pins={[PIN_DAY]} locale="en-US" weekStartsOn={1} today={TODAY} />,
+    )
+    const plainDot = dotOf(dayOf(plain.container, dayKey(PIN_DAY)))
+    expect(plainDot.className).not.toContain('bg-primary-foreground')
+  })
+})
+
+describe('Calendar day types', () => {
+  const DAY_TYPES = {
+    weekend: { color: 'rgb(1, 2, 3)', background: 'rgb(4, 5, 6)' },
+  }
+
+  /** The first date of December 2026 falling on the given weekday. */
+  function dayOn(weekday: number): Date {
+    const date = new Date(2026, 11, 1)
+    while (date.getDay() !== weekday) date.setDate(date.getDate() + 1)
+    return date
+  }
+
+  it('colors the day number and the indicator background on unselected days', () => {
+    const saturday = dayOn(6)
+    const { container } = render(
+      <Calendar
+        defaultValue={SELECTED}
+        dayType={(date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
+        dayTypes={DAY_TYPES}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const day = dayOf(container, dayKey(saturday))
+    expect(day).toHaveAttribute('data-day-type', 'weekend')
+    const indicator = indicatorOf(day, 'calendar')
+    expect(indicator.style.color).toBe('rgb(1, 2, 3)')
+    expect(indicator.style.backgroundColor).toBe('rgb(4, 5, 6)')
+  })
+
+  it('ignores day types on the selected day but keeps the primary fill and type mark', () => {
+    // 2026-12-14 is a Monday; the type applies through the callback either way.
+    const { container } = render(
+      <Calendar
+        defaultValue={SELECTED}
+        dayType={(date) => (isSameDay(date, SELECTED) ? 'weekend' : undefined)}
+        dayTypes={DAY_TYPES}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const day = dayOf(container, dayKey(SELECTED))
+    expect(day).toHaveAttribute('data-day-type', 'weekend')
+    const indicator = indicatorOf(day, 'calendar')
+    expect(indicator.style.color).toBe('')
+    expect(indicator.style.backgroundColor).toBe('')
+    // The primary fill and contrast text stay from the recipe.
+    expect(indicator.className).toContain('bg-primary')
+    expect(indicator.className).toContain('text-primary-foreground')
+  })
+
+  it('keeps typed colors under disabled opacity and the today ring independent', () => {
+    const saturday = dayOn(6)
+    const { container } = render(
+      <Calendar
+        dayType={(date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
+        dayTypes={DAY_TYPES}
+        isDateDisabled={(date) => isSameDay(date, saturday)}
+        today={saturday}
+        locale="en-US"
+        weekStartsOn={1}
+      />,
+    )
+    const day = dayOf(container, dayKey(saturday))
+    expect(day).toHaveAttribute('aria-disabled', 'true')
+    const indicator = indicatorOf(day, 'calendar')
+    // Disabled keeps the colors and dims through the recipe opacity.
+    expect(indicator.style.color).toBe('rgb(1, 2, 3)')
+    expect(indicator.style.backgroundColor).toBe('rgb(4, 5, 6)')
+    expect(indicator.className).toContain('opacity-disabled')
+    // The today ring is independent of day types.
+    expect(indicator.className).toContain('ring-2')
+    expect(indicator.className).toContain('ring-ring')
+  })
+
+  it('calls dayType once per visible day', () => {
+    const dayType = vi.fn(() => undefined)
+    render(<Calendar dayType={dayType} locale="en-US" weekStartsOn={1} today={TODAY} />)
+    // December 2026 spans five week rows: 31 visible days.
+    expect(dayType).toHaveBeenCalledTimes(31)
   })
 })

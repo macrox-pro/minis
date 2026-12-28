@@ -499,3 +499,48 @@ describe('DatePicker', () => {
     await waitFor(() => expect(document.activeElement).toBe(dayIn(dialog, dayKey(TODAY))))
   })
 })
+
+describe('DatePicker pins and day types', () => {
+  /** The first date of December 2026 falling on the given weekday. */
+  function dayOn(weekday: number): Date {
+    const date = new Date(2026, 11, 1)
+    while (date.getDay() !== weekday) date.setDate(date.getDate() + 1)
+    return date
+  }
+
+  it('forwards pins and day types into the overlay calendar', async () => {
+    stubMatchMedia(true)
+    const saturday = dayOn(6)
+    const { container } = render(
+      <DatePicker
+        defaultValue={SELECTED}
+        today={TODAY}
+        locale="en-US"
+        weekStartsOn={1}
+        pins={[TODAY, { date: saturday, type: 'holiday' }]}
+        pinTypes={{ holiday: { color: 'rgb(1, 2, 3)' } }}
+        dayType={(date) => (date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined)}
+        dayTypes={{ weekend: { color: 'rgb(4, 5, 6)', background: 'rgb(7, 8, 9)' } }}
+      />,
+    )
+    fireEvent.click(triggerOf(container))
+    const dialog = await waitFor(() => {
+      const popover = document.querySelector('[data-slot="popover"]') as HTMLElement | null
+      expect(popover).not.toBeNull()
+      return popover as HTMLElement
+    })
+    // The pinned day renders the dot with its typed color inside the indicator.
+    const pinned = dayIn(dialog, dayKey(saturday))
+    expect(pinned).toHaveAttribute('data-pinned', 'true')
+    const pinDot = pinned.querySelector<HTMLElement>('[data-slot="calendar-pin"] [data-slot="badge"]')
+    expect(pinDot).not.toBeNull()
+    expect(pinDot!.style.backgroundColor).toBe('rgb(1, 2, 3)')
+    // The typed weekend colors land on the indicator.
+    const typed = dayIn(dialog, dayKey(dayOn(0)))
+    expect(typed).toHaveAttribute('data-day-type', 'weekend')
+    const indicator = typed.querySelector<HTMLElement>('[data-slot="calendar-day-indicator"]')
+    expect(indicator).not.toBeNull()
+    expect(indicator!.style.color).toBe('rgb(4, 5, 6)')
+    expect(indicator!.style.backgroundColor).toBe('rgb(7, 8, 9)')
+  })
+})

@@ -59,6 +59,8 @@ import {
   Calendar,
   CalendarRange,
   DatePicker,
+  DateInput,
+  TimeInput,
   Timeline,
   Card,
   Surface,
@@ -124,6 +126,8 @@ import {
   calendarVariants,
   calendarRangeVariants,
   datePickerVariants,
+  dateInputVariants,
+  timeInputVariants,
   timelineVariants,
   cardVariants,
   surfaceVariants,
@@ -193,6 +197,8 @@ describe('ui barrel root exports', () => {
     expect(typeof Calendar).toBe('function')
     expect(typeof CalendarRange).toBe('function')
     expect(typeof DatePicker).toBe('function')
+    expect(typeof DateInput).toBe('function')
+    expect(typeof TimeInput).toBe('function')
     expect(typeof Timeline).toBe('function')
     expect(typeof Card).toBe('function')
     expect(typeof Surface).toBe('function')
@@ -260,6 +266,8 @@ describe('ui barrel root exports', () => {
     expect(typeof calendarVariants).toBe('function')
     expect(typeof calendarRangeVariants).toBe('function')
     expect(typeof datePickerVariants).toBe('function')
+    expect(typeof dateInputVariants).toBe('function')
+    expect(typeof timeInputVariants).toBe('function')
     expect(typeof timelineVariants).toBe('function')
     expect(typeof cardVariants).toBe('function')
     expect(typeof surfaceVariants).toBe('function')

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   addMonths,
+  daysInMonth,
   buildMonthGrid,
   compareDay,
   dayKey,
@@ -59,6 +60,17 @@ describe('addDays', () => {
 
   it('works at extreme years', () => {
     expect(dayKey(addDays(new Date(2042, 11, 31), 1))).toBe('2043-0-1')
+  })
+})
+
+describe('daysInMonth', () => {
+  it('returns the month length including leap years and extreme years', () => {
+    expect(daysInMonth(2026, 1)).toBe(28)
+    expect(daysInMonth(2024, 1)).toBe(29)
+    expect(daysInMonth(1900, 1)).toBe(28)
+    expect(daysInMonth(2000, 1)).toBe(29)
+    expect(daysInMonth(0, 1)).toBe(29)
+    expect(daysInMonth(2026, 11)).toBe(31)
   })
 })
 

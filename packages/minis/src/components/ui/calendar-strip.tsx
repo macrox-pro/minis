@@ -3,6 +3,7 @@ import type { ComponentProps, KeyboardEvent, UIEvent } from 'react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { addDays, dayKey } from '../../lib/calendar-date'
+import { buildPinIndex, pinColor, type Pin } from '../../lib/calendar-pins'
 import { defineVariants, tv } from '../../lib/cn'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { Badge } from './badge'
@@ -35,8 +36,6 @@ const calendarStripRecipe = defineVariants({
   },
   defaultVariants: { selected: false, today: false, scroll: true },
 })
-
-type Pin = Date | { date: Date; type?: string }
 
 const calendarStripVariants = tv(calendarStripRecipe)
 
@@ -108,17 +107,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
   const todayKey = dayKey(today ?? fallbackToday)
   const appliedRef = useRef({ key: selectedKey, visible, scroll })
   const [windowDates, setWindowDates] = useState(() => calcDates(date, windowLength))
-  const pinsByDay = useMemo(() => {
-    const byDay = new Map<string, string>()
-    if (pins) {
-      const entries: readonly Pin[] = Array.isArray(pins) ? pins : [pins]
-      for (const pin of entries) {
-        const { date: day, type = 'default' } = pin instanceof Date ? { date: pin } : pin
-        byDay.set(dayKey(day), type)
-      }
-    }
-    return byDay
-  }, [pins])
+  const pinsByDay = useMemo(() => buildPinIndex(pins), [pins])
 
   useEffect(() => {
     const applied = appliedRef.current
@@ -236,7 +225,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
         const isSelected = index === selectedIndex
         const pinType = pinsByDay.get(key)
         const isPinned = pinType !== undefined
-        const color = isPinned ? (pinTypes?.[pinType]?.color ?? pinTypes?.default?.color) : undefined
+        const color = isPinned ? pinColor(pinTypes, pinType) : undefined
         const isToday = key === todayKey
         const daySlots = calendarStripVariants({ selected: isSelected, today: isToday, scroll })
         return (

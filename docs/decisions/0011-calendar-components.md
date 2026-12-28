@@ -111,3 +111,41 @@ R4F2EB039), keeping every public value/selection contract of this ADR unchanged.
   [`docs/references.md`](../references.md); calendar research drew on Gravity UI
   (`uikit` and `date-components`), VKUI, MUI X, Ant Design, DayPicker, Vuetify,
   React Aria, WAI-ARIA APG, Telegram Mini Apps and the native picker guides.
+
+## Update (2026-12-28): pins and day types
+
+The owner approved additive decoration props for the month-grid family (spec:
+calendar-inputs, team run R2791CCCB). Every existing value, keyboard and ARIA
+contract of this ADR stays unchanged.
+
+- **Pins.** `Calendar`, `CalendarRange`, and `DatePicker` gain `pins` and
+  `pinTypes` with the `CalendarStrip` contract: `Pin = Date | { date: Date;
+type?: string }`, the last entry per local day wins, and a typed color
+  resolves `pinTypes[type].color` → `pinTypes.default.color` → the theme. The
+  pin dot renders inside the circular day indicator as a
+  `Badge type="dot" size="sm"` in a `span[data-slot="<prefix>-pin"]`,
+  absolutely positioned under the day number so day-number alignment never
+  shifts; day buttons carry `data-pinned="true"`. The default dot turns
+  contrast (`primary-foreground`) on primary-filled indicators (Calendar
+  selection; range endpoints, pending start and single-day ranges) while
+  custom `pinTypes` colors stay. The indexing moved into the internal
+  `src/lib/calendar-pins.ts` shared by `CalendarStrip` (public API unchanged).
+- **Day types.** `Calendar`, `CalendarRange`, `DatePicker` (and the picker
+  inside `DateInput`) gain `dayType?: (date: Date) => string | undefined` and
+  `dayTypes?: Record<string, { color?: string; background?: string }>`.
+  `.color` tints the day number text and `.background` fills the indicator;
+  they are applied as inline styles on the indicator and the day button carries
+  `data-day-type="<type>"`. Precedence: primary-filled states keep the primary
+  fill and `primary-foreground` text and ignore `dayTypes` entirely; range
+  middle days keep the secondary band and take only `.color`; unselected days
+  take both; disabled days keep the styles under `opacity-disabled`; the today
+  ring stays independent. `dayType` runs once per visible day (≤42 cells); no
+  day-type map is added to the kit — weekends/holidays are computed by the
+  caller callback. Colors are caller CSS color strings (token values in tests
+  and stories); the library never hardcodes hex.
+- **Overlay reuse.** The width-based overlay plumbing of `DatePicker` (overlay
+  id, `md`-width query, controllable open state, LIFO host back wiring, and the
+  double-animation-frame focus on open) moved into the internal
+  `use-date-overlay` hook plus a `date-overlay` branch component so the
+  `DateInput`/`TimeInput` pickers (ADR 0012) reuse one implementation; the
+  `DatePicker` DOM, ARIA links, focus and dismissal contracts are unchanged.

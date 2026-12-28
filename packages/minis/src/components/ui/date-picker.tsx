@@ -1,18 +1,17 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, MouseEvent, ReactNode } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
-import { useHostBackButton } from '../../hooks/use-host-back-button'
+import { useDateOverlay } from '../../hooks/use-date-overlay'
 import { formatDateMedium, startOfDay } from '../../lib/calendar-date'
+import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { cn, tv } from '../../lib/cn'
-import { useMediaQuery } from '../../lib/use-media-query'
 import { Adorned, adornedPad } from './adornment'
 import { Calendar } from './calendar'
+import { DateOverlay } from './date-overlay'
 import { fieldBase, fieldSizes } from './control'
 import { useFieldControl } from './field-context'
-import { Popover } from './popover'
-import { Sheet } from './sheet'
 
 const datePickerVariants = tv({
   base: cn(fieldBase, 'inline-flex items-center justify-between gap-space-2 text-start'),
@@ -60,6 +59,14 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   isDateDisabled?: (date: Date) => boolean
   /** The day that renders the today marker; defaults to the current date. */
   today?: Date
+  /** One pin per local day, drawn by the overlay calendar. The last entry for a day wins. */
+  pins?: Pin | readonly Pin[]
+  /** Custom overlay-calendar dot colors. Missing types fall back to default, then the kit color. */
+  pinTypes?: Record<string, { color: string }>
+  /** Overlay-calendar day type lookup name; forwarded to the inner `Calendar`. */
+  dayType?: (date: Date) => string | undefined
+  /** Overlay-calendar per-type day coloring, forwarded to the inner `Calendar`. */
+  dayTypes?: Record<string, DayTypeStyle>
   /** Trigger size matching the shared field scale. Defaults to `md`. */
   size?: 'sm' | 'md' | 'lg'
   /** Disables the trigger. */
@@ -88,6 +95,10 @@ function DatePicker(controlProps: DatePickerProps) {
     maxDate,
     isDateDisabled,
     today,
+    pins,
+    pinTypes,
+    dayType,
+    dayTypes,
     size = 'md',
     disabled = false,
     open,
@@ -99,10 +110,13 @@ function DatePicker(controlProps: DatePickerProps) {
     onClick,
     ...props
   } = useFieldControl(controlProps)
-  const overlayId = useId()
   const [fallbackToday] = useState(() => new Date())
   const todayDate = startOfDay(today ?? fallbackToday)
-  const wide = useMediaQuery('(min-width: 48rem)', false)
+  const { overlayId, isOpen, setIsOpen, wide, overlayRef, backButton } = useDateOverlay({
+    open,
+    defaultOpen,
+    onOpenChange,
+  })
   const [selected, setSelected] = useControllableState<Date | null>({
     value,
     defaultValue: defaultValue == null ? null : startOfDay(defaultValue),
@@ -111,36 +125,8 @@ function DatePicker(controlProps: DatePickerProps) {
       if (date != null) onValueChange?.(date)
     },
   })
-  const [isOpen, setIsOpen] = useControllableState<boolean>({
-    value: open,
-    defaultValue: defaultOpen ?? false,
-    onChange: onOpenChange,
-  })
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const overlayRef = useRef<HTMLDivElement>(null)
   const mergedTriggerRef = useMergeRefs([triggerRef, ref])
-
-  const backButton = useHostBackButton(() => setIsOpen(false), isOpen)
-
-  // Focus the calendar tab stop once the overlay portal is mounted. The floating
-  // focus manager schedules its own initial focus on the next animation frame,
-  // so the day focus waits two frames to land after it.
-  useEffect(() => {
-    if (!isOpen) return
-    let inner = 0
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => {
-        const overlay = overlayRef.current ?? document.getElementById(overlayId)
-        overlay
-          ?.querySelector<HTMLButtonElement>('[data-slot="calendar-day"][tabindex="0"]')
-          ?.focus({ preventScroll: true })
-      })
-    })
-    return () => {
-      cancelAnimationFrame(outer)
-      cancelAnimationFrame(inner)
-    }
-  }, [isOpen, overlayId])
 
   function commit(day: Date) {
     setSelected(startOfDay(day))
@@ -193,25 +179,32 @@ function DatePicker(controlProps: DatePickerProps) {
       maxDate={maxDate}
       isDateDisabled={isDateDisabled}
       today={todayDate}
+      pins={pins}
+      pinTypes={pinTypes}
+      dayType={dayType}
+      dayTypes={dayTypes}
     />
+  )
+
+  const overlay = (
+    <DateOverlay
+      wide={wide}
+      open={isOpen}
+      onOpenChange={setIsOpen}
+      overlayId={overlayId}
+      overlayRef={overlayRef}
+      label={dialogTitle}
+      trigger={trigger}
+    >
+      {calendar}
+    </DateOverlay>
   )
 
   if (wide) {
     return (
       <>
         <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
-          <Popover
-            open={isOpen}
-            onOpenChange={setIsOpen}
-            trigger={trigger}
-            placement="bottom-start"
-            id={overlayId}
-            aria-label={dialogTitle}
-            className="w-[min(20rem,calc(100vw-1rem))]"
-            ref={overlayRef}
-          >
-            {calendar}
-          </Popover>
+          {overlay}
         </Adorned>
         {backButton}
       </>
@@ -223,9 +216,7 @@ function DatePicker(controlProps: DatePickerProps) {
       <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
         {trigger}
       </Adorned>
-      <Sheet ref={overlayRef} open={isOpen} onOpenChange={setIsOpen} title={dialogTitle} id={overlayId}>
-        {calendar}
-      </Sheet>
+      {overlay}
       {backButton}
     </>
   )
