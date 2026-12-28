@@ -4,7 +4,7 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 
 ## Now
 
-- **CalendarRange highlight colors.** Added additive `rangeColor`, `rangeBackground` and `rangeForeground` props to `CalendarRange` (filled endpoints/single/pending indicators, the whole continuous band including endpoint half-segments, selected-range day numbers, endpoint pin fallback), per the ADR 0011 update, with helper tests, Storybook `CustomHighlight` and docs. Open PR: [#60](https://github.com/macrox-pro/minis/pull/60).
+- **Calendar quality cleanup.** Cached and reused `Intl.DateTimeFormat` in the shared date helpers (removing per-day formatter construction), moved `calcDates` into `src/lib/calendar-date.ts`, and reused `inputVariants` in `DateInput`/`TimeInput` instead of duplicating the field recipe. Open PR: [#61](https://github.com/macrox-pro/minis/pull/61).
 
 - **Surface composition.** Surface accepts a typed native element and custom data slot. Section renders through Surface and keeps its semantic root, spacing and header association.
 
@@ -16,6 +16,8 @@ Current work and merged outcomes. Goals live in `docs/plans/ROADMAP.md`.
 - **Adaptive split.** Waiting on human approval to build. Goal: `docs/plans/ROADMAP.md`.
 
 ## Done
+
+- **CalendarRange highlight colors.** Added additive `rangeColor`, `rangeBackground` and `rangeForeground` props to `CalendarRange` (filled endpoints/single/pending indicators, the whole continuous band including endpoint half-segments, selected-range day numbers, endpoint pin fallback), per the ADR 0011 update, with helper tests, Storybook `CustomHighlight` and docs. Merged in https://github.com/macrox-pro/minis/pull/60.
 
 - **Calendar pins, day types and date/time inputs.** Added typed pins and `dayType`/`dayTypes` coloring to `Calendar`, `CalendarRange`, `DatePicker` and the `DateInput` picker; added Forms `DateInput` and `TimeInput` with locale-derived masked manual entry and optional Popover/Sheet pickers, per [ADR 0012](docs/decisions/0012-date-time-inputs.md) and the ADR 0011 update. Merged in https://github.com/macrox-pro/minis/pull/59.
 
