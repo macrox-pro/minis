@@ -7,13 +7,12 @@ type DateInputValues = {
   startDate: Date | null
 }
 
-const TODAY = new Date(2026, 11, 20)
-
 export default function FormDateInput() {
+  const [initialDate] = useState(() => new Date())
   const { control, handleSubmit } = useForm<DateInputValues>({
-    defaultValues: { startDate: new Date(2026, 11, 20) },
+    defaultValues: { startDate: initialDate },
   })
-  const [startDate, setStartDate] = useState<Date | null>(() => new Date(2026, 11, 20))
+  const [startDate, setStartDate] = useState<Date | null>(initialDate)
 
   return (
     <div className="flex max-w-sm flex-col gap-space-4">
@@ -34,7 +33,6 @@ export default function FormDateInput() {
                 onBlur={field.onBlur}
                 locale="en-US"
                 picker
-                today={TODAY}
               />
             </Field>
           )}

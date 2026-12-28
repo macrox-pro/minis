@@ -1,33 +1,46 @@
 import { compareDay, daysInMonth, localDate } from './calendar-date'
+import { joinWithLiterals, parseTokenMask } from './token-mask'
 
 /**
- * Locale-derived masked date entry shared by the date input. The segment order
- * and separator come from the locale's `Intl.DateTimeFormat` printing, digits
- * are the only accepted characters, and validation is strict calendar
- * arithmetic through the century-safe `localDate` (see calendar-date.ts).
+ * Masked date entry shared by the date input: an explicit `DD`/`MM`/`YYYY`
+ * token mask when the caller passes one, otherwise the locale's
+ * `Intl.DateTimeFormat` printing. Digits are the only accepted characters,
+ * and validation is strict calendar arithmetic through the century-safe
+ * `localDate` (see calendar-date.ts).
  */
 
 type DateSegment = 'day' | 'month' | 'year'
 
 interface DateFormat {
-  /** Segment order as the locale prints it. */
+  /** Segment order as the mask or locale prints it. */
   order: readonly DateSegment[]
-  /** Separator between the segments. */
+  /** Primary separator (the first literal); kept for display and back-compat. */
   separator: string
   /** Digit pattern, e.g. `DD/MM/YYYY`; doubles as the input placeholder. */
   pattern: string
+  /** Literal separators between adjacent segments, one per gap. */
+  literals: readonly string[]
 }
 
 const segmentLengths: Record<DateSegment, number> = { day: 2, month: 2, year: 4 }
 
 /** Deterministic fallback when `Intl` yields nothing usable: US `MM/DD/YYYY`. */
-const fallbackFormat: DateFormat = { order: ['month', 'day', 'year'], separator: '/', pattern: 'MM/DD/YYYY' }
+const fallbackFormat: DateFormat = {
+  order: ['month', 'day', 'year'],
+  separator: '/',
+  pattern: 'MM/DD/YYYY',
+  literals: ['/', '/'],
+}
 
 // A reference day whose printed month (12) and day (29) are distinct two-digit
 // strings, so `formatToParts` values identify their segments unambiguously.
 const referenceDate = new Date(2021, 11, 29)
 
 const formatCache = new Map<string, DateFormat>()
+
+const dateTokens = ['DD', 'MM', 'YYYY'] as const
+
+const segmentByToken: Record<string, DateSegment> = { DD: 'day', MM: 'month', YYYY: 'year' }
 
 function readDateFormat(locale: string | undefined): DateFormat | null {
   let parts: Intl.DateTimeFormatPart[]
@@ -57,7 +70,7 @@ function readDateFormat(locale: string | undefined): DateFormat | null {
   const pattern = order
     .map((segment) => (segment === 'year' ? 'YYYY' : segment === 'month' ? 'MM' : 'DD'))
     .join(separator)
-  return { order, separator, pattern }
+  return { order, separator, pattern, literals: [separator, separator] }
 }
 
 /**
@@ -79,27 +92,59 @@ function resolveDateFormat(locale?: string): DateFormat {
   return format
 }
 
-/** Whether the text fills every segment of the format (still not necessarily valid). */
-function isDateTextComplete(text: string, format: DateFormat): boolean {
-  const segments = text.split(format.separator)
-  if (segments.length !== 3) return false
-  return format.order.every((segment, index) => {
-    const value = segments[index] ?? ''
-    return /^\d+$/.test(value) && value.length === segmentLengths[segment]
-  })
+/**
+ * The date format for an explicit `DD`/`MM`/`YYYY` mask or, when the mask is
+ * omitted or malformed (wrong case, missing/duplicate tokens, leading/trailing
+ * literal, separators with ASCII letters or digits), the locale-derived
+ * format. Memoized per mask and locale.
+ */
+function resolveDateInputFormat(mask: string | undefined, locale?: string): DateFormat {
+  const key = `${mask == null ? '' : mask}\u0000${locale ?? ''}`
+  const cached = formatCache.get(key)
+  if (cached != null) return cached
+  let format = mask == null ? null : buildMaskFormat(mask)
+  if (format == null) format = resolveDateFormat(locale)
+  formatCache.set(key, format)
+  return format
 }
 
-/** Weave digits into the locale mask; extra digits beyond the pattern drop. */
+function buildMaskFormat(mask: string): DateFormat | null {
+  const parsed = parseTokenMask(mask, [...dateTokens])
+  if (parsed == null) return null
+  const order = parsed.order.map((token) => segmentByToken[token] ?? 'day')
+  return { order, separator: parsed.literals[0] ?? '', pattern: parsed.pattern, literals: parsed.literals }
+}
+
+/**
+ * Whether the text fills every segment of the format, honoring the per-gap
+ * literals (still not necessarily valid).
+ */
+function isDateTextComplete(text: string, format: DateFormat): boolean {
+  let cursor = 0
+  for (const [index, segment] of format.order.entries()) {
+    const length = segmentLengths[segment]
+    const value = text.slice(cursor, cursor + length)
+    if (!/^\d+$/.test(value) || value.length !== length) return false
+    cursor += length
+    const literal = format.literals[index]
+    if (literal != null) {
+      if (!text.startsWith(literal, cursor)) return false
+      cursor += literal.length
+    }
+  }
+  return cursor === text.length
+}
+
+/** Weave digits into the format; extra digits beyond the pattern drop. */
 function maskDateDigits(digits: string, format: DateFormat): string {
   let rest = digits
   const parts: string[] = []
   for (const segment of format.order) {
     if (rest.length === 0) break
-    const length = segmentLengths[segment]
-    parts.push(rest.slice(0, length))
-    rest = rest.slice(length)
+    parts.push(rest.slice(0, segmentLengths[segment]))
+    rest = rest.slice(segmentLengths[segment])
   }
-  return parts.join(format.separator)
+  return joinWithLiterals(parts, format.literals)
 }
 
 /**
@@ -108,14 +153,21 @@ function maskDateDigits(digits: string, format: DateFormat): string {
  * component round-trip guards `setFullYear` against engine year remapping.
  */
 function parseMaskedDate(text: string, format: DateFormat): Date | null {
-  const segments = text.split(format.separator)
-  if (segments.length !== 3) return null
+  let cursor = 0
   const values = new Map<DateSegment, number>()
   for (const [index, segment] of format.order.entries()) {
-    const raw = segments[index] ?? ''
-    if (!/^\d+$/.test(raw) || raw.length !== segmentLengths[segment]) return null
+    const length = segmentLengths[segment]
+    const raw = text.slice(cursor, cursor + length)
+    if (!/^\d+$/.test(raw) || raw.length !== length) return null
     values.set(segment, Number(raw))
+    cursor += length
+    const literal = format.literals[index]
+    if (literal != null) {
+      if (!text.startsWith(literal, cursor)) return null
+      cursor += literal.length
+    }
   }
+  if (cursor !== text.length) return null
   const year = values.get('year')
   const month = values.get('month')
   const day = values.get('day')
@@ -127,14 +179,17 @@ function parseMaskedDate(text: string, format: DateFormat): Date | null {
   return date
 }
 
-/** Print a local-midnight date in the locale pattern, zero-padding segments. */
+/** Print a local-midnight date in the format pattern, zero-padding segments. */
 function formatDateForInput(date: Date, format: DateFormat): string {
   const tokens: Record<DateSegment, string> = {
     day: String(date.getDate()).padStart(2, '0'),
     month: String(date.getMonth() + 1).padStart(2, '0'),
     year: String(date.getFullYear()).padStart(4, '0'),
   }
-  return format.order.map((segment) => tokens[segment]).join(format.separator)
+  return joinWithLiterals(
+    format.order.map((segment) => tokens[segment]),
+    format.literals,
+  )
 }
 
 /** Inclusive bounds and the extra predicate; mirrors the Calendar disabled model. */
@@ -147,5 +202,13 @@ function isDateAllowed(
   return !(bounds.isDateDisabled?.(date) ?? false)
 }
 
-export { formatDateForInput, isDateAllowed, isDateTextComplete, maskDateDigits, parseMaskedDate, resolveDateFormat }
+export {
+  formatDateForInput,
+  isDateAllowed,
+  isDateTextComplete,
+  maskDateDigits,
+  parseMaskedDate,
+  resolveDateFormat,
+  resolveDateInputFormat,
+}
 export type { DateFormat, DateSegment }

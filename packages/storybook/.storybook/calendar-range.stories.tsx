@@ -5,7 +5,19 @@ import { useState } from 'react'
 import { CalendarRange, type CalendarRangeProps, type CalendarRangeValue, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
-const TODAY = new Date(2026, 11, 22)
+function addDays(date: Date, amount: number): Date {
+  const next = new Date(date)
+  next.setDate(next.getDate() + amount)
+  return next
+}
+
+/** This week's Monday with `weekStartsOn: 1`; ranges around it always wrap a row. */
+function thisMonday(): Date {
+  const today = new Date()
+  const monday = addDays(today, -((today.getDay() + 6) % 7))
+  monday.setHours(0, 0, 0, 0)
+  return monday
+}
 
 function formatRange(value: CalendarRangeValue | null, locale?: string) {
   if (value == null) return 'No range selected'
@@ -31,8 +43,8 @@ function CalendarRangeDemo(
   >,
 ) {
   const [range, setRange] = useState<CalendarRangeValue | null>(() => ({
-    from: new Date(2026, 11, 14),
-    to: new Date(2026, 11, 18),
+    from: addDays(new Date(), -2),
+    to: addDays(new Date(), 2),
   }))
   return (
     <Stack gap="sm">
@@ -40,7 +52,7 @@ function CalendarRangeDemo(
         <IconCalendarMonth aria-hidden="true" />
         Stay dates
       </Text>
-      <CalendarRange value={range} onValueChange={setRange} today={TODAY} {...props} />
+      <CalendarRange value={range} onValueChange={setRange} {...props} />
       <Text>{formatRange(range, props.locale)}</Text>
     </Stack>
   )
@@ -51,7 +63,7 @@ const meta: Meta<typeof CalendarRangeDemo> = {
     docs: {
       description: {
         component:
-          'CalendarRange is the month-grid range selector: `value`/`defaultValue` is `{ from, to? }` (uncontrolled when `value` is omitted) and `onValueChange` emits the normalized local-midnight range with `from <= to`. The first press starts a pending `{ from }`, the second completes it (reversed presses swap, the same day gives equal endpoints), and the next press restarts. Disabled days cannot be endpoints but may sit inside a range. `locale`, `weekStartsOn`, bounds, `today`, the APG grid keyboard and Field wiring match Calendar.',
+          'CalendarRange is the month-grid range selector: `value`/`defaultValue` is `{ from, to? }` (uncontrolled when `value` is omitted) and `onValueChange` emits the normalized local-midnight range with `from <= to`. The first press starts a pending `{ from }`, the second completes it (reversed presses swap, the same day gives equal endpoints), and the next press restarts. Disabled days cannot be endpoints but may sit inside a range. `locale`, `weekStartsOn`, bounds, the APG grid keyboard and Field wiring match Calendar. The `today` prop defaults to the live current local day and the stories use that real today; fixtures are placed relative to it so they stay visible.',
       },
     },
   },
@@ -67,19 +79,19 @@ export const Default: Story = {
   args: { locale: 'en-US', weekStartsOn: 1 },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'A completed range from December 14 to 18: the band paints one continuous secondary strip across the cells with rounded caps, the endpoints keep circular primary indicators, and the today ring stays on December 22 outside the range.',
+    'A completed five-day range across today: the band paints one continuous secondary strip across the cells with rounded caps, the endpoints keep circular primary indicators, and the today ring marks the live current day inside the range.',
   ),
 }
 
 export const PendingRange: Story = {
   render: () => (
     <Stack gap="sm">
-      <CalendarRange defaultValue={{ from: new Date(2026, 11, 20) }} today={TODAY} locale="en-US" weekStartsOn={1} />
+      <CalendarRange defaultValue={{ from: new Date() }} locale="en-US" weekStartsOn={1} />
       <Text>The pending range shows the primary start indicator only, with no band yet.</Text>
     </Stack>
   ),
   parameters: desc(
-    'A pending `{ from }` after the first press: December 20 carries the circular primary indicator and no band. Press a second day to complete the range; the next press restarts.',
+    'A pending `{ from }` after the first press: today carries the circular primary indicator and no band. Press a second day to complete the range; the next press restarts.',
   ),
 }
 
@@ -87,8 +99,7 @@ export const SingleDayRange: Story = {
   render: () => (
     <Stack gap="sm">
       <CalendarRange
-        defaultValue={{ from: new Date(2026, 11, 16), to: new Date(2026, 11, 16) }}
-        today={TODAY}
+        defaultValue={{ from: addDays(new Date(), 1), to: addDays(new Date(), 1) }}
         locale="en-US"
         weekStartsOn={1}
       />
@@ -96,7 +107,7 @@ export const SingleDayRange: Story = {
     </Stack>
   ),
   parameters: desc(
-    'A single-day complete range (`from` equals `to`): one circular primary indicator on December 16 and no band, with both endpoint data marks on the day.',
+    'A single-day complete range (`from` equals `to`): one circular primary indicator on that day and no band, with both endpoint data marks on the day.',
   ),
 }
 
@@ -104,8 +115,7 @@ export const WeekWrapRange: Story = {
   render: () => (
     <Stack gap="sm">
       <CalendarRange
-        defaultValue={{ from: new Date(2026, 11, 11), to: new Date(2026, 11, 15) }}
-        today={TODAY}
+        defaultValue={{ from: addDays(thisMonday(), -1), to: addDays(thisMonday(), 1) }}
         locale="en-US"
         weekStartsOn={1}
       />
@@ -113,7 +123,7 @@ export const WeekWrapRange: Story = {
     </Stack>
   ),
   parameters: desc(
-    'A range from Friday December 11 to Tuesday December 15 crossing the Sunday/Monday row boundary: the Sunday cell rounds its band cap on the right, the Monday cell rounds on the left, and bands of adjacent cells in one row touch edge-to-edge without gaps.',
+    'A range from Sunday to Tuesday crossing the Sunday/Monday row boundary: the Sunday cell rounds its band cap on the right, the Monday cell rounds on the left, and bands of adjacent cells in one row touch edge-to-edge without gaps.',
   ),
 }
 
@@ -130,15 +140,15 @@ export const PinsRange: Story = {
     locale: 'en-US',
     weekStartsOn: 1,
     pins: [
-      new Date(2026, 11, 14),
-      { date: new Date(2026, 11, 16), type: 'event' },
-      { date: new Date(2026, 11, 24), type: 'holiday' },
+      addDays(new Date(), -2),
+      { date: new Date(), type: 'event' },
+      { date: addDays(new Date(), 4), type: 'holiday' },
     ],
     pinTypes: { holiday: { color: 'var(--minis-destructive)' } },
   },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'Pins on the range: the December 14 endpoint turns its default dot contrast on the primary indicator, the December 16 middle day keeps the band with a default kit dot, and the typed `holiday` pin outside the range uses its `pinTypes` color. A custom color would stay on an endpoint too.',
+    'Pins on the range: the `from` endpoint turns its default dot contrast on the primary indicator, the middle day keeps the band with a typed `event` dot, and the typed `holiday` pin outside the range uses its `pinTypes` color. A custom color would stay on an endpoint too.',
   ),
 }
 
@@ -147,7 +157,7 @@ export const DayTypesRange: Story = {
     locale: 'en-US',
     weekStartsOn: 1,
     dayType: (date: Date) => {
-      if (date.getDate() === 16) return 'holiday'
+      if (date.getDay() === new Date().getDay()) return 'holiday'
       return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined
     },
     dayTypes: {
@@ -157,7 +167,7 @@ export const DayTypesRange: Story = {
   },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'Typed day coloring on the range: the primary endpoints ignore day types, the December 16 middle day keeps the band and takes only the holiday text color, weekend numbers outside the range tint `destructive` with their secondary background, and the today ring stays independent.',
+    'Typed day coloring on the range: the primary endpoints ignore day types, the middle days keep the band and take only the holiday text color, weekend numbers outside the range tint `destructive` with their secondary background, and the today ring stays independent.',
   ),
 }
 
@@ -168,20 +178,25 @@ export const CustomHighlight: Story = {
     rangeColor: 'var(--minis-accent)',
     rangeBackground: 'color-mix(in oklch, var(--minis-accent) 75%, var(--minis-foreground))',
     rangeForeground: 'var(--minis-accent-foreground)',
-    pins: [new Date(2026, 11, 14), { date: new Date(2026, 11, 18), type: 'arrival' }],
+    pins: [addDays(new Date(), -2), { date: addDays(new Date(), 2), type: 'arrival' }],
     pinTypes: { arrival: { color: 'var(--minis-destructive)' } },
   },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'Custom range highlight: `rangeColor` fills the endpoint, pending-start and single-day indicators, `rangeBackground` fills the whole continuous band (the middle cells and the half segments on the endpoint cells) in a mixed accent tone distinct from the default secondary band, and `rangeForeground` colors the selected-range day numbers. Pins show the dot behavior: the bare pin on December 14 takes `rangeForeground` as its default dot color on the filled indicator, while the typed `arrival` pin on December 18 keeps its custom `pinTypes` color. Inline styles apply only for provided props, so omitted props keep the primary, secondary-background and primary-foreground tokens. The caller picks a readable `rangeForeground` for custom fills — the kit does not compute contrast.',
+    'Custom range highlight: `rangeColor` fills the endpoint, pending-start and single-day indicators, `rangeBackground` fills the whole continuous band (the middle cells and the half segments on the endpoint cells) in a mixed accent tone distinct from the default secondary band, and `rangeForeground` colors the selected-range day numbers. Pins show the dot behavior: the bare pin on the `from` endpoint takes `rangeForeground` as its default dot color on the filled indicator, while the typed `arrival` pin on the `to` endpoint keeps its custom `pinTypes` color. Inline styles apply only for provided props, so omitted props keep the primary, secondary-background and primary-foreground tokens. The caller picks a readable `rangeForeground` for custom fills — the kit does not compute contrast.',
   ),
 }
 
 export const MinMax: Story = {
-  args: { locale: 'en-US', weekStartsOn: 1, minDate: new Date(2026, 11, 10), maxDate: new Date(2026, 11, 24) },
+  args: {
+    locale: 'en-US',
+    weekStartsOn: 1,
+    minDate: addDays(new Date(), -7),
+    maxDate: addDays(new Date(), 7),
+  },
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
-    'Inclusive bounds from December 10 to 24 dim the days outside them; the bounds themselves stay selectable and disabled days cannot become range endpoints.',
+    'Inclusive bounds from the week before to the week after today dim the days outside them; the bounds themselves stay selectable and disabled days cannot become range endpoints.',
   ),
 }
 
@@ -208,8 +223,7 @@ export const Locale: Story = {
 export const Disabled: Story = {
   render: () => (
     <CalendarRange
-      defaultValue={{ from: new Date(2026, 11, 14), to: new Date(2026, 11, 18) }}
-      today={TODAY}
+      defaultValue={{ from: addDays(new Date(), -2), to: addDays(new Date(), 2) }}
       locale="en-US"
       weekStartsOn={1}
       disabled

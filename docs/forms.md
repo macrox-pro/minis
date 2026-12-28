@@ -32,8 +32,8 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
    cannot feed them: `defaultValues` and `reset()` are not reflected in the UI
    and `getValues()` diverges from what is rendered. Switch, Slider (single and
    range), SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange,
-   DatePicker, DateInput, and TimeInput are wired through `Controller` with their
-   value-first callback.
+   DatePicker, DateInput, TimeInput, and TimePicker are wired through `Controller`
+   with their value-first callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
    `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
@@ -60,6 +60,7 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 | `DatePicker`       | button trigger                           | no           | `onValueChange`   | `Date` (value accepts `Date \| null`; open via `onOpenChange`) |
 | `DateInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `Date \| null` (value accepts `Date \| null`)                  |
 | `TimeInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
+| `TimePicker`       | two wheel listbox columns                | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
 
 Native form submission: `Switch`, `SegmentedControl`, and range `Slider` submit
 under one `name` (the range submits two entries). `PinInput` submits through its
@@ -286,5 +287,42 @@ fills with a readable `rangeForeground` — the kit does not compute contrast.
   )}
 />
 ```
+
+```tsx
+// TimePicker — Controller, the value is 'HH:mm' | null
+<Controller
+  name="startTime"
+  control={control}
+  render={({ field }) => (
+    <Field label="Start time">
+      <TimePicker value={field.value ?? null} onValueChange={field.onChange} minuteStep={15} mask="mm-HH" />
+    </Field>
+  )}
+/>
+```
+
+`TimePicker` is the inline wheel selector behind `TimeInput`'s `picker`
+overlay too: it commits every click, settled scroll row and keyboard move
+immediately (no Done/Cancel step), keeps canonical `'HH:mm'` values while
+`mask` only reorders the columns and shows its separator, and centers muted
+`00` placeholder rows until the first interaction commits `00:00`. A plain
+mouse press stays clickable (pointer capture starts only after a 4px drag,
+whose ending click is suppressed and settles once), and the contained inset
+focus ring contrasts on both rows: `primary-foreground` on the selected
+primary fill, `ring-ring` on unselected options.
+
+### Live today, masks, and strip animation
+
+`Calendar`, `CalendarRange`, `DatePicker`, `DateInput` and `CalendarStrip`
+default `today` to the live current local day: the today marker moves across
+local midnight and when the page regains visibility or focus, and no marker
+renders before the client resolves the day (server snapshots stay clean).
+Passing a fixed `today` pins the marker and sets up no timers. `DateInput`
+accepts `mask="YYYY-MM-DD"`-style entry patterns (`DD`/`MM`/`YYYY` tokens each
+once, any order, punctuation/space separators with no ASCII letters or digits; the placeholder is the mask; malformed
+masks fall back to the locale pattern), and `TimeInput` accepts the same over
+`HH`/`mm` — committed values stay `Date | null` and `'HH:mm' | null`.
+`CalendarStrip` takes `animation` (default smooth 300ms `ease-out`; `false`
+jumps; `{ duration, easing }` configures the glide; reduced motion jumps).
 
 The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the host back button when an `@unibridge/react` provider provides controls. The working example lives in the Storybook story `Forms/Form` → ReactHookForm. The date and time inputs live in `Forms/DateInput` → Form and `Forms/TimeInput` → Form.

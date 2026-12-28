@@ -1,8 +1,9 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, MouseEvent, ReactNode } from 'react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 import { useDateOverlay } from '../../hooks/use-date-overlay'
+import { useToday } from '../../hooks/use-today'
 import { formatDateMedium, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
@@ -57,7 +58,7 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   maxDate?: Date
   /** Extra disabled days; bounds apply first. */
   isDateDisabled?: (date: Date) => boolean
-  /** The day that renders the today marker; defaults to the current date. */
+  /** The day that renders the today marker; defaults to the live current local day. */
   today?: Date
   /** One pin per local day, drawn by the overlay calendar. The last entry for a day wins. */
   pins?: Pin | readonly Pin[]
@@ -110,8 +111,7 @@ function DatePicker(controlProps: DatePickerProps) {
     onClick,
     ...props
   } = useFieldControl(controlProps)
-  const [fallbackToday] = useState(() => new Date())
-  const todayDate = startOfDay(today ?? fallbackToday)
+  const todayDate = useToday(today)
   const { overlayId, isOpen, setIsOpen, wide, overlayRef, backButton } = useDateOverlay({
     open,
     defaultOpen,
@@ -178,7 +178,7 @@ function DatePicker(controlProps: DatePickerProps) {
       minDate={minDate}
       maxDate={maxDate}
       isDateDisabled={isDateDisabled}
-      today={todayDate}
+      today={todayDate ?? undefined}
       pins={pins}
       pinTypes={pinTypes}
       dayType={dayType}

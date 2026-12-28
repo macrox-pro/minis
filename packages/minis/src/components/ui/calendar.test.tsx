@@ -1,5 +1,7 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { dayKey, isSameDay, localDate, resolveWeekStartsOn } from '../../lib/calendar-date'
@@ -685,5 +687,63 @@ describe('Calendar day types', () => {
     render(<Calendar dayType={dayType} locale="en-US" weekStartsOn={1} today={TODAY} />)
     // December 2026 spans five week rows: 31 visible days.
     expect(dayType).toHaveBeenCalledTimes(31)
+  })
+})
+
+describe('Calendar live today', () => {
+  it('marks the real current day when today is omitted and starts on its month', () => {
+    const now = new Date()
+    const { container } = render(<Calendar locale="en-US" weekStartsOn={1} />)
+    expect(container.querySelector('[data-slot="calendar-title"]')!.textContent).toBe(
+      new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(now),
+    )
+    const today = container.querySelector(`[data-slot="calendar-day"][data-day="${dayKey(now)}"]`)
+    expect(today).not.toBeNull()
+    expect(today!.getAttribute('data-today')).toBe('true')
+    expect(today!.getAttribute('aria-current')).toBe('date')
+  })
+
+  it('moves the today ring across local midnight without a fixed prop', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(new Date(2026, 5, 15, 23, 59, 30))
+      const { container } = render(<Calendar locale="en-US" weekStartsOn={1} />)
+      expect(container.querySelector('[data-day="2026-5-15"]')!.getAttribute('data-today')).toBe('true')
+      act(() => {
+        vi.advanceTimersByTime(31_000)
+      })
+      expect(container.querySelector('[data-day="2026-5-15"]')!.getAttribute('data-today')).toBeNull()
+      expect(container.querySelector('[data-day="2026-5-16"]')!.getAttribute('data-today')).toBe('true')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('renders the documented fallback month and no today marker on the server snapshot', () => {
+    const html = renderToString(<Calendar locale="en-US" weekStartsOn={1} />)
+    expect(html).toContain('January 2000')
+    expect(html).not.toContain('data-today="true"')
+    expect(html).not.toContain('aria-current="date"')
+  })
+
+  it('hydrates the fallback view into the live today month without a mismatch', async () => {
+    const errorSpy = vi.spyOn(console, 'error')
+    const html = renderToString(<Calendar locale="en-US" weekStartsOn={1} />)
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.appendChild(container)
+    await act(async () => {
+      hydrateRoot(container, <Calendar locale="en-US" weekStartsOn={1} />)
+      await Promise.resolve()
+    })
+    const now = new Date()
+    expect(container.querySelector('[data-slot="calendar-title"]')!.textContent).toBe(
+      new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(now),
+    )
+    expect(container.querySelector(`[data-day="${dayKey(now)}"]`)!.getAttribute('data-today')).toBe('true')
+    const mismatches = errorSpy.mock.calls.filter((call) => String(call[0]).includes('Hydration'))
+    expect(mismatches).toEqual([])
+    errorSpy.mockRestore()
+    container.remove()
   })
 })

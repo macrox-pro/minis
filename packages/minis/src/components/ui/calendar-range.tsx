@@ -1,8 +1,9 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps } from 'react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo } from 'react'
 
 import { useCalendarNavigation } from '../../hooks/use-calendar-navigation'
+import { useToday } from '../../hooks/use-today'
 import {
   addDays,
   addMonths,
@@ -11,6 +12,7 @@ import {
   formatMonthYear,
   isSameDay,
   isWithinDay,
+  localDate,
   resolveWeekStartsOn,
   startOfDay,
   startOfMonth,
@@ -125,6 +127,14 @@ const calendarRangeRecipe = defineVariants({
 const calendarRangeVariants = tv(calendarRangeRecipe)
 
 /**
+ * The documented server/hydration view month when there is neither a
+ * selection nor a resolved live today: a fixed deterministic month so the
+ * grid renders identically on the server and the client, then follows the
+ * resolved today (see `use-calendar-navigation`).
+ */
+const fallbackViewMonth = localDate(2000, 0, 1)
+
+/**
  * The month-grid range selector of the Forms group: one displayed month where
  * the first press starts a pending `{ from }`, the second completes
  * `{ from, to }` with the endpoints ordered, and the next press restarts. The
@@ -149,7 +159,7 @@ type CalendarRangeProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange
   maxDate?: Date
   /** Extra disabled days; bounds apply first. Disabled days cannot be endpoints. */
   isDateDisabled?: (date: Date) => boolean
-  /** The day that renders the today marker; defaults to the current date. */
+  /** The day that renders the today marker; defaults to the live current local day. */
   today?: Date
   /** Disables navigation and makes every day unselectable. */
   disabled?: boolean
@@ -204,8 +214,7 @@ function CalendarRange(controlProps: CalendarRangeProps) {
   } = useFieldControl(controlProps)
   const labelledBy = useFieldGroup(props)
   const titleId = useId()
-  const [fallbackToday] = useState(() => new Date())
-  const todayDate = startOfDay(today ?? fallbackToday)
+  const todayDate = useToday(today)
   const normalizedValue = value === undefined ? undefined : normalizeRange(value)
   const [selected, setSelected] = useControllableState<CalendarRangeValue | null>({
     value: normalizedValue,
@@ -227,8 +236,9 @@ function CalendarRange(controlProps: CalendarRangeProps) {
     slotPrefix: 'calendar-range',
     weekStartsOn: resolvedWeekStart,
     anchorKey: selected == null ? null : dayKey(selected.from),
-    todayKey: dayKey(todayDate),
-    initialMonth: startOfMonth(selected?.from ?? todayDate),
+    todayKey: todayDate == null ? null : dayKey(todayDate),
+    todayMonth: todayDate == null ? null : startOfMonth(todayDate),
+    initialMonth: startOfMonth(selected?.from ?? todayDate ?? fallbackViewMonth),
     valueMonth: normalizedValue?.from == null ? null : startOfMonth(normalizedValue.from),
     isDayDisabled,
     onKeyDown,
@@ -261,7 +271,7 @@ function CalendarRange(controlProps: CalendarRangeProps) {
 
   const dayState = (day: Date): CalendarDayState => {
     const range = rangeRole(day)
-    const isToday = isSameDay(day, todayDate)
+    const isToday = todayDate != null && isSameDay(day, todayDate)
     const isDisabled = isDayDisabled(day)
     // Only a complete multi-day range paints the band; a pending start and a
     // single-day range render the circular indicator alone.

@@ -29,6 +29,12 @@ function dayKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 }
 
+/** The local-midnight `Date` for a `dayKey` string; the inverse of `dayKey`. */
+function dateFromKey(key: string): Date {
+  const [year = 0, month = 0, day = 0] = key.split('-').map(Number)
+  return localDate(year, month, day)
+}
+
 function addDays(date: Date, amount: number): Date {
   const next = startOfDay(date)
   next.setDate(next.getDate() + amount)
@@ -216,6 +222,7 @@ export {
   buildMonthGrid,
   calcDates,
   compareDay,
+  dateFromKey,
   dayKey,
   daysInMonth,
   formatDateFull,

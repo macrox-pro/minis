@@ -111,9 +111,16 @@ reference across the catalog:
   pointer media query; Minis chooses by width only in ADR 0011.
 - **Ant Design** — [ant.design/components/overview](https://ant.design/components/overview):
   component taxonomy, [DatePicker](https://ant.design/components/date-picker/) range
-  cell background/border tokens, Timeline and Alert/Banner patterns.
+  cell background/border tokens, Timeline and Alert/Banner patterns,
+  [use-custom-date-library](https://ant.design/docs/react/use-custom-date-library/)
+  (dayjs default, custom adapters) and the
+  [TimePicker](https://ant.design/components/time-picker/) `format`/`minuteStep`/
+  `changeOnScroll`/`needConfirm` wheel API (ADR 0014 research).
 - **Mantine** — [mantine.dev](https://mantine.dev/): [Paper](https://mantine.dev/core/paper/),
-  [Progress](https://mantine.dev/core/progress/) and polymorphic primitives.
+  [Progress](https://mantine.dev/core/progress/) and polymorphic primitives;
+  [dates setup](https://mantine.dev/dates/getting-started/) (dayjs peer, string values)
+  and the [TimePicker](https://mantine.dev/dates/time-picker/) 12/24h contract
+  (ADR 0014 research).
 - **Radix / Radix Themes** — [radix-ui.com/primitives](https://www.radix-ui.com/primitives),
   [radix-ui.com/themes](https://www.radix-ui.com/themes): accessibility and composition
   guidance, [Dialog](https://www.radix-ui.com/primitives/docs/components/dialog),
@@ -122,14 +129,41 @@ reference across the catalog:
   [themes Box](https://www.radix-ui.com/themes/docs/components/box).
 - **React Aria** — [react-aria.adobe.com](https://react-aria.adobe.com/):
   [TextField](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria-components/src/TextField.tsx)
-  context wiring and [RangeCalendar](https://react-aria.adobe.com/RangeCalendar)
-  calendar-cell composition.
+  context wiring, [RangeCalendar](https://react-aria.adobe.com/RangeCalendar)
+  calendar-cell composition, the [TimeField](https://react-aria.adobe.com/TimeField)
+  keyboard-editable segment reference and
+  [@internationalized/date](https://react-spectrum.adobe.com/internationalized/date/)
+  value modeling (ADR 0014 research).
 - **DayPicker** — [daypicker.dev](https://daypicker.dev/):
   [selection modes](https://daypicker.dev/selections/selection-modes),
   [localization](https://daypicker.dev/docs/localization/),
   [custom modifiers](https://daypicker.dev/guides/custom-modifiers),
   [v9 anatomy](https://daypicker.dev/v9/docs/anatomy) and
   [styling](https://daypicker.dev/docs/styling) range modifiers.
+- **Date-library landscape** — MUI X
+  [base concepts](https://mui.com/x/react-date-pickers/base-concepts/) (published
+  gzipped sizes: Day.js 7.52 kB, date-fns 11.07 kB, Luxon 23.57 kB, Moment
+  21.45 kB) and [adapters and locale](https://mui.com/x/react-date-pickers/adapters-locale/);
+  [Day.js](https://day.js.org/en/), [date-fns](https://github.com/date-fns/date-fns),
+  [Luxon](https://moment.github.io/luxon/api-docs/),
+  [Moment status](https://momentjs.org/status/) (maintenance mode);
+  [Vuetify dates](https://vuetifyjs.com/features/dates/) (native-Date default
+  adapter); [Gravity UI date-components](https://gravity-ui.com/libraries/date-components)
+  (`@gravity-ui/date-utils` peer). Basis of the keep-native-decision in ADR 0014.
+- **Platform references** — MDN
+  [Intl guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Internationalization)
+  and [DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat)
+  (`formatToParts` locale masks), the
+  [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API)
+  and [MDN visibility notes](https://developer.mozilla.org/en-US/blog/using-the-page-visibility-api/)
+  (live-today refresh),
+  [scroll-snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-snap-type)
+  and
+  [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion)
+  (wheel columns and instant fallbacks), and the Apple HIG
+  [pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)
+  (inline picker placement, coarse minute intervals).
+
 - **Vuetify** — [Date range pickers](https://next.vuetifyjs.com/en/components/date-range-pickers/):
   contiguous selection reference.
 - **HeroUI** — [heroui.com](https://www.heroui.com/): removal of `Navbar` in favor of

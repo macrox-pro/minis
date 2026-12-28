@@ -189,3 +189,26 @@ are added.
   `CalendarGrid` accepts an optional `bandStyle` on the band span only, and
   the colors resolve once per rendered day (≤42) with no new hooks, effects,
   observers, or state.
+
+## Update (2026-12-28): live today and strip animation
+
+The owner approved the calendar refactor (spec: calendar-refactor, team run
+RF6BC0C12; decisions in [ADR 0014](0014-calendar-refactor.md)). Every value,
+keyboard and ARIA contract above stays unchanged.
+
+- **Live today.** The `today` prop of `Calendar`, `CalendarRange`, `DatePicker`,
+  `DateInput` and `CalendarStrip` now defaults to the _live_ current local day
+  instead of a mount-time snapshot: it moves across local midnight and when the
+  page regains visibility or focus. The implementation is the internal
+  `src/hooks/use-today.ts` (one refcounted midnight timer + visibility/focus
+  listeners per page; DST-safe scheduling; fixed `today` subscribes to nothing).
+  The server/hydration snapshot is `null` — no today marker and no fabricated
+  date render server-side; with no selection the grids seed the documented
+  `2000-01` fallback month and follow the resolved today once on the client.
+- **CalendarStrip animation.** `CalendarStrip` gains additive
+  `animation?: boolean | { duration?: number; easing?: string }` (default smooth
+  300ms `ease-out`; `false` instant; configured duration/easing, `0` duration
+  instant, invalid easing/duration falls back to the default; reduced motion
+  including a mid-flight switch, initial mount, the recycle restore and
+  `scroll={false}` stay instant; user pointer/touch/wheel cancels). The pure
+  interpolation/easing helpers live in the internal `src/lib/scroll-animation.ts`.
