@@ -69,10 +69,11 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   scroll?: boolean
   /**
    * Smooth centering of the selected day on press, Arrow keys and external
-   * `date` changes: omitted or `true` animates (300ms, `ease-out`), `false`
+   * `date` changes: omitted or `true` animates (360ms, `ease-in-out`), `false`
    * jumps, an object configures the duration in ms and a CSS easing string
-   * (`ease-out`, `cubic-bezier(...)`; invalid easings fall back to
-   * `ease-out`). `prefers-reduced-motion` and the initial mount always center
+   * (`ease-in-out`, `cubic-bezier(...)`; invalid easings fall back to
+   * `ease-in-out`). A changed target keeps the current glide speed.
+   * `prefers-reduced-motion` and the initial mount always center
    * instantly; user scrolling cancels a running animation. A glide suspends
    * native scroll snap until it finishes or is cancelled so every frame moves.
    */
@@ -108,7 +109,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
   const keyboardTarget = useRef<string | null>(null)
   const swipeRef = useRef({ moved: false, startX: 0 })
   const restoreRef = useRef<{ key: string; offset: number } | null>(null)
-  const cancelAnimationRef = useRef<(() => void) | null>(null)
+  const cancelAnimationRef = useRef<ReturnType<typeof animateScrollLeft> | null>(null)
   const animationTargetRef = useRef<number | null>(null)
   const animationScrollerRef = useRef<HTMLDivElement | null>(null)
   const mountedRef = useRef(false)
@@ -136,7 +137,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
 
   /** Stop a running centering animation and leave the scroll where it is. */
   const stopAnimation = useCallback(() => {
-    cancelAnimationRef.current?.()
+    cancelAnimationRef.current?.cancel()
     cancelAnimationRef.current = null
     animationTargetRef.current = null
     restoreSnap()
@@ -187,7 +188,12 @@ function CalendarStrip(controlProps: CalendarStripProps) {
       const cell = scroller.children[index]
       if (!(cell instanceof HTMLElement)) return
       const left = Math.max(0, cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2)
-      if (animated && cancelAnimationRef.current != null && animationTargetRef.current === left) return
+      if (animated && cancelAnimationRef.current != null) {
+        if (animationTargetRef.current === left) return
+        animationTargetRef.current = left
+        cancelAnimationRef.current.retarget(left)
+        return
+      }
       stopAnimation()
       const instant =
         !animated || animationConfig == null || prefersReducedMotion() || Math.abs(left - scroller.scrollLeft) < 1

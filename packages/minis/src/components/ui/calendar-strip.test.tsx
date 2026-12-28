@@ -540,6 +540,25 @@ describe('CalendarStrip animation', () => {
     expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
   })
 
+  it('retargets a running glide on an external date change without dropping its velocity', () => {
+    const onChange = vi.fn()
+    const { view, scroller } = renderStrip({ onChange })
+    fireEvent.click(pressNextDay(scroller))
+    queue.flush(2, 0, 50)
+    const beforeRetarget = scroller.scrollLeft
+
+    view.rerender(<CalendarStrip date={new Date(2026, 11, 19)} onChange={onChange} locale="en-US" />)
+
+    expect(scroller.scrollLeft).toBe(beforeRetarget)
+    expect(scroller.style.scrollSnapType).toBe('none')
+    expect(queue.frameCount).toBe(1)
+    queue.flush(1, 55, 5)
+    expect(scroller.scrollLeft).toBeGreaterThan(beforeRetarget)
+    flushAll(55)
+    expect(scroller.scrollLeft).toBe(initialScrollLeft - 48)
+    expect(scroller.style.scrollSnapType).toBe('')
+  })
+
   it('jumps instantly when animation is false', () => {
     const { scroller } = renderStrip({ animation: false })
     fireEvent.click(pressNextDay(scroller))
