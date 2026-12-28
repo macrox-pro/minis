@@ -377,9 +377,11 @@ describe('CalendarStrip', () => {
 function installFrameQueue() {
   const frames = new Map<number, (timestamp: number) => void>()
   let nextId = 1
+  let scheduled = 0
   const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
     const id = nextId
     nextId += 1
+    scheduled += 1
     frames.set(id, (timestamp) => callback(timestamp))
     return id
   })
@@ -389,6 +391,9 @@ function installFrameQueue() {
   return {
     get frameCount() {
       return frames.size
+    },
+    get scheduled() {
+      return scheduled
     },
     flush(count: number, startAt: number, stepMs: number) {
       let timestamp = startAt
@@ -509,20 +514,37 @@ describe('CalendarStrip animation', () => {
     fireEvent.click(pressNextDay(scroller))
     // The target is only reached through scheduled frames.
     expect(queue.frameCount).toBeGreaterThan(0)
+    expect(scroller.style.scrollSnapType).toBe('none')
     // In-window selection never rebuilds the window or shifts the cells.
     expect(firstRenderedDay(scroller)).toBe(firstDay)
     const afterFirst = queue.flush(2, 1000, 50)
     expect(scroller.scrollLeft).toBeGreaterThan(initialScrollLeft)
     expect(scroller.scrollLeft).toBeLessThan(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('none')
     flushAll(afterFirst)
     expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
     expect(firstRenderedDay(scroller)).toBe(firstDay)
+  })
+
+  it('coalesces a controlled press rerender into one animation for the same target', () => {
+    const view = render(<CalendarStripDemo locale="en-US" />)
+    const scroller = view.container.querySelector('[data-slot="calendar-strip"]') as HTMLDivElement
+    expect(scroller.scrollLeft).toBe(initialScrollLeft)
+    fireEvent.click(pressNextDay(scroller))
+    expect(queue.scheduled).toBe(1)
+    expect(scroller.style.scrollSnapType).toBe('none')
+    flushAll()
+    expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
+    expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
   })
 
   it('jumps instantly when animation is false', () => {
     const { scroller } = renderStrip({ animation: false })
     fireEvent.click(pressNextDay(scroller))
     expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
     expect(queue.frameCount).toBe(0)
   })
 
@@ -541,6 +563,7 @@ describe('CalendarStrip animation', () => {
     const { scroller } = renderStrip()
     fireEvent.click(pressNextDay(scroller))
     expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
     expect(queue.frameCount).toBe(0)
     mediaSpy.mockRestore()
   })
@@ -555,11 +578,13 @@ describe('CalendarStrip animation', () => {
     view.rerender(<CalendarStrip date={new Date(2026, 11, 21)} onChange={onChange} locale="en-US" />)
     expect(firstRenderedDay(scroller)).toBe(firstDay)
     expect(queue.frameCount).toBeGreaterThan(0)
+    expect(scroller.style.scrollSnapType).toBe('none')
     queue.flush(2, 0, 50)
     expect(scroller.scrollLeft).toBeLessThan(2000)
     expect(scroller.scrollLeft).toBeGreaterThan(nextScrollLeft)
     flushAll(100)
     expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
     expect(firstRenderedDay(scroller)).toBe(firstDay)
     expect(scroller.querySelector('[aria-pressed="true"] [data-slot="calendar-strip-date"]')).toHaveTextContent('21')
   })
@@ -571,13 +596,16 @@ describe('CalendarStrip animation', () => {
     const midFlight = scroller.scrollLeft
     expect(midFlight).toBeGreaterThan(initialScrollLeft)
     fireEvent.pointerDown(scroller, { clientX: 20 })
+    expect(scroller.style.scrollSnapType).toBe('')
     queue.flush(10, 100, 50)
     expect(scroller.scrollLeft).toBe(midFlight)
 
     fireEvent.click(pressNextDay(scroller))
     queue.flush(2, 0, 50)
     expect(queue.frameCount).toBeGreaterThan(0)
+    expect(scroller.style.scrollSnapType).toBe('none')
     fireEvent.wheel(scroller, { deltaY: 40 })
+    expect(scroller.style.scrollSnapType).toBe('')
     const beforeWheel = scroller.scrollLeft
     queue.flush(10, 100, 50)
     expect(scroller.scrollLeft).toBe(beforeWheel)
@@ -650,15 +678,19 @@ describe('CalendarStrip animation', () => {
     fireEvent.click(pressNextDay(scroller))
     queue.flush(2, 0, 50)
     const beforeTouch = scroller.scrollLeft
+    expect(scroller.style.scrollSnapType).toBe('none')
     fireEvent.touchStart(scroller)
+    expect(scroller.style.scrollSnapType).toBe('')
     flushAll()
     expect(scroller.scrollLeft).toBe(beforeTouch)
 
     view.rerender(<CalendarStrip date={date} onChange={vi.fn()} locale="en-US" />)
     fireEvent.click(scroller.querySelector('[data-slot="calendar-strip-day"]') as HTMLElement)
     expect(queue.frameCount).toBeGreaterThan(0)
+    expect(scroller.style.scrollSnapType).toBe('none')
     view.unmount()
     expect(queue.frameCount).toBe(0)
+    expect(scroller.style.scrollSnapType).toBe('')
   })
 
   it('finishes instantly when reduced motion turns on mid-flight', () => {
@@ -676,9 +708,11 @@ describe('CalendarStrip animation', () => {
     fireEvent.click(pressNextDay(scroller))
     queue.flush(2, 0, 50)
     expect(scroller.scrollLeft).toBeLessThan(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('none')
     Object.defineProperty(query, 'matches', { configurable: true, value: true })
     listeners[0]?.()
     expect(scroller.scrollLeft).toBe(nextScrollLeft)
+    expect(scroller.style.scrollSnapType).toBe('')
     expect(queue.frameCount).toBe(0)
     mediaSpy.mockRestore()
   })

@@ -73,7 +73,8 @@ type CalendarStripProps = Omit<ComponentProps<'div'>, 'onChange'> & {
    * jumps, an object configures the duration in ms and a CSS easing string
    * (`ease-out`, `cubic-bezier(...)`; invalid easings fall back to
    * `ease-out`). `prefers-reduced-motion` and the initial mount always center
-   * instantly; user scrolling cancels a running animation.
+   * instantly; user scrolling cancels a running animation. A glide suspends
+   * native scroll snap until it finishes or is cancelled so every frame moves.
    */
   animation?: boolean | { duration?: number; easing?: string }
   /** The day that renders the today ring; defaults to the live current local day. */
@@ -109,6 +110,7 @@ function CalendarStrip(controlProps: CalendarStripProps) {
   const restoreRef = useRef<{ key: string; offset: number } | null>(null)
   const cancelAnimationRef = useRef<(() => void) | null>(null)
   const animationTargetRef = useRef<number | null>(null)
+  const animationScrollerRef = useRef<HTMLDivElement | null>(null)
   const mountedRef = useRef(false)
   const visible = Number.isFinite(days) ? Math.max(1, Math.trunc(days)) : 7
   const windowLength = scroll ? Math.max(31, visible * 7) : visible
@@ -125,12 +127,20 @@ function CalendarStrip(controlProps: CalendarStripProps) {
     [windowDates, selectedKey],
   )
 
+  /** Restore native scroll snapping on the scroller whose glide disabled it. */
+  const restoreSnap = useCallback(() => {
+    const scroller = animationScrollerRef.current
+    animationScrollerRef.current = null
+    if (scroller != null) scroller.style.scrollSnapType = ''
+  }, [])
+
   /** Stop a running centering animation and leave the scroll where it is. */
   const stopAnimation = useCallback(() => {
     cancelAnimationRef.current?.()
     cancelAnimationRef.current = null
     animationTargetRef.current = null
-  }, [])
+    restoreSnap()
+  }, [restoreSnap])
 
   // A running animation never outlives the strip.
   useEffect(() => () => stopAnimation(), [stopAnimation])
@@ -177,21 +187,33 @@ function CalendarStrip(controlProps: CalendarStripProps) {
       const cell = scroller.children[index]
       if (!(cell instanceof HTMLElement)) return
       const left = Math.max(0, cell.offsetLeft - (scroller.clientWidth - cell.offsetWidth) / 2)
+      if (animated && cancelAnimationRef.current != null && animationTargetRef.current === left) return
       stopAnimation()
-      if (!animated || animationConfig == null) {
+      const instant =
+        !animated || animationConfig == null || prefersReducedMotion() || Math.abs(left - scroller.scrollLeft) < 1
+      if (instant) {
         scroller.scrollLeft = left
         return
       }
+      // Mandatory CSS scroll snapping would snap every intermediate frame to a
+      // cell and turn the glide into steps; suspend it for the programmatic
+      // animation and restore the recipe class value when it finishes.
+      scroller.style.scrollSnapType = 'none'
+      animationScrollerRef.current = scroller
       animationTargetRef.current = left
       cancelAnimationRef.current = animateScrollLeft({
         element: scroller,
         to: left,
         duration: animationConfig.duration,
         easing: animationConfig.easing,
-        prefersReducedMotion: prefersReducedMotion(),
+        onFinish: () => {
+          cancelAnimationRef.current = null
+          animationTargetRef.current = null
+          restoreSnap()
+        },
       })
     },
-    [animationConfig, scroll, stopAnimation],
+    [animationConfig, restoreSnap, scroll, stopAnimation],
   )
 
   useLayoutEffect(() => {
