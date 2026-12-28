@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 export const sizeControl = { control: 'inline-radio', options: ['sm', 'md', 'lg'] } as const
 export const weightControl = { control: 'inline-radio', options: ['1', '2', '3'] } as const
 
@@ -8,6 +10,14 @@ export const desc = (story: string, code?: string) => ({
     ...(code != null ? { source: { code, language: 'tsx' } } : {}),
   },
 })
+
+/** Clears the preview Telegram mock's device insets for framed stories that preview a viewport surface. */
+export const previewSafeAreaStyle = {
+  '--minis-safe-top': '0px',
+  '--minis-safe-right': '0px',
+  '--minis-safe-bottom': '0px',
+  '--minis-safe-left': '0px',
+} as CSSProperties
 
 /** The twelve Floating UI placements. The exported `Placement` type is a template-literal union that docgen cannot expand, so the list is spelled out here. */
 const placements = [
