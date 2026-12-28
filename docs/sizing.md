@@ -8,6 +8,7 @@ The six steps `space-1` through `space-6` default to **4, 8, 12, 16, 20 and 24px
 
 - `Stack` uses gaps of 8, 12 and 16px for `sm`, `md` and `lg`. The default is `md`.
 - `Card` pairs padding of 12, 16 and 20px with gaps of 8, 8 and 12px. Its `padding="none"` removes both.
+- `NavBar` uses a `min-h-control-lg` row (48px floor) with `px-space-3` (12px), `py-space-2` (8px), and `gap-space-2` (8px) below `md`; from `md` the horizontal padding is `px-space-4` (16px) and the gap is `gap-space-3` (12px). With the default 40px `IconButton` `md` controls and `py-space-2`, the row resolves to 56px. The full-width bar root has no corner radius and adds horizontal safe-area padding only; the back control uses `IconButton` `md` (40px, `rounded-control`, 20px icon).
 - `rounded-control` and `rounded-surface` default to 8 and 12px. Circular shapes use `rounded-full`.
 - Safe-area offsets come from the host or browser. Keep them separate from layout spacing.
 

@@ -68,6 +68,7 @@ import {
   Table,
   Stack,
   FixedBar,
+  NavBar,
   Split,
   useSplit,
   buttonVariants,
@@ -135,6 +136,7 @@ import {
   tableVariants,
   stackVariants,
   fixedBarVariants,
+  navBarVariants,
   splitVariants,
 } from '@macrox-pro/minis'
 
@@ -206,6 +208,7 @@ describe('ui barrel root exports', () => {
     expect(typeof Table).toBe('function')
     expect(typeof Stack).toBe('function')
     expect(typeof FixedBar).toBe('function')
+    expect(typeof NavBar).toBe('function')
     expect(typeof Split).toBe('function')
     expect(typeof useSplit).toBe('function')
     const item: StepsItem = { value: 'cart', title: 'Cart' }
@@ -275,6 +278,7 @@ describe('ui barrel root exports', () => {
     expect(typeof tableVariants).toBe('function')
     expect(typeof stackVariants).toBe('function')
     expect(typeof fixedBarVariants).toBe('function')
+    expect(typeof navBarVariants).toBe('function')
     expect(typeof splitVariants).toBe('function')
   })
 })

@@ -59,3 +59,15 @@ Button state tokens (`--minis-padding-control-<step>`, `--minis-gap-control-<ste
 brightness, or disabled opacity, so there is no `--ub-theme-*` tier. Pressed brightness
 defaults are scheme-specific (`0.92` light, `1.08` dark). `MinisProvider` writes no
 Button-state override.
+
+## Update (2026-12-28): fallback back control presentation
+
+`NavBar` is the DOM fallback UI component anticipated above for `backButton`. It renders
+the fallback presentation through the existing `@unibridge/react` `ControlSlot`/`useControl`
+snapshot and its `state.press`. It never acquires `useBackButton` and owns no back handler;
+router bridges and overlays keep the LIFO stack. The default `auto` policy renders the in-app
+control only in `fallback` mode while the control is active, so a native host control is never
+duplicated by default. `never` and `always` are explicit caller overrides. Safe-area padding
+continues to use `--ub-safe-*` and the existing safe utilities; no second safe-area runtime
+and no new runtime dependency are added. Any future automatic host-shell/fullscreen detection
+belongs in unibridge, not in Minis.
