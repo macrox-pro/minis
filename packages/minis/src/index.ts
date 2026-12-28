@@ -159,6 +159,8 @@ export {
   stackVariants,
   FixedBar,
   fixedBarVariants,
+  NavBar,
+  navBarVariants,
   Split,
   splitVariants,
   useSplit,
@@ -234,6 +236,8 @@ export type {
   TableProps,
   StackProps,
   FixedBarProps,
+  NavBarBackPolicy,
+  NavBarProps,
   SplitMenuPosition,
   SplitProps,
 } from './components/ui'
