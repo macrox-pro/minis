@@ -2,7 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { dayKey } from '../../lib/calendar-date'
+import { dayKey, isSameDay } from '../../lib/calendar-date'
 import { CalendarRange, calendarRangeVariants } from './calendar-range'
 import type { CalendarRangeProps, CalendarRangeValue } from './calendar-range'
 import { Field } from './field'
@@ -700,5 +700,115 @@ describe('CalendarRange', () => {
     fireEvent.blur(container.querySelector('[data-slot="calendar-range"]') as HTMLElement)
     expect(onBlur).toHaveBeenCalledTimes(1)
     expect(ref.current).toBe(container.querySelector('[data-slot="calendar-range"]'))
+  })
+})
+
+describe('CalendarRange pins and day types', () => {
+  const RANGE = { from: new Date(2026, 11, 14), to: new Date(2026, 11, 18) }
+  const DAY_TYPES = {
+    weekend: { color: 'rgb(1, 2, 3)', background: 'rgb(4, 5, 6)' },
+  }
+
+  function dotOf(day: HTMLButtonElement): HTMLElement {
+    const pin = day.querySelector<HTMLElement>('[data-slot="calendar-range-pin"]')
+    expect(pin, `pin span of ${day.dataset.day} should render`).not.toBeNull()
+    const badge = pin!.querySelector<HTMLElement>('[data-slot="badge"]')
+    expect(badge, 'pin dot should render').not.toBeNull()
+    return badge as HTMLElement
+  }
+
+  it('renders the endpoint dot contrast and keeps custom colors', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        pins={[new Date(2026, 11, 14), { date: new Date(2026, 11, 16), type: 'mid' }]}
+        pinTypes={{ mid: { color: 'rgb(1, 2, 3)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    // The start endpoint carries the contrast dot on its primary indicator.
+    const startDot = dotOf(dayOf(container, dayKey(new Date(2026, 11, 14))))
+    expect(startDot.className).toContain('bg-primary-foreground')
+    // A typed color stays custom on the endpoint.
+    const custom = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        pins={[{ date: new Date(2026, 11, 14), type: 'event' }]}
+        pinTypes={{ event: { color: 'rgb(7, 8, 9)' } }}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    const eventDot = dotOf(dayOf(custom.container, dayKey(new Date(2026, 11, 14))))
+    expect(eventDot.style.backgroundColor).toBe('rgb(7, 8, 9)')
+    expect(eventDot.className).not.toContain('bg-primary-foreground')
+    // A middle day keeps the band and the default kit dot without contrast.
+    const middleDay = dayOf(container, dayKey(new Date(2026, 11, 16)))
+    expect(bandOf(middleDay)).not.toBeNull()
+    const middleDot = dotOf(middleDay)
+    expect(middleDot.className).not.toContain('bg-primary-foreground')
+    expect(middleDot.style.backgroundColor).toBe('rgb(1, 2, 3)')
+  })
+
+  it('applies day-type colors by range role: endpoints ignore, middle keeps color, unselected both', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        dayType={(date) => (date.getDate() % 2 === 0 ? 'weekend' : undefined)}
+        dayTypes={DAY_TYPES}
+        locale="en-US"
+        weekStartsOn={1}
+        today={TODAY}
+      />,
+    )
+    // Even days inside the range: 14 (start), 16 (middle), 18 (end).
+    const start = dayOf(container, dayKey(new Date(2026, 11, 14)))
+    expect(start).toHaveAttribute('data-day-type', 'weekend')
+    expect(indicatorOf(start).style.color).toBe('')
+    expect(indicatorOf(start).style.backgroundColor).toBe('')
+    expect(indicatorOf(start).className).toContain('bg-primary')
+
+    const middle = dayOf(container, dayKey(new Date(2026, 11, 16)))
+    const middleIndicator = indicatorOf(middle)
+    expect(middleIndicator.style.color).toBe('rgb(1, 2, 3)')
+    expect(middleIndicator.style.backgroundColor).toBe('')
+    expect(bandOf(middle)).not.toBeNull()
+
+    const end = dayOf(container, dayKey(new Date(2026, 11, 18)))
+    expect(indicatorOf(end).style.color).toBe('')
+
+    // An unselected odd day stays untyped; another even day takes both colors.
+    const outside = dayOf(container, dayKey(new Date(2026, 11, 21)))
+    expect(outside.getAttribute('data-day-type')).toBeNull()
+    expect(indicatorOf(outside).style.color).toBe('')
+    const typed = dayOf(container, dayKey(new Date(2026, 11, 24)))
+    expect(typed).toHaveAttribute('data-day-type', 'weekend')
+    expect(indicatorOf(typed).style.color).toBe('rgb(1, 2, 3)')
+    expect(indicatorOf(typed).style.backgroundColor).toBe('rgb(4, 5, 6)')
+  })
+
+  it('keeps typed colors under disabled middle opacity and the today ring independent', () => {
+    const { container } = render(
+      <CalendarRange
+        defaultValue={RANGE}
+        dayType={(date) => (date.getDate() % 2 === 0 ? 'weekend' : undefined)}
+        dayTypes={DAY_TYPES}
+        isDateDisabled={(date) => isSameDay(date, new Date(2026, 11, 16))}
+        today={new Date(2026, 11, 16)}
+        locale="en-US"
+        weekStartsOn={1}
+      />,
+    )
+    const middle = dayOf(container, dayKey(new Date(2026, 11, 16)))
+    const indicator = indicatorOf(middle)
+    expect(indicator.style.color).toBe('rgb(1, 2, 3)')
+    expect(indicator.className).toContain('opacity-disabled')
+    expect(bandOf(middle)).not.toBeNull()
+    // The today ring is independent of the typed color and the range role.
+    expect(indicator.className).toContain('ring-2')
+    expect(indicator.className).toContain('ring-ring')
   })
 })

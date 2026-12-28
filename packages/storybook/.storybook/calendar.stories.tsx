@@ -12,7 +12,10 @@ function formatSelected(date: Date | null, locale?: string) {
 }
 
 function CalendarDemo(
-  props: Pick<CalendarProps, 'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled'>,
+  props: Pick<
+    CalendarProps,
+    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'pins' | 'pinTypes' | 'dayType' | 'dayTypes'
+  >,
 ) {
   const [date, setDate] = useState<Date | null>(() => new Date(2026, 11, 20))
   return (
@@ -88,6 +91,41 @@ export const LocaleWeekStart: Story = {
   render: (args) => <CalendarDemo {...args} />,
   parameters: desc(
     '`locale` drives the month title, the weekday labels and the accessible date names (Russian here). The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.',
+  ),
+}
+
+export const Pins: Story = {
+  args: {
+    locale: 'en-US',
+    pins: [
+      { date: new Date(2026, 11, 20) },
+      new Date(2026, 11, 10),
+      { date: new Date(2026, 11, 15), type: 'event' },
+      { date: new Date(2026, 11, 24), type: 'holiday' },
+    ],
+    pinTypes: { holiday: { color: 'var(--minis-destructive)' } },
+  },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    '`pins` draws a dot inside the day indicator under the number. Bare dates keep the kit color, typed pins resolve `pinTypes` colors (`holiday` uses `destructive`), and the selected December 20 turns its default dot contrast on the primary fill while a typed color would stay custom. The last entry for a day wins.',
+  ),
+}
+
+export const DayTypes: Story = {
+  args: {
+    locale: 'en-US',
+    dayType: (date: Date) => {
+      if (date.getDay() === 0 || date.getDay() === 6) return 'weekend'
+      return date.getDate() === 25 ? 'holiday' : undefined
+    },
+    dayTypes: {
+      weekend: { color: 'var(--minis-destructive)' },
+      holiday: { color: 'var(--minis-primary)', background: 'var(--minis-secondary-background)' },
+    },
+  },
+  render: (args) => <CalendarDemo {...args} />,
+  parameters: desc(
+    '`dayType` names each day and `dayTypes` carries the colors: weekend numbers tint `destructive`, December 25 takes a secondary background with the primary number, and the selected Sunday December 20 keeps the primary fill and ignores day types while the today ring stays independent.',
   ),
 }
 

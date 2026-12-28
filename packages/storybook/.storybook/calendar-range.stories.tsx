@@ -14,7 +14,10 @@ function formatRange(value: CalendarRangeValue | null, locale?: string) {
 }
 
 function CalendarRangeDemo(
-  props: Pick<CalendarRangeProps, 'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled'>,
+  props: Pick<
+    CalendarRangeProps,
+    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'pins' | 'pinTypes' | 'dayType' | 'dayTypes'
+  >,
 ) {
   const [range, setRange] = useState<CalendarRangeValue | null>(() => ({
     from: new Date(2026, 11, 14),
@@ -108,6 +111,42 @@ export const SelectedRange: Story = {
   render: (args) => <CalendarRangeDemo {...args} />,
   parameters: desc(
     'Press any enabled day to restart the range, then press a second day to complete it. The text below shows the pending `from – …` state and the normalized range; pressing a later day second swaps the endpoints so `from <= to`.',
+  ),
+}
+
+export const PinsRange: Story = {
+  args: {
+    locale: 'en-US',
+    weekStartsOn: 1,
+    pins: [
+      new Date(2026, 11, 14),
+      { date: new Date(2026, 11, 16), type: 'event' },
+      { date: new Date(2026, 11, 24), type: 'holiday' },
+    ],
+    pinTypes: { holiday: { color: 'var(--minis-destructive)' } },
+  },
+  render: (args) => <CalendarRangeDemo {...args} />,
+  parameters: desc(
+    'Pins on the range: the December 14 endpoint turns its default dot contrast on the primary indicator, the December 16 middle day keeps the band with a default kit dot, and the typed `holiday` pin outside the range uses its `pinTypes` color. A custom color would stay on an endpoint too.',
+  ),
+}
+
+export const DayTypesRange: Story = {
+  args: {
+    locale: 'en-US',
+    weekStartsOn: 1,
+    dayType: (date: Date) => {
+      if (date.getDate() === 16) return 'holiday'
+      return date.getDay() === 0 || date.getDay() === 6 ? 'weekend' : undefined
+    },
+    dayTypes: {
+      weekend: { color: 'var(--minis-destructive)' },
+      holiday: { color: 'var(--minis-primary)', background: 'var(--minis-secondary-background)' },
+    },
+  },
+  render: (args) => <CalendarRangeDemo {...args} />,
+  parameters: desc(
+    'Typed day coloring on the range: the primary endpoints ignore day types, the December 16 middle day keeps the band and takes only the holiday text color, weekend numbers outside the range tint `destructive` with their secondary background, and the today ring stays independent.',
   ),
 }
 

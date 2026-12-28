@@ -1,6 +1,6 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps } from 'react'
-import { useId, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 
 import { useCalendarNavigation } from '../../hooks/use-calendar-navigation'
 import {
@@ -13,6 +13,7 @@ import {
   startOfDay,
   startOfMonth,
 } from '../../lib/calendar-date'
+import { buildPinIndex, dayTypeIndicatorStyle, pinColor, type DayTypeStyle, type Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { defineVariants, tv } from '../../lib/cn'
 import { CalendarGrid } from './calendar-grid'
@@ -38,7 +39,7 @@ const calendarRecipe = defineVariants({
     cell: 'relative flex h-control-lg min-w-0 items-center justify-center',
     day: 'group absolute inset-0 z-10 flex items-center justify-center p-0.5 focus-visible:outline-none',
     indicator:
-      'flex aspect-square w-full max-w-control-md items-center justify-center rounded-full text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring',
+      'relative flex aspect-square w-full max-w-control-md items-center justify-center rounded-full text-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring',
   },
   variants: {
     selected: {
@@ -88,6 +89,14 @@ type CalendarProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & 
   today?: Date
   /** Disables navigation and makes every day unselectable. */
   disabled?: boolean
+  /** One pin per local day. The last entry for a day wins. */
+  pins?: Pin | readonly Pin[]
+  /** Custom dot colors. Missing types fall back to default, then the kit color. */
+  pinTypes?: Record<string, { color: string }>
+  /** The day type name used to look up `dayTypes`; `undefined` leaves the day untyped. */
+  dayType?: (date: Date) => string | undefined
+  /** Per-type day coloring: `color` tints the day number, `background` fills the indicator. */
+  dayTypes?: Record<string, DayTypeStyle>
 }
 
 function Calendar(controlProps: CalendarProps) {
@@ -102,6 +111,10 @@ function Calendar(controlProps: CalendarProps) {
     isDateDisabled,
     today,
     disabled = false,
+    pins,
+    pinTypes,
+    dayType,
+    dayTypes,
     className,
     ref,
     onKeyDown,
@@ -144,10 +157,18 @@ function Calendar(controlProps: CalendarProps) {
     setSelected(startOfDay(day))
   }
 
+  const pinsByDay = useMemo(() => buildPinIndex(pins), [pins])
+
   const dayState = (day: Date): CalendarDayState => {
     const isSelected = selected != null && isSameDay(day, selected)
     const isToday = isSameDay(day, todayDate)
     const isDisabled = isDayDisabled(day)
+    // The selected indicator keeps the primary fill; day types decorate the
+    // rest, and disabled typed days keep their colors under `opacity-disabled`.
+    const typeName = dayType?.(day)
+    const typedStyle = typeName != null ? dayTypes?.[typeName] : undefined
+    const pinDot = pinsByDay.get(dayKey(day))
+    const dotColor = pinDot == null ? undefined : pinColor(pinTypes, pinDot)
     const slots = calendarVariants({ selected: isSelected, today: isToday, disabled: isDisabled })
     return {
       selected: isSelected,
@@ -155,6 +176,9 @@ function Calendar(controlProps: CalendarProps) {
       disabled: isDisabled,
       className: slots.day(),
       indicatorClassName: slots.indicator(),
+      indicatorStyle: dayTypeIndicatorStyle(typedStyle, isSelected, false),
+      pin: pinDot == null ? undefined : { color: dotColor, contrast: isSelected && dotColor == null },
+      dayTypeName: typeName,
     }
   }
 
