@@ -66,7 +66,7 @@ describe('resolveEasing', () => {
   it('evaluates explicit cubic-bezier curves and falls back to ease-out for any other input', () => {
     expect(resolveEasing('cubic-bezier(0, 0, 1, 1)')(0.25)).toBeCloseTo(0.25, 6)
     expect(resolveEasing('cubic-bezier(0.25, 0.1, 0.25, 1)')(0.5)).toBeGreaterThan(0.5)
-    const fallback = resolveEasing('ease-out')
+    const fallback = resolveEasing('ease-in-out')
     const invalidEasings: unknown[] = [
       'toString',
       '__proto__',
@@ -96,23 +96,23 @@ describe('resolveEasing', () => {
 })
 
 describe('resolveStripAnimation', () => {
-  it('defaults to 300ms ease-out, disables for false and configures duration/easing', () => {
-    expect(resolveStripAnimation(undefined)).toEqual({ duration: 300, easing: 'ease-out' })
-    expect(resolveStripAnimation(true)).toEqual({ duration: 300, easing: 'ease-out' })
+  it('defaults to 360ms ease-in-out, disables for false and configures duration/easing', () => {
+    expect(resolveStripAnimation(undefined)).toEqual({ duration: 360, easing: 'ease-in-out' })
+    expect(resolveStripAnimation(true)).toEqual({ duration: 360, easing: 'ease-in-out' })
     expect(resolveStripAnimation(false)).toBeNull()
     expect(resolveStripAnimation({ duration: 120, easing: 'linear' })).toEqual({ duration: 120, easing: 'linear' })
     expect(resolveStripAnimation({ easing: 'cubic-bezier(0.2, 0, 0.4, 1)' })).toEqual({
-      duration: 300,
+      duration: 360,
       easing: 'cubic-bezier(0.2, 0, 0.4, 1)',
     })
-    expect(resolveStripAnimation({ duration: 80 })).toEqual({ duration: 80, easing: 'ease-out' })
+    expect(resolveStripAnimation({ duration: 80 })).toEqual({ duration: 80, easing: 'ease-in-out' })
     expect(resolveStripAnimation({ duration: 100, easing: 'nope' })).toEqual({ duration: 100, easing: 'nope' })
   })
 
   it('treats zero as instant and falls back to the default for invalid durations', () => {
     expect(resolveStripAnimation({ duration: 0 })).toBeNull()
     for (const duration of [-10, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(resolveStripAnimation({ duration })).toEqual({ duration: 300, easing: 'ease-out' })
+      expect(resolveStripAnimation({ duration })).toEqual({ duration: 360, easing: 'ease-in-out' })
     }
   })
 })
@@ -130,7 +130,7 @@ describe('animateScrollLeft', () => {
 
   it('jumps instantly for reduced motion, zero duration or zero distance', () => {
     const reduced = makeScroller(10)
-    const cancelReduced = animateScrollLeft({
+    const reducedAnimation = animateScrollLeft({
       element: reduced,
       to: 100,
       duration: 300,
@@ -139,7 +139,7 @@ describe('animateScrollLeft', () => {
     })
     expect(reduced.scrollLeft).toBe(100)
     expect(queue.frameCount).toBe(0)
-    cancelReduced()
+    reducedAnimation.cancel()
 
     const instant = makeScroller(10)
     animateScrollLeft({ element: instant, to: 100, duration: 0, easing: 'ease-out' })
@@ -170,34 +170,50 @@ describe('animateScrollLeft', () => {
     expect(queue.frameCount).toBe(0)
   })
 
-  it('eases writes with the resolved curve and the ease-out fallback for invalid strings', () => {
+  it('eases writes with the resolved curve and the default fallback for invalid strings', () => {
     const eased = makeScroller(0)
     animateScrollLeft({ element: eased, to: 280, duration: 300, easing: 'ease-out' })
     queue.flush(2, 0, 150)
     expect(eased.scrollLeft).toBeGreaterThan(140)
 
     const invalid = makeScroller(0)
-    const cancelInvalid = animateScrollLeft({ element: invalid, to: 280, duration: 300, easing: 'not-an-easing' })
+    const invalidAnimation = animateScrollLeft({ element: invalid, to: 280, duration: 300, easing: 'not-an-easing' })
     queue.flush(2, 0, 150)
     const fallback = makeScroller(0)
-    const cancelFallback = animateScrollLeft({ element: fallback, to: 280, duration: 300, easing: 'ease-out' })
+    const fallbackAnimation = animateScrollLeft({ element: fallback, to: 280, duration: 300, easing: 'ease-in-out' })
     queue.flush(2, 0, 150)
-    cancelInvalid()
-    cancelFallback()
+    invalidAnimation.cancel()
+    fallbackAnimation.cancel()
     expect(invalid.scrollLeft).toBeCloseTo(fallback.scrollLeft, 6)
   })
 
   it('stops writing frames after an idempotent cancel', () => {
     const scroller = makeScroller(0)
-    const cancel = animateScrollLeft({ element: scroller, to: 280, duration: 300, easing: 'linear' })
+    const animation = animateScrollLeft({ element: scroller, to: 280, duration: 300, easing: 'linear' })
     queue.flush(2, 0, 50)
     const afterSecondFrame = scroller.scrollLeft
     expect(afterSecondFrame).toBeGreaterThan(0)
-    cancel()
-    cancel()
+    animation.cancel()
+    animation.cancel()
     expect(queue.frameCount).toBe(0)
     queue.flush(2, 100, 50)
     expect(scroller.scrollLeft).toBe(afterSecondFrame)
+  })
+
+  it('preserves the current velocity when a running glide reverses target', () => {
+    const scroller = makeScroller(0)
+    const animation = animateScrollLeft({ element: scroller, to: 600, duration: 360, easing: 'ease-in-out' })
+    queue.flush(5, 0, 20)
+    const beforeRetarget = scroller.scrollLeft
+
+    animation.retarget(20)
+
+    expect(scroller.scrollLeft).toBe(beforeRetarget)
+    queue.flush(1, 100, 20)
+    expect(scroller.scrollLeft).toBeGreaterThan(beforeRetarget)
+    queue.flush(30, 120, 20)
+    expect(scroller.scrollLeft).toBe(20)
+    expect(queue.frameCount).toBe(0)
   })
 
   it('calls onFinish once on completion and instant paths, never on cancel', () => {
@@ -225,7 +241,7 @@ describe('animateScrollLeft', () => {
 
     const cancelled = makeScroller(0)
     const never = vi.fn()
-    const cancel = animateScrollLeft({
+    const animation = animateScrollLeft({
       element: cancelled,
       to: 280,
       duration: 100,
@@ -233,7 +249,7 @@ describe('animateScrollLeft', () => {
       onFinish: never,
     })
     queue.flush(2, 0, 50)
-    cancel()
+    animation.cancel()
     queue.flush(2, 100, 50)
     expect(never).not.toHaveBeenCalled()
   })

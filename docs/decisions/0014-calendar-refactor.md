@@ -15,3 +15,18 @@ Decision:
 Consequences: `docs/llms.txt`, `docs/forms.md`, `docs/component-review.md` and the catalog README gain the live-today contract, the `animation` prop, the mask DSL and the `TimePicker` row (row and ADR land before the component code, per catalog-first). Storybook examples use the real today (fixed fixtures only for explicit fixed-state demos). The internal `use-today`, `scroll-animation` and `token-mask` modules are not re-exported and may change without a release. Timezone/DST scheduling semantics beyond local midnights, seconds masks, and any date package adoption stay out of scope and would need a new approved spec.
 
 External references: MUI X date-picker adapters and sizes ([base concepts](https://mui.com/x/react-date-pickers/base-concepts/), [adapters and locale](https://mui.com/x/react-date-pickers/adapters-locale/)), Ant Design [custom date library](https://ant.design/docs/react/use-custom-date-library/) and [TimePicker](https://ant.design/components/time-picker/), Mantine [dates setup](https://mantine.dev/dates/getting-started/), Vuetify [dates and adapters](https://vuetifyjs.com/features/dates/), Gravity UI [date-components](https://gravity-ui.com/libraries/date-components), React Aria [TimeField](https://react-aria.adobe.com/TimeField), DayPicker [v9 changelog](https://daypicker.dev/v9/changelog), MDN [Intl guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Internationalization), [DateTimeFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat), [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), [scroll-snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-snap-type), [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/prefers-reduced-motion), and the Apple HIG [pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
+
+## Update (2026-12-28): CalendarStrip motion refinement
+
+After interactive review in Storybook, the owner approved a 360ms `ease-in-out`
+default for `CalendarStrip`; invalid or non-finite duration values now fall back
+to 360ms, and invalid easing values fall back to `ease-in-out`. The existing
+per-component `animation` prop remains the customization surface. While a glide
+is running, a changed target retargets from the latest displayed position and
+velocity, then settles at the latest target. Repeated requests for the same
+target stay coalesced. The first glide uses its configured CSS easing; a
+retargeted segment uses cubic Hermite interpolation to preserve position and
+velocity continuity. `requestAnimationFrame` timestamps still drive each frame,
+with no fixed frame-rate timer or per-frame geometry reads. `Button` effect
+durations remain independently configured because its decorative CSS effects
+have different lifecycle semantics.
