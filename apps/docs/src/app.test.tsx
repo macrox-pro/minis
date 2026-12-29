@@ -55,7 +55,7 @@ describe('docs app shell', () => {
     expect(screen.getAllByRole('link', { name: 'Theming and tokens' })[0]!).toHaveAttribute('aria-current', 'page')
   })
 
-  it('cycles light and dark scheme through MinisProvider and exposes mobile menu state', () => {
+  it('cycles light and dark scheme through MinisProvider, syncs code highlighting and exposes mobile menu state', async () => {
     render(<App />)
     const themeButton = screen.getByRole('button', { name: `${content.ui.themeLabel}: auto` })
     expect(themeButton).toHaveTextContent(content.ui.themeAuto)
@@ -66,6 +66,9 @@ describe('docs app shell', () => {
     expect(themeButton).toHaveTextContent(content.ui.themeDark)
     expect(themeButton).toHaveAccessibleName(`${content.ui.themeLabel}: dark`)
     expect(document.documentElement.getAttribute('data-minis-theme')).toBe('dark')
+    await waitFor(() => {
+      expect(document.querySelector('pre.shiki')).toHaveClass('github-dark')
+    })
 
     const menuButton = screen.getByRole('button', { name: content.ui.openMenu })
     expect(menuButton).toHaveAttribute('aria-expanded', 'false')

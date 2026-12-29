@@ -166,7 +166,7 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 ## Key Docs
 
 - `docs/sizing.md` — Spacing, control and type scales, default dimensions and exceptions by component.
-- `apps/docs/README.md` — Documentation site authoring rules: locale-keyed content, story/TypeScript props pipeline, generated files and the `yarn check:docs` drift check.
+- `apps/docs/README.md` — Documentation site authoring rules: locale-keyed content, story/TypeScript props pipeline, generated files, `react-shiki` highlighting and theme sync, and the `yarn check:docs` drift check.
 - `AGENTS.md` — Root rules and `yarn verify` gate
 - `CONCEPTION.md` — Vision, principles, non-goals
 - `ARCHITECTURE.md` — Layer DAG and technical architecture
@@ -196,3 +196,4 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
   - `0013-navbar.md` — the NavBar component family: Layout ownership, `FixedBar` composition, width-only `md` adaptation, caller-owned `leading`/`title`/`actions` slots (2026-12-29 update: removed Minis-owned fallback back policy, `back`/`backLabel` props, and `NavBarBackPolicy`; apps compose `ControlSlot` + `IconButton` in `leading`), no new runtime dependency
   - `0015-optional-unibridge-integration.md` — standalone root with no `@unibridge/*` imports, optional `/unibridge` integration entry, pure host-back binder, app-level host capabilities
   - `0016-docs-site-and-github-pages.md` — custom Vite + React + Minis docs app, single-source story/props pipeline with drift check, Playground version and `/minis/playground/` base, one Pages workflow publishing docs, Playground and Storybook under `/minis/`
+  - `0017-react-shiki-docs-code-highlighting.md` — docs-only `react-shiki` core integration with explicit `tsx`/`bash`/`css` grammars, JavaScript RegExp engine, `github-light`/`github-dark` themes synced to the resolved `MinisProvider` color scheme, and app-owned title/copy/accessibility chrome
