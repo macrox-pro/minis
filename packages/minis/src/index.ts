@@ -238,7 +238,6 @@ export type {
   TableProps,
   StackProps,
   FixedBarProps,
-  NavBarBackPolicy,
   NavBarProps,
   SplitMenuPosition,
   SplitProps,

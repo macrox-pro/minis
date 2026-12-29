@@ -1,6 +1,7 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderWithHostBack } from '../../testing/host-back'
 import { Popover } from './popover'
 
 describe('Popover', () => {
@@ -63,5 +64,25 @@ describe('Popover', () => {
     )
     fireEvent.click(getByRole('button'))
     expect(change).not.toHaveBeenCalled()
+  })
+
+  it('acquires host Back while open, closes from it, and releases', async () => {
+    const onOpenChange = vi.fn()
+    const { counts, connect } = renderWithHostBack(
+      <Popover trigger={<button type="button">Open</button>} onOpenChange={onOpenChange}>
+        Panel
+      </Popover>,
+    )
+    await connect()
+    expect(counts.acquisitions).toBe(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
+    expect(counts.acquisitions).toBe(1)
+
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(counts.releases).toBe(1)
+    expect(screen.queryByTestId('host-back')).toBeNull()
   })
 })

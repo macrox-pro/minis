@@ -1,6 +1,7 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderWithHostBack } from '../../testing/host-back'
 import { Sheet } from './sheet'
 
 describe('Sheet', () => {
@@ -60,5 +61,21 @@ describe('Sheet', () => {
     expect(getByRole('dialog')).toHaveClass(
       'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface shadow-overlay outline-none',
     )
+  })
+
+  it('acquires host Back once while open and releases on close', async () => {
+    const onOpenChange = vi.fn()
+    const { counts, connect } = renderWithHostBack(
+      <Sheet defaultOpen onOpenChange={onOpenChange} title="Filters">
+        Body
+      </Sheet>,
+    )
+    await connect()
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(counts.releases).toBe(1)
+    expect(screen.queryByTestId('host-back')).toBeNull()
   })
 })

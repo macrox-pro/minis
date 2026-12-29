@@ -44,3 +44,14 @@ and the internal two-column hour/minute button grid.
 - **Live today.** The `today` prop defaults to the live current local day
   (midnight/visibility/focus updates, SSR renders no marker); fixed `today`
   keeps working unchanged.
+
+## Update (2026-12-29): overlay-owned host Back and standalone pickers
+
+`DateInput` and `TimeInput` pickers rely on the shared width-based overlay: the active
+`Popover` (at/above `md`) or `Sheet` (below `md`) owns host Back through the pure binder
+context once per logical overlay ([ADR 0015](0015-optional-unibridge-integration.md),
+ADR 0011 update). A separate `useHostBackButton` acquisition or rendered binding is no
+longer part of the picker overlay plumbing; closing releases immediately and standalone
+renders without `UnibridgeProvider`/`ControlsContext` are safe no-ops. Dismissal by
+Escape, outside press, backdrop, and host Back still keeps committed values and returns
+focus to the trigger.

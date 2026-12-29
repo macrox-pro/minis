@@ -81,4 +81,7 @@ theme/scheme/portal. `useHostBackButton`, `MinisBackButtonBridge`, and
 no-op in the standalone root; the `/unibridge` provider supplies the guarded
 `useBackButton` binder. Overlays acquire and release the host LIFO back button through
 that binder, so standalone overlays are no-ops while integrated overlays and router
-bridges keep LIFO ordering.
+bridges keep LIFO ordering. The 2026-12-28 `NavBar` fallback back-control presentation
+and `auto`/`never`/`always` policy are removed: `NavBar` has no host back state, policy,
+or unibridge import, and apps compose fallback controls in its `leading` slot with
+`ControlSlot` and the existing `IconButton`.

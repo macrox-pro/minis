@@ -37,5 +37,8 @@ owns only theme/scheme/portal; the bridge-aware provider (auto-mounting or nesti
 optional `@macrox-pro/minis/unibridge` entry. App-level host capabilities remain direct
 `@unibridge/react` usage: haptics via `useFeature('haptics')`, closing confirmation via
 `useFeature('closingConfirmation')?.set(enabled)` with cleanup, size-only viewport via
-`useViewport()`, and read-only scoped fullscreen via `useFullscreen()` with native/DOM
-commands. Minis exposes no haptics, closing-confirmation, viewport, or fullscreen APIs.
+`useViewport()` (`{ width, height }`, no keyboard signal; keyboard is deferred), and
+read-only source-scoped fullscreen via `useFullscreen()`
+(`{ fullscreen, scope: 'host-shell' | 'host-placement' | 'document-target' }`) with
+native/DOM commands. Minis exposes no haptics, closing-confirmation, viewport, or
+fullscreen APIs.
