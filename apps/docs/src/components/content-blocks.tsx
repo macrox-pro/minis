@@ -1,4 +1,4 @@
-import { Stack, Subheadline, Surface, Table, Text, Title, tv } from '@macrox-pro/minis'
+import { Banner, Card, ProseList, Stack, Subheadline, Surface, Table, Text, Title, tv } from '@macrox-pro/minis'
 import type { ReactNode } from 'react'
 
 import { componentPath, componentsInGroup, content } from '../content'
@@ -11,15 +11,8 @@ import { StoryExamples } from './story-examples'
 const blockVariants = tv({
   slots: {
     root: 'flex flex-col gap-space-4',
-    list: 'm-0 flex list-disc flex-col gap-space-2 pl-space-5 text-size-body leading-text text-foreground',
-    orderedList: 'list-decimal',
-    callout: 'flex flex-col gap-space-1',
-    calloutTitle: 'text-foreground',
     catalogGrid: 'grid gap-space-3 sm:grid-cols-2 lg:grid-cols-3',
-    catalogCard:
-      'flex h-full flex-col gap-space-1 p-space-3 text-foreground no-underline transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
     catalogSection: 'flex flex-col gap-space-3',
-    catalogCardName: 'text-foreground',
   },
 })
 
@@ -38,15 +31,19 @@ function ComponentLinks() {
             </div>
             <div className={styles.catalogGrid()}>
               {components.map((component) => (
-                <DocsLink key={component.name} to={componentPath(component.name)} className="no-underline">
-                  <Surface variant="surface" className={styles.catalogCard()}>
-                    <Subheadline weight="2" className={styles.catalogCardName()}>
+                <DocsLink
+                  key={component.name}
+                  to={componentPath(component.name)}
+                  className="group block h-full no-underline hover:no-underline focus-visible:rounded-surface"
+                >
+                  <Card padding="md" className="h-full transition-shadow group-hover:shadow-elevated">
+                    <Subheadline weight="2" className="text-foreground">
                       {component.name}
                     </Subheadline>
                     <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
                       {component.summary}
                     </Text>
-                  </Surface>
+                  </Card>
                 </DocsLink>
               ))}
             </div>
@@ -74,33 +71,41 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
             <RichTextBlock text={item} className="m-0 text-size-body leading-text text-foreground" />
           </li>
         ))
-        return block.ordered ? (
-          <ol key={index} className={`${styles.list()} ${styles.orderedList()}`}>
+        return (
+          <ProseList key={index} ordered={block.ordered}>
             {items}
-          </ol>
-        ) : (
-          <ul key={index} className={styles.list()}>
-            {items}
-          </ul>
+          </ProseList>
         )
       }
       case 'callout':
         return (
-          <Surface key={index} variant="subtle" className={styles.callout()}>
-            <Subheadline weight="2" className={styles.calloutTitle()}>
-              {block.title}
-            </Subheadline>
-            <RichTextBlock
-              text={block.text}
-              className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
-            />
-          </Surface>
+          <Banner
+            key={index}
+            variant="promo"
+            header={
+              <Subheadline weight="2" className="text-foreground">
+                {block.title}
+              </Subheadline>
+            }
+            description={
+              <RichTextBlock
+                text={block.text}
+                className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
+              />
+            }
+          />
         )
       case 'code':
         return <CodeBlock key={index} code={block.code} language={block.language} title={block.title} />
       case 'table':
         return (
-          <div key={index} className="w-full overflow-x-auto">
+          <Surface
+            key={index}
+            className="w-full overflow-x-auto"
+            role="region"
+            tabIndex={0}
+            aria-label={block.caption ?? content.ui.tableLabel}
+          >
             <Table>
               {block.caption ? <caption>{block.caption}</caption> : null}
               <thead>
@@ -127,7 +132,7 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
                 ))}
               </tbody>
             </Table>
-          </div>
+          </Surface>
         )
       case 'stories':
         return (

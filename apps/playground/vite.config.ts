@@ -30,6 +30,20 @@ export default defineConfig(({ command }) => {
     },
     server: { allowedHosts: true },
     preview: { allowedHosts: true },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            includeDependenciesRecursively: false,
+            groups: [
+              { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/, maxSize: 400000 },
+              { name: 'minis', test: /[\\/]packages[\\/]minis[\\/]dist[\\/]/, maxSize: 400000 },
+              { name: 'vendor', test: /[\\/]node_modules[\\/]/, maxSize: 400000 },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       unibridge(),

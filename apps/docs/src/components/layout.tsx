@@ -1,4 +1,4 @@
-import { tv } from '@macrox-pro/minis'
+import { Badge, Button, Divider, IconButton, Link, Stack, Surface, Text, tv } from '@macrox-pro/minis'
 import type { MinisColorScheme } from '@macrox-pro/minis'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -13,39 +13,25 @@ const layoutVariants = tv({
     skip: 'sr-only focus:not-sr-only focus:absolute focus:top-space-2 focus:left-space-2 focus:z-50 focus:rounded-control focus:bg-primary focus:px-space-3 focus:py-space-2 focus:text-primary-foreground',
     header: 'sticky top-0 z-30 border-b border-border bg-header pt-safe-top',
     headerInner: 'mx-auto flex max-w-7xl flex-wrap items-center gap-x-space-4 gap-y-space-2 px-space-4 py-space-3',
-    brand: 'flex min-w-0 items-center gap-space-2 text-foreground no-underline',
+    brand: 'flex min-w-0 items-center gap-space-2 text-foreground no-underline hover:no-underline',
     brandName: 'text-size-subheadline-1 leading-subheadline-1 font-weight-2',
-    version:
-      'rounded-full border border-border bg-secondary px-space-2 py-0.5 text-size-caption-2 leading-caption-2 font-weight-2 text-muted-foreground',
-    headerActions: 'ml-auto flex flex-wrap items-center gap-space-2',
-    headerLink:
-      'rounded-control px-space-2 py-1 text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-link no-underline hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
-    themeButton:
-      'cursor-pointer rounded-control border border-border bg-surface px-space-2 py-1 text-size-caption-1 leading-caption-1 font-weight-2 text-foreground focus-visible:ring-2 focus-visible:ring-ring',
-    menuButton:
-      'cursor-pointer rounded-control border border-border bg-surface px-space-2 py-1 text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden',
+    headerActions: 'ml-auto flex-wrap',
     body: 'mx-auto flex max-w-7xl flex-col gap-space-6 px-space-4 py-space-6 md:flex-row md:items-start',
     sidebar:
-      'w-full shrink-0 rounded-surface border border-border bg-surface p-space-4 md:sticky md:top-24 md:block md:max-h-[calc(100dvh-7rem)] md:w-64 md:overflow-y-auto',
+      'w-full shrink-0 p-space-4 md:sticky md:top-24 md:block md:max-h-[calc(100dvh-7rem)] md:w-64 md:overflow-y-auto',
     main: 'min-w-0 flex-1',
     navSection: 'flex flex-col gap-space-2',
-    navHeading:
-      'px-space-2 text-size-caption-2 leading-caption-2 font-weight-2 tracking-wide text-section-header uppercase',
-    navList: 'm-0 flex list-none flex-col gap-0.5 p-0',
+    navList: 'm-0 flex list-none flex-col gap-space-1 p-0',
     navLink:
-      'flex items-center rounded-control px-space-2 py-1.5 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
+      'flex items-center rounded-control px-space-2 py-space-2 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline hover:bg-secondary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
     navLinkActive: 'bg-secondary font-weight-2 text-foreground',
     group: 'rounded-control',
     groupSummary:
-      'flex cursor-pointer list-none items-center justify-between gap-space-2 rounded-control px-space-2 py-1.5 text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
-    groupCount: 'text-size-caption-2 leading-caption-2 font-weight-3 text-muted-foreground',
-    groupList: 'm-0 mt-0.5 flex list-none flex-col gap-0.5 border-l border-border pl-space-2',
+      'flex cursor-pointer list-none items-center justify-between gap-space-2 rounded-control px-space-2 py-space-1 text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-foreground hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
+    groupList: 'm-0 mt-space-1 flex list-none flex-col gap-space-1 border-l border-border pl-space-2',
     groupLink:
-      'block rounded-control px-space-2 py-1 text-size-caption-1 leading-caption-1 text-muted-foreground no-underline hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+      'block rounded-control px-space-2 py-space-1 text-size-caption-1 leading-caption-1 text-muted-foreground no-underline hover:bg-secondary hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
     groupLinkActive: 'bg-secondary font-weight-2 text-foreground',
-    externalLink:
-      'text-size-subheadline-2 leading-subheadline-2 font-weight-2 text-link no-underline hover:underline focus-visible:ring-2 focus-visible:ring-ring',
-    divider: 'my-space-2 h-px w-full bg-border',
   },
 })
 
@@ -73,7 +59,9 @@ function CatalogGroupNav({ groupId, route, onNavigate }: { groupId: string; rout
     >
       <summary className={styles.groupSummary()}>
         <span>{group.title}</span>
-        <span className={styles.groupCount()}>{components.length}</span>
+        <Badge size="sm" className="bg-secondary text-muted-foreground">
+          {components.length}
+        </Badge>
       </summary>
       <ul className={styles.groupList()}>
         {components.map((component) => {
@@ -117,30 +105,54 @@ export function SidebarNav({ route, onNavigate }: SidebarNavProps) {
           )
         })}
       </ul>
-      <div className={styles.divider()} />
-      <p className={styles.navHeading()}>{content.catalog.groupsTitle}</p>
-      <div className="flex flex-col gap-0.5">
+      <Divider className="my-space-2" />
+      <Text
+        Component="p"
+        weight="2"
+        caps
+        className="px-space-2 text-size-caption-2 leading-caption-2 text-section-header"
+      >
+        {content.catalog.groupsTitle}
+      </Text>
+      <div className="flex flex-col gap-space-1">
         {content.groups.map((group) => (
           <CatalogGroupNav key={group.id} groupId={group.id} route={route} onNavigate={onNavigate} />
         ))}
       </div>
-      <div className={styles.divider()} />
-      <p className={styles.navHeading()}>{content.ui.externalLinksTitle}</p>
+      <Divider className="my-space-2" />
+      <Text
+        Component="p"
+        weight="2"
+        caps
+        className="px-space-2 text-size-caption-2 leading-caption-2 text-section-header"
+      >
+        {content.ui.externalLinksTitle}
+      </Text>
       <ul className={styles.navList()}>
         <li>
-          <a href={content.storybookUrl} target="_blank" rel="noreferrer" className={styles.externalLink()}>
+          <Link
+            href={content.storybookUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-size-subheadline-2 leading-subheadline-2 font-weight-2"
+          >
             {content.links.storybook}
-          </a>
+          </Link>
         </li>
         <li>
-          <a href={content.playgroundUrl} target="_blank" rel="noreferrer" className={styles.externalLink()}>
+          <Link
+            href={content.playgroundUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-size-subheadline-2 leading-subheadline-2 font-weight-2"
+          >
             {content.links.playground}
-          </a>
+          </Link>
         </li>
       </ul>
-      <p className="m-0 px-space-2 pt-space-2 text-size-caption-2 leading-caption-2 text-muted-foreground">
+      <Text Component="p" className="px-space-2 pt-space-2 text-size-caption-2 leading-caption-2 text-muted-foreground">
         {content.siteName} v{MINIS_VERSION}
-      </p>
+      </Text>
     </nav>
   )
 }
@@ -184,42 +196,52 @@ export function SiteLayout({
         <div className={styles.headerInner()}>
           <DocsLink to="/" className={styles.brand()}>
             <span className={styles.brandName()}>{content.siteName}</span>
-            <span className={styles.version()} data-testid="minis-version">
+            <Badge size="sm" className="bg-secondary text-muted-foreground" data-testid="minis-version">
               v{MINIS_VERSION}
-            </span>
+            </Badge>
           </DocsLink>
-          <div className={styles.headerActions()}>
-            <a href={content.storybookUrl} target="_blank" rel="noreferrer" className={styles.headerLink()}>
+          <Stack direction="row" gap="sm" align="center" className={styles.headerActions()}>
+            <Link
+              href={content.storybookUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="px-space-2 py-space-1 text-size-subheadline-2 leading-subheadline-2 font-weight-2"
+            >
               {content.links.storybook}
-            </a>
-            <a href={content.playgroundUrl} target="_blank" rel="noreferrer" className={styles.headerLink()}>
+            </Link>
+            <Link
+              href={content.playgroundUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="px-space-2 py-space-1 text-size-subheadline-2 leading-subheadline-2 font-weight-2"
+            >
               {content.links.playground}
-            </a>
-            <button
-              type="button"
-              className={styles.themeButton()}
+            </Link>
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onCycleScheme}
               aria-label={`${content.ui.themeLabel}: ${scheme}`}
             >
               {themeButtonLabel(scheme)}
-            </button>
-            <button
-              type="button"
-              className={styles.menuButton()}
+            </Button>
+            <IconButton
+              size="sm"
+              className="md:hidden"
               aria-expanded={menuOpen}
               aria-controls="docs-sidebar-nav"
               aria-label={menuOpen ? content.ui.closeMenu : content.ui.openMenu}
               onClick={() => setMenuOpen(!menuOpen)}
             >
               <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
-            </button>
-          </div>
+            </IconButton>
+          </Stack>
         </div>
       </header>
       <div className={styles.body()}>
-        <aside className={`${styles.sidebar()} ${menuOpen ? 'block' : 'hidden'}`}>
+        <Surface Component="aside" variant="surface" className={`${styles.sidebar()} ${menuOpen ? 'block' : 'hidden'}`}>
           <SidebarNav route={route} onNavigate={() => setMenuOpen(false)} />
-        </aside>
+        </Surface>
         <main id="main-content" tabIndex={-1} className={styles.main()}>
           {children}
         </main>

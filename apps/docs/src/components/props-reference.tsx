@@ -1,4 +1,4 @@
-import { Table, Text, Title } from '@macrox-pro/minis'
+import { Code, Surface, Table, Text, Title } from '@macrox-pro/minis'
 
 import { content } from '../content'
 import propsJson from '../generated/props.json'
@@ -31,17 +31,20 @@ export function PropsReference({ component }: { component: string }) {
     <section id="props" className="flex flex-col gap-space-3">
       <Title level="2">{content.ui.propsTitle}</Title>
       <Text className="text-muted-foreground">
-        TypeScript type:{' '}
-        <code className="rounded-control bg-secondary px-space-1 py-0.5 font-mono">{doc.propsType}</code>
+        TypeScript type: <Code className="font-mono">{doc.propsType}</Code>
       </Text>
       {doc.inherits ? (
         <Text className="text-muted-foreground">
-          {content.ui.propsInherited}:{' '}
-          <code className="rounded-control bg-secondary px-space-1 py-0.5 font-mono">{doc.inherits}</code>
+          {content.ui.propsInherited}: <Code className="font-mono">{doc.inherits}</Code>
         </Text>
       ) : null}
       {doc.props.length ? (
-        <div className="w-full overflow-x-auto">
+        <Surface
+          className="w-full overflow-x-auto"
+          role="region"
+          tabIndex={0}
+          aria-label={`${component} ${content.ui.propsTitle}`}
+        >
           <Table>
             <thead>
               <tr>
@@ -55,19 +58,19 @@ export function PropsReference({ component }: { component: string }) {
               {doc.props.map((prop) => (
                 <tr key={prop.name}>
                   <th scope="row" className="align-top">
-                    <code className="font-mono">{prop.name}</code>
+                    <Code className="font-mono">{prop.name}</Code>
                     {prop.required ? (
-                      <span className="block text-size-caption-2 leading-caption-2 font-weight-3 text-muted-foreground">
+                      <Text className="block text-size-caption-2 leading-caption-2 text-muted-foreground">
                         {content.ui.propRequired}
-                      </span>
+                      </Text>
                     ) : null}
                   </th>
                   <td className="align-top">
-                    <code className="font-mono text-size-caption-1 leading-caption-1">{prop.type}</code>
+                    <Code className="font-mono text-size-caption-1 leading-caption-1">{prop.type}</Code>
                   </td>
                   <td className="align-top">
                     {prop.defaultValue != null ? (
-                      <code className="font-mono text-size-caption-1 leading-caption-1">{prop.defaultValue}</code>
+                      <Code className="font-mono text-size-caption-1 leading-caption-1">{prop.defaultValue}</Code>
                     ) : (
                       '-'
                     )}
@@ -77,7 +80,7 @@ export function PropsReference({ component }: { component: string }) {
               ))}
             </tbody>
           </Table>
-        </div>
+        </Surface>
       ) : (
         <Text className="text-muted-foreground">{content.ui.propsEmpty}</Text>
       )}

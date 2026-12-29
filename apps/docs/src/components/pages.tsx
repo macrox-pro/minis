@@ -1,4 +1,15 @@
-import { Breadcrumbs, LargeTitle, Link as MinisLink, Subheadline, Surface, Text, Title, tv } from '@macrox-pro/minis'
+import {
+  Banner,
+  Breadcrumbs,
+  Card,
+  Code,
+  LargeTitle,
+  Link as MinisLink,
+  Subheadline,
+  Text,
+  Title,
+  tv,
+} from '@macrox-pro/minis'
 import type { ReactNode } from 'react'
 
 import {
@@ -31,17 +42,12 @@ const pageVariants = tv({
     nested: 'flex flex-col gap-space-3',
     componentHeader: 'flex flex-col gap-space-3',
     metaRow: 'flex flex-wrap items-center gap-x-space-4 gap-y-space-2',
-    sourceCode:
-      'px-space-1.5 rounded-control bg-secondary py-0.5 font-mono text-size-caption-1 leading-caption-1 text-foreground',
+    sourceCode: 'font-mono text-size-caption-1 leading-caption-1 text-foreground',
     section: 'flex flex-col gap-space-4',
     pager: 'flex flex-col justify-between gap-space-3 border-t border-border pt-space-4 sm:flex-row',
-    pagerLink:
-      'gap-space-0.5 flex flex-col rounded-control border border-border bg-surface p-space-3 text-foreground no-underline hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
-    pagerLabel: 'text-size-caption-2 leading-caption-2 text-muted-foreground',
-    pagerTitle: 'text-size-subheadline-2 leading-subheadline-2 font-weight-2',
     relatedList: 'm-0 flex list-none flex-wrap gap-space-2 p-0',
     relatedLink:
-      'inline-flex rounded-control border border-border bg-surface px-space-2 py-1 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring',
+      'inline-flex rounded-control border border-border bg-surface px-space-2 py-space-1 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline hover:bg-secondary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
   },
 })
 
@@ -49,10 +55,12 @@ const styles = pageVariants()
 
 export function DocPage({ page }: { page: DocPageContent }) {
   return (
-    <article className={styles.page()}>
+    <article className={styles.page({ className: 'max-w-3xl' })}>
       <header className={styles.header()}>
         <LargeTitle>{page.title}</LargeTitle>
-        <Text className="text-muted-foreground">{page.description}</Text>
+        <Text Component="p" className="text-muted-foreground">
+          {page.description}
+        </Text>
       </header>
       <ContentBlockList blocks={page.blocks} />
     </article>
@@ -61,9 +69,13 @@ export function DocPage({ page }: { page: DocPageContent }) {
 
 function PagerLink({ to, label, title }: { to: string; label: string; title: string }) {
   return (
-    <DocsLink to={to} className={styles.pagerLink()}>
-      <span className={styles.pagerLabel()}>{label}</span>
-      <span className={styles.pagerTitle()}>{title}</span>
+    <DocsLink to={to} className="group block min-w-0 no-underline hover:no-underline focus-visible:rounded-surface">
+      <Card padding="sm" className="h-full transition-shadow group-hover:shadow-elevated">
+        <Text className="text-size-caption-2 leading-caption-2 text-muted-foreground">{label}</Text>
+        <Text weight="2" className="text-size-subheadline-2 leading-subheadline-2 text-foreground">
+          {title}
+        </Text>
+      </Card>
     </DocsLink>
   )
 }
@@ -102,11 +114,13 @@ export function ComponentPage({ slug }: { slug: string }) {
   ]
 
   return (
-    <article className={styles.page()} data-component={entry.name}>
+    <article className={styles.page({ className: 'max-w-5xl' })} data-component={entry.name}>
       <header className={styles.componentHeader()}>
         <Breadcrumbs items={breadcrumbItems} />
         <LargeTitle>{entry.name}</LargeTitle>
-        <Text className="text-size-headline leading-headline text-muted-foreground">{entry.summary}</Text>
+        <Text Component="p" className="text-size-headline leading-headline text-muted-foreground">
+          {entry.summary}
+        </Text>
         <div className={styles.metaRow()}>
           <MinisLink
             href={storybookUrl}
@@ -117,14 +131,14 @@ export function ComponentPage({ slug }: { slug: string }) {
             {content.ui.storybookLinkLabel}
           </MinisLink>
           {propsDoc ? (
-            <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
+            <Text Component="p" className="text-size-caption-1 leading-caption-1 text-muted-foreground">
               {content.ui.componentSource}:{' '}
               <MinisLink
                 href={`${content.repositoryUrl}/blob/main/${propsDoc.sourceFile}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                <code className={styles.sourceCode()}>{propsDoc.sourceFile}</code>
+                <Code className={styles.sourceCode()}>{propsDoc.sourceFile}</Code>
               </MinisLink>
             </Text>
           ) : null}
@@ -132,20 +146,27 @@ export function ComponentPage({ slug }: { slug: string }) {
       </header>
 
       {entry.accessibility ? (
-        <Surface variant="subtle" className="flex flex-col gap-space-1 p-space-4">
-          <Subheadline weight="2">{content.ui.accessibilityTitle}</Subheadline>
-          <RichTextBlock
-            text={entry.accessibility}
-            className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
-          />
-        </Surface>
+        <Banner
+          variant="promo"
+          header={
+            <Subheadline weight="2" className="text-foreground">
+              {content.ui.accessibilityTitle}
+            </Subheadline>
+          }
+          description={
+            <RichTextBlock
+              text={entry.accessibility}
+              className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
+            />
+          }
+        />
       ) : null}
 
       {parent ? (
         <div className={styles.nested()}>
-          <Text className="text-muted-foreground">
+          <Text Component="p" className="text-muted-foreground">
             {content.ui.relatedTitle}:{' '}
-            <DocsLink to={componentPath(parent.name)} className="text-link underline underline-offset-2">
+            <DocsLink to={componentPath(parent.name)} className="underline underline-offset-2">
               {parent.name}
             </DocsLink>
           </Text>
@@ -186,10 +207,10 @@ export function ComponentPage({ slug }: { slug: string }) {
 
 export function NotFoundPage() {
   return (
-    <article className={styles.page()}>
+    <article className={styles.page({ className: 'max-w-3xl' })}>
       <header className={styles.header()}>
         <LargeTitle>{content.ui.pageNotFound}</LargeTitle>
-        <Text className="text-muted-foreground">
+        <Text Component="p" className="text-muted-foreground">
           <RichText text={content.ui.componentNotFound} />
         </Text>
       </header>

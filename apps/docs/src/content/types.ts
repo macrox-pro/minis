@@ -89,6 +89,8 @@ export type SiteContent = {
     copy: string
     copied: string
     copyLabel: string
+    codeLabel: string
+    tableLabel: string
     sourceLabel: string
     storybookStory: string
     onThisPage: string
