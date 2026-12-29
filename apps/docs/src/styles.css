@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import '@macrox-pro/minis/styles.css';
+
+/* Story examples render in the docs app and use the kit utility classes. */
+@source '../../../packages/storybook/.storybook';
+@source '../../../packages/storybook/src';

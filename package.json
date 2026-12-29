@@ -13,18 +13,21 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "yarn build:packages && yarn build:apps",
+    "build": "yarn build:packages && yarn build:apps && yarn build:docs",
     "build:packages": "yarn workspace @macrox-pro/minis run build",
     "build:apps": "yarn workspace @macrox-pro/minis-playground run build",
+    "build:docs": "yarn workspace @macrox-pro/minis-docs run build",
     "build:storybook": "yarn workspace @macrox-pro/minis-storybook run build",
     "storybook": "yarn workspace @macrox-pro/minis-storybook run storybook",
     "typecheck": "yarn workspaces foreach --all --topological --exclude minis-monorepo run typecheck",
     "lint": "oxlint --deny-warnings .",
+    "check:docs": "yarn workspace @macrox-pro/minis-docs run check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "yarn format:check && yarn lint && yarn build:packages && yarn typecheck && yarn test && yarn build:storybook && yarn build:apps"
+    "verify": "yarn format:check && yarn lint && yarn check:docs && yarn build:packages && yarn typecheck && yarn test && yarn build:storybook && yarn build:apps && yarn build:docs",
+    "docs:content": "yarn workspace @macrox-pro/minis-docs run content"
   },
   "devDependencies": {
     "@floating-ui/react": "^0.27.20",
