@@ -16,32 +16,34 @@
       "name": "analyst",
       "agent": "codex",
       "model": "gpt-6-luna",
-      "effort": "medium",
+      "effort": "max",
       "surface": "chat",
       "folders": [],
       "instructions": "Read only. Trace a focused requirement through the spec, callers and tests. Give the lead a short checklist of behavior, edge cases, verification and blocking questions."
     },
     {
-      "name": "analyst-zcode",
-      "agent": "zcode",
+      "name": "analyst-middle",
+      "agent": "opencode",
       "surface": "chat",
       "folders": [],
-      "instructions": "Read only. Check cross-component contracts, dependencies and test gaps. Return a short checklist of expected behavior and checks. Raise missing decisions through the lead."
+      "instructions": "Read only. Check cross-component contracts, dependencies and test gaps. Return a short checklist of expected behavior and checks. Raise missing decisions through the lead.",
+      "model": "zai-coding-plan/glm-5.3-flash",
+      "effort": "high"
     },
     {
       "name": "developer-senior",
-      "agent": "zcode",
+      "agent": "codex",
       "surface": "chat",
       "folders": [],
       "instructions": "Own core logic, shared state and integration. Follow existing TypeScript and React patterns. Make the smallest complete change, add regression tests and verify the combined diff.",
-      "model": "account:zai-individual-coding-plan/GLM-5.3-Flash",
-      "effort": "high"
+      "model": "gpt-6-luna",
+      "effort": "max"
     },
     {
       "name": "developer-middle",
       "agent": "opencode",
       "model": "opencode-go/deepseek-v4.1-flash",
-      "effort": "high",
+      "effort": "max",
       "surface": "chat",
       "folders": [],
       "instructions": "Own self-contained TypeScript and React changes, regression tests and Storybook. Run focused checks. Take over core work and integration when assigned."
@@ -61,10 +63,11 @@
       "surface": "chat",
       "folders": [],
       "instructions": "Read only. First choice for large diffs and cross-component reviews. Use the long context to trace contracts and regressions across specs, callers, implementation, tests and stories in one pass. Reuse valid evidence.",
-      "model": "opencode-go/subq-savant-1.5"
+      "model": "opencode-go/subq-savant-1.5",
+      "effort": "high"
     },
     {
-      "name": "architect-astra",
+      "name": "architect-best",
       "agent": "codex",
       "model": "gpt-6.3-astra",
       "effort": "medium",
