@@ -38,6 +38,7 @@ yarn verify                                      # Full verification gate
 - [Playground](https://macrox-pro.github.io/minis/playground/) — Published mobile and desktop verification sandbox with live theme controls.
 - [Storybook](https://macrox-pro.github.io/minis/storybook/) — Interactive component workbench with every story.
 - [Docs site authoring rules](./apps/docs/README.md) — Content structure, source-of-truth pipeline and drift check.
+- [Docs and Playground rules](./docs/agents/docs-and-playground.md) — Component-first layout, token spacing, Tabler icons, reduced-motion disclosures, zero-layout-shift mobile overlay menus, alignment audits, Unibridge harness states and single-source versions.
 - [Component review](./docs/component-review.md) — Source findings and verification coverage.
 
 - [Spacing, sizes and typography](./docs/sizing.md) — Layout steps, control sizes and type roles.

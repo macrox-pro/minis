@@ -2,9 +2,11 @@
 
 Private custom Vite + React documentation site for `@macrox-pro/minis`. It uses
 Minis components, `MinisProvider`, `tv` and the Minis stylesheet; there is no
-docs generator framework. The only added highlighting dependencies are
-`react-shiki` and the explicit Shiki grammar/theme packages described in
-[ADR 0017](../../docs/decisions/0017-react-shiki-docs-code-highlighting.md).
+docs generator framework. The only added app dependencies are `react-shiki` with the explicit Shiki
+grammar/theme packages described in
+[ADR 0017](../../docs/decisions/0017-react-shiki-docs-code-highlighting.md) and
+`@tabler/icons-react` `3.60.0` described in
+[ADR 0018](../../docs/decisions/0018-tabler-icons-docs-playground.md).
 
 ## Commands
 
@@ -100,6 +102,37 @@ highlighter and update ADR 0017 and this section. Do not import the full or web
 react-shiki bundles; they load every bundled grammar and exceed the docs chunk
 budget. The dependency and theme decisions are recorded in
 [ADR 0017](../../docs/decisions/0017-react-shiki-docs-code-highlighting.md).
+
+## Icons, motion and layout tokens
+
+Icons come from `@tabler/icons-react` `3.60.0`, matching Storybook. Decorative
+icons use `aria-hidden="true"`, icon-only controls keep an accessible name via
+`aria-label`, and icon sizing follows the Minis `size-icon-*` tokens through
+component recipes. Use Tabler icons for app chrome and controls instead of text
+glyphs or hand-drawn symbols.
+
+Catalog sidebar groups use a controlled disclosure button with
+`aria-expanded`/`aria-controls`, an inert and `aria-hidden` collapsed panel and a
+`grid-template-rows` transition with a rotating chevron. The mobile sidebar
+reveals with the `docs-sidebar-reveal` keyframe in `src/styles.css`. Every
+transition includes `motion-reduce:transition-none` or a reduced-motion
+keyframe override, and collapsed content is excluded from focus and the
+accessibility tree. Keep motion transform, grid-row or opacity based so it does
+not shift layout at rest.
+
+Layout rhythm uses the Minis six-step `*-space-*` scale, control padding and gap
+tokens, `rounded-control` and `rounded-surface`. Literal utilities stay at the
+point of use; fixed geometry is limited to justified sticky offsets derived
+from the header tokens, the sidebar width and shell max-height calc. See
+[ADR 0018](../../docs/decisions/0018-tabler-icons-docs-playground.md).
+
+## Shared docs and Playground rules
+
+Component-first layout, token-only spacing/radius, Tabler icon usage, reduced-motion disclosure
+patterns, alignment audits, Unibridge harness states and single-source versions are governed by the
+shared [docs and Playground rules](../../docs/agents/docs-and-playground.md). Use it with
+[ADR 0018](../../docs/decisions/0018-tabler-icons-docs-playground.md) when changing app chrome or
+motion.
 
 ## Authoring rules
 

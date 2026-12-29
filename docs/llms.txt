@@ -166,7 +166,8 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
 ## Key Docs
 
 - `docs/sizing.md` — Spacing, control and type scales, default dimensions and exceptions by component.
-- `apps/docs/README.md` — Documentation site authoring rules: locale-keyed content, story/TypeScript props pipeline, generated files, `react-shiki` highlighting and theme sync, and the `yarn check:docs` drift check.
+- `apps/docs/README.md` — Documentation site authoring rules: locale-keyed content, story/TypeScript props pipeline, generated files, `react-shiki` highlighting and theme sync, Tabler icons and reduced-motion disclosures, and the `yarn check:docs` drift check.
+- `docs/agents/docs-and-playground.md` — Shared rules for maintaining docs and Playground: component-first layout with Surface/panels, token-only spacing/radius and alignment audits, Tabler 3.60.0 icons, reduced-motion disclosure motion with contained mobile overlay menus that keep the main content rect stable, runtime-driven Unibridge feature/control states and host mock previews, single-source versions from `packages/minis/package.json`, and verification evidence.
 - `AGENTS.md` — Root rules and `yarn verify` gate
 - `CONCEPTION.md` — Vision, principles, non-goals
 - `ARCHITECTURE.md` — Layer DAG and technical architecture
@@ -197,3 +198,4 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
   - `0015-optional-unibridge-integration.md` — standalone root with no `@unibridge/*` imports, optional `/unibridge` integration entry, pure host-back binder, app-level host capabilities
   - `0016-docs-site-and-github-pages.md` — custom Vite + React + Minis docs app, single-source story/props pipeline with drift check, Playground version and `/minis/playground/` base, one Pages workflow publishing docs, Playground and Storybook under `/minis/`
   - `0017-react-shiki-docs-code-highlighting.md` — docs-only `react-shiki` core integration with explicit `tsx`/`bash`/`css` grammars, JavaScript RegExp engine, `github-light`/`github-dark` themes synced to the resolved `MinisProvider` color scheme, and app-owned title/copy/accessibility chrome
+  - `0018-tabler-icons-docs-playground.md` — app-only `@tabler/icons-react` `3.60.0` matching Storybook, accessible icon usage, and CSS grid-row/chevron disclosure motion for docs and Playground with reduced-motion support

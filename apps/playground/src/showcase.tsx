@@ -41,15 +41,114 @@ import {
   Textarea,
   Timeline,
   Title,
+  tv,
 } from '@macrox-pro/minis'
-import { useState } from 'react'
+import {
+  IconAdjustments,
+  IconBell,
+  IconChevronRight,
+  IconClick,
+  IconClock,
+  IconCompass,
+  IconForms,
+  IconInfoCircle,
+  IconLayout,
+  IconLayoutGrid,
+  IconList,
+  IconMinus,
+  IconPlus,
+  IconStack2,
+  IconTypography,
+} from '@tabler/icons-react'
+import { useId, useState } from 'react'
 
 import { OverlayLab } from './overlay-lab'
 import { routeHref } from './routes'
 
+const showcaseVariants = tv({
+  slots: {
+    section: 'scroll-mt-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))]',
+    navSurface: 'flex flex-col gap-space-2 p-space-3',
+    navToggle:
+      'justify-between px-space-2 text-left hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
+    navTitle: 'flex min-w-0 items-center gap-space-2',
+    chevron:
+      'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+    panel: 'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+    panelInner: 'min-h-0 overflow-hidden',
+    navLinks: 'flex flex-wrap gap-space-2 pt-space-2',
+    navLink:
+      'min-h-control-sm rounded-control border border-border bg-background px-space-2 text-size-caption-1 leading-caption-1 text-foreground no-underline hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
+  },
+  variants: {
+    open: {
+      true: { chevron: 'rotate-90', panel: 'grid-rows-[1fr]' },
+      false: { panel: 'grid-rows-[0fr]' },
+    },
+  },
+  defaultVariants: { open: false },
+})
+
+const styles = showcaseVariants()
+
+const SHOWCASE_SECTIONS = [
+  { id: 'typography', label: 'Typography', icon: <IconTypography aria-hidden="true" /> },
+  { id: 'actions', label: 'Actions', icon: <IconClick aria-hidden="true" /> },
+  { id: 'forms', label: 'Forms', icon: <IconForms aria-hidden="true" /> },
+  { id: 'collections', label: 'Collections', icon: <IconList aria-hidden="true" /> },
+  { id: 'display', label: 'Display', icon: <IconLayoutGrid aria-hidden="true" /> },
+  { id: 'feedback', label: 'Feedback', icon: <IconBell aria-hidden="true" /> },
+  { id: 'overlays', label: 'Overlays', icon: <IconStack2 aria-hidden="true" /> },
+  { id: 'navigation', label: 'Navigation', icon: <IconCompass aria-hidden="true" /> },
+  { id: 'layout', label: 'Layout', icon: <IconLayout aria-hidden="true" /> },
+] as const
+
+function ShowcaseSectionsNav() {
+  const [open, setOpen] = useState(true)
+  const panelId = useId()
+  const navStyles = showcaseVariants({ open })
+  return (
+    <Surface variant="surface" className={navStyles.navSurface()} data-testid="showcase-sections">
+      <Button
+        variant="ghost"
+        size="sm"
+        stretched
+        hover="none"
+        className={navStyles.navToggle()}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        after={<IconChevronRight aria-hidden="true" className={navStyles.chevron()} />}
+      >
+        <span className={navStyles.navTitle()}>
+          <IconList aria-hidden="true" className="size-icon-sm" />
+          Showcase sections
+        </span>
+      </Button>
+      <div
+        id={panelId}
+        className={navStyles.panel()}
+        data-state={open ? 'open' : 'closed'}
+        aria-hidden={open ? undefined : true}
+        inert={open ? undefined : true}
+      >
+        <div className={navStyles.panelInner()}>
+          <div className={navStyles.navLinks()}>
+            {SHOWCASE_SECTIONS.map((section) => (
+              <Link key={section.id} href={`#${section.id}`} before={section.icon} className={navStyles.navLink()}>
+                {section.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Surface>
+  )
+}
+
 function TypographySection() {
   return (
-    <Section header="Typography">
+    <Section id="typography" header="Typography" className={styles.section()}>
       <Stack gap="sm">
         <Headline>Headline role</Headline>
         <Subheadline weight="2">Subheadline role</Subheadline>
@@ -67,7 +166,7 @@ function TypographySection() {
 function ActionsSection() {
   const [loading, setLoading] = useState(false)
   return (
-    <Section header="Actions">
+    <Section id="actions" header="Actions" className={styles.section()}>
       <Stack gap="sm">
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
           <Button>Primary</Button>
@@ -90,10 +189,10 @@ function ActionsSection() {
             {loading ? 'Saving' : 'Tap to load'}
           </Button>
           <IconButton aria-label="Add item">
-            <span aria-hidden="true">+</span>
+            <IconPlus aria-hidden="true" />
           </IconButton>
           <IconButton aria-label="Remove item">
-            <span aria-hidden="true">−</span>
+            <IconMinus aria-hidden="true" />
           </IconButton>
           <ButtonGroup>
             <Button variant="secondary" size="sm">
@@ -119,7 +218,7 @@ function FormsSection() {
   const [terms, setTerms] = useState(false)
   const [range, setRange] = useState('week')
   return (
-    <Section header="Forms">
+    <Section id="forms" header="Forms" className={styles.section()}>
       <Stack gap="md">
         <Field label="Display name" description="Controlled native input with a description.">
           <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" />
@@ -179,7 +278,7 @@ function CollectionsSection() {
     { value: 'settings', label: 'Settings', subtitle: 'Theme and bridge controls', badge: undefined },
   ]
   return (
-    <Section header="Collections">
+    <Section id="collections" header="Collections" className={styles.section()}>
       <Stack gap="md">
         <List>
           {rows.map((row) => (
@@ -243,7 +342,7 @@ function CollectionsSection() {
 function DisplaySection() {
   const [bannerVisible, setBannerVisible] = useState(true)
   return (
-    <Section header="Display">
+    <Section id="display" header="Display" className={styles.section()}>
       <Stack gap="md">
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
           <Badge>4</Badge>
@@ -266,7 +365,12 @@ function DisplaySection() {
             onClose={() => setBannerVisible(false)}
           />
         ) : (
-          <Button variant="secondary" size="sm" onClick={() => setBannerVisible(true)}>
+          <Button
+            variant="secondary"
+            size="sm"
+            before={<IconBell aria-hidden="true" />}
+            onClick={() => setBannerVisible(true)}
+          >
             Restore banner
           </Button>
         )}
@@ -308,7 +412,7 @@ function DisplaySection() {
 
 function FeedbackSection() {
   return (
-    <Section header="Feedback">
+    <Section id="feedback" header="Feedback" className={styles.section()}>
       <Stack gap="md">
         <Stack gap="sm">
           <Text weight="2">Progress</Text>
@@ -329,7 +433,7 @@ function FeedbackSection() {
 function NavigationSection() {
   const [page, setPage] = useState(1)
   return (
-    <Section header="Navigation">
+    <Section id="navigation" header="Navigation" className={styles.section()}>
       <Stack gap="md">
         <Tabs
           aria-label="Showcase tabs"
@@ -338,6 +442,7 @@ function NavigationSection() {
             {
               value: 'overview',
               label: 'Overview',
+              icon: <IconInfoCircle aria-hidden="true" />,
               content: (
                 <Text>
                   Tabs use a roving tab stop with ArrowLeft, ArrowRight, Home and End. The active panel mounts below the
@@ -348,6 +453,7 @@ function NavigationSection() {
             {
               value: 'activity',
               label: 'Activity',
+              icon: <IconClock aria-hidden="true" />,
               content: (
                 <Timeline
                   items={[
@@ -360,6 +466,7 @@ function NavigationSection() {
             {
               value: 'settings',
               label: 'Settings',
+              icon: <IconAdjustments aria-hidden="true" />,
               content: <Text>Each tab carries optional icon and content slots.</Text>,
             },
           ]}
@@ -374,7 +481,7 @@ function NavigationSection() {
 
 function LayoutSection() {
   return (
-    <Section header="Layout">
+    <Section id="layout" header="Layout" className={styles.section()}>
       <Stack gap="sm">
         <Stack direction="row" gap="sm" align="stretch" className="flex-wrap">
           <Surface variant="subtle" className="min-w-40 flex-1 p-space-3">
@@ -408,13 +515,14 @@ export function ShowcasePage() {
           and Layout catalog groups. Every control uses the active scheme, accent and preset.
         </Text>
       </Stack>
+      <ShowcaseSectionsNav />
       <TypographySection />
       <ActionsSection />
       <FormsSection />
       <CollectionsSection />
       <DisplaySection />
       <FeedbackSection />
-      <Section header="Overlays">
+      <Section id="overlays" header="Overlays" className={styles.section()}>
         <OverlayLab />
       </Section>
       <NavigationSection />

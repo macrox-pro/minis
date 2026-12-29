@@ -1,4 +1,5 @@
 import { Card, Link, Skeleton, Stack, Subheadline, Surface, Text } from '@macrox-pro/minis'
+import { IconExternalLink } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 
@@ -122,30 +123,33 @@ function StoryRuntime({ meta, story }: { meta: StoryMeta; story: StoryDef }) {
 function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMeta; title?: string }) {
   return (
     <Card padding="md" data-story={entry.name}>
-      <Stack direction="row" gap="sm" align="center" className="flex-wrap justify-between">
-        <Subheadline weight="2">
-          {title ?? (entry.name === 'Default' ? 'Default' : humanizeStoryName(entry.name))}
-        </Subheadline>
-        {meta.title ? (
-          <Link
-            href={storybookStoryUrl(meta.title, entry.name)}
-            target="_blank"
-            rel="noreferrer"
-            className="text-size-caption-1 leading-caption-1"
-          >
-            {content.ui.storybookStory}
-          </Link>
+      <Stack gap="md">
+        <Stack direction="row" gap="sm" align="center" className="flex-wrap justify-between">
+          <Subheadline weight="2">
+            {title ?? (entry.name === 'Default' ? 'Default' : humanizeStoryName(entry.name))}
+          </Subheadline>
+          {meta.title ? (
+            <Link
+              href={storybookStoryUrl(meta.title, entry.name)}
+              target="_blank"
+              rel="noreferrer"
+              after={<IconExternalLink aria-hidden="true" />}
+              className="text-size-caption-1 leading-caption-1"
+            >
+              {content.ui.storybookStory}
+            </Link>
+          ) : null}
+        </Stack>
+        {entry.description ? (
+          <Text className="text-muted-foreground">
+            <RichText text={entry.description} />
+          </Text>
         ) : null}
+        <Surface className="relative transform-gpu overflow-x-auto bg-background p-space-4">
+          <StoryRuntime meta={meta} story={entry.story} />
+        </Surface>
+        {entry.source ? <CodeBlock code={entry.source} title={content.ui.sourceLabel} language="tsx" /> : null}
       </Stack>
-      {entry.description ? (
-        <Text className="text-muted-foreground">
-          <RichText text={entry.description} />
-        </Text>
-      ) : null}
-      <Surface className="relative transform-gpu overflow-x-auto bg-background p-space-4">
-        <StoryRuntime meta={meta} story={entry.story} />
-      </Surface>
-      {entry.source ? <CodeBlock code={entry.source} title={content.ui.sourceLabel} language="tsx" /> : null}
     </Card>
   )
 }

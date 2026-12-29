@@ -1514,6 +1514,7 @@ __metadata:
     "@macrox-pro/minis": "workspace:^"
     "@shikijs/langs": "npm:^4.8.2"
     "@shikijs/themes": "npm:^4.8.2"
+    "@tabler/icons-react": "npm:3.60.0"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@vitejs/plugin-react": "npm:^6.3.1"
     react: "npm:^19.3.1"
@@ -1529,6 +1530,7 @@ __metadata:
   resolution: "@macrox-pro/minis-playground@workspace:apps/playground"
   dependencies:
     "@macrox-pro/minis": "workspace:^"
+    "@tabler/icons-react": "npm:3.60.0"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-router": "npm:^1.171.0"
     "@unibridge/core": "npm:^0.4.2"

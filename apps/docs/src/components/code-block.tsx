@@ -1,4 +1,5 @@
-import { Badge, Button, tv, useMinisTheme } from '@macrox-pro/minis'
+import { Badge, Button, Surface, tv, useMinisTheme } from '@macrox-pro/minis'
+import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { createHighlighterCore, createJavaScriptRegexEngine, useShikiHighlighter } from 'react-shiki/core'
 
@@ -14,7 +15,7 @@ const SHIKI_OPTIONS = { highlighter } as const
 
 const codeBlockVariants = tv({
   slots: {
-    root: 'overflow-hidden rounded-surface border border-border bg-surface',
+    root: 'overflow-hidden',
     header: 'flex items-center justify-between gap-space-2 border-b border-border bg-secondary px-space-3 py-space-2',
     titleGroup: 'flex min-w-0 items-center gap-space-2',
     title: 'min-w-0 truncate text-size-caption-1 leading-caption-1 font-weight-2 text-foreground',
@@ -48,13 +49,20 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
   }
 
   return (
-    <div className={variants.root()} data-language={language}>
+    <Surface className={variants.root()} data-language={language}>
       <div className={variants.header()}>
         <div className={variants.titleGroup()}>
           <span className={variants.title()}>{label}</span>
           {language ? <Badge size="sm">{language}</Badge> : null}
         </div>
-        <Button variant="secondary" size="sm" onClick={copy} aria-label={content.ui.copyLabel}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="border border-border"
+          before={copied ? <IconCheck aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
+          onClick={copy}
+          aria-label={content.ui.copyLabel}
+        >
           <span aria-live="polite">{copied ? content.ui.copied : content.ui.copy}</span>
         </Button>
       </div>
@@ -65,6 +73,6 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
           </pre>
         )}
       </div>
-    </div>
+    </Surface>
   )
 }
