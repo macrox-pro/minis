@@ -1567,6 +1567,10 @@ __metadata:
   peerDependenciesMeta:
     "@tanstack/react-router":
       optional: true
+    "@unibridge/core":
+      optional: true
+    "@unibridge/react":
+      optional: true
   languageName: unknown
   linkType: soft
 
