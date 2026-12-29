@@ -5,9 +5,10 @@
 
 ## Package Subpaths
 
-- `@macrox-pro/minis` (`packages/minis/src/index.ts`) — Root utilities, provider, theming, portals, router-agnostic navigation contract.
+- `@macrox-pro/minis` (`packages/minis/src/index.ts`) — Standalone root: utilities, pure provider, theming, portals, router-agnostic navigation contract, and UI catalog. No `@unibridge/*` dependency/import.
 - `@macrox-pro/minis/styles.css` (`packages/minis/dist/styles/minis.css`) — Tailwind CSS v4 consumer entry (`@source` + `@theme inline` tokens + directional View Transition presets).
-- `@macrox-pro/minis/router-tanstack` (`packages/minis/src/navigation/tanstack.tsx`) — First-party optional TanStack Router adapter.
+- `@macrox-pro/minis/router-tanstack` (`packages/minis/src/navigation/tanstack.tsx`) — First-party optional TanStack Router adapter (standalone, no `@unibridge/*` import).
+- `@macrox-pro/minis/unibridge` (`packages/minis/src/unibridge/index.ts`) — Optional unibridge-aware integration: `MinisProvider` (same existing props including `unibridge`) and `fromUnibridgeThemeColors`; requires `@unibridge/core` and `@unibridge/react` `^0.4.2` (optional peers of the package).
 
 ## Root Exports (`@macrox-pro/minis`)
 
@@ -17,23 +18,35 @@
 - `defineVariants`, `type ClassValue`, `type VariantProps`
 
 ### Provider, Theming & Portals (`src/primitives/`)
-- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? unibridge? className?>` — Composes/integrates with `<UnibridgeProvider>`, resolves light/dark, applies scoped `--minis-override-*` vars to both root and portal container. Document sync restores pre-existing inline variables and their priorities when an override is removed or the provider unmounts.
-- `useMinisTheme()`, `MinisThemeContext`
+- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? className?>` — Pure standalone theme/scheme/portal provider (no `unibridge` prop, no auto `UnibridgeProvider`). `auto` follows `prefers-color-scheme`; applies scoped `--minis-override-*` vars to both root and portal container. Document sync restores pre-existing inline variables and their priorities when an override is removed or the provider unmounts.
+- `useMinisTheme()`, `MinisThemeContext` — `hostColors` is an optional local host palette shape supplied only by an integration.
 - `fromTelegramThemeParams(params)` — Maps all 15 Telegram WebApps `ThemeParams` fields to `MinisThemeOverrides`.
-- `fromUnibridgeThemeColors(colors)` — Maps `@unibridge/core` `ThemeColors` to `MinisThemeOverrides`.
 - `resolveAccentOverrides(accent)`, `resolveMinisThemeCssVars({ accent, theme })`
 - `<MinisPortal container?>`, `<MinisFloatingPortal root?>`, `usePortalContainer()`, `PortalContext`
 
 ### Navigation (`src/navigation/`)
 - `type NavigationAdapter`, `type NavigationDirection`, `MINIS_VIEW_TRANSITIONS`
 - `resolveViewTransitionTypes(fromIndex, toIndex, options?)`
-- `<MinisBackButtonBridge adapter enabled?>` — Wires `NavigationAdapter` to `@unibridge/react` `useBackButton`.
+- `<MinisBackButtonBridge adapter enabled?>` — Wires `NavigationAdapter` to the optional host Back binder supplied by `@macrox-pro/minis/unibridge`; safe no-op standalone.
+
+## Optional Unibridge Integration (`@macrox-pro/minis/unibridge`)
+- `<MinisProvider colorScheme? accent? theme? syncDocumentTheme? unibridge? className?>` — Unibridge-aware provider. Auto-mounts `UnibridgeProvider` when no ancestor bridge exists, nests under an existing provider, enables `safeArea`/`theme` CSS-variable defaults, mirrors host scheme/colors, forwards `viewport`/`fallbacks`/`controls`, and supplies the guarded `useBackButton` host Back binder. Overlays and router bridges then acquire LIFO host Back.
+- `fromUnibridgeThemeColors(colors)` — Maps `@unibridge/core` `ThemeColors` to `MinisThemeOverrides` (moved out of the root).
 
 ## TanStack Router Adapter (`@macrox-pro/minis/router-tanstack`)
 - `createMinisHistory({ mode, initialEntries, startParam, resolveStartParam })`
 - `createMinisViewTransition({ isTabNavigation, pushType, popType, tabType })`
 - `useTanStackNavigationAdapter()`
-- `<TanStackBackButtonBridge enabled?>`
+- `<TanStackBackButtonBridge enabled?>` — Connects TanStack history to the optional host Back binder; safe no-op standalone.
+
+## Host Capabilities (app-level, docs-only)
+
+Host capabilities stay in `@unibridge/react`; Minis provides no runtime wrappers:
+- Haptics: `useFeature('haptics')` (missing stays `undefined`).
+- Closing confirmation: `useFeature('closingConfirmation')`, call `.set(enabled)` while active and reset with cleanup.
+- Viewport: `useViewport()` returns size-only `{ width, height }` (no keyboard signal).
+- Fullscreen: `useFullscreen()` returns read-only source-scoped `{ fullscreen, scope: 'host-shell' | 'host-placement' | 'document-target' }`; use native/DOM commands to change it.
+No Minis haptics, closing-confirmation, viewport, or fullscreen runtime APIs.
 
 ## Semantic Tokens (`src/styles/tokens.css`)
 
@@ -164,8 +177,8 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
   - `0002-declarations-via-tsc.md` — `.d.ts` via `tsc --emitDeclarationOnly` (unibridge ADR 0003)
   - `0003-cn-and-tailwind-variants-lite.md` — one Tailwind merge engine: `cn` + `tailwind-variants/lite`
   - `0004-routing-adapter-and-tanstack.md` — router-agnostic navigation, TanStack adapter
-  - `0005-bridge-capabilities-stay-in-unibridge.md` — no Minis `FeatureMap`, platform flags, storage, or signed-payload verification
-  - `0006-headless-host-controls.md` — headless host controls and token precedence (unibridge ADR 0007; 2026-12-28 update: NavBar fallback back control presentation)
+  - `0005-bridge-capabilities-stay-in-unibridge.md` — no Minis `FeatureMap`, platform flags, storage, or signed-payload verification (2026-12-29 update: standalone root, optional `/unibridge` integration, app-level host capabilities)
+  - `0006-headless-host-controls.md` — headless host controls and token precedence (unibridge ADR 0007; 2026-12-29 update: optional host integration and shared back binder)
   - `0007-prettier-tailwind.md` — Prettier + `prettier-plugin-tailwindcss`
   - `0008-spacing-and-elevation-tokens.md` — the six-step spacing scale and the elevation roles
   - `0009-forms-value-contract.md` — the forms value contract (native inputs own refs; Controller recipes)
@@ -174,3 +187,4 @@ One bullet per component: root element, root `data-slot`, variants, value and ca
   - `0012-date-time-inputs.md` — masked manual `DateInput` (`Date | null`, locale-derived digit mask) and `TimeInput` (`'HH:mm' | null`, 24h mask, `minuteStep`) with optional width-based pickers over the shared overlay composition (2026-12-28 amendment: public wheel `TimePicker`, configurable `DD`/`MM`/`YYYY` and `HH`/`mm` masks, live today)
   - `0014-calendar-refactor.md` — the calendar refactor: live default `today` (midnight/visibility/focus, SSR-safe null), `CalendarStrip` `animation` prop with pure rAF/easing helpers, explicit `DD`/`MM`/`YYYY` and `HH`/`mm` token masks via the shared tokenizer, and the public inline wheel `TimePicker` reused by `TimeInput` (catalog-first row; no new runtime dependency — native `Date`/`Intl` kept)
   - `0013-navbar.md` — the NavBar component family: Layout ownership, `FixedBar` composition, width-only `md` adaptation, fallback back-button policy and duplicate prevention, no new runtime dependency
+  - `0015-optional-unibridge-integration.md` — standalone root with no `@unibridge/*` imports, optional `/unibridge` integration entry, pure host-back binder, app-level host capabilities

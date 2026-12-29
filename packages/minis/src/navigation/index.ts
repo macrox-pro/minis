@@ -1,4 +1,4 @@
-import { useBackButton } from '@unibridge/react'
+import { useHostBackButton } from '../hooks/use-host-back-button'
 
 export type NavigationDirection = 'push' | 'pop' | 'replace' | 'none'
 
@@ -61,10 +61,10 @@ export interface MinisBackButtonBridgeProps {
 }
 
 /**
- * Connects a router-agnostic `NavigationAdapter` to `@unibridge/react`'s LIFO `useBackButton`.
+ * Connects a router-agnostic `NavigationAdapter` to the host LIFO back binder supplied by
+ * `@macrox-pro/minis/unibridge`. Without that integration it is a safe no-op.
  * Overlays mounted deeper in the React tree naturally intercept back presses first.
  */
 export function MinisBackButtonBridge({ adapter, enabled = true }: MinisBackButtonBridgeProps) {
-  useBackButton(() => adapter.back(), enabled && adapter.canGoBack)
-  return null
+  return useHostBackButton(() => adapter.back(), enabled && adapter.canGoBack)
 }
