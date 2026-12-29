@@ -31,3 +31,17 @@ second safe-area runtime; a separate header design token set.
 Consequences: catalog Layout scope and ADR 0006 gain the fallback carve-out; root exports,
 `docs/llms.txt`, Storybook Layout group, and tests grow with the component. No new runtime
 dependency. `FixedBar` defaults remain owned by the open FixedBar spec.
+
+## Update (2026-12-29): slots only, fallback ownership removed
+
+The owner approved removing Minis-owned fallback back behavior (Q-M1). `NavBar` keeps
+`leading`, `title`, and `actions` as caller-owned slots and exposes only `NavBar`,
+`navBarVariants`, and `NavBarProps`; `back`, `backLabel`, and `NavBarBackPolicy` are
+removed. The source has no `ControlSlot`/`useControl`/`useBackButton`/`useHostBackButton`
+acquisition, mode policy, or unibridge import. Apps compose any fallback back control in
+`leading`, for example `@unibridge/react` `ControlSlot` with the existing Minis
+`IconButton` and a Tabler icon; in native mode `ControlSlot` renders null, avoiding
+duplicates. Fullscreen/host-shell state stays app-level through unibridge 0.4.2's
+read-only `useFullscreen()` signal or native commands (ADR 0005, ADR 0015); NavBar
+consumes neither. The historical 2026-12-28 policy contract above is superseded and kept
+for context; Storybook and tests now show the caller-owned composition.

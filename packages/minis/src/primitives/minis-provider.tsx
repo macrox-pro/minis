@@ -1,6 +1,3 @@
-import type { ThemeColors } from '@unibridge/core'
-import { BridgeContext, UnibridgeProvider, useColorScheme, useThemeColors } from '@unibridge/react'
-import type { UnibridgeProviderProps } from '@unibridge/react'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -11,6 +8,28 @@ import { PortalContext } from './portal'
 import { resolveMinisThemeCssVars } from './theme'
 import type { MinisAccent, MinisThemeOverrides } from './theme'
 
+/** Host-published palette slots available to `useMinisTheme().hostColors`. */
+export type MinisHostColors = Partial<
+  Record<
+    | 'background'
+    | 'secondaryBackground'
+    | 'text'
+    | 'hint'
+    | 'link'
+    | 'button'
+    | 'buttonText'
+    | 'headerBackground'
+    | 'accentText'
+    | 'sectionBackground'
+    | 'sectionHeaderText'
+    | 'subtitle'
+    | 'destructive'
+    | 'separator'
+    | 'bottomBar',
+    string
+  >
+>
+
 export interface MinisThemeContextValue {
   /** Resolved active color scheme (`'light'` or `'dark'`). */
   colorScheme: ResolvedColorScheme
@@ -20,8 +39,8 @@ export interface MinisThemeContextValue {
   accent?: MinisAccent
   /** Active semantic theme overrides passed to `<MinisProvider>`. */
   theme?: MinisThemeOverrides
-  /** Host-published palette from `@unibridge/react` (`undefined` when host only reports light/dark). */
-  hostColors?: ThemeColors
+  /** Host-published palette from an optional integration (`undefined` in the standalone root). */
+  hostColors?: MinisHostColors
 }
 
 export const MinisThemeContext = createContext<MinisThemeContextValue | null>(null)
@@ -33,7 +52,7 @@ export function useMinisTheme(): MinisThemeContextValue {
 }
 
 export interface MinisProviderProps {
-  /** Color scheme mode. `'auto'` follows `@unibridge/react` `useColorScheme()`, then `prefers-color-scheme`. */
+  /** Color scheme mode. `'auto'` follows a host scheme when provided, then `prefers-color-scheme`. */
   colorScheme?: MinisColorScheme
   /** Accent color shorthand (CSS color string or structured accent overrides). */
   accent?: MinisAccent
@@ -44,15 +63,18 @@ export interface MinisProviderProps {
    * Defaults to `true` for the outermost `<MinisProvider>` and `false` for nested providers.
    */
   syncDocumentTheme?: boolean
-  /**
-   * Options forwarded to `<UnibridgeProvider>` when `<MinisProvider>` mounts its own bridge.
-   * Ignored when nested inside an existing `<UnibridgeProvider>`.
-   */
-  unibridge?: Omit<UnibridgeProviderProps, 'children'>
   /** Optional class name for the Minis root wrapper. */
   className?: string
   children?: ReactNode
 }
+
+interface MinisHostThemeValue {
+  colorScheme?: ResolvedColorScheme
+  colors?: MinisHostColors
+}
+
+/** Internal seam filled by the optional `@macrox-pro/minis/unibridge` provider. */
+export const MinisHostThemeContext = createContext<MinisHostThemeValue>({})
 
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)'
 
@@ -115,39 +137,29 @@ function useThemeSurface(
   }, [element, scheme, cssVars, restorePrevious])
 }
 
-function bridgeWithCssVars(unibridge: MinisProviderProps['unibridge']): Omit<UnibridgeProviderProps, 'children'> {
-  return {
-    ...unibridge,
-    safeArea: { cssVars: true, ...unibridge?.safeArea },
-    theme: { cssVars: true, ...unibridge?.theme },
-  }
-}
-
-interface MinisInnerProviderProps {
-  colorScheme: MinisColorScheme
-  accent?: MinisAccent
-  theme?: MinisThemeOverrides
-  syncDocumentTheme: boolean
-  className?: string
-  children?: ReactNode
-}
-
-function MinisInnerProvider({
-  colorScheme,
+/**
+ * Theme, scheme, and portal provider for `@macrox-pro/minis`.
+ * Resolves `'auto'` from an optional host scheme and then `prefers-color-scheme`,
+ * applies accent/theme overrides to the root and portal containers, optionally
+ * syncs the document element, and creates the theme-synced portal root.
+ */
+export function MinisProvider({
+  colorScheme = 'auto',
   accent,
   theme,
   syncDocumentTheme,
   className,
   children,
-}: MinisInnerProviderProps) {
-  const hostScheme = useColorScheme()
-  const hostColors = useThemeColors()
-  const preferredScheme = colorScheme === 'auto' ? hostScheme : colorScheme
+}: MinisProviderProps) {
+  const existingMinis = useContext(MinisThemeContext)
+  const hostTheme = useContext(MinisHostThemeContext)
+  const shouldSyncDoc = syncDocumentTheme ?? existingMinis === null
+  const preferredScheme = colorScheme === 'auto' ? hostTheme.colorScheme : colorScheme
   const systemDark = useMediaQuery(preferredScheme == null ? DARK_MEDIA_QUERY : null, false)
   const resolvedScheme = preferredScheme ?? (systemDark ? 'dark' : 'light')
   const cssVars = useMemo(() => resolveMinisThemeCssVars({ accent, theme }), [accent, theme])
   const portalNode = usePortalRoot()
-  const documentTarget = syncDocumentTheme && typeof document !== 'undefined' ? document.documentElement : null
+  const documentTarget = shouldSyncDoc && typeof document !== 'undefined' ? document.documentElement : null
 
   useThemeSurface(portalNode, resolvedScheme, cssVars, false)
   useThemeSurface(documentTarget, resolvedScheme, cssVars, true)
@@ -158,9 +170,9 @@ function MinisInnerProvider({
       mode: colorScheme,
       accent,
       theme,
-      hostColors,
+      hostColors: hostTheme.colors,
     }),
-    [resolvedScheme, colorScheme, accent, theme, hostColors],
+    [resolvedScheme, colorScheme, accent, theme, hostTheme.colors],
   )
 
   return (
@@ -177,40 +189,4 @@ function MinisInnerProvider({
       </PortalContext>
     </MinisThemeContext>
   )
-}
-
-/**
- * Root SDK provider for `@macrox-pro/minis`.
- * Automatically mounts `<UnibridgeProvider>` (with safe-area and theme CSS variables enabled)
- * when no ancestor `<UnibridgeProvider>` is present, manages color scheme & accent/theme overrides,
- * and creates a theme-synced portal root for overlays.
- */
-export function MinisProvider({
-  colorScheme = 'auto',
-  accent,
-  theme,
-  syncDocumentTheme,
-  unibridge,
-  className,
-  children,
-}: MinisProviderProps) {
-  const existingBridge = useContext(BridgeContext)
-  const existingMinis = useContext(MinisThemeContext)
-  const shouldSyncDoc = syncDocumentTheme ?? existingMinis === null
-
-  const inner = (
-    <MinisInnerProvider
-      colorScheme={colorScheme}
-      accent={accent}
-      theme={theme}
-      syncDocumentTheme={shouldSyncDoc}
-      className={className}
-    >
-      {children}
-    </MinisInnerProvider>
-  )
-
-  if (existingBridge) return inner
-
-  return <UnibridgeProvider {...bridgeWithCssVars(unibridge)}>{inner}</UnibridgeProvider>
 }

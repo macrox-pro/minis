@@ -71,3 +71,17 @@ duplicated by default. `never` and `always` are explicit caller overrides. Safe-
 continues to use `--ub-safe-*` and the existing safe utilities; no second safe-area runtime
 and no new runtime dependency are added. Any future automatic host-shell/fullscreen detection
 belongs in unibridge, not in Minis.
+
+## Update (2026-12-29): optional host integration and shared back binder
+
+The unibridge-aware `MinisProvider` now lives in `@macrox-pro/minis/unibridge`
+([ADR 0015](0015-optional-unibridge-integration.md)); the root `MinisProvider` is pure
+theme/scheme/portal. `useHostBackButton`, `MinisBackButtonBridge`, and
+`TanStackBackButtonBridge` consume an optional pure back-binder context that defaults to a
+no-op in the standalone root; the `/unibridge` provider supplies the guarded
+`useBackButton` binder. Overlays acquire and release the host LIFO back button through
+that binder, so standalone overlays are no-ops while integrated overlays and router
+bridges keep LIFO ordering. The 2026-12-28 `NavBar` fallback back-control presentation
+and `auto`/`never`/`always` policy are removed: `NavBar` has no host back state, policy,
+or unibridge import, and apps compose fallback controls in its `leading` slot with
+`ControlSlot` and the existing `IconButton`.

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
   IconArchive,
   IconBookmark,
+  IconChevronLeft,
   IconDots,
   IconHome,
   IconInbox,
@@ -10,7 +11,7 @@ import {
   IconUser,
 } from '@tabler/icons-react'
 import { createMockBridge } from '@unibridge/core/mock'
-import { UnibridgeProvider } from '@unibridge/react'
+import { ControlSlot, UnibridgeProvider } from '@unibridge/react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -86,6 +87,20 @@ function Frame({ bar, children, narrow = false }: { bar: ReactNode; children?: R
   )
 }
 
+/** App-owned fallback back composition passed through the `leading` slot. */
+function AppBackControl() {
+  return (
+    <ControlSlot
+      name="backButton"
+      render={(state) => (
+        <IconButton aria-label="Back" size="md" onClick={state.press}>
+          <IconChevronLeft aria-hidden="true" />
+        </IconButton>
+      )}
+    />
+  )
+}
+
 function MoreActions() {
   return (
     <Popover
@@ -115,7 +130,7 @@ const meta: Meta<typeof NavBar> = {
     docs: {
       description: {
         component:
-          'NavBar is the adaptive top bar in Layout. It composes FixedBar at the top edge with leading, title, and actions slots and renders the in-app fallback presentation of the host back control. Width is the only layout input: CSS md (48rem) media queries keep one DOM, one alignment, and one UX. Host capability only gates the in-app back control under the auto, never, and always policies.',
+          'NavBar is the adaptive top bar in Layout. It composes FixedBar at the top edge with caller-owned leading, title, and actions slots. Width is the only layout input: CSS md (48rem) media queries keep one DOM, one alignment, and one UX. Host fallback back controls stay app-owned: compose @unibridge/react ControlSlot with the existing Minis IconButton in leading.',
       },
     },
   },
@@ -133,8 +148,6 @@ const meta: Meta<typeof NavBar> = {
     title: { control: false },
     leading: { control: false },
     actions: { control: false },
-    back: { control: 'inline-radio', options: ['auto', 'never', 'always'] },
-    backLabel: { control: 'text' },
     position: { control: 'inline-radio', options: ['sticky', 'fixed'] },
     filled: { control: 'boolean' },
   },
@@ -145,7 +158,6 @@ export default meta
 type Story = StoryObj<typeof NavBar>
 
 export const Default: Story = {
-  args: { back: 'auto' },
   render: (args) => (
     <Frame
       bar={
@@ -165,7 +177,7 @@ export const Default: Story = {
     />
   ),
   parameters: desc(
-    'The default top bar on the preview Telegram native mock: a filled sticky FixedBar surface with `leading`, `title`, and `actions` slots. `back="auto"` renders no in-app back control because the host owns the back control in native mode.',
+    'The default top bar on the preview Telegram native mock: a filled sticky FixedBar surface with `leading`, `title`, and `actions` slots. NavBar synthesizes no back control; apps compose their own leading content.',
   ),
 }
 
@@ -175,6 +187,7 @@ export const NativeHost: Story = {
       <Frame
         bar={
           <NavBar
+            leading={<AppBackControl />}
             title={<Subheadline weight="2">Details</Subheadline>}
             actions={
               <IconButton aria-label="Search">
@@ -185,14 +198,14 @@ export const NativeHost: Story = {
         }
       >
         <Text>
-          Telegram native host mock with an active MinisBackButtonBridge: the host header owns the back control, so
-          back=&quot;auto&quot; renders no in-app back control.
+          Telegram native host mock with an active MinisBackButtonBridge and app-owned leading ControlSlot: the
+          ControlSlot renders null in native mode, so the host header owns the only back control.
         </Text>
       </Frame>
     </MockHost>
   ),
   parameters: desc(
-    'A nested Telegram native mock with an active `MinisBackButtonBridge`. In `native` mode `back="auto"` uses the guarded `ControlSlot`, which renders `null`, so there is no duplicate in-app back control.',
+    'A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.',
   ),
 }
 
@@ -204,6 +217,7 @@ export const FallbackHost: Story = {
         <Frame
           bar={
             <NavBar
+              leading={<AppBackControl />}
               title={<Subheadline weight="2">Details</Subheadline>}
               actions={
                 <IconButton aria-label="Search">
@@ -214,7 +228,8 @@ export const FallbackHost: Story = {
           }
         >
           <Text>
-            Browser fallback host mock with an active router bridge: one in-app back control appears in the bar.
+            Browser fallback host mock with an active router bridge: the app-owned leading ControlSlot renders one
+            in-app back control that wears the shared IconButton.
           </Text>
           <Text>Router back pressed {pressed} times.</Text>
         </Frame>
@@ -222,63 +237,7 @@ export const FallbackHost: Story = {
     )
   },
   parameters: desc(
-    'Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. `back="auto"` shows exactly one in-app back control; pressing it calls the router bridge handler.',
-  ),
-}
-
-export const Never: Story = {
-  render: () => (
-    <MockHost platform="browser">
-      <Frame
-        bar={
-          <NavBar
-            back="never"
-            title={<Subheadline weight="2">Details</Subheadline>}
-            actions={
-              <IconButton aria-label="Search">
-                <IconSearch aria-hidden="true" />
-              </IconButton>
-            }
-          />
-        }
-      >
-        <Text>
-          back=&quot;never&quot; with an active fallback router bridge: the bar renders no in-app back control while the
-          title and actions stay in place.
-        </Text>
-      </Frame>
-    </MockHost>
-  ),
-  parameters: desc(
-    '`back="never"` is the explicit caller opt-out: no in-app back control renders and no `ControlSlot` is mounted by NavBar. The rest of the bar is unchanged.',
-  ),
-}
-
-export const Always: Story = {
-  render: () => (
-    <MockHost platform="browser">
-      <Frame
-        bar={
-          <NavBar
-            back="always"
-            title={<Subheadline weight="2">Details</Subheadline>}
-            actions={
-              <IconButton aria-label="Search">
-                <IconSearch aria-hidden="true" />
-              </IconButton>
-            }
-          />
-        }
-      >
-        <Text>
-          back=&quot;always&quot; forces the in-app back control. On this fallback host it uses the same single
-          ControlSlot branch as auto; use it when the host shell is hidden.
-        </Text>
-      </Frame>
-    </MockHost>
-  ),
-  parameters: desc(
-    '`back="always"` is the explicit override for hidden host shell cases such as fullscreen. On a fallback host it renders exactly one in-app back through the guarded ControlSlot branch; on a native host it uses the direct snapshot branch and is an explicit caller-owned duplicate if the host back is still visible.',
+    'Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.',
   ),
 }
 
@@ -591,7 +550,7 @@ function TabbarLayoutStory() {
 export const WithTabbar: Story = {
   render: () => <TabbarLayoutStory />,
   parameters: desc(
-    'NavBar at the top and Tabbar at the bottom coexist in one screen frame. The caller composes both with no built-in coordination, and the fallback host shows the NavBar back control.',
+    'NavBar at the top and Tabbar at the bottom coexist in one screen frame. The caller composes both with no built-in coordination and owns any leading back composition.',
   ),
 }
 
@@ -622,41 +581,5 @@ export const ActionsOverflow: Story = {
   ),
   parameters: desc(
     'Shows caller-composed actions overflow with the existing Popover and Buttons. NavBar adds no overflow menu or extra action component.',
-  ),
-}
-
-function UsageStory() {
-  const [hostShellHidden, setHostShellHidden] = useState(false)
-  return (
-    <MockHost platform="telegram">
-      <Frame
-        bar={
-          <NavBar
-            back={hostShellHidden ? 'always' : 'auto'}
-            title={<Subheadline weight="2">Fullscreen override</Subheadline>}
-          />
-        }
-      >
-        <Button variant="secondary" onClick={() => setHostShellHidden((hidden) => !hidden)}>
-          {hostShellHidden ? 'Return to auto' : 'Force in-app back'}
-        </Button>
-        <Text>
-          {hostShellHidden
-            ? 'back="always": the caller forces the in-app back control for a hidden host shell.'
-            : 'back="auto": native mode renders no in-app back control.'}
-        </Text>
-        <Text>
-          The app owns fullscreen and host-shell state in v1; NavBar reads no platform SDK. Use always only when the
-          host shell is hidden.
-        </Text>
-      </Frame>
-    </MockHost>
-  )
-}
-
-export const Usage: Story = {
-  render: () => <UsageStory />,
-  parameters: desc(
-    'Wiring example: MinisBackButtonBridge owns the router handler; the caller switches `back` between `auto` and `always` from its own host-shell or fullscreen state. No automatic fullscreen detection exists in v1.',
   ),
 }

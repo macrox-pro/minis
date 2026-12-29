@@ -1,6 +1,7 @@
 import { Link, Outlet, RouterProvider, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
-import { MinisPortal, MinisProvider, fromTelegramThemeParams, useMinisTheme } from '@macrox-pro/minis'
+import { MinisPortal, fromTelegramThemeParams, useMinisTheme } from '@macrox-pro/minis'
 import type { MinisColorScheme, MinisThemeOverrides } from '@macrox-pro/minis'
+import { MinisProvider } from '@macrox-pro/minis/unibridge'
 import {
   TanStackBackButtonBridge,
   createMinisHistory,

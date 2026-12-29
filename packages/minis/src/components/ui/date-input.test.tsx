@@ -1,10 +1,9 @@
-import { ControlsContext } from '@unibridge/react'
-import type { Controls } from '@unibridge/core'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dayKey } from '../../lib/calendar-date'
+import { renderWithHostBack } from '../../testing/host-back'
 import { DateInput, dateInputVariants } from './date-input'
 import { Field } from './field'
 import { Form } from './form'
@@ -390,37 +389,35 @@ describe('DateInput', () => {
   it('dismisses the Sheet without committing via Escape, backdrop and host back', async () => {
     stubMatchMedia(false)
     const onValueChange = vi.fn()
-    const release = vi.fn()
-    const acquire = vi.fn((_config: { onClick: () => void }) => ({ update: vi.fn(), release }))
-    const controls = { backButton: { acquire } } as unknown as Controls
-    const { container } = render(
-      <ControlsContext value={controls}>
-        <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />
-      </ControlsContext>,
+    const { view, counts, connect } = renderWithHostBack(
+      <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />,
     )
-    const trigger = pickerOf(container)
-    expect(acquire).not.toHaveBeenCalled()
+    await connect()
+    const trigger = pickerOf(view.container)
+    expect(counts.acquisitions).toBe(0)
 
     fireEvent.click(trigger)
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
-    await waitFor(() => expect(acquire).toHaveBeenCalledTimes(1))
+    expect(counts.acquisitions).toBe(1)
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
+    await waitFor(() => expect(counts.releases).toBe(1))
     await waitFor(() => expect(document.activeElement).toBe(trigger))
     expect(onValueChange).not.toHaveBeenCalled()
 
     fireEvent.click(trigger)
     await waitFor(() => expect(document.querySelector('[data-slot="sheet-backdrop"]')).not.toBeNull())
+    expect(counts.acquisitions).toBe(2)
     fireEvent.mouseDown(document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement)
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
+    await waitFor(() => expect(counts.releases).toBe(2))
     expect(onValueChange).not.toHaveBeenCalled()
 
     fireEvent.click(trigger)
-    await waitFor(() => expect(acquire.mock.calls.length).toBeGreaterThanOrEqual(2))
-    const latestConfig = acquire.mock.calls.at(-1)![0]
-    latestConfig.onClick()
+    expect(counts.acquisitions).toBe(3)
+    fireEvent.click(await screen.findByTestId('host-back'))
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
-    await waitFor(() => expect(release).toHaveBeenCalled())
+    await waitFor(() => expect(counts.releases).toBe(3))
     expect(onValueChange).not.toHaveBeenCalled()
   })
 

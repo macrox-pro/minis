@@ -1,10 +1,9 @@
-import { ControlsContext } from '@unibridge/react'
-import type { Controls } from '@unibridge/core'
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dayKey } from '../../lib/calendar-date'
+import { renderWithHostBack } from '../../testing/host-back'
 import { DatePicker, datePickerVariants } from './date-picker'
 import { Field } from './field'
 
@@ -359,24 +358,21 @@ describe('DatePicker', () => {
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
   })
 
-  it('acquires the host back button while open and releases it on close', async () => {
-    stubMatchMedia(false)
-    const release = vi.fn()
-    const acquire = vi.fn((_config: { onClick: () => void }) => ({ update: vi.fn(), release }))
-    const controls = { backButton: { acquire } } as unknown as Controls
-    const { container } = render(
-      <ControlsContext value={controls}>
-        <DatePicker today={TODAY} locale="en-US" weekStartsOn={1} />
-      </ControlsContext>,
-    )
-    expect(acquire).not.toHaveBeenCalled()
-    fireEvent.click(triggerOf(container))
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
-    await waitFor(() => expect(acquire).toHaveBeenCalledTimes(1))
-    const config = acquire.mock.calls[0]![0]
-    config.onClick()
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
-    await waitFor(() => expect(release).toHaveBeenCalledTimes(1))
+  it('acquires host Back once per logical overlay at narrow Sheet and wide Popover widths', async () => {
+    for (const wide of [false, true]) {
+      stubMatchMedia(wide)
+      const { view, counts, connect } = renderWithHostBack(<DatePicker today={TODAY} locale="en-US" weekStartsOn={1} />)
+      await connect()
+      fireEvent.click(triggerOf(view.container))
+      const selector = wide ? '[data-slot="popover"]' : '[data-slot="sheet"]'
+      await waitFor(() => expect(document.querySelector(selector)).not.toBeNull())
+      expect(counts.acquisitions).toBe(1)
+
+      fireEvent.click(await screen.findByTestId('host-back'))
+      await waitFor(() => expect(document.querySelector(selector)).toBeNull())
+      expect(counts.releases).toBe(1)
+      view.unmount()
+    }
   })
 
   it('falls back to the Sheet when matchMedia is unavailable', async () => {

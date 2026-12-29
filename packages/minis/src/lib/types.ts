@@ -1,5 +1,3 @@
-import type { ColorScheme } from '@unibridge/core'
+export type MinisColorScheme = 'auto' | 'light' | 'dark'
 
-export type MinisColorScheme = ColorScheme | 'auto'
-
-export type ResolvedColorScheme = ColorScheme
+export type ResolvedColorScheme = 'light' | 'dark'

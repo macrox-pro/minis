@@ -3,6 +3,7 @@ import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { PortalContext } from '../../primitives/portal'
+import { renderWithHostBack } from '../../testing/host-back'
 import { Snackbar } from './snackbar'
 
 function snackbars() {
@@ -298,5 +299,17 @@ describe('Snackbar', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('never acquires host Back while open', async () => {
+    const { view, counts, connect } = renderWithHostBack(
+      <Snackbar defaultOpen duration={0}>
+        Saved
+      </Snackbar>,
+    )
+    await connect()
+    expect(view.getByRole('status')).toBeInTheDocument()
+    expect(counts.acquisitions).toBe(0)
+    expect(view.queryByTestId('host-back')).toBeNull()
   })
 })

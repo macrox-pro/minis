@@ -1,7 +1,9 @@
-import { fireEvent, render, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { MinisBackButtonBridge } from '../../navigation'
+import { renderWithHostBack } from '../../testing/host-back'
 import { Modal } from './modal'
 
 describe('Modal', () => {
@@ -142,5 +144,62 @@ describe('Modal', () => {
     )
     fireEvent.keyDown(getByRole('dialog'), { key: 'Escape' })
     expect(change).not.toHaveBeenCalled()
+  })
+
+  it('acquires host Back while open and releases immediately on close during exit presence', async () => {
+    const onOpenChange = vi.fn()
+    const { counts, connect, view } = renderWithHostBack(
+      <Modal defaultOpen onOpenChange={onOpenChange} title="Confirm">
+        Body
+      </Modal>,
+    )
+    await connect()
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(counts).toEqual({ acquisitions: 1, releases: 1 })
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'closed')
+    expect(screen.queryByTestId('host-back')).toBeNull()
+
+    view.unmount()
+    expect(counts).toEqual({ acquisitions: 1, releases: 1 })
+  })
+
+  it('keeps nested overlays and router Back in LIFO order', async () => {
+    const routerBack = vi.fn()
+    function Shell() {
+      const [outerOpen, setOuterOpen] = useState(true)
+      const [innerOpen, setInnerOpen] = useState(true)
+      return (
+        <>
+          <MinisBackButtonBridge adapter={{ canGoBack: true, pathname: '/details', back: routerBack }} />
+          <Modal open={outerOpen} onOpenChange={setOuterOpen} title="Outer">
+            Outer
+          </Modal>
+          <Modal open={innerOpen} onOpenChange={setInnerOpen} title="Inner">
+            Inner
+          </Modal>
+        </>
+      )
+    }
+    const { counts, connect } = renderWithHostBack(<Shell />)
+    await connect()
+    expect(counts.acquisitions).toBe(3)
+
+    const openDialogs = () => document.querySelectorAll('[data-slot="modal"][data-state="open"]')
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(counts.releases).toBe(1)
+    await waitFor(() => expect(openDialogs()).toHaveLength(1))
+    expect(openDialogs()[0]).toHaveTextContent('Outer')
+    expect(routerBack).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByTestId('host-back'))
+    expect(counts.releases).toBe(2)
+    await waitFor(() => expect(openDialogs()).toHaveLength(0))
+    expect(routerBack).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByTestId('host-back'))
+    expect(routerBack).toHaveBeenCalledTimes(1)
   })
 })

@@ -28,7 +28,8 @@ type DateOverlayProps = {
  * The shared width-based overlay branch of the Forms date family: a `Popover`
  * anchored `bottom-start` at or above the `md` width (48rem) and a bottom
  * `Sheet` below it, with the dialog id and label wired identically on both
- * surfaces. Open state, host back and focus plumbing live in `useDateOverlay`.
+ * surfaces. Open state and focus plumbing live in `useDateOverlay`; the active
+ * Popover/Sheet owns host Back acquisition.
  */
 function DateOverlay({
   wide,
@@ -131,9 +132,9 @@ type DateOverlayPickerProps = {
  * `DateInput` and `TimeInput`: the trigger sits in the field's trailing
  * adornment, and the width query picks the `Popover` (at or above `md`) or the
  * bottom `Sheet` (below `md`) from `DateOverlay` over the shared
- * `useDateOverlay` state, host back binding and focus-on-open effect. Focus
- * returns to the trigger on dismissal; the trigger guards disabled clicks and
- * never submits a form.
+ * `useDateOverlay` state and focus-on-open effect. The active overlay surface
+ * owns host Back acquisition once. Focus returns to the trigger on dismissal;
+ * the trigger guards disabled clicks and never submits a form.
  */
 function DateOverlayPicker({
   slot,
@@ -144,7 +145,7 @@ function DateOverlayPicker({
   icon,
   children,
 }: DateOverlayPickerProps) {
-  const { overlayId, isOpen, setIsOpen, wide, overlayRef, backButton } = useDateOverlay({ focusSelector })
+  const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useDateOverlay({ focusSelector })
   const triggerRef = useRef<HTMLButtonElement>(null)
   const trigger = (
     <DateOverlayTrigger
@@ -177,19 +178,11 @@ function DateOverlayPicker({
       {children({ close: () => setIsOpen(false) })}
     </DateOverlay>
   )
-  if (wide) {
-    return (
-      <>
-        {overlay}
-        {backButton}
-      </>
-    )
-  }
+  if (wide) return overlay
   return (
     <>
       {trigger}
       {overlay}
-      {backButton}
     </>
   )
 }

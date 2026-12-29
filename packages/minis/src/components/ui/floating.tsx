@@ -17,6 +17,7 @@ import type { Placement } from '@floating-ui/react'
 import type { ComponentProps, CSSProperties, ReactElement, Ref, MouseEventHandler } from 'react'
 import { cloneElement } from 'react'
 
+import { useHostBackButton } from '../../hooks/use-host-back-button'
 import { cn } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
@@ -72,6 +73,7 @@ function FloatingSurface({
     onChange: onOpenChange,
   })
   const { mounted, state } = usePresence(isOpen)
+  const backButton = useHostBackButton(() => setIsOpen(false), mode === 'click' && isOpen)
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
@@ -123,6 +125,7 @@ function FloatingSurface({
   return (
     <>
       {triggerNode}
+      {backButton}
       {mounted ? (
         <MinisFloatingPortal>
           {mode === 'click' ? (

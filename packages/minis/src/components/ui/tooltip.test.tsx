@@ -1,6 +1,7 @@
-import { act, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderWithHostBack } from '../../testing/host-back'
 import { Tooltip } from './tooltip'
 
 function renderTooltip(overrides: Partial<Parameters<typeof Tooltip>[0]> = {}) {
@@ -142,5 +143,16 @@ describe('Tooltip', () => {
     await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', `help ${tooltip.id}`))
     fireEvent.mouseLeave(trigger)
     await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', 'help'))
+  })
+
+  it('never acquires host Back while shown', async () => {
+    const { counts, connect } = renderWithHostBack(
+      <Tooltip trigger={<button type="button">Info</button>} content="Hint" />,
+    )
+    await connect()
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Info' }))
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Hint'))
+    expect(counts.acquisitions).toBe(0)
+    expect(screen.queryByTestId('host-back')).toBeNull()
   })
 })
