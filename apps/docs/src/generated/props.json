@@ -1,0 +1,2824 @@
+{
+  "Button": {
+    "component": "Button",
+    "propsType": "ButtonProps",
+    "inherits": "ComponentProps<'button'>",
+    "sourceFile": "packages/minis/src/components/ui/button.tsx",
+    "props": [
+      {
+        "name": "variant",
+        "type": "'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'gradient'",
+        "required": false,
+        "description": "Recipe variant ('primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'gradient').",
+        "defaultValue": "'primary'",
+        "kind": "variant"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "stretched",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "false",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'button'",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "href",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "gradient",
+        "type": "ButtonGradient",
+        "required": false,
+        "description": "Custom gradient stops for `variant=\"gradient\"`; the stop fields are ignored for other variants. Only `glow` applies to every variant.",
+        "kind": "prop"
+      },
+      {
+        "name": "hover",
+        "type": "ButtonHoverMode",
+        "required": false,
+        "description": "Hover feedback mode. Defaults to `'auto'`. With `'glow'`, an enabled Button tracks the mouse or pen pointer while it stays inside and writes `--minis-button-cursor-x`/`--minis-button-cursor-y` (px from the top-left corner) plus `--minis-button-glow-opacity: 1` straight to the root, once per animation frame, without re-rendering. Leaving, pointer cancellation or blur fades the glow at its last position. Disabling tracking or unmounting clears all three. Touch pointers are ignored, a `disabled`, `loading`, or `aria-disabled` control never tracks, and `prefers-reduced-motion: reduce` keeps the pointer untracked with a static centered highlight.",
+        "kind": "prop"
+      },
+      {
+        "name": "foreground",
+        "type": "string",
+        "required": false,
+        "description": "Explicit foreground color. Wins over `autoContrast` and the variant default.",
+        "kind": "prop"
+      },
+      {
+        "name": "autoContrast",
+        "type": "boolean",
+        "required": false,
+        "description": "Pick a light or dark contrast foreground by the better worst-case WCAG contrast across both resolved gradient stops (measured against the contrast token defaults). Explicit colors resolve synchronously; token and var() stops resolve in the browser and re-resolve on theme changes. Translucent stops (alpha below 1) and unsupported syntax fall back to the variant default foreground instead of claiming contrast. A mixed light/dark gradient gets the more readable side; accessibility is not guaranteed for arbitrary stops.",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "effect",
+        "type": "ButtonEffect",
+        "required": false,
+        "description": "Decorative CSS-only animation. `flow` requires `variant=\"gradient\"`.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "ButtonGroup": {
+    "component": "ButtonGroup",
+    "propsType": "ButtonGroupProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/button-group.tsx",
+    "props": [
+      {
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'",
+        "required": false,
+        "description": "Recipe variant ('horizontal' | 'vertical').",
+        "defaultValue": "'horizontal'",
+        "kind": "variant"
+      },
+      {
+        "name": "stretched",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "false",
+        "kind": "variant"
+      }
+    ]
+  },
+  "Caption": {
+    "component": "Caption",
+    "propsType": "CaptionProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/caption.tsx",
+    "props": [
+      {
+        "name": "level",
+        "type": "'1' | '2'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2').",
+        "defaultValue": "'1'",
+        "kind": "variant"
+      },
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'span'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Code": {
+    "component": "Code",
+    "propsType": "CodeProps",
+    "inherits": "ComponentProps<'code'>",
+    "sourceFile": "packages/minis/src/components/ui/code.tsx",
+    "props": []
+  },
+  "Divider": {
+    "component": "Divider",
+    "propsType": "DividerProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'children'>",
+    "sourceFile": "packages/minis/src/components/ui/divider.tsx",
+    "props": [
+      {
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'",
+        "required": false,
+        "description": "Recipe variant ('horizontal' | 'vertical').",
+        "defaultValue": "'horizontal'",
+        "kind": "variant"
+      },
+      {
+        "name": "decorative",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "true",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Headline": {
+    "component": "Headline",
+    "propsType": "HeadlineProps",
+    "inherits": "ComponentProps<'h5'>",
+    "sourceFile": "packages/minis/src/components/ui/headline.tsx",
+    "props": [
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "plain",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "defaultValue": "true",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'h5'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "IconButton": {
+    "component": "IconButton",
+    "propsType": "IconButtonProps",
+    "inherits": "ComponentProps<'button'>",
+    "sourceFile": "packages/minis/src/components/ui/icon-button.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "LargeTitle": {
+    "component": "LargeTitle",
+    "propsType": "LargeTitleProps",
+    "inherits": "ComponentProps<'h1'>",
+    "sourceFile": "packages/minis/src/components/ui/large-title.tsx",
+    "props": [
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "plain",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "defaultValue": "true",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'h1'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Prose": {
+    "component": "Prose",
+    "propsType": "ProseProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/prose.tsx",
+    "props": []
+  },
+  "Subheadline": {
+    "component": "Subheadline",
+    "propsType": "SubheadlineProps",
+    "inherits": "ComponentProps<'h6'>",
+    "sourceFile": "packages/minis/src/components/ui/subheadline.tsx",
+    "props": [
+      {
+        "name": "level",
+        "type": "'1' | '2'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2').",
+        "defaultValue": "'1'",
+        "kind": "variant"
+      },
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "plain",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "defaultValue": "true",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'h6'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Text": {
+    "component": "Text",
+    "propsType": "TextProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/text.tsx",
+    "props": [
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "defaultValue": "'span'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Title": {
+    "component": "Title",
+    "propsType": "TitleProps",
+    "inherits": "ComponentProps<'h2'>",
+    "sourceFile": "packages/minis/src/components/ui/title.tsx",
+    "props": [
+      {
+        "name": "level",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'2'",
+        "kind": "variant"
+      },
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      },
+      {
+        "name": "caps",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "kind": "variant"
+      },
+      {
+        "name": "plain",
+        "type": "'true'",
+        "required": false,
+        "description": "Recipe variant ('true').",
+        "defaultValue": "true",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "ElementType",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Checkbox": {
+    "component": "Checkbox",
+    "propsType": "CheckboxProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'size'>",
+    "sourceFile": "packages/minis/src/components/ui/checkbox.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "Label": {
+    "component": "Label",
+    "propsType": "LabelProps",
+    "inherits": "ComponentProps<'label'>",
+    "sourceFile": "packages/minis/src/components/ui/label.tsx",
+    "props": [
+      {
+        "name": "weight",
+        "type": "'1' | '2' | '3'",
+        "required": false,
+        "description": "Recipe variant ('1' | '2' | '3').",
+        "defaultValue": "'3'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "Field": {
+    "component": "Field",
+    "propsType": "FieldProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/field.tsx",
+    "props": [
+      {
+        "name": "orientation",
+        "type": "'vertical' | 'horizontal'",
+        "required": false,
+        "description": "",
+        "defaultValue": "'vertical'",
+        "kind": "prop"
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "error",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Form": {
+    "component": "Form",
+    "propsType": "FormProps",
+    "inherits": "ComponentProps<'form'>",
+    "sourceFile": "packages/minis/src/components/ui/form.tsx",
+    "props": []
+  },
+  "PinInput": {
+    "component": "PinInput",
+    "propsType": "PinInputProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/pin-input.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "description": "Number of digit cells, at least 2.",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the combined digits after every edit.",
+        "kind": "prop"
+      },
+      {
+        "name": "mask",
+        "type": "boolean",
+        "required": false,
+        "description": "Render bullets instead of digits.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Submits the combined value under this name through a hidden input.",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Applied to the first cell.",
+        "kind": "prop"
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLInputElement>",
+        "required": false,
+        "description": "Ref to the first cell.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Input": {
+    "component": "Input",
+    "propsType": "InputProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'size'>",
+    "sourceFile": "packages/minis/src/components/ui/input.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Radio": {
+    "component": "Radio",
+    "propsType": "RadioProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'size'>",
+    "sourceFile": "packages/minis/src/components/ui/radio.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "Select": {
+    "component": "Select",
+    "propsType": "SelectProps",
+    "inherits": "Omit<ComponentProps<'select'>, 'size'>",
+    "sourceFile": "packages/minis/src/components/ui/select.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Slider": {
+    "component": "Slider",
+    "propsType": "SliderProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'size' | 'value' | 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/slider.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "value",
+        "type": "number | SliderRangeValue",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "number | SliderRangeValue",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onChange",
+        "type": "ChangeEventHandler<HTMLInputElement>",
+        "required": false,
+        "description": "Native change handler, forwarded from the range input.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: number) => void) | ((value: [number, number]) => void)",
+        "required": false,
+        "description": "Called with the clamped number on every value change.",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered before the track, sized to the control step.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered after the track, sized to the control step.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Switch": {
+    "component": "Switch",
+    "propsType": "SwitchProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'size' | 'checked'>",
+    "sourceFile": "packages/minis/src/components/ui/switch.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled checked state. The switch is uncontrolled when omitted.",
+        "kind": "prop"
+      },
+      {
+        "name": "onCheckedChange",
+        "type": "(checked: boolean) => void",
+        "required": false,
+        "description": "Called with the next boolean after a toggle.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Textarea": {
+    "component": "Textarea",
+    "propsType": "TextareaProps",
+    "inherits": "ComponentProps<'textarea'>",
+    "sourceFile": "packages/minis/src/components/ui/textarea.tsx",
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Accordion": {
+    "component": "Accordion",
+    "propsType": "AccordionProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/accordion.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "AccordionItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "type",
+        "type": "'single' | 'multiple'",
+        "required": false,
+        "description": "",
+        "defaultValue": "'single'",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string | string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | string[]) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Cell": {
+    "component": "Cell",
+    "propsType": "CellProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/cell.tsx",
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "subtitle",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      }
+    ]
+  },
+  "List": {
+    "component": "List",
+    "propsType": "ListProps",
+    "inherits": "ComponentProps<'ul'>",
+    "sourceFile": "packages/minis/src/components/ui/list.tsx",
+    "props": []
+  },
+  "Section": {
+    "component": "Section",
+    "propsType": "SectionProps",
+    "inherits": "ComponentProps<'section'>",
+    "sourceFile": "packages/minis/src/components/ui/section.tsx",
+    "props": [
+      {
+        "name": "header",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "AspectRatio": {
+    "component": "AspectRatio",
+    "propsType": "AspectRatioProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/aspect-ratio.tsx",
+    "props": [
+      {
+        "name": "ratio",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "1",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Avatar": {
+    "component": "Avatar",
+    "propsType": "AvatarProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/avatar.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "shape",
+        "type": "'circle' | 'square'",
+        "required": false,
+        "description": "Recipe variant ('circle' | 'square').",
+        "defaultValue": "'circle'",
+        "kind": "variant"
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "fallback",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "AvatarStack": {
+    "component": "AvatarStack",
+    "propsType": "AvatarStackProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/avatar-stack.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "shape",
+        "type": "AvatarProps['shape']",
+        "required": false,
+        "description": "",
+        "defaultValue": "'circle'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Badge": {
+    "component": "Badge",
+    "propsType": "BadgeProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/badge.tsx",
+    "props": [
+      {
+        "name": "mode",
+        "type": "'new' | 'prominent'",
+        "required": false,
+        "description": "Recipe variant ('new' | 'prominent').",
+        "defaultValue": "'new'",
+        "kind": "variant"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "type",
+        "type": "'count' | 'dot'",
+        "required": false,
+        "description": "Recipe variant ('count' | 'dot').",
+        "defaultValue": "'count'",
+        "kind": "variant"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Image": {
+    "component": "Image",
+    "propsType": "ImageProps",
+    "inherits": "ComponentProps<'img'>",
+    "sourceFile": "packages/minis/src/components/ui/image.tsx",
+    "props": [
+      {
+        "name": "shape",
+        "type": "'rectangular' | 'rounded' | 'square' | 'circular'",
+        "required": false,
+        "description": "Recipe variant ('rectangular' | 'rounded' | 'square' | 'circular').",
+        "defaultValue": "'rectangular'",
+        "kind": "variant"
+      },
+      {
+        "name": "fit",
+        "type": "'cover' | 'contain'",
+        "required": false,
+        "description": "Recipe variant ('cover' | 'contain').",
+        "kind": "variant"
+      }
+    ]
+  },
+  "Tag": {
+    "component": "Tag",
+    "propsType": "TagProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/tag.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Empty": {
+    "component": "Empty",
+    "propsType": "EmptyProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
+    "sourceFile": "packages/minis/src/components/ui/empty.tsx",
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Placeholder": {
+    "component": "Placeholder",
+    "propsType": "PlaceholderProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/placeholder.tsx",
+    "props": [
+      {
+        "name": "header",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Progress": {
+    "component": "Progress",
+    "propsType": "ProgressProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'children' | 'color'>",
+    "sourceFile": "packages/minis/src/components/ui/progress.tsx",
+    "props": [
+      {
+        "name": "variant",
+        "type": "'bar' | 'steps'",
+        "required": false,
+        "description": "Recipe variant ('bar' | 'steps').",
+        "defaultValue": "'bar'",
+        "kind": "variant"
+      },
+      {
+        "name": "complete",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "false",
+        "kind": "variant"
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "false",
+        "kind": "variant"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "0",
+        "kind": "prop"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "100",
+        "kind": "prop"
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Steps": {
+    "component": "Steps",
+    "propsType": "StepsProps",
+    "inherits": "Omit<ComponentProps<'ol'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/steps.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "StepsItem[]",
+        "required": true,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "mode",
+        "type": "'all' | 'one' | 'progress'",
+        "required": false,
+        "description": "",
+        "defaultValue": "'all'",
+        "kind": "prop"
+      },
+      {
+        "name": "current",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultCurrent",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "0",
+        "kind": "prop"
+      },
+      {
+        "name": "onCurrentChange",
+        "type": "(current: number) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "marker",
+        "type": "'number' | 'check'",
+        "required": false,
+        "description": "",
+        "defaultValue": "'number'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Skeleton": {
+    "component": "Skeleton",
+    "propsType": "SkeletonProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/skeleton.tsx",
+    "props": []
+  },
+  "Snackbar": {
+    "component": "Snackbar",
+    "propsType": "SnackbarProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
+    "sourceFile": "packages/minis/src/components/ui/snackbar.tsx",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "description": "Auto-close delay in milliseconds; `0` disables it. Default `4000`.",
+        "defaultValue": "4000",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Leading icon slot.",
+        "kind": "prop"
+      },
+      {
+        "name": "action",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Trailing action slot rendered before the close control.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Spinner": {
+    "component": "Spinner",
+    "propsType": "SpinnerProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/spinner.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "color",
+        "type": "'accent' | 'primary' | 'muted' | 'destructive' | 'success'",
+        "required": false,
+        "description": "Recipe variant ('accent' | 'primary' | 'muted' | 'destructive' | 'success').",
+        "defaultValue": "'accent'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "ActionSheet": {
+    "component": "ActionSheet",
+    "propsType": "ActionSheetProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
+    "sourceFile": "packages/minis/src/components/ui/action-sheet.tsx",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Modal": {
+    "component": "Modal",
+    "propsType": "ModalProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
+    "sourceFile": "packages/minis/src/components/ui/modal.tsx",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Popover": {
+    "component": "Popover",
+    "propsType": "PopoverProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'content' | 'role' | 'style'>",
+    "sourceFile": "packages/minis/src/components/ui/popover.tsx",
+    "props": [
+      {
+        "name": "trigger",
+        "type": "ReactElement",
+        "required": true,
+        "description": "The single element that opens the popover.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "placement",
+        "type": "Placement",
+        "required": false,
+        "description": "Floating UI placement, default `bottom-start`.",
+        "defaultValue": "'bottom-start'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Sheet": {
+    "component": "Sheet",
+    "propsType": "SheetProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
+    "sourceFile": "packages/minis/src/components/ui/sheet.tsx",
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Tooltip": {
+    "component": "Tooltip",
+    "propsType": "TooltipProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'content' | 'role' | 'style'>",
+    "sourceFile": "packages/minis/src/components/ui/tooltip.tsx",
+    "props": [
+      {
+        "name": "trigger",
+        "type": "ReactElement",
+        "required": true,
+        "description": "The single element that shows the tooltip.",
+        "kind": "prop"
+      },
+      {
+        "name": "content",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The tooltip text or markup.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "placement",
+        "type": "Placement",
+        "required": false,
+        "description": "Floating UI placement, default `top`.",
+        "defaultValue": "'top'",
+        "kind": "prop"
+      },
+      {
+        "name": "delay",
+        "type": "number | { open?: number; close?: number }",
+        "required": false,
+        "description": "Hover delay in milliseconds; a number or `{ open, close }`, default `0`.",
+        "defaultValue": "0",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Breadcrumbs": {
+    "component": "Breadcrumbs",
+    "propsType": "BreadcrumbsProps",
+    "inherits": "ComponentProps<'nav'>",
+    "sourceFile": "packages/minis/src/components/ui/breadcrumbs.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "BreadcrumbsItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "divider",
+        "type": "BreadcrumbsDivider",
+        "required": false,
+        "description": "",
+        "defaultValue": "'chevron'",
+        "kind": "prop"
+      },
+      {
+        "name": "maxItems",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "4",
+        "kind": "prop"
+      },
+      {
+        "name": "separator",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "BreadcrumbsSeparator": {
+    "component": "BreadcrumbsSeparator",
+    "propsType": "BreadcrumbsSeparatorProps",
+    "inherits": "ComponentProps<'span'>",
+    "sourceFile": "packages/minis/src/components/ui/breadcrumbs.tsx",
+    "props": [
+      {
+        "name": "divider",
+        "type": "BreadcrumbsDivider",
+        "required": false,
+        "description": "",
+        "defaultValue": "'chevron'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Link": {
+    "component": "Link",
+    "propsType": "LinkProps",
+    "inherits": "ComponentProps<'a'>",
+    "sourceFile": "packages/minis/src/components/ui/link.tsx",
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Pagination": {
+    "component": "Pagination",
+    "propsType": "PaginationProps",
+    "inherits": "Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/pagination.tsx",
+    "props": [
+      {
+        "name": "page",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultPage",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "1",
+        "kind": "prop"
+      },
+      {
+        "name": "pageCount",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "siblingCount",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "defaultValue": "1",
+        "kind": "prop"
+      },
+      {
+        "name": "onPageChange",
+        "type": "(page: number) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "SegmentedControl": {
+    "component": "SegmentedControl",
+    "propsType": "SegmentedControlProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange' | 'id' | 'ref'>",
+    "sourceFile": "packages/minis/src/components/ui/segmented-control.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "SegmentedControlItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the selected value after a click or a key select.",
+        "kind": "prop"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Submitted with every radio input under one group name.",
+        "kind": "prop"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Applied to the first radio input.",
+        "kind": "prop"
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLInputElement>",
+        "required": false,
+        "description": "Ref to the first radio input.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Tabs": {
+    "component": "Tabs",
+    "propsType": "TabsProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/tabs.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "TabsItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Tabbar": {
+    "component": "Tabbar",
+    "propsType": "TabbarProps",
+    "inherits": "Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/tabbar.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "TabbarItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "showLabels",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "true",
+        "kind": "prop"
+      }
+    ]
+  },
+  "ProseList": {
+    "component": "ProseList",
+    "propsType": "ProseListProps",
+    "inherits": "Omit<ComponentProps<'ul'>, 'ref'>",
+    "sourceFile": "packages/minis/src/components/ui/prose-list.tsx",
+    "props": [
+      {
+        "name": "ordered",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "false",
+        "kind": "variant"
+      },
+      {
+        "name": "ref",
+        "type": "ComponentProps<'ul'>['ref'] | ComponentProps<'ol'>['ref']",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Blockquote": {
+    "component": "Blockquote",
+    "propsType": "BlockquoteProps",
+    "inherits": "ComponentProps<'blockquote'>",
+    "sourceFile": "packages/minis/src/components/ui/blockquote.tsx",
+    "props": [
+      {
+        "name": "cite",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "CalendarStrip": {
+    "component": "CalendarStrip",
+    "propsType": "CalendarStripProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/calendar-strip.tsx",
+    "props": [
+      {
+        "name": "date",
+        "type": "Date",
+        "required": true,
+        "description": "The selected day.",
+        "kind": "prop"
+      },
+      {
+        "name": "onChange",
+        "type": "(date: Date) => void",
+        "required": true,
+        "description": "Called with the newly selected day on press or Arrow keys.",
+        "kind": "prop"
+      },
+      {
+        "name": "days",
+        "type": "number",
+        "required": false,
+        "description": "Visible day count, default 7.",
+        "kind": "prop"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the weekday and day labels.",
+        "kind": "prop"
+      },
+      {
+        "name": "pins",
+        "type": "Pin | readonly Pin[]",
+        "required": false,
+        "description": "One pin per local day. The last entry for a day wins.",
+        "kind": "prop"
+      },
+      {
+        "name": "pinTypes",
+        "type": "Record<string, { color: string }>",
+        "required": false,
+        "description": "Custom dot colors. Missing types fall back to default, then the kit color.",
+        "kind": "prop"
+      },
+      {
+        "name": "scroll",
+        "type": "boolean",
+        "required": false,
+        "description": "Long recycling window when true (default); when false, exactly `days` dates centered on the selected date, recentered on click, Arrow keys and external `date` changes without horizontal scrolling.",
+        "kind": "prop"
+      },
+      {
+        "name": "animation",
+        "type": "boolean | { duration?: number; easing?: string }",
+        "required": false,
+        "description": "Smooth centering of the selected day on press, Arrow keys and external `date` changes: omitted or `true` animates (360ms, `ease-in-out`), `false` jumps, an object configures the duration in ms and a CSS easing string (`ease-in-out`, `cubic-bezier(...)`; invalid easings fall back to `ease-in-out`). A changed target keeps the current glide speed. `prefers-reduced-motion` and the initial mount always center instantly; user scrolling cancels a running animation. A glide suspends native scroll snap until it finishes or is cancelled so every frame moves.",
+        "kind": "prop"
+      },
+      {
+        "name": "today",
+        "type": "Date",
+        "required": false,
+        "description": "The day that renders the today ring; defaults to the live current local day.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Calendar": {
+    "component": "Calendar",
+    "propsType": "CalendarProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/calendar.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "Date | null",
+        "required": false,
+        "description": "The selected local day, or `null` for no selection.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "Date | null",
+        "required": false,
+        "description": "Initial selection when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(date: Date) => void",
+        "required": false,
+        "description": "Called with the local-midnight day when the selection commits.",
+        "kind": "prop"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the labels and the derived first day of the week.",
+        "kind": "prop"
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "First day of the week; derived from the locale when omitted.",
+        "kind": "prop"
+      },
+      {
+        "name": "minDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive lower bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "maxDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive upper bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "isDateDisabled",
+        "type": "(date: Date) => boolean",
+        "required": false,
+        "description": "Extra disabled days; bounds apply first.",
+        "kind": "prop"
+      },
+      {
+        "name": "today",
+        "type": "Date",
+        "required": false,
+        "description": "The day that renders the today marker; defaults to the live current local day.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables navigation and makes every day unselectable.",
+        "kind": "prop"
+      },
+      {
+        "name": "pins",
+        "type": "Pin | readonly Pin[]",
+        "required": false,
+        "description": "One pin per local day. The last entry for a day wins.",
+        "kind": "prop"
+      },
+      {
+        "name": "pinTypes",
+        "type": "Record<string, { color: string }>",
+        "required": false,
+        "description": "Custom dot colors. Missing types fall back to default, then the kit color.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayType",
+        "type": "(date: Date) => string | undefined",
+        "required": false,
+        "description": "The day type name used to look up `dayTypes`; `undefined` leaves the day untyped.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayTypes",
+        "type": "Record<string, DayTypeStyle>",
+        "required": false,
+        "description": "Per-type day coloring: `color` tints the day number, `background` fills the indicator.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "CalendarRange": {
+    "component": "CalendarRange",
+    "propsType": "CalendarRangeProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/calendar-range.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "CalendarRangeValue | null",
+        "required": false,
+        "description": "The selected range, or `null` for no selection.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "CalendarRangeValue | null",
+        "required": false,
+        "description": "Initial range when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: CalendarRangeValue) => void",
+        "required": false,
+        "description": "Called with the normalized local-midnight range when it changes.",
+        "kind": "prop"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the labels and the derived first day of the week.",
+        "kind": "prop"
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "First day of the week; derived from the locale when omitted.",
+        "kind": "prop"
+      },
+      {
+        "name": "minDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive lower bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "maxDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive upper bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "isDateDisabled",
+        "type": "(date: Date) => boolean",
+        "required": false,
+        "description": "Extra disabled days; bounds apply first. Disabled days cannot be endpoints.",
+        "kind": "prop"
+      },
+      {
+        "name": "today",
+        "type": "Date",
+        "required": false,
+        "description": "The day that renders the today marker; defaults to the live current local day.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables navigation and makes every day unselectable.",
+        "kind": "prop"
+      },
+      {
+        "name": "pins",
+        "type": "Pin | readonly Pin[]",
+        "required": false,
+        "description": "One pin per local day. The last entry for a day wins.",
+        "kind": "prop"
+      },
+      {
+        "name": "pinTypes",
+        "type": "Record<string, { color: string }>",
+        "required": false,
+        "description": "Custom dot colors. Missing types fall back to default, then the kit color.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayType",
+        "type": "(date: Date) => string | undefined",
+        "required": false,
+        "description": "The day type name used to look up `dayTypes`; `undefined` leaves the day untyped.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayTypes",
+        "type": "Record<string, DayTypeStyle>",
+        "required": false,
+        "description": "Per-type day coloring; the range middle takes only `color`.",
+        "kind": "prop"
+      },
+      {
+        "name": "rangeColor",
+        "type": "string",
+        "required": false,
+        "description": "Indicator background of the filled range states (endpoints, single-day ranges, pending starts). Defaults to the `primary` token. Pair it with a readable `rangeForeground`; the contrast is the caller's responsibility.",
+        "kind": "prop"
+      },
+      {
+        "name": "rangeBackground",
+        "type": "string",
+        "required": false,
+        "description": "Background of the continuous range band: the middle cells and the half-band segments on the endpoint cells of a completed range. Defaults to the secondary background token.",
+        "kind": "prop"
+      },
+      {
+        "name": "rangeForeground",
+        "type": "string",
+        "required": false,
+        "description": "Day-number color on the selected range (filled states and middle days).",
+        "kind": "prop"
+      }
+    ]
+  },
+  "DatePicker": {
+    "component": "DatePicker",
+    "propsType": "DatePickerProps",
+    "inherits": "Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaultValue' | 'onChange' | 'children'>",
+    "sourceFile": "packages/minis/src/components/ui/date-picker.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "Date | null",
+        "required": false,
+        "description": "The selected local day, or `null` for no selection.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "Date | null",
+        "required": false,
+        "description": "Initial selection when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(date: Date) => void",
+        "required": false,
+        "description": "Called with the local-midnight day when a day is pressed.",
+        "kind": "prop"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale for the trigger text, calendar labels and derived week start.",
+        "kind": "prop"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Text shown while no date is selected. Defaults to `\"Select date\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "First day of the week; derived from the locale when omitted.",
+        "kind": "prop"
+      },
+      {
+        "name": "minDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive lower bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "maxDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive upper bound.",
+        "kind": "prop"
+      },
+      {
+        "name": "isDateDisabled",
+        "type": "(date: Date) => boolean",
+        "required": false,
+        "description": "Extra disabled days; bounds apply first.",
+        "kind": "prop"
+      },
+      {
+        "name": "today",
+        "type": "Date",
+        "required": false,
+        "description": "The day that renders the today marker; defaults to the live current local day.",
+        "kind": "prop"
+      },
+      {
+        "name": "pins",
+        "type": "Pin | readonly Pin[]",
+        "required": false,
+        "description": "One pin per local day, drawn by the overlay calendar. The last entry for a day wins.",
+        "kind": "prop"
+      },
+      {
+        "name": "pinTypes",
+        "type": "Record<string, { color: string }>",
+        "required": false,
+        "description": "Custom overlay-calendar dot colors. Missing types fall back to default, then the kit color.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayType",
+        "type": "(date: Date) => string | undefined",
+        "required": false,
+        "description": "Overlay-calendar day type lookup name; forwarded to the inner `Calendar`.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayTypes",
+        "type": "Record<string, DayTypeStyle>",
+        "required": false,
+        "description": "Overlay-calendar per-type day coloring, forwarded to the inner `Calendar`.",
+        "kind": "prop"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Trigger size matching the shared field scale. Defaults to `md`.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the trigger.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled overlay open state.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial overlay open state when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the overlay requests opening or closing.",
+        "kind": "prop"
+      },
+      {
+        "name": "dialogTitle",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the overlay dialog. Defaults to `\"Choose date\"`.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "DateInput": {
+    "component": "DateInput",
+    "propsType": "DateInputProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'>",
+    "sourceFile": "packages/minis/src/components/ui/date-input.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "Date | null",
+        "required": false,
+        "description": "The committed local-midnight day, or `null` for an empty field. Omit to stay uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "Date | null",
+        "required": false,
+        "description": "Initial day when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(date: Date | null) => void",
+        "required": false,
+        "description": "Called with the committed local-midnight day, or `null` when the field becomes empty.",
+        "kind": "prop"
+      },
+      {
+        "name": "mask",
+        "type": "string",
+        "required": false,
+        "description": "Explicit entry mask with the `DD`/`MM`/`YYYY` tokens exactly once each in any order and punctuation/space literal separators with no ASCII letters or digits (empty ones allowed, `DD.MM-YYYY`-style mixed ones too). The placeholder is the mask itself and a mask change reformats the committed value. Omitted keeps the locale-derived pattern; a malformed mask falls back to it.",
+        "kind": "prop"
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "description": "BCP 47 locale deriving the segment order, separator and placeholder pattern.",
+        "kind": "prop"
+      },
+      {
+        "name": "minDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive lower bound applied before committing.",
+        "kind": "prop"
+      },
+      {
+        "name": "maxDate",
+        "type": "Date",
+        "required": false,
+        "description": "Inclusive upper bound applied before committing.",
+        "kind": "prop"
+      },
+      {
+        "name": "isDateDisabled",
+        "type": "(date: Date) => boolean",
+        "required": false,
+        "description": "Extra disabled days; bounds apply first.",
+        "kind": "prop"
+      },
+      {
+        "name": "picker",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows the trailing calendar button and opens the date overlay. Defaults to `false`.",
+        "kind": "prop"
+      },
+      {
+        "name": "today",
+        "type": "Date",
+        "required": false,
+        "description": "The day marked as today inside the picker calendar; defaults to the live current local day.",
+        "kind": "prop"
+      },
+      {
+        "name": "pins",
+        "type": "Pin | readonly Pin[]",
+        "required": false,
+        "description": "One pin per local day, forwarded to the picker calendar. The last entry for a day wins.",
+        "kind": "prop"
+      },
+      {
+        "name": "pinTypes",
+        "type": "Record<string, { color: string }>",
+        "required": false,
+        "description": "Custom pin dot colors, forwarded to the picker calendar.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayType",
+        "type": "(date: Date) => string | undefined",
+        "required": false,
+        "description": "Day type lookup name, forwarded to the picker calendar.",
+        "kind": "prop"
+      },
+      {
+        "name": "dayTypes",
+        "type": "Record<string, DayTypeStyle>",
+        "required": false,
+        "description": "Per-type day coloring, forwarded to the picker calendar.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "TimeInput": {
+    "component": "TimeInput",
+    "propsType": "TimeInputProps",
+    "inherits": "Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'>",
+    "sourceFile": "packages/minis/src/components/ui/time-input.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": false,
+        "description": "Canonical 24-hour `'HH:mm'` value, or `null` for an empty field. Omit to stay uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "description": "Initial canonical time when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null) => void",
+        "required": false,
+        "description": "Called with the committed canonical `'HH:mm'` value, or `null` when the field becomes empty.",
+        "kind": "prop"
+      },
+      {
+        "name": "mask",
+        "type": "string",
+        "required": false,
+        "description": "Explicit entry mask with the `HH`/`mm` tokens exactly once each in any order and punctuation/space literal separators with no ASCII letters or digits (empty ones allowed). The placeholder is the mask itself, committed values stay canonical 24-hour `'HH:mm'`, and a mask change reformats the committed value. Omitted keeps `HH:mm`; a malformed mask falls back to it.",
+        "kind": "prop"
+      },
+      {
+        "name": "picker",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows the trailing clock button and opens the time overlay. Defaults to `false`.",
+        "kind": "prop"
+      },
+      {
+        "name": "minuteStep",
+        "type": "number",
+        "required": false,
+        "description": "Minute step for the picker column, an integer 1-60; defaults to `1`.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "TimePicker": {
+    "component": "TimePicker",
+    "propsType": "TimePickerProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/time-picker.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": false,
+        "description": "Canonical 24-hour `'HH:mm'` value, or `null` for no selection. Omit to stay uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "description": "Initial canonical time when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null) => void",
+        "required": false,
+        "description": "Called with the committed canonical `'HH:mm'` value on selection.",
+        "kind": "prop"
+      },
+      {
+        "name": "minuteStep",
+        "type": "number",
+        "required": false,
+        "description": "Minute column step, an integer 1-60; defaults to `1`.",
+        "kind": "prop"
+      },
+      {
+        "name": "mask",
+        "type": "string",
+        "required": false,
+        "description": "Explicit entry mask with the `HH`/`mm` tokens exactly once each in any order and punctuation/space literal separators with no ASCII letters or digits; it sets the column order (and shows the literal between the columns). Omitted or malformed keeps `HH:mm` (hours first, `:` separator).",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables both columns and blocks clicks, keyboard handling and commits (native scrolling still moves visually).",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Timeline": {
+    "component": "Timeline",
+    "propsType": "TimelineProps",
+    "inherits": "ComponentProps<'ol'>",
+    "sourceFile": "packages/minis/src/components/ui/timeline.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "TimelineItem[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Card": {
+    "component": "Card",
+    "propsType": "CardProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/card.tsx",
+    "props": [
+      {
+        "name": "padding",
+        "type": "'none' | 'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('none' | 'sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "variant",
+        "type": "SurfaceProps['variant']",
+        "required": false,
+        "description": "",
+        "defaultValue": "'surface'",
+        "kind": "prop"
+      },
+      {
+        "name": "header",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "body",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "footer",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Surface": {
+    "component": "Surface",
+    "propsType": "SurfaceProps",
+    "inherits": "ComponentProps<Tag>",
+    "sourceFile": "packages/minis/src/components/ui/surface.tsx",
+    "props": [
+      {
+        "name": "variant",
+        "type": "'surface' | 'outlined' | 'elevated' | 'subtle'",
+        "required": false,
+        "description": "Recipe variant ('surface' | 'outlined' | 'elevated' | 'subtle').",
+        "defaultValue": "'surface'",
+        "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "Tag",
+        "required": false,
+        "description": "",
+        "defaultValue": "'div'",
+        "kind": "prop"
+      },
+      {
+        "name": "data-slot",
+        "type": "string | null",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Banner": {
+    "component": "Banner",
+    "propsType": "BannerProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/banner.tsx",
+    "props": [
+      {
+        "name": "variant",
+        "type": "'promo' | 'content'",
+        "required": false,
+        "description": "Recipe variant ('promo' | 'content').",
+        "defaultValue": "'content'",
+        "kind": "variant"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "header",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "subheader",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "background",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": false,
+        "description": "Renders an icon button named Close that calls this handler.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Table": {
+    "component": "Table",
+    "propsType": "TableProps",
+    "inherits": "ComponentProps<'table'>",
+    "sourceFile": "packages/minis/src/components/ui/table.tsx",
+    "props": []
+  },
+  "Stack": {
+    "component": "Stack",
+    "propsType": "StackProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/stack.tsx",
+    "props": [
+      {
+        "name": "direction",
+        "type": "'column' | 'row'",
+        "required": false,
+        "description": "Recipe variant ('column' | 'row').",
+        "defaultValue": "'column'",
+        "kind": "variant"
+      },
+      {
+        "name": "gap",
+        "type": "'none' | 'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('none' | 'sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "align",
+        "type": "'start' | 'center' | 'end' | 'stretch'",
+        "required": false,
+        "description": "Recipe variant ('start' | 'center' | 'end' | 'stretch').",
+        "defaultValue": "'stretch'",
+        "kind": "variant"
+      }
+    ]
+  },
+  "FixedBar": {
+    "component": "FixedBar",
+    "propsType": "FixedBarProps",
+    "inherits": "ComponentProps<'div'>",
+    "sourceFile": "packages/minis/src/components/ui/fixed-bar.tsx",
+    "props": [
+      {
+        "name": "side",
+        "type": "'top' | 'bottom'",
+        "required": false,
+        "description": "Recipe variant ('top' | 'bottom').",
+        "defaultValue": "'bottom'",
+        "kind": "variant"
+      },
+      {
+        "name": "position",
+        "type": "'sticky' | 'fixed'",
+        "required": false,
+        "description": "Recipe variant ('sticky' | 'fixed').",
+        "defaultValue": "'sticky'",
+        "kind": "variant"
+      },
+      {
+        "name": "filled",
+        "type": "boolean",
+        "required": false,
+        "description": "Recipe variant (boolean).",
+        "defaultValue": "true",
+        "kind": "variant"
+      }
+    ]
+  },
+  "NavBar": {
+    "component": "NavBar",
+    "propsType": "NavBarProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'title' | 'children'>",
+    "sourceFile": "packages/minis/src/components/ui/nav-bar.tsx",
+    "props": [
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Title content; caller supplies the heading component/level (baseline `<Subheadline weight=\"2\">`).",
+        "kind": "prop"
+      },
+      {
+        "name": "leading",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Caller controls before the title, such as app-owned back/navigation composition.",
+        "kind": "prop"
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Trailing actions; caller composes existing Button/IconButton/Popover/ActionSheet.",
+        "kind": "prop"
+      },
+      {
+        "name": "position",
+        "type": "FixedBarProps['position']",
+        "required": false,
+        "description": "Passed through to FixedBar with the same vocabulary/defaults.",
+        "kind": "prop"
+      },
+      {
+        "name": "filled",
+        "type": "FixedBarProps['filled']",
+        "required": false,
+        "description": "Passed through to FixedBar with the same vocabulary/defaults.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Split": {
+    "component": "Split",
+    "propsType": "SplitProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'content'>",
+    "sourceFile": "packages/minis/src/components/ui/split.tsx",
+    "props": [
+      {
+        "name": "menu",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "content",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "menuPosition",
+        "type": "SplitMenuPosition",
+        "required": false,
+        "description": "",
+        "defaultValue": "'start'",
+        "kind": "prop"
+      }
+    ]
+  }
+}

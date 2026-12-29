@@ -1507,6 +1507,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@macrox-pro/minis-docs@workspace:apps/docs":
+  version: 0.0.0-use.local
+  resolution: "@macrox-pro/minis-docs@workspace:apps/docs"
+  dependencies:
+    "@macrox-pro/minis": "workspace:^"
+    "@tailwindcss/vite": "npm:^4.3.5"
+    "@vitejs/plugin-react": "npm:^6.3.1"
+    react: "npm:^19.3.1"
+    react-dom: "npm:^19.3.1"
+    tailwindcss: "npm:^4.3.5"
+    vite: "npm:^8.4.3"
+  languageName: unknown
+  linkType: soft
+
 "@macrox-pro/minis-playground@workspace:apps/playground":
   version: 0.0.0-use.local
   resolution: "@macrox-pro/minis-playground@workspace:apps/playground"

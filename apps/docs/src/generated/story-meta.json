@@ -1,0 +1,2942 @@
+{
+  "accordion": {
+    "title": "Collections/Accordion",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Single mode (the default) with the first section open. Press an open title to collapse it; opening another section closes the previous one.",
+        "hidden": false
+      },
+      {
+        "name": "Collapsed",
+        "description": "Without `defaultValue` every panel starts closed. The first press opens one section and sets `aria-expanded` on its title.",
+        "hidden": false
+      },
+      {
+        "name": "Multiple",
+        "description": "`type=\"multiple\"` takes and reports an array of values: both sections are open here and each title toggles only its own section.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "The optional `icon` sits before the title and is sized to the medium icon token.",
+        "hidden": false
+      },
+      {
+        "name": "WithDisabled",
+        "description": "A `disabled` item renders a disabled title button with the disabled opacity; it cannot be toggled by pointer, Enter, or Space.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Controlled with `value` and `onValueChange`: the owner holds the open set. Single mode reports a string, multiple mode reports an array.",
+        "hidden": false
+      }
+    ]
+  },
+  "action-sheet": {
+    "title": "Overlays/ActionSheet",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled with `open` and `onOpenChange`. Each action is a full-width button; a destructive action uses the destructive variant and Cancel closes without a result.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutTitle",
+        "description": "Without `title` the actions start at the top edge. Pass `aria-label` so the dialog keeps an accessible name.",
+        "hidden": false
+      },
+      {
+        "name": "InitiallyOpen",
+        "description": "`defaultOpen` opens the action sheet on mount with no owner state. Escape or the backdrop closes it.",
+        "hidden": true
+      }
+    ]
+  },
+  "aspect-ratio": {
+    "title": "Display/AspectRatio",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A 16:9 box capped at the small width. Change `ratio` in the Controls: the height follows the width, and an img child fills the box with cover fit.",
+        "hidden": false
+      },
+      {
+        "name": "Square",
+        "description": "`ratio={1}` is the default: a square box. The wide photo is cropped by the cover fit.",
+        "hidden": false
+      },
+      {
+        "name": "Portrait",
+        "description": "A ratio below one gives a portrait box: 3:4 here.",
+        "hidden": false
+      },
+      {
+        "name": "Ratios",
+        "description": "The common ratios at the same width: 1, 4:3, 16:9, and 21:9. Only the height changes; each box crops the photo to its own shape.",
+        "hidden": false
+      },
+      {
+        "name": "WithContent",
+        "description": "Any content can sit inside: the wrapper only sizes the box, and the cover fit applies to img children alone.",
+        "hidden": false
+      }
+    ]
+  },
+  "avatar-stack": {
+    "title": "Display/AvatarStack",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Three Avatars overlap by a fifth of the avatar size; later items stack above the earlier ones.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The overlap grows with the size, so the stack keeps the same proportions.",
+        "hidden": false
+      },
+      {
+        "name": "Overflow",
+        "description": "`max={3}` with five children: the first three stay and a trailing Avatar counts the rest as `+2`. Without `max` every child shows.",
+        "hidden": false
+      },
+      {
+        "name": "Square",
+        "description": "`shape=\"square\"` rounds every item with the control radius instead of a full circle.",
+        "hidden": false
+      },
+      {
+        "name": "WithImages",
+        "description": "Image and fallback Avatars mix in one stack; the overflow counter is a fallback Avatar too.",
+        "hidden": false
+      },
+      {
+        "name": "Single",
+        "description": "One child: nothing overlaps, the stack renders a single Avatar in its ring.",
+        "hidden": false
+      }
+    ]
+  },
+  "avatar": {
+    "title": "Display/Avatar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The fallback state: no `src`, so the `fallback` initials render on the secondary fill in a medium circle.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The fallback text keeps the caption size on every step.",
+        "hidden": false
+      },
+      {
+        "name": "Image",
+        "description": "With `src` the image fills the avatar with cover fit and `alt` names it. A failed load switches back to the fallback.",
+        "hidden": false
+      },
+      {
+        "name": "Children",
+        "description": "Without `fallback`, the children render as the fallback content.",
+        "hidden": false
+      },
+      {
+        "name": "Square",
+        "description": "`shape=\"square\"` uses the control corner radius instead of a full circle.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every state in one place: fallback and image in both shapes, an avatar with no fallback content, and the three sizes. Width and height follow the size token, so the content alone never changes the box.",
+        "hidden": false
+      }
+    ]
+  },
+  "badge": {
+    "title": "Display/Badge",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A count badge in the default `new` mode and medium size: primary fill, round pill, tabular digits.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height and minimum width follow the icon size tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Prominent",
+        "description": "`mode=\"prominent\"` switches the fill to the destructive color for counts that need attention.",
+        "hidden": false
+      },
+      {
+        "name": "Overflow",
+        "description": "`max` clamps a numeric count: 120 renders as `99+`. A count at or below the maximum and non-numeric children render as given.",
+        "hidden": false
+      },
+      {
+        "name": "Label",
+        "description": "Text works as well as a number: the pill grows with its content and keeps the minimum size width.",
+        "hidden": false
+      },
+      {
+        "name": "Dot",
+        "description": "`type=\"dot\"` renders a bare dot without text; the minimum width is dropped. Name it through `aria-label` when it carries meaning.",
+        "hidden": false
+      },
+      {
+        "name": "SizeSm",
+        "description": "The small size: a shorter pill with the smaller caption text.",
+        "hidden": false
+      },
+      {
+        "name": "SizeLg",
+        "description": "The large size: a taller pill; the text size stays the medium caption.",
+        "hidden": false
+      },
+      {
+        "name": "Modes",
+        "description": "Both modes as a count and as a dot: `new` fills with the primary color, `prominent` with the destructive color.",
+        "hidden": false
+      },
+      {
+        "name": "DotSizes",
+        "description": "The dot grows with `size` across the same three steps as the count pill.",
+        "hidden": false
+      },
+      {
+        "name": "BesideRow",
+        "description": "The usual placement: a prominent count in the `after` slot of a Cell.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every state in one place: both modes, a clamped count, a text label, the dot, and the size steps.",
+        "hidden": false
+      }
+    ]
+  },
+  "banner": {
+    "title": "Display/Banner",
+    "stories": [
+      {
+        "name": "Content",
+        "description": "The default `content` variant: surface fill with every slot filled. A leading Avatar, a title, a muted subheadline, a description, and an action Button passed as children.",
+        "hidden": false
+      },
+      {
+        "name": "Promo",
+        "description": "The `promo` variant fills with the secondary color instead of the surface color.",
+        "hidden": false
+      },
+      {
+        "name": "Dismissible",
+        "description": "Passing `onClose` renders an icon button named Close in the top-right corner. The banner does not hide itself: the owner hides it in the handler, as this demo does.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcon",
+        "description": "The leading icon aligns with the first line of the title. The action follows the copy with a larger gap.",
+        "hidden": false
+      },
+      {
+        "name": "HeaderOnly",
+        "description": "Only the header and description: no leading slot, no subheader, and no action.",
+        "hidden": false
+      },
+      {
+        "name": "WithBackground",
+        "description": "The `background` slot fills the banner behind the content. Without the header, subheader, and description slots the children render alone.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every shape in one place: a header-only strip, a dismissible promo strip, and a full strip with a leading slot, subheader, description, and close control.",
+        "hidden": false
+      }
+    ]
+  },
+  "blockquote": {
+    "title": "Typography/Blockquote",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A quotation with its source: the accent rail on the left, the built-in quote icon in the top corner, and the `cite` text as a muted caption footer.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutCite",
+        "description": "Without `cite` no footer renders; the quote alone stays in the block.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcon",
+        "description": "The `icon` slot replaces the built-in quote mark with any node, here an icon from the icon set.",
+        "hidden": false
+      },
+      {
+        "name": "LongQuote",
+        "description": "A long quotation wraps inside the block; the rail and the fill follow the full height.",
+        "hidden": false
+      },
+      {
+        "name": "InProse",
+        "description": "A Blockquote between paragraphs inside Prose.",
+        "hidden": false
+      }
+    ]
+  },
+  "breadcrumbs": {
+    "title": "Navigation/Breadcrumbs",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Three items with the chevron divider (the default). The first two are links; the last is the current page.",
+        "hidden": false
+      },
+      {
+        "name": "Slash",
+        "description": "`divider=\"slash\"` separates the items with a slash.",
+        "hidden": false
+      },
+      {
+        "name": "Dot",
+        "description": "`divider=\"dot\"` separates the items with a middle dot.",
+        "hidden": false
+      },
+      {
+        "name": "Chevron",
+        "description": "`divider=\"chevron\"` is the default divider.",
+        "hidden": false
+      },
+      {
+        "name": "Collapsed",
+        "description": "Five items exceed the default `maxItems` of four: the trail collapses to the first item, an ellipsis, and the last two items.",
+        "hidden": false
+      },
+      {
+        "name": "MaxItems",
+        "description": "`maxItems={3}` keeps the first item, the ellipsis, and only the current page.",
+        "hidden": false
+      },
+      {
+        "name": "Single",
+        "description": "A single item has no divider and is the current page.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutLinks",
+        "description": "Items without an `href` are plain muted text, for trails that reflect a path the user cannot click.",
+        "hidden": false
+      },
+      {
+        "name": "OverridableSeparator",
+        "description": "Pass a custom glyph through BreadcrumbsSeparator to keep the separator hidden from assistive technology.",
+        "hidden": false
+      }
+    ]
+  },
+  "button-group": {
+    "title": "Actions/ButtonGroup",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A horizontal pair: the outer corners stay rounded, the inner edges collapse, and a one-pixel separator divides the buttons.",
+        "hidden": false
+      },
+      {
+        "name": "Vertical",
+        "description": "`orientation=\"vertical\"` stacks the buttons; the separator becomes horizontal.",
+        "hidden": false
+      },
+      {
+        "name": "Stretched",
+        "description": "`stretched` fills the container width and shares it between the buttons.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "Buttons keep their `before` and `after` slots inside the group.",
+        "hidden": false
+      },
+      {
+        "name": "IconOnly",
+        "description": "Icon-only buttons form a toolbar segment. Label each button with `aria-label` and the group with `aria-label` on `ButtonGroup`.",
+        "hidden": false
+      },
+      {
+        "name": "WithDisabled",
+        "description": "A disabled member keeps its place and the shared corners; only that button dims.",
+        "hidden": false
+      }
+    ]
+  },
+  "button": {
+    "title": "Actions/Button",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The primary button at the default md size. Use the Controls panel to switch the variant, the size, the gradient, the foreground, and the effect.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height, padding, gap, and the label type role follow the size step.",
+        "hidden": false
+      },
+      {
+        "name": "Variants",
+        "description": "All six variants: `primary` for the main action, `secondary` and `outline` for paired actions, `ghost` for toolbar and inline actions, `destructive` for irreversible actions, and `gradient` for a highlighted fill. `outline` keeps a transparent fill with the border.",
+        "hidden": false
+      },
+      {
+        "name": "Gradient",
+        "description": "`variant=\"gradient\"` paints a linear gradient from `var(--minis-primary)` to `var(--minis-accent)` at `135deg` by default; in the default light theme both tokens resolve to `#2563eb`, so the default fill is flat and explicit `gradient` stops show the multi-color fill. `gradient` overrides `from`, `to`, and `deg` individually, `gradient.hover` controls hover stops, and `gradient.glow` colors the `hover=\"glow\"` highlight; the stop fields are ignored on every other variant, while `gradient.glow` applies to every variant when `hover=\"glow\"`.",
+        "hidden": false
+      },
+      {
+        "name": "Contrast",
+        "description": "`autoContrast` resolves both gradient stops, including `var()` and token defaults, and picks `--minis-contrast-light` (`#ffffff`) or `--minis-contrast-dark` (`#09090b`) by the higher worst-case WCAG contrast ratio across both stops; it re-resolves when the theme or accent token scope changes. If either stop cannot be resolved, is translucent (alpha below 1), or uses unsupported syntax, `autoContrast` falls back to the default `text-primary-foreground` (`--minis-primary-foreground` on gradient). A mixed light/dark gradient gets the more readable side and is not guaranteed accessible for arbitrary stops. `foreground` overrides `autoContrast` and the variant default, so the explicit dark foreground wins on dark stops.",
+        "hidden": false
+      },
+      {
+        "name": "ContrastStops",
+        "description": "`autoContrast` compares actual WCAG contrast ratios instead of a luminance threshold: mid-tone `#aaa` stops pick the dark foreground (`--minis-contrast-dark`), and explicit `oklch()` stops resolve in the browser to the same wide-gamut-aware choice (light `oklch()` stops pick dark text, dark `oklch()` stops pick light text). Dense `color(srgb-linear 0.2 0.2 0.2)` stops also pick the dark foreground by ratio. Translucent stops (alpha below 1) and unsupported syntax fall back to the default `text-primary-foreground` (`--minis-primary-foreground` on gradient) instead of claiming contrast. Mixed light/dark stops receive the better worst-case side, which is not guaranteed accessible for arbitrary stops.",
+        "hidden": false
+      },
+      {
+        "name": "PopularGradients",
+        "description": "Popular two-stop presets from the WebGradients featured collection (Warm Flame, Night Fade, Juicy Peach, Sunny Morning, Malibu Beach, True Sunset, Plum Plate, Deep Blue) rendered through `gradient={{ from, to, deg }}` with `autoContrast`. Presets are story fixtures only, not library API: the example uses popular two-stop presets because the API supports two gradient stops (Mantine precedent), so multi-stop originals are reduced to their two ends. `autoContrast` picks the higher worst-case WCAG contrast foreground per button; translucent (alpha below 1) or unsupported stops fall back to `text-primary-foreground`. Labels and before/after icons inherit the chosen foreground.",
+        "hidden": false
+      },
+      {
+        "name": "GradientHover",
+        "description": "`gradient.hover` supplies hover stops and angle for `variant=\"gradient\"`; any missing field falls back to the main gradient value. The Button writes `--minis-button-gradient-hover-from`, `--minis-button-gradient-hover-to`, and `--minis-button-gradient-hover-deg` only while `hover=\"auto\"`; in that mode the stops replace the default gradient brighten hover. An explicit `hover=\"brighten\"`, `hover=\"darken\"`, `hover=\"glow\"`, or `hover=\"none\"` overrides the stops — brightness filters for brighten/darken, the pointer-following highlight colored by `gradient.glow` for glow, and no hover feedback for none while keeping the focus ring and active press. The stops apply only to the gradient variant. `autoContrast` evaluates the main gradient stops only, so choose hover stops that keep the foreground readable.",
+        "hidden": false
+      },
+      {
+        "name": "Effects",
+        "description": "Three CSS-only effects selectable with `effect`: `sheen` sweeps a highlight across the surface (2000ms), `flow` pans the gradient fill (3000ms, requires `variant=\"gradient\"` and is ignored otherwise), and `border` moves a highlight around the perimeter (2500ms). Flow examples pass explicit contrasting gradient stops so the gradient is visible in the default light theme, where the default `--minis-primary` and `--minis-accent` tokens are both `#2563eb`; \"Flow default stops\" keeps the token stops and stays visibly animated through the derived highlight middle stop. `color` overrides that middle stop (here `#fde68a`). All effects run with the default `always` trigger, clip to the control radius, and add no layout shift. Every sample keeps its caption label and `before`/`after` icons; decorative layers paint behind them and ignore pointer events.",
+        "hidden": false
+      },
+      {
+        "name": "EffectTriggers",
+        "description": "The object form configures `trigger`, `duration` in milliseconds, and an optional highlight `color`. `trigger: \"hover\"` keeps the effect still until hover or keyboard focus-visible, while the default trigger is `always`; disabled, loading, and aria-disabled buttons stay paused even when hovered or focused. For `flow`, `color` becomes the middle gradient stop; when omitted, flow derives a highlight middle stop from the gradient `to` stop and `--minis-primary-foreground` so it stays visible even with equal default stops. Each sample keeps its label and before/after icons.",
+        "hidden": false
+      },
+      {
+        "name": "EffectSizes",
+        "description": "All three effects at `sm`, `md`, and `lg`: the decorations stay inside the control radius and leave height, padding, gap, and slots unchanged. Flow buttons use explicit contrasting gradient stops; labels and before/after icons stay visible above the decoration at every size.",
+        "hidden": false
+      },
+      {
+        "name": "EffectStates",
+        "description": "Effects stop on `loading` and `disabled`: the loading button pauses motion and hides the decorative overlay while its spinner stays on top of every layer, and disabled buttons dim their label and icons without motion. With `prefers-reduced-motion: reduce` the static fill remains and the decorative layers are hidden; `forced-colors: active` removes the decorative effects.",
+        "hidden": false
+      },
+      {
+        "name": "HoverModes",
+        "description": "`hover` defaults to `auto`: primary, secondary, outline, ghost, and destructive keep their semantic hover and active fills, while gradient gets a visible brighten hover (default `1.08`) or its `gradient.hover` stops. `brighten` and `darken` override every variant hover with a brightness filter (defaults `1.08` and `0.92`, customizable through the inherited `--minis-button-hover-brighten` and `--minis-button-hover-darken` custom properties); active press still uses `--minis-pressed-brightness`. `glow` replaces hover fills and filters with a pointer-following radial highlight colored by `gradient.glow` (moved by mouse or pen only, hidden when disabled or under forced colors, and static centered under reduced motion); it overrides `gradient.hover` stops. `none` removes hover feedback for every variant while focus-visible keeps its ring and active press remains. The mode is mirrored to `data-hover`, hover changes add no layout shift, disabled and `aria-disabled` controls never show hover or active feedback, and labels, icons, and spinner stay above decorative layers.",
+        "hidden": false
+      },
+      {
+        "name": "GlowHover",
+        "description": "Move the pointer across the buttons to compare the fades. `Pointer glow` uses the defaults of 0 ms delay and a 334 ms fade in each direction. In Controls, edit `gradient.glow` for `Delayed glow`. Set `delay.enter` and `delay.exit` independently and use `duration` for both fades. All times are in milliseconds. Pass a color string for the default timing with a custom color, or omit `color` to use the translucent foreground. The glow follows the mouse or pen without delaying movement. On leave, cancellation or blur it fades at the last position. Touch is ignored. Disabled and loading controls hide the glow immediately. Reduced motion keeps it static and centered without delay or fading. Forced colors hide it.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "Default, disabled, and loading. A disabled button uses the disabled opacity token, shows a not-allowed cursor, shows no hover or active change, and ignores clicks; a loading button swaps the label for a spinner, sets `aria-busy`, and blocks clicks. Hover, pressed, and focus states follow the pointer and the keyboard.",
+        "hidden": false
+      },
+      {
+        "name": "CursorStates",
+        "description": "Enabled buttons and anchors use `cursor: pointer`. Disabled native buttons and `aria-disabled` anchors use `cursor: not-allowed` and keep the disabled opacity token. Hover and active fills and brightness are gated on `:not(:disabled):not([aria-disabled=\"true\"])`, so disabled controls show no hover or active change in any `hover` mode while the keyboard focus ring remains available on focusable roots.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled button keeps its size and label, uses the disabled opacity token and not-allowed cursor, ignores pointer input, and shows no hover or active feedback.",
+        "hidden": false
+      },
+      {
+        "name": "Loading",
+        "description": "`loading` keeps the button width, hides the label, and shows a spinner with `aria-busy`.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "The `before` and `after` slots place icons inside the button; the icon size follows the button size and the gap uses the control gap token.",
+        "hidden": false
+      },
+      {
+        "name": "Stretched",
+        "description": "`stretched` fills the container width. Combine it with a form or a card footer for full-width actions.",
+        "hidden": false
+      },
+      {
+        "name": "AsAnchor",
+        "description": "`Component` and `href` render the same look on an anchor, including the pointer cursor and enabled-only hover and active feedback. The hover and active fills stay the same as on the native button. This story passes an `onClick` handler that calls `event.preventDefault()` so clicking demonstrates the anchor without changing the Storybook URL hash; a real anchor navigates normally unless its handler prevents the default.",
+        "hidden": false
+      },
+      {
+        "name": "DisabledAnchor",
+        "description": "A disabled anchor sets `aria-disabled`, shows a not-allowed cursor with no hover or active change, and blocks click navigation because anchors have no native `disabled` attribute. The story also passes the demo `onClick` preventDefault handler, but Button stops the click before calling it while disabled.",
+        "hidden": false
+      },
+      {
+        "name": "GradientAnchor",
+        "description": "`variant=\"gradient\"`, contrasting `gradient` stops, `gradient.hover`, `hover`, `foreground`, `autoContrast`, and `effect` all work on `Component=\"a\"`: explicit stops keep the gradient and the `flow` animation (with its derived highlight middle stop) visible in the default light theme, hover swaps to the custom hover stops, and the anchor keeps the same label, before/after slots, radius, pointer cursor, and disabled contract with the content above decorative layers. The demo `onClick` calls `event.preventDefault()` so clicking the link does not change the Storybook URL hash.",
+        "hidden": false
+      }
+    ]
+  },
+  "calendar-range": {
+    "title": "Forms/CalendarRange",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A completed five-day range across today: the band paints one continuous secondary strip across the cells with rounded caps, the endpoints keep circular primary indicators, and the today ring marks the live current day inside the range.",
+        "hidden": false
+      },
+      {
+        "name": "PendingRange",
+        "description": "A pending `{ from }` after the first press: today carries the circular primary indicator and no band. Press a second day to complete the range; the next press restarts.",
+        "hidden": false
+      },
+      {
+        "name": "SingleDayRange",
+        "description": "A single-day complete range (`from` equals `to`): one circular primary indicator on that day and no band, with both endpoint data marks on the day.",
+        "hidden": false
+      },
+      {
+        "name": "WeekWrapRange",
+        "description": "A range from Sunday to Tuesday crossing the Sunday/Monday row boundary: the Sunday cell rounds its band cap on the right, the Monday cell rounds on the left, and bands of adjacent cells in one row touch edge-to-edge without gaps.",
+        "hidden": false
+      },
+      {
+        "name": "SelectedRange",
+        "description": "Press any enabled day to restart the range, then press a second day to complete it. The text below shows the pending `from – …` state and the normalized range; pressing a later day second swaps the endpoints so `from <= to`.",
+        "hidden": false
+      },
+      {
+        "name": "PinsRange",
+        "description": "Pins on the range: the `from` endpoint turns its default dot contrast on the primary indicator, the middle day keeps the band with a typed `event` dot, and the typed `holiday` pin outside the range uses its `pinTypes` color. A custom color would stay on an endpoint too.",
+        "hidden": false
+      },
+      {
+        "name": "DayTypesRange",
+        "description": "Typed day coloring on the range: the primary endpoints ignore day types, the middle days keep the band and take only the holiday text color, weekend numbers outside the range tint `destructive` with their secondary background, and the today ring stays independent.",
+        "hidden": false
+      },
+      {
+        "name": "CustomHighlight",
+        "description": "Custom range highlight: `rangeColor` fills the endpoint, pending-start and single-day indicators, `rangeBackground` fills the whole continuous band (the middle cells and the half segments on the endpoint cells) in a mixed accent tone distinct from the default secondary band, and `rangeForeground` colors the selected-range day numbers. Pins show the dot behavior: the bare pin on the `from` endpoint takes `rangeForeground` as its default dot color on the filled indicator, while the typed `arrival` pin on the `to` endpoint keeps its custom `pinTypes` color. Inline styles apply only for provided props, so omitted props keep the primary, secondary-background and primary-foreground tokens. The caller picks a readable `rangeForeground` for custom fills — the kit does not compute contrast.",
+        "hidden": false
+      },
+      {
+        "name": "MinMax",
+        "description": "Inclusive bounds from the week before to the week after today dim the days outside them; the bounds themselves stay selectable and disabled days cannot become range endpoints.",
+        "hidden": false
+      },
+      {
+        "name": "DisabledDates",
+        "description": "`isDateDisabled` blocks weekends. A range may still span a disabled Saturday or Sunday: the cell keeps its band and the day stays `aria-selected`, while the indicator dims and pressing a disabled endpoint does nothing.",
+        "hidden": false
+      },
+      {
+        "name": "Locale",
+        "description": "`locale` drives the month title, weekday labels and accessible date names (Russian here), and `weekStartsOn={0}` starts the week on Sunday.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` dims the grid, disables the month navigation buttons and stops every day from committing.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The range calendar with the dark color scheme forced through story globals; endpoints and middle days follow the semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The range endpoints and today ring follow the accent through the semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "At the phone viewport the range calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow, the band stays continuous across the narrower cells, and the endpoint indicators shrink while their rings stay contained.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "At the desktop 1024px viewport the range calendar sits in a 384px column with the same range marks and pending text.",
+        "hidden": false
+      }
+    ]
+  },
+  "calendar-strip": {
+    "title": "Forms/CalendarStrip",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Seven visible days on a long scrolling window, centered on today with the today ring. Press a day to select it (the strip glides the pressed day to the middle), swipe to browse without changing the date, or focus the strip and use ArrowLeft and ArrowRight. The selected date shows below.",
+        "hidden": false
+      },
+      {
+        "name": "AnimationOff",
+        "description": "`animation={false}` snaps the centering instantly: every press and Arrow press lands on the selected day without any glide. The default 360ms `ease-in-out` glide stays available by omitting the prop.",
+        "hidden": false
+      },
+      {
+        "name": "AnimationConfig",
+        "description": "The object form configures the motion: 600ms with a custom `cubic-bezier` easing string here (compare the default 360ms `ease-in-out`). Invalid easing strings fall back to `ease-in-out`, `prefers-reduced-motion` forces the instant jump, and user scrolling cancels a running glide.",
+        "hidden": false
+      },
+      {
+        "name": "DaysFive",
+        "description": "`days` sets how many days stay visible: five wider cells here.",
+        "hidden": false
+      },
+      {
+        "name": "Pins",
+        "description": "`pins` accepts dates and typed entries. `pinTypes` colors the default and event dots and the live today keeps the ring. Today is both selected and pinned; the day after tomorrow is pinned as an event.",
+        "hidden": false
+      },
+      {
+        "name": "ScrollOff",
+        "description": "`scroll={false}` shows exactly `days` dates centered on the selected one, with no scrolling window.",
+        "hidden": false
+      },
+      {
+        "name": "Locale",
+        "description": "`locale` (a BCP 47 tag) drives the weekday and day labels: German here, with the today ring on the live current day.",
+        "hidden": false
+      }
+    ]
+  },
+  "calendar": {
+    "title": "Forms/Calendar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "One selected day and the today ring on the live current day. Press a day to commit it, browse with the month arrows, or use the keyboard: Tab once into the grid, Arrow keys by day and week, Home/End on the week, PageUp/PageDown by month, Enter or Space to select.",
+        "hidden": false
+      },
+      {
+        "name": "Selected",
+        "description": "Without `value` the Calendar is uncontrolled: `defaultValue` seeds the selection and the component keeps it. Today is selected and keeps the today ring on top of the selection fill.",
+        "hidden": false
+      },
+      {
+        "name": "MinMax",
+        "description": "Inclusive bounds: days outside the week before and after today render dimmed and cannot be selected, while the bounds themselves stay selectable. Focus can still travel across them.",
+        "hidden": false
+      },
+      {
+        "name": "DisabledDates",
+        "description": "`isDateDisabled` blocks the weekends here. Disabled days stay in the keyboard path with `aria-disabled` and a press, Enter, or Space on them does nothing.",
+        "hidden": false
+      },
+      {
+        "name": "LocaleWeekStart",
+        "description": "`locale` drives the month title, the weekday labels and the accessible date names (Russian here). The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.",
+        "hidden": false
+      },
+      {
+        "name": "Pins",
+        "description": "`pins` draws a dot inside the day indicator under the number. Bare dates keep the kit color, typed pins resolve `pinTypes` colors (`holiday` uses `destructive`), and the selected today turns its default dot contrast on the primary fill while a typed color would stay custom. The last entry for a day wins.",
+        "hidden": false
+      },
+      {
+        "name": "DayTypes",
+        "description": "`dayType` names each day and `dayTypes` carries the colors: weekend numbers tint `destructive`, the 25th takes a secondary background with the primary number, and the selected day keeps the primary fill and ignores day types while the today ring stays independent.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` dims the whole grid, disables the month navigation buttons, and stops every day from committing.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The same calendar with the color scheme forced to dark through the story globals.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The selected day and the today ring follow the accent through the semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "At the phone viewport the calendar fills the available width capped at 320px: the seven fluid columns fit without page overflow, each day keeps its full-cell hit target, and the circular indicators shrink while their today and focus rings stay contained in the padded cells.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "At the desktop 1024px viewport the calendar sits in a 384px column: the grid keeps its comfortable cell size and the selection text below follows the commits.",
+        "hidden": false
+      }
+    ]
+  },
+  "caption": {
+    "title": "Typography/Caption",
+    "stories": [
+      {
+        "name": "Level1",
+        "description": "The defaults: level 1 on a span at the regular weight. Level 1 is the larger caption step.",
+        "hidden": false
+      },
+      {
+        "name": "Level2",
+        "description": "Level 2 is the smallest text step in the kit.",
+        "hidden": false
+      },
+      {
+        "name": "Levels",
+        "description": "The two levels side by side. Each keeps its own size and line height token.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy, a common treatment for labels and timestamps.",
+        "hidden": false
+      },
+      {
+        "name": "AsP",
+        "description": "`Component` renders the role as a paragraph; the margin stays zero.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, weight, and margin only; the muted color comes from a caller class.",
+        "hidden": false
+      }
+    ]
+  },
+  "card": {
+    "title": "Display/Card",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default look: the `surface` variant and `md` padding with header, body, and footer slots. The footer action is a caller-provided Button.",
+        "hidden": false
+      },
+      {
+        "name": "Outlined",
+        "description": "`outlined` keeps the border and drops the fill, so the page shows through.",
+        "hidden": false
+      },
+      {
+        "name": "Elevated",
+        "description": "`elevated` keeps the fill, drops the border, and lifts the card with the elevated shadow.",
+        "hidden": false
+      },
+      {
+        "name": "Subtle",
+        "description": "`subtle` fills with the secondary color and drops the border for a quiet block.",
+        "hidden": false
+      },
+      {
+        "name": "OnSurface",
+        "description": "The four variants against the two page canvases: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.",
+        "hidden": false
+      },
+      {
+        "name": "Paddings",
+        "description": "The four padding steps. `none` removes the gap and padding for caller-managed layouts such as an edge-to-edge image; `sm`, `md` (default), and `lg` grow the inner gap together with the padding.",
+        "hidden": false
+      },
+      {
+        "name": "WithMedia",
+        "description": "`media` renders first and spans the card width. With `padding=\"none\"` the image sits edge to edge and the slots below carry their own padding.",
+        "hidden": false
+      },
+      {
+        "name": "MediaInsidePadding",
+        "description": "The same media slot under the default padding: the image is inset by the card padding.",
+        "hidden": false
+      },
+      {
+        "name": "HeaderOnly",
+        "description": "`header` and children without a footer. Children render in place of the `body` slot; when `body` is set, it wins and the children are not rendered.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutSlots",
+        "description": "No slots: the children render alone and the gap and padding still apply.",
+        "hidden": false
+      },
+      {
+        "name": "FooterRow",
+        "description": "The `footer` takes any node: here a caller-made row with two Buttons aligned to the end.",
+        "hidden": false
+      }
+    ]
+  },
+  "cell": {
+    "title": "Collections/Cell",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A pressable row: `onClick` turns the Cell into a button with hover, pressed, and focus-ring styles. Press it to toggle the selected fill; Enter and Space work too.",
+        "hidden": false
+      },
+      {
+        "name": "Static",
+        "description": "Without `onClick` the Cell is a plain row: no button role, no tab stop, and no press feedback.",
+        "hidden": false
+      },
+      {
+        "name": "Selected",
+        "description": "`selected` applies the secondary fill to any row and keeps the control radius. Only a pressable row also reports `aria-pressed=\"true\"`; a static row keeps the fill without the attribute.",
+        "hidden": false
+      },
+      {
+        "name": "WithSubtitle",
+        "description": "`subtitle` renders a muted caption under the title inside the same row.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "`before` and `after` frame the title. Both slots keep their width, so titles stay aligned across rows with different slots.",
+        "hidden": false
+      },
+      {
+        "name": "WithBadge",
+        "description": "The `after` slot takes any node: here a count Badge clamped to `99+`.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every row state in one list: static, pressable, pressable and selected, and a static row with leading and trailing icons.",
+        "hidden": false
+      }
+    ]
+  },
+  "checkbox": {
+    "title": "Forms/Checkbox",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "An unchecked checkbox inside `Field`: the label sits to the right and toggles the checkbox on click.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`, each a square of the matching icon size.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "All four states: unchecked, checked, disabled, and disabled while checked. Disabled checkboxes use the disabled opacity token and ignore clicks.",
+        "hidden": false
+      },
+      {
+        "name": "Checked",
+        "description": "`defaultChecked` sets the initial state; without `checked` the checkbox stays uncontrolled.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled checkbox cannot be toggled by the user; its value still submits with the form.",
+        "hidden": false
+      },
+      {
+        "name": "Motion",
+        "description": "Toggle a checkbox to see the CSS-only state motion: the check mark scales from 0% to 100% while the fill and border transition over 160ms ease-out. Re-toggling mid-animation reverses from the current frame. Under `prefers-reduced-motion: reduce` the state changes without motion; in forced colors the native check mark stays visible.",
+        "hidden": false
+      }
+    ]
+  },
+  "code": {
+    "title": "Typography/Code",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A code fragment on the secondary fill with control corners. The kit sets size, line height, and background only.",
+        "hidden": false
+      },
+      {
+        "name": "Inline",
+        "description": "The usual placement: a fragment inside body text, sized smaller than the text around it.",
+        "hidden": false
+      },
+      {
+        "name": "LongCode",
+        "description": "A long fragment wraps with the sentence like any inline text.",
+        "hidden": false
+      }
+    ]
+  },
+  "date-input": {
+    "title": "Forms/DateInput",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The uncontrolled manual field shown empty with the locale-derived `MM/DD/YYYY` placeholder. Typing digits auto-inserts the separators, a complete valid date commits a local-midnight `Date`, partial text stays as a draft, and clearing the field commits `null`.",
+        "hidden": false
+      },
+      {
+        "name": "Locale",
+        "description": "The segment order, separator and placeholder come from `Intl.DateTimeFormat.formatToParts` for the locale: `en-US` prints `MM/DD/YYYY` and `ru-RU` prints `DD.MM.YYYY`. The mask follows the same order, and changing `locale` reformats a committed value in the new pattern.",
+        "hidden": false
+      },
+      {
+        "name": "CustomMask",
+        "description": "`mask` reorders the entry: `DD`/`MM`/`YYYY` tokens each appear exactly once in any order with literal separators with no ASCII letters or digits (mixed per gap and empty separators allowed), the placeholder is the mask itself, and the committed value stays a local-midnight `Date`. A malformed mask (wrong case, missing or duplicate tokens, lettered or numeric separators) falls back to the locale pattern, and changing `mask` reformats a committed value.",
+        "hidden": false
+      },
+      {
+        "name": "WithPicker",
+        "description": "The field keeps manual typing and adds a trailing calendar button inside the input padding. Pressing it opens the same width-based overlay as DatePicker: below 48rem a bottom Sheet, at or above 48rem a Popover anchored to the field. Choosing a day commits it, fills the text in the locale pattern, closes the overlay and returns focus to the button; Escape, outside press, backdrop and host back close without committing.",
+        "hidden": false
+      },
+      {
+        "name": "PickerPinsAndDayTypes",
+        "description": "`pins`, `pinTypes`, `dayType` and `dayTypes` forward into the picker calendar: the selected day keeps the primary fill with a contrast pin dot, the typed holiday pin uses its custom color, and weekend days tint the day number over the secondary background. The picker marks the live current day with the today ring. Open the picker to inspect the decorated calendar.",
+        "hidden": false
+      },
+      {
+        "name": "MinMax",
+        "description": "Inclusive `minDate`/`maxDate` bounds apply before committing and disable the out-of-range days inside the picker. A complete date outside the bounds marks the field invalid without calling `onValueChange`.",
+        "hidden": false
+      },
+      {
+        "name": "DisabledDates",
+        "description": "`isDateDisabled` blocks weekends before committing and inside the picker calendar, where disabled days stay focusable with `aria-disabled` but cannot be chosen.",
+        "hidden": false
+      },
+      {
+        "name": "Invalid",
+        "description": "Invalid drafts are visible and correctable: have the canvas type `02/31/2026` to see the native input marked with `data-invalid=\"true\"` and `aria-invalid=\"true\"` while the invalid text stays on blur with no `onValueChange` call. Fix it to `02/28/2026` to clear the invalid state and commit.",
+        "hidden": false
+      },
+      {
+        "name": "Form",
+        "description": "A React Hook Form `Controller` wiring for `Date | null`: `name`, `ref`, `value`, `onValueChange` and `onBlur` reach the control, `Field` places the label, and the picker stays inside the same form. The typed or picked date is shown below after each commit.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` dims the field and the picker button with the disabled opacity token, blocks typing and prevents the overlay from opening.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The dark color scheme forced through story globals; the field and overlay follow semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The accent preset changes the focus ring and the selected day fill in the picker calendar.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "At the 320px phone viewport the field fills the available width capped at 320px, the trailing picker button stays inside the padding, and the overlay opens as a bottom Sheet with safe-area padding.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "At the 1024px desktop viewport the overlay opens as a Popover anchored to the field with the shared calendar width, and the trailing picker button remains reachable by keyboard.",
+        "hidden": false
+      },
+      {
+        "name": "Icons",
+        "description": "Storybook examples may use `@tabler/icons-react` icons in surrounding copy; keep them decorative with `aria-hidden=\"true\"`. The picker button uses the internal calendar icon sized through the Input adornment.",
+        "hidden": false
+      }
+    ]
+  },
+  "date-picker": {
+    "title": "Forms/DatePicker",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The uncontrolled trigger shows the `Select date` placeholder. Press it to open the overlay: a bottom Sheet below the md width and an anchored Popover at or above it. Focus moves into the calendar; press Escape, an outside area, or the backdrop to close without selecting.",
+        "hidden": false
+      },
+      {
+        "name": "WithValue",
+        "description": "`defaultValue` seeds the uncontrolled selection; the trigger formats the day with `Intl.DateTimeFormat` (`dateStyle: medium`) for the locale. The overlay calendar marks the live current day with the today ring by default.",
+        "hidden": false
+      },
+      {
+        "name": "Constraints",
+        "description": "Inclusive `minDate`/`maxDate` bounds around today plus `isDateDisabled` weekends: blocked days stay focusable with `aria-disabled` and cannot be committed. The controlled text below updates only when a day is pressed.",
+        "hidden": false
+      },
+      {
+        "name": "Locale",
+        "description": "`locale=\"ru-RU\"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.",
+        "hidden": false
+      },
+      {
+        "name": "PinsAndDayTypes",
+        "description": "`pins` and `dayType`/`dayTypes` forward into the overlay calendar: the selected day keeps its primary fill with the contrast pin dot, the typed `holiday` pin uses its `pinTypes` color, and weekend numbers tint `destructive` over the secondary background. Open the overlay to see the decorated grid.",
+        "hidden": false
+      },
+      {
+        "name": "Icons",
+        "description": "The `before` and `after` slots mirror the Input adornments: each renders a decorative icon inside the leading or trailing padding edge, and the trigger grows its padding on the adorned sides. Keep `aria-hidden=\"true\"` on the icons and name the control through `aria-label` or a `Field` label. The wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity.",
+        "hidden": false
+      },
+      {
+        "name": "Form",
+        "description": "A Controller-style controlled DatePicker inside a `Field` with a native `name`: the label is associated with the trigger button, clicking the label opens the overlay, and description and error state merge into `aria-describedby`/`aria-invalid`.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` sets the native disabled attribute, dims the trigger and prevents opening the overlay.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "Below the md width (48rem), including a 320px phone viewport, the trigger fills the available width capped at 320px and the overlay is a bottom Sheet with safe-area bottom padding.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "At or above the md width (48rem, desktop 1024px here) the overlay is a Popover anchored `bottom-start` to the trigger, with the calendar width capped to the viewport.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The dark color scheme forced through story globals; the trigger, overlay and calendar follow the semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The selected day and today ring follow the accent through the semantic tokens.",
+        "hidden": false
+      }
+    ]
+  },
+  "divider": {
+    "title": "Display/Divider",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A horizontal Divider between two content blocks. The default line is decorative.",
+        "hidden": false
+      },
+      {
+        "name": "Vertical",
+        "description": "A vertical Divider in a row that already has height. `self-stretch` takes that height; the story does not invent a height token.",
+        "hidden": false
+      },
+      {
+        "name": "DecorativeAndSemantic",
+        "description": "Decorative and semantic Dividers side by side. Decorative stays `aria-hidden`; semantic uses `role=\"separator\"`.",
+        "hidden": false
+      }
+    ]
+  },
+  "empty": {
+    "title": "Feedback/Empty",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Title, description, and action without an icon: the smallest complete empty state.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcon",
+        "description": "The `before` slot holds the icon; it is sized to the large icon token and drawn in the muted color.",
+        "hidden": false
+      },
+      {
+        "name": "TitleOnly",
+        "description": "A title alone: no icon, no description, and no action.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutAction",
+        "description": "An icon with title and description but no action, for states the user cannot fix from here.",
+        "hidden": false
+      },
+      {
+        "name": "WithChildren",
+        "description": "Children render between the description and the action for an extra line or node.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every state in one place: title only, title with description, with an icon, and the full set with an action. The rounded surface is the story canvas.",
+        "hidden": false
+      }
+    ]
+  },
+  "field": {
+    "title": "Forms/Field",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Label above the control and a description under it. `Field` generates the control id, points the label at it, and wires `aria-describedby`.",
+        "hidden": false
+      },
+      {
+        "name": "LabelOnly",
+        "description": "Only a label: no description or error text is rendered and `aria-describedby` stays unset.",
+        "hidden": false
+      },
+      {
+        "name": "Error",
+        "description": "An error replaces the description slot position: the message renders in the destructive color, the control gets `aria-invalid`, and `aria-describedby` points at the error.",
+        "hidden": false
+      },
+      {
+        "name": "ErrorWithDescription",
+        "description": "Description and error can both be present: both texts render and `aria-describedby` lists both ids.",
+        "hidden": false
+      },
+      {
+        "name": "Checkers",
+        "description": "With Checkbox, Radio, or Switch as the child, `Field` puts the control on the left and the label, description, and error in a column on the right.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every combination in one place: label only, label with description, label with error, a textarea control, and a checker with an error.",
+        "hidden": false
+      },
+      {
+        "name": "WithTextarea",
+        "description": "Any single control works as the child: here a Textarea with a label and a description.",
+        "hidden": false
+      },
+      {
+        "name": "Composed",
+        "description": "Compose a native Label and control with an explicit id and htmlFor.",
+        "hidden": false
+      },
+      {
+        "name": "Responsive",
+        "description": "Resize the canvas to compare the stacked and two-column layout. Long labels wrap within their column.",
+        "hidden": false
+      }
+    ]
+  },
+  "fixed-bar": {
+    "title": "Layout/FixedBar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The defaults: a filled sticky bar at the bottom. Scroll the frame: the bar stays in view above the list with the bottom-bar surface and the bar shadow.",
+        "hidden": false
+      },
+      {
+        "name": "Top",
+        "description": "`side=\"top\"` pins the bar to the top edge with the header surface and a bottom border.",
+        "hidden": false
+      },
+      {
+        "name": "Unfilled",
+        "description": "`filled={false}` drops the border, the surface, and the shadow: the content alone stays pinned.",
+        "hidden": false
+      },
+      {
+        "name": "Fixed",
+        "description": "`position=\"fixed\"` attaches the bar to the viewport instead of the scrolling container. `sticky` needs a scrolling ancestor; `fixed` does not.",
+        "hidden": false
+      }
+    ]
+  },
+  "form": {
+    "title": "Forms/Form",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A native form with uncontrolled fields. Each field has a name. The example prevents navigation on submit.",
+        "hidden": false
+      },
+      {
+        "name": "Validation",
+        "description": "Submit the empty form to see the required fields. Each error appears next to its control and clears when you supply a value.",
+        "hidden": false
+      },
+      {
+        "name": "ReactHookForm",
+        "description": "Use `register` for native fields and `Controller` for Switch, Slider, SegmentedControl and PinInput. Place Field inside the render function to associate the label with the control.",
+        "hidden": false
+      }
+    ]
+  },
+  "foundation": {
+    "title": "Foundation/Tokens & Portal",
+    "stories": [
+      {
+        "name": "Overview",
+        "description": "The whole probe in one place under the theme picked in the toolbar: colors, the portal check, elevation, and spacing.",
+        "hidden": false
+      },
+      {
+        "name": "Colors",
+        "description": "The semantic color roles: the five surfaces (background, secondary, surface, header, bottom-bar) with their border, and the three filled roles (primary, accent, destructive). Switch Theme to see the dark set.",
+        "hidden": false
+      },
+      {
+        "name": "TextTokens",
+        "description": "The text color roles: foreground, muted foreground, link, accent, destructive, and success, plus the border color.",
+        "hidden": false
+      },
+      {
+        "name": "Portal",
+        "description": "MinisPortal mounts content into the portal root under the provider, so an overlay keeps the active theme. Press the button: the status card appears in the bottom-right corner of the story viewport.",
+        "hidden": false
+      },
+      {
+        "name": "Elevation",
+        "description": "The three elevation roles: `elevated` for raised cards, `overlay` for dialogs and snackbars, and `bar` for pinned chrome. Each is a shadow token that follows the color scheme.",
+        "hidden": false
+      },
+      {
+        "name": "Spacing",
+        "description": "The six-step layout scale from the smallest to the largest unit. At a 16px root the defaults are 4, 8, 12, 16, 20 and 24px. Use the same steps for padding, margins and gaps.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The same probe with the color scheme forced to dark through the story globals.",
+        "hidden": false
+      },
+      {
+        "name": "Auto",
+        "description": "The color scheme follows the host. The Storybook host reports dark, so the probe renders the dark set here.",
+        "hidden": false
+      }
+    ]
+  },
+  "headline": {
+    "title": "Typography/Headline",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The defaults: an h5 at the regular weight. Size and line height come from the headline tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy; the size and weight stay the same.",
+        "hidden": false
+      },
+      {
+        "name": "NotPlain",
+        "description": "`plain={false}` drops the margin reset. Under the Tailwind preflight the heading margin is already zero, so it looks the same as the default.",
+        "hidden": false
+      },
+      {
+        "name": "AsH3",
+        "description": "`Component` renders the role on another element while the size stays the headline size. Use it to match the document outline.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, weight, and margin only; the color comes from a caller class.",
+        "hidden": false
+      }
+    ]
+  },
+  "icon-button": {
+    "title": "Actions/IconButton",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A star action at the default md size. Use the Controls panel to switch the size.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The button is square (`size-control-*`) and the descendant svg follows `size-icon-*`.",
+        "hidden": false
+      },
+      {
+        "name": "Icons",
+        "description": "Any icon works: pass it as `children`. The icon is decorative (`aria-hidden`) and the accessible name comes from `aria-label`.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled icon button uses the disabled opacity token and ignores clicks.",
+        "hidden": false
+      }
+    ]
+  },
+  "image": {
+    "title": "Display/Image",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default `rectangular` shape on a native img: the caller sets `width` and `height`, and the picture never grows past its container.",
+        "hidden": false
+      },
+      {
+        "name": "Shapes",
+        "description": "The four shapes side by side: rectangular keeps sharp corners, rounded takes the control radius, square and circular force a one-to-one box.",
+        "hidden": false
+      },
+      {
+        "name": "Rounded",
+        "description": "`shape=\"rounded\"` applies the control corner radius and keeps the given dimensions.",
+        "hidden": false
+      },
+      {
+        "name": "Square",
+        "description": "`shape=\"square\"` forces a one-to-one box with the control radius. The picture is wider than the box, so without `fit` the browser stretches it.",
+        "hidden": false
+      },
+      {
+        "name": "Circular",
+        "description": "`shape=\"circular\"` forces a one-to-one box with fully rounded corners.",
+        "hidden": false
+      },
+      {
+        "name": "FitCover",
+        "description": "`fit=\"cover\"` fills the box and crops the overflow: the wide landscape loses its left and right edges inside the square and the circle.",
+        "hidden": false
+      },
+      {
+        "name": "FitContain",
+        "description": "`fit=\"contain\"` fits the whole picture inside the box and leaves the rest empty. A secondary background class on the img shows the empty bands.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutFit",
+        "description": "Without `fit` no object-fit class is added and the browser stretches the picture to the box. The default `fit` value is unlocked, so pass `fit` whenever the box ratio differs from the picture.",
+        "hidden": false
+      }
+    ]
+  },
+  "input": {
+    "title": "Forms/Input",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "An empty text input at the default md size. Change the size in Controls. See Before and After for adornments.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height and inline padding follow the size step; the radius stays `rounded-control`.",
+        "hidden": false
+      },
+      {
+        "name": "Filled",
+        "description": "With a value. Without `value` the input is uncontrolled, so `defaultValue` sets the initial content and typing updates it freely.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled input keeps its value, uses the disabled opacity token, and ignores focus and typing.",
+        "hidden": false
+      },
+      {
+        "name": "ReadOnly",
+        "description": "`readOnly` keeps the value selectable but not editable. The input keeps full contrast and stays focusable, unlike `disabled`.",
+        "hidden": false
+      },
+      {
+        "name": "Types",
+        "description": "Native `type` values pass through: email, password, number, and search keep their platform keyboard and behavior under the kit field look.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot renders a leading icon inside the padding. The icon is decorative; keep `aria-label` or a `Field` label for the accessible name.",
+        "hidden": false
+      },
+      {
+        "name": "After",
+        "description": "`before` and `after` can be combined. The input grows its padding on each adorned side; buttons and links in `after` stay clickable.",
+        "hidden": false
+      },
+      {
+        "name": "WithField",
+        "description": "Inside `Field`: the label sits above the control and is associated with it; description and error text follow the same association through `aria-describedby`.",
+        "hidden": false
+      }
+    ]
+  },
+  "label": {
+    "title": "Forms/Label",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Click the label to focus the linked input.",
+        "hidden": false
+      },
+      {
+        "name": "Composed",
+        "description": "Field supplies the shared identifier and the default label weight.",
+        "hidden": false
+      }
+    ]
+  },
+  "large-title": {
+    "title": "Typography/LargeTitle",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The defaults: an h1 at the regular weight. Size and line height come from the large-title tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy; the size and weight stay the same.",
+        "hidden": false
+      },
+      {
+        "name": "NotPlain",
+        "description": "`plain={false}` drops the margin reset. Under the Tailwind preflight the heading margin is already zero, so it looks the same as the default.",
+        "hidden": false
+      },
+      {
+        "name": "AsH2",
+        "description": "`Component` renders the role on another element while the size stays the large-title size.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, weight, and margin only; the color comes from a caller class.",
+        "hidden": false
+      },
+      {
+        "name": "LongText",
+        "description": "Long copy wraps inside the line height of the role.",
+        "hidden": false
+      }
+    ]
+  },
+  "link": {
+    "title": "Navigation/Link",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A plain text link: the link color, no underline until hover, and a focus ring for keyboard users.",
+        "hidden": false
+      },
+      {
+        "name": "External",
+        "description": "External URLs work because every anchor prop passes through: set `target` and `rel` yourself.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot holds a leading icon sized to the small icon token.",
+        "hidden": false
+      },
+      {
+        "name": "After",
+        "description": "The `after` slot holds a trailing icon, here the usual mark for an external destination.",
+        "hidden": false
+      },
+      {
+        "name": "BeforeAndAfter",
+        "description": "Both slots together: with either slot set the link lays out as an inline row with a gap.",
+        "hidden": false
+      },
+      {
+        "name": "InText",
+        "description": "Links inside body text inherit the line height and show the underline offset on hover.",
+        "hidden": false
+      }
+    ]
+  },
+  "list": {
+    "title": "Collections/List",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Two pressable Cells. Press a row to select it: the selected row takes the secondary fill and reports `aria-pressed`.",
+        "hidden": false
+      },
+      {
+        "name": "Static",
+        "description": "Cells without `onClick` are plain rows: no button role, no tab stop, no press feedback.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "The `before` slot of each Cell carries a leading icon; the slot never shrinks, so the titles stay aligned.",
+        "hidden": false
+      },
+      {
+        "name": "WithDetails",
+        "description": "Subtitles and trailing slots in one list: a muted caption under two titles and a clamped count Badge after the third row.",
+        "hidden": false
+      },
+      {
+        "name": "Mixed",
+        "description": "One list can mix row kinds: a plain static row, a selected row with a leading icon and a subtitle, and a row with a leading icon and a trailing chevron.",
+        "hidden": false
+      }
+    ]
+  },
+  "modal": {
+    "title": "Overlays/Modal",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled with `open` and `onOpenChange`. The dialog is centered, the body scroll is locked, focus moves inside and is trapped until the dialog closes.",
+        "hidden": false
+      },
+      {
+        "name": "InitiallyOpen",
+        "description": "`defaultOpen` opens the dialog on mount. The owner holds no state: Escape or the backdrop closes it, and the button remounts the dialog to open it again.",
+        "hidden": true
+      },
+      {
+        "name": "WithoutTitle",
+        "description": "Omitting `title` removes the heading block. Pass `aria-label` for the accessible name.",
+        "hidden": false
+      },
+      {
+        "name": "LongContent",
+        "description": "Content longer than the viewport scrolls inside the overlay; the dialog width stays capped at 24rem.",
+        "hidden": false
+      }
+    ]
+  },
+  "nav-bar": {
+    "title": "Layout/NavBar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default top bar on the preview Telegram native mock: a filled sticky FixedBar surface with `leading`, `title`, and `actions` slots. NavBar synthesizes no back control; apps compose their own leading content.",
+        "hidden": false
+      },
+      {
+        "name": "NativeHost",
+        "description": "A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.",
+        "hidden": false
+      },
+      {
+        "name": "FallbackHost",
+        "description": "Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.",
+        "hidden": false
+      },
+      {
+        "name": "LongTitle",
+        "description": "A long English title in a narrow frame: the title wrapper (`min-w-0 flex-1 truncate`) keeps one line and the shrink-0 action cluster stays visible.",
+        "hidden": false
+      },
+      {
+        "name": "TranslatedTitle",
+        "description": "A long translated title in a narrow frame. The full text stays in the DOM and accessibility tree; only the visual line is truncated with an ellipsis.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow320",
+        "description": "A 320px-wide frame with two actions. Use the 320px Storybook viewport (and CDP device metrics) to confirm no horizontal overflow, a single-line truncated title, and visible focus rings.",
+        "hidden": false
+      },
+      {
+        "name": "WideDesktop",
+        "description": "At 1024px the same DOM uses `md:gap-space-3` and `md:px-space-4` with unchanged alignment and height; check 1024px viewport metrics for no overflow.",
+        "hidden": false
+      },
+      {
+        "name": "FullWidthAboveSplit",
+        "description": "Placement A: the caller places NavBar above Split in a column frame; no placement prop is added. NavBar spans the full frame width across the sidebar menu and content column. At desktop width the menu starts below NavBar; the Split region scrolls beneath the pinned NavBar. Split does not render bars itself. Keep default sticky positioning; fixed is viewport-anchored and reserved for full-width/viewport shells. Check 320, 768 and 1024 viewports.",
+        "hidden": false
+      },
+      {
+        "name": "FullWidthAboveSplitMenuEnd",
+        "description": "Placement A with menuPosition end: NavBar still spans the full frame width above Split while the desktop sidebar sits on the end side below it; both menu and content start below NavBar and never overlap it. Check 768 and 1024 viewports.",
+        "hidden": false
+      },
+      {
+        "name": "InsideSplitContent",
+        "description": "Placement B: the caller places NavBar inside the Split content prop (or a wrapper inside it, not as bare Split children, which render beside the menu in the split root row). NavBar fills the fluid content column beside the sidebar, pinned at the top of the scrollable content, and never overlaps the menu. The content scrolls beneath it. Split does not render bars itself. Keep the default sticky positioning here; fixed is viewport-anchored and would span over the sidebar. Check 320, 768 and 1024 viewports.",
+        "hidden": false
+      },
+      {
+        "name": "InsideSplitContentMenuEnd",
+        "description": "Placement B with menuPosition end: the desktop sidebar sits on the end side while NavBar remains inside the fluid content column on the start side, equal to the content width with no overlap. Check 768 and 1024 viewports.",
+        "hidden": false
+      },
+      {
+        "name": "SplitNarrow",
+        "description": "View at the 320px viewport: Split stacks content above the menu/Tabbar while caller-composed NavBar stays at the top, full width across the column, truncating a long translated title without horizontal overflow. The same narrow behavior is verified for the inside-content placement.",
+        "hidden": false
+      },
+      {
+        "name": "WithTabbar",
+        "description": "NavBar at the top and Tabbar at the bottom coexist in one screen frame. The caller composes both with no built-in coordination and owns any leading back composition.",
+        "hidden": false
+      },
+      {
+        "name": "ActionsOverflow",
+        "description": "Shows caller-composed actions overflow with the existing Popover and Buttons. NavBar adds no overflow menu or extra action component.",
+        "hidden": false
+      }
+    ]
+  },
+  "pagination": {
+    "title": "Navigation/Pagination",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled through `page` and `onPageChange` over twelve pages. On the first page Previous is disabled; the window shows the first pages, an ellipsis, and the last page.",
+        "hidden": false
+      },
+      {
+        "name": "Middle",
+        "description": "In the middle the window shows the first page, one sibling on each side of the current page, and the last page, with an ellipsis in each gap.",
+        "hidden": false
+      },
+      {
+        "name": "Last",
+        "description": "On the last page Next is disabled.",
+        "hidden": false
+      },
+      {
+        "name": "FewPages",
+        "description": "With few pages every page fits and no ellipsis appears.",
+        "hidden": false
+      },
+      {
+        "name": "Siblings",
+        "description": "`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one.",
+        "hidden": false
+      },
+      {
+        "name": "Uncontrolled",
+        "description": "Without `page` the navigator owns its state and starts at `defaultPage`.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutPageCount",
+        "description": "Without `pageCount` the nav renders the caller children, so another navigator can take its place.",
+        "hidden": false
+      }
+    ]
+  },
+  "pin-input": {
+    "title": "Forms/PinInput",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled with `value` and `onValueChange`. Type digits, paste a code, or press Backspace and the arrow keys: focus moves cell by cell and the combined value updates below.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Every cell is a square of the matching control size.",
+        "hidden": false
+      },
+      {
+        "name": "Lengths",
+        "description": "`length` sets the number of cells (at least two): a four-digit code and a six-digit code.",
+        "hidden": false
+      },
+      {
+        "name": "Masked",
+        "description": "`mask` shows bullets instead of digits while the value stays numeric.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot renders a leading icon beside the cells.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled PinInput dims every cell and ignores focus and typing.",
+        "hidden": false
+      },
+      {
+        "name": "WithField",
+        "description": "Inside `Field` with an error: `aria-invalid` and `aria-describedby` reach every cell, so screen readers announce the error at any cell.",
+        "hidden": false
+      }
+    ]
+  },
+  "placeholder": {
+    "title": "Feedback/Placeholder",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A custom visual passed as children above the title, a description, and an action. The visual column takes the muted color.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcon",
+        "description": "The children can be an icon: it inherits the muted color of the visual column.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutVisual",
+        "description": "Without children no visual column renders; the title starts the block.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutAction",
+        "description": "Header and description with a visual and no action.",
+        "hidden": false
+      },
+      {
+        "name": "HeaderOnly",
+        "description": "A single header: no visual and no description.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every state in one place: header only, header with description, with a visual, and the full set with an action. The rounded surface is the story canvas.",
+        "hidden": false
+      }
+    ]
+  },
+  "popover": {
+    "title": "Overlays/Popover",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Opens on a trigger click and closes on a second click, Escape, or a press outside. Focus moves into the content and returns to the trigger on close.",
+        "hidden": false
+      },
+      {
+        "name": "WithActions",
+        "description": "The popover holds any content. Buttons inside stay focusable while the popover is open.",
+        "hidden": false
+      },
+      {
+        "name": "Placements",
+        "description": "All twelve placements. The popover anchors to the named side of its trigger; near a viewport edge `flip` moves it and `shift` keeps it inside.",
+        "hidden": false
+      }
+    ]
+  },
+  "progress": {
+    "title": "Feedback/Progress",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The bar variant at 40 of 100. The fill takes the width of the value over the maximum and animates when the value changes.",
+        "hidden": false
+      },
+      {
+        "name": "Zero",
+        "description": "At zero the fill has no width and only the track shows.",
+        "hidden": false
+      },
+      {
+        "name": "Complete",
+        "description": "At the maximum the fill switches to the success color.",
+        "hidden": false
+      },
+      {
+        "name": "CompleteColor",
+        "description": "`color` overrides the completion color; it applies only once the value reaches the maximum.",
+        "hidden": false
+      },
+      {
+        "name": "Clamped",
+        "description": "A value above the maximum clamps to it, and a negative value clamps to zero.",
+        "hidden": false
+      },
+      {
+        "name": "CustomRange",
+        "description": "`max` sets the range: three of five is the same 60% fill as 60 of 100.",
+        "hidden": false
+      },
+      {
+        "name": "Values",
+        "description": "The fill from empty to complete: 0, 25, 50, 75, and 100 of 100.",
+        "hidden": false
+      },
+      {
+        "name": "Segmented",
+        "description": "The steps variant draws one segment per unit up to 100 segments, then scales proportionally. Here the first two of four are active and the rest wait on the border color.",
+        "hidden": false
+      },
+      {
+        "name": "SegmentedFirst",
+        "description": "Only the first segment is active.",
+        "hidden": false
+      },
+      {
+        "name": "SegmentedComplete",
+        "description": "All segments switch to the success color when the value reaches the maximum.",
+        "hidden": false
+      },
+      {
+        "name": "SegmentedZero",
+        "description": "No segment is active at zero.",
+        "hidden": false
+      },
+      {
+        "name": "LargeRange",
+        "description": "At most 100 segments fit the container while assistive technology receives the exact count.",
+        "hidden": false
+      }
+    ]
+  },
+  "prose-list": {
+    "title": "Typography/ProseList",
+    "stories": [
+      {
+        "name": "Unordered",
+        "description": "The default: a `ul` with disc markers.",
+        "hidden": false
+      },
+      {
+        "name": "Ordered",
+        "description": "`ordered` renders an `ol` with numbers instead of disc markers.",
+        "hidden": false
+      },
+      {
+        "name": "LongItems",
+        "description": "Wrapped items keep their lines aligned to the text; the item margin separates the items.",
+        "hidden": false
+      },
+      {
+        "name": "InProse",
+        "description": "Both lists inside Prose: each list is one block in the column rhythm.",
+        "hidden": false
+      }
+    ]
+  },
+  "prose": {
+    "title": "Typography/Prose",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A title and two paragraphs. The gap between the blocks comes from Prose; the margins of h1, h2, and p are reset to zero.",
+        "hidden": false
+      },
+      {
+        "name": "WithList",
+        "description": "ProseList sits between paragraphs and keeps the same rhythm.",
+        "hidden": false
+      },
+      {
+        "name": "WithCode",
+        "description": "Inline Code and an emphasized Text paragraph inside the same column.",
+        "hidden": false
+      },
+      {
+        "name": "LongForm",
+        "description": "A longer article with headings, paragraphs, an ordered list, and inline code in one column.",
+        "hidden": false
+      },
+      {
+        "name": "ReadingWidth",
+        "description": "Prose is full width by default; the caller sets the measure through a class, here the small width.",
+        "hidden": false
+      }
+    ]
+  },
+  "radio": {
+    "title": "Forms/Radio",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A group of two radios sharing one `name`: picking one clears the other. The caller owns the group; each radio sits in a `Field` so the label toggles it.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`, each a circle of the matching icon size.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "All four states: unchecked, checked, disabled, and disabled while checked. Disabled radios use the disabled opacity token and cannot be picked.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled radio keeps its selection visible and cannot be changed by the user.",
+        "hidden": false
+      },
+      {
+        "name": "Motion",
+        "description": "Switch between the two radios in each size row: the center dot scales from 0% to 100% while the border and fill transition over 180ms ease-out. The transition is CSS-only and interruptible; reduced motion changes selection without motion and forced colors keeps the native radio dot.",
+        "hidden": false
+      }
+    ]
+  },
+  "section": {
+    "title": "Collections/Section",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A header above a List of Cells directly inside the Section surface, so the pressable rows read against its fill.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutHeader",
+        "description": "Without `header` nothing renders above the content and the section sets no `aria-labelledby`. Pass `aria-label` yourself when the block still needs an accessible name.",
+        "hidden": false
+      },
+      {
+        "name": "WithFooter",
+        "description": "A text `footer` after the list. The caller owns the footer copy.",
+        "hidden": false
+      },
+      {
+        "name": "WithComponentSlots",
+        "description": "`header` and `footer` accept components as well as text. Here the header is a row with a Button, and the footer is a Caption.",
+        "hidden": false
+      },
+      {
+        "name": "WithControls",
+        "description": "Any content composes: a Stack with two Field inputs and a Button inside one section.",
+        "hidden": false
+      },
+      {
+        "name": "WithText",
+        "description": "Plain text content: two paragraphs in a Stack, the second muted through a text color class.",
+        "hidden": false
+      },
+      {
+        "name": "AllStates",
+        "description": "Every shape in one place: the default padding, a section with wider padding and a footer, and a compact section named through `aria-label`. Padding comes from the base class, so a `className` can tighten or widen it.",
+        "hidden": false
+      }
+    ]
+  },
+  "segmented-control": {
+    "title": "Navigation/SegmentedControl",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Three segments over a secondary track; the selected segment lifts to the background fill. Uncontrolled here through `defaultValue`.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "Each item may carry an `icon`. The icon sits before the label and follows the icon size of the segment.",
+        "hidden": false
+      },
+      {
+        "name": "WithDisabled",
+        "description": "A disabled item cannot be picked, is skipped by the arrow keys, and uses the disabled opacity token.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Controlled with `value` and `onValueChange`. Arrow keys move the selection and the focus; the value below follows each change.",
+        "hidden": false
+      }
+    ]
+  },
+  "select": {
+    "title": "Forms/Select",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A native select with a selected option. The platform opens its own option menu; the closed control wears the kit field look.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height and inline padding follow the size step.",
+        "hidden": false
+      },
+      {
+        "name": "Placeholder",
+        "description": "A disabled empty option works as the placeholder. It shows until the user picks a real option and cannot be picked again.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled select keeps its selected option, uses the disabled opacity token, and cannot be opened.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot renders a leading icon inside the padding; the native arrow stays on the right.",
+        "hidden": false
+      },
+      {
+        "name": "WithField",
+        "description": "Inside `Field`: the label sits above and is associated with the select through its generated id.",
+        "hidden": false
+      }
+    ]
+  },
+  "sheet": {
+    "title": "Overlays/Sheet",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled with `open` and `onOpenChange`. The sheet slides in from the bottom edge, covers the full width, and respects the safe-area inset.",
+        "hidden": false
+      },
+      {
+        "name": "InitiallyOpen",
+        "description": "`defaultOpen` opens the sheet on mount. Escape or the backdrop closes it; the button remounts the sheet to open it again.",
+        "hidden": true
+      },
+      {
+        "name": "MobileViewport",
+        "description": "The same sheet on a phone-width viewport. On the Docs page the story renders responsive; open the Canvas tab to see the locked phone viewport.",
+        "hidden": false
+      }
+    ]
+  },
+  "skeleton": {
+    "title": "Feedback/Skeleton",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A loading profile: a round placeholder for the avatar, a title line, and body lines. The container carries `aria-busy` and a label because the placeholders themselves are hidden from assistive technology.",
+        "hidden": false
+      },
+      {
+        "name": "Block",
+        "description": "A block with only a width: the height falls to the built-in minimum of the medium control.",
+        "hidden": false
+      },
+      {
+        "name": "Lines",
+        "description": "Thin text lines: each line sets its height through a class and resets the minimum height through `style={{ minHeight: 0 }}`.",
+        "hidden": false
+      },
+      {
+        "name": "Shapes",
+        "description": "Corner classes change the shape: a circle for an avatar, a rounded square, a surface-radius banner, and a pill. Size classes need the minimum reset as well.",
+        "hidden": false
+      },
+      {
+        "name": "ListRows",
+        "description": "Rows composed into a list placeholder: an avatar circle and two lines per row, each line with its own width.",
+        "hidden": false
+      }
+    ]
+  },
+  "slider": {
+    "title": "Forms/Slider",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "One thumb on a 4px track with a filled range from the start. The native range input stays the keyboard and form control; drag the thumb or focus it and use the arrow keys.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The row and optional icons follow the size step. The thumb uses the medium icon size and the track stays 4px.",
+        "hidden": false
+      },
+      {
+        "name": "SizeSm",
+        "description": "The small size: a shorter row with the same thumb.",
+        "hidden": false
+      },
+      {
+        "name": "SizeLg",
+        "description": "The large size: a taller row with the same thumb.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "Default, at the minimum, at the maximum, and disabled. A disabled slider dims through the disabled opacity token and ignores input.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled slider keeps its value and cannot be moved by pointer or keyboard.",
+        "hidden": false
+      },
+      {
+        "name": "Stepped",
+        "description": "`step` snaps the thumb to multiples of ten: the arrow keys move ten units at a time.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "The `before` and `after` slots place icons on both sides of the track in an inline row.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Controlled with `value` and `onValueChange`: the single mode reports a number and also forwards the native `onChange` event.",
+        "hidden": false
+      },
+      {
+        "name": "RangeSlider",
+        "description": "Range mode: a `[start, end]` pair renders two thumbs sharing `name` and the fill between them. The thumbs cannot cross; the pair reports through `onValueChange`.",
+        "hidden": false
+      },
+      {
+        "name": "RangeWithIcons",
+        "description": "The range mode takes the same `before` and `after` slots around the track.",
+        "hidden": false
+      },
+      {
+        "name": "SteppedRangeSlider",
+        "description": "`step` applies to both thumbs of the range.",
+        "hidden": false
+      }
+    ]
+  },
+  "snackbar": {
+    "title": "Feedback/Snackbar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Controlled with `open` and `onOpenChange`. Press the button: the toast slides in at the bottom of the story viewport and closes itself after four seconds.",
+        "hidden": false
+      },
+      {
+        "name": "Pinned",
+        "description": "`duration={0}` disables the auto-close timer: the toast stays until the Close button is pressed. It is open on load, so scroll to the bottom of the story viewport to see it.",
+        "hidden": true
+      },
+      {
+        "name": "Uncontrolled",
+        "description": "Without `open` the snackbar owns its state: `defaultOpen` opens it on mount and the timer or the Close button closes it. The button remounts it to show it again.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcon",
+        "description": "The `before` slot holds a leading icon sized to the medium icon token.",
+        "hidden": true
+      },
+      {
+        "name": "WithAction",
+        "description": "The `action` slot renders a caller-provided control before the Close button. On the dark toast the action carries its own colors through a class.",
+        "hidden": true
+      },
+      {
+        "name": "LongText",
+        "description": "Long copy wraps inside the toast; the message column shrinks while the icon, action, and Close button keep their width.",
+        "hidden": true
+      },
+      {
+        "name": "Stacked",
+        "description": "Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front.",
+        "hidden": true
+      }
+    ]
+  },
+  "spinner": {
+    "title": "Feedback/Spinner",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The medium size in the accent color. The ring spins with a CSS animation and the element announces itself as Loading.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The box follows the control sizes; the ring is the small icon on `sm` and the large icon on `md` and `lg`.",
+        "hidden": false
+      },
+      {
+        "name": "SizeSm",
+        "description": "The small size fits inside compact rows and captions.",
+        "hidden": false
+      },
+      {
+        "name": "SizeLg",
+        "description": "The large size suits a full-area loading state.",
+        "hidden": false
+      },
+      {
+        "name": "Colors",
+        "description": "Five colors: `accent` (default), `primary`, `muted`, `destructive`, and `success`. The color only changes the ring stroke.",
+        "hidden": false
+      },
+      {
+        "name": "CustomContent",
+        "description": "Children replace the built-in ring. Without the default content the automatic Loading label is not set, so pass `aria-label` yourself.",
+        "hidden": false
+      }
+    ]
+  },
+  "split": {
+    "title": "Layout/Split",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Desktop layout: the menu on the left as a list of Cells with icons, the content on the right. Below the `md` width the same menu becomes a Tabbar with icons at the bottom; see the Narrow story.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "Mobile layout at the phone viewport. Open the Canvas tab to see it: the Docs page keeps its own width. The panes stack, the content fills the top, and the Tabbar with icons sits at the bottom.",
+        "hidden": false
+      },
+      {
+        "name": "MenuEnd",
+        "description": "`menuPosition=\"end\"` moves the menu column to the right of the content on desktop.",
+        "hidden": false
+      },
+      {
+        "name": "ContentOnly",
+        "description": "Without `menu` only the content pane renders and it fills the full width.",
+        "hidden": false
+      }
+    ]
+  },
+  "stack": {
+    "title": "Layout/Stack",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The defaults: a column with the medium gap and stretch alignment, so every child takes the full width.",
+        "hidden": false
+      },
+      {
+        "name": "Row",
+        "description": "`direction=\"row\"` lines the children up horizontally with the same gap.",
+        "hidden": false
+      },
+      {
+        "name": "Gaps",
+        "description": "The four gap steps: `none` puts the children together, and `sm`, `md` (default), and `lg` take the second, third, and fourth spacing units.",
+        "hidden": false
+      },
+      {
+        "name": "Alignments",
+        "description": "Cross-axis alignment: `start`, `center`, and `end` place the children along the other axis, and `stretch` (the default) lets a child without its own cross size fill the stack. In the default column that means full-width children.",
+        "hidden": false
+      },
+      {
+        "name": "Nested",
+        "description": "Stacks compose: a row of actions inside a column inside a padded Surface block.",
+        "hidden": false
+      }
+    ]
+  },
+  "steps": {
+    "title": "Collections/Steps",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default `all` mode: every description stays open and every marker shows its stage number. Nothing is pressable.",
+        "hidden": false
+      },
+      {
+        "name": "All",
+        "description": "`mode=\"all\"` across five stages: the connector grows with the list and every description stays open.",
+        "hidden": false
+      },
+      {
+        "name": "LongText",
+        "description": "Markers stay centered on the first title line as the text wraps. Connectors join adjacent markers.",
+        "hidden": false
+      },
+      {
+        "name": "One",
+        "description": "`mode=\"one\"` makes every title a button. Press a stage to open its description and close the others; `aria-expanded` follows and the open stage carries `aria-current=\"step\"`.",
+        "hidden": false
+      },
+      {
+        "name": "Progress",
+        "description": "`mode=\"progress\"` with `current={1}`: finished stages get filled markers, the current stage is open and marked `aria-current=\"step\"`, and later stages wait with outlined markers.",
+        "hidden": false
+      },
+      {
+        "name": "LastStep",
+        "description": "The last stage is current: every marker is filled and only the last description is open.",
+        "hidden": false
+      },
+      {
+        "name": "ProgressMode",
+        "description": "Controlled through `current`: Back and Next move the stage and the rail follows. The value stays clamped to the item range, so the buttons stop at the first and last stage.",
+        "hidden": false
+      },
+      {
+        "name": "Marker",
+        "description": "`marker=\"check\"` replaces the number with a check icon on finished stages only; the current and waiting stages keep their numbers.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutDescriptions",
+        "description": "Items without a description render titles only: no panel exists, so there is nothing to open even in `one` mode.",
+        "hidden": false
+      }
+    ]
+  },
+  "subheadline": {
+    "title": "Typography/Subheadline",
+    "stories": [
+      {
+        "name": "Level1",
+        "description": "The defaults: level 1 on an h6 at the regular weight. Level 1 is the larger supporting step.",
+        "hidden": false
+      },
+      {
+        "name": "Level2",
+        "description": "Level 2 is the smaller supporting step.",
+        "hidden": false
+      },
+      {
+        "name": "Levels",
+        "description": "The two levels side by side. Each keeps its own size and line height token.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy; the size and weight stay the same.",
+        "hidden": false
+      },
+      {
+        "name": "NotPlain",
+        "description": "`plain={false}` drops the margin reset. Under the Tailwind preflight the heading margin is already zero, so it looks the same as the default.",
+        "hidden": false
+      },
+      {
+        "name": "AsP",
+        "description": "`Component` renders the role on a paragraph. The kit uses this role for secondary copy such as accordion bodies and timeline descriptions.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, weight, and margin only; the color comes from a caller class.",
+        "hidden": false
+      }
+    ]
+  },
+  "surface": {
+    "title": "Display/Surface",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default `surface` look with caller content. Padding comes from the caller `className`.",
+        "hidden": false
+      },
+      {
+        "name": "Variants",
+        "description": "The four variants against the two page canvases Card OnSurface already uses: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.",
+        "hidden": false
+      },
+      {
+        "name": "Semantic",
+        "description": "An article root takes native attributes and uses a caller-defined data slot. The same Surface recipe sets the appearance.",
+        "hidden": false
+      }
+    ]
+  },
+  "switch": {
+    "title": "Forms/Switch",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "An off switch inside `Field`: click the label or the switch to toggle it. The thumb translates between track ends over 180ms while the track color fades over 150ms.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Track height and width follow the size step and the track stays wider than it is tall.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "All four states: off, on, disabled, and disabled while on. On uses the primary fill; disabled uses the disabled opacity token.",
+        "hidden": false
+      },
+      {
+        "name": "Checked",
+        "description": "`defaultChecked` sets the initial state; without `checked` the switch stays uncontrolled.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled switch dims its track and cannot be toggled.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Controlled with `checked` and `onCheckedChange`: the owner holds the state and the callback reports the next boolean.",
+        "hidden": false
+      },
+      {
+        "name": "Motion",
+        "description": "Toggle each size: the thumb translates along the track using token-derived travel (`14px`/`18px`/`30px` for `sm`/`md`/`lg` at the default 16px root, symmetric 3px insets) over 180ms cubic-bezier(0.32, 0.72, 0, 1) instead of jumping with `justify-content`, while the track color transitions over 150ms. The `translateX` travel assumes left-to-right layout. Motion stops under `prefers-reduced-motion: reduce` and forced colors keeps the track border and thumb visible.",
+        "hidden": false
+      }
+    ]
+  },
+  "tabbar": {
+    "title": "Navigation/Tabbar",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Three sections with icons and labels, controlled through `value` and `onValueChange`. The selected item is drawn in the accent color; ArrowLeft and ArrowRight move between the items.",
+        "hidden": false
+      },
+      {
+        "name": "HiddenLabels",
+        "description": "`showLabels={false}` hides every visible label. With icons the bar shows the glyphs alone. Without an icon the item shows a faded translucent circle. Each item still requires `label`, which stays in the button as `sr-only` text so the control keeps its accessible name.",
+        "hidden": false
+      },
+      {
+        "name": "LabelsOnly",
+        "description": "Without `icon` only the labels render and the items keep the same minimum height.",
+        "hidden": false
+      },
+      {
+        "name": "WithBadges",
+        "description": "A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. The badge slot lives inside the icon, so it needs an icon.",
+        "hidden": false
+      },
+      {
+        "name": "WithDisabled",
+        "description": "A `disabled` item is dimmed and cannot be selected; the arrow keys skip it.",
+        "hidden": false
+      },
+      {
+        "name": "Uncontrolled",
+        "description": "Without `value` the bar owns its state: `defaultValue` selects the start item and the default is the first item.",
+        "hidden": false
+      },
+      {
+        "name": "Pinned",
+        "description": "The usual placement: the bar inside a `FixedBar`, which keeps it at the bottom of the scrolling frame. The bar brings its own top border and bar shadow, so the FixedBar is unfilled here.",
+        "hidden": false
+      }
+    ]
+  },
+  "table": {
+    "title": "Display/Table",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A native table with a caption, a header row, and two body rows. Header cells are left-aligned and bolder; body cells carry a bottom border.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutCaption",
+        "description": "Without a caption the table starts at the header row.",
+        "hidden": false
+      },
+      {
+        "name": "WithFooter",
+        "description": "A native `tfoot` renders last, under the body. The kit styles caption, th, and td; the footer cells are plain td cells with the usual bottom border.",
+        "hidden": false
+      },
+      {
+        "name": "ManyColumns",
+        "description": "The focusable wrapper uses `overflow-x-auto` so wide rows scroll locally. The browser calculates column widths.",
+        "hidden": false
+      },
+      {
+        "name": "TanStack",
+        "description": "Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.",
+        "hidden": false
+      }
+    ]
+  },
+  "tabs": {
+    "title": "Navigation/Tabs",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Two text tabs with the first selected. The selected tab shows the primary underline and its panel below; ArrowRight, ArrowLeft, Home, and End move the selection.",
+        "hidden": false
+      },
+      {
+        "name": "FirstSelected",
+        "description": "Without `defaultValue` or `value` the first tab is selected.",
+        "hidden": false
+      },
+      {
+        "name": "WithIcons",
+        "description": "Each icon uses the small icon size. On a narrow screen the tab row scrolls horizontally while the panel stays in place.",
+        "hidden": false
+      },
+      {
+        "name": "WithDisabled",
+        "description": "A `disabled` tab is dimmed and cannot be selected; the arrow keys skip it.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Controlled with `value` and `onValueChange`: the owner holds the selected tab.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutPanels",
+        "description": "Items without `content` still render the tab row; the selected panel stays empty.",
+        "hidden": false
+      }
+    ]
+  },
+  "tag": {
+    "title": "Display/Tag",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A chip in the default `md` size: control height, a border, the background fill, and caption text.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height follows the control size tokens; the text size stays the same.",
+        "hidden": false
+      },
+      {
+        "name": "SizeSm",
+        "description": "The small size on the small control height.",
+        "hidden": false
+      },
+      {
+        "name": "SizeLg",
+        "description": "The large size on the large control height.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot holds a leading icon; the gap and the icon size follow the tag size.",
+        "hidden": false
+      },
+      {
+        "name": "After",
+        "description": "The `after` slot holds a trailing icon, useful for a chip the caller makes removable.",
+        "hidden": false
+      },
+      {
+        "name": "BeforeAndAfter",
+        "description": "Both slots together frame the label.",
+        "hidden": false
+      },
+      {
+        "name": "Group",
+        "description": "Several tags in a wrapping row: mixed sizes, an adorned chip, and a long label that widens the chip without changing its height.",
+        "hidden": false
+      }
+    ]
+  },
+  "text": {
+    "title": "Typography/Text",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The default: body size and line height at the regular weight on a span.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy; the size and weight stay the same.",
+        "hidden": false
+      },
+      {
+        "name": "AsParagraph",
+        "description": "`Component=\"p\"` renders the role as a paragraph for stand-alone copy; the margin stays zero.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, and weight only; the muted color comes from a caller class.",
+        "hidden": false
+      },
+      {
+        "name": "Inline",
+        "description": "As a span the role fits inside a sentence: inline emphasis through a weight step.",
+        "hidden": false
+      },
+      {
+        "name": "LongText",
+        "description": "A paragraph that wraps across lines with the body line height.",
+        "hidden": false
+      }
+    ]
+  },
+  "textarea": {
+    "title": "Forms/Textarea",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "An empty textarea. The native rows attribute sets the visible height. The minimum is the large control height.",
+        "hidden": false
+      },
+      {
+        "name": "Rows",
+        "description": "The native `rows` attribute sets the visible height; the minimum height stays the lg control height.",
+        "hidden": false
+      },
+      {
+        "name": "Filled",
+        "description": "With content. Without `value` the textarea is uncontrolled, so `defaultValue` sets the initial text.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled textarea keeps its text, uses the disabled opacity token, and ignores focus and typing.",
+        "hidden": false
+      },
+      {
+        "name": "ReadOnly",
+        "description": "`readOnly` keeps the text selectable but not editable at full contrast.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot renders a leading icon aligned to the start of the first text line.",
+        "hidden": false
+      },
+      {
+        "name": "WithField",
+        "description": "Inside `Field`: the label sits above and is associated with the textarea.",
+        "hidden": false
+      }
+    ]
+  },
+  "time-input": {
+    "title": "Forms/TimeInput",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The uncontrolled manual 24-hour field shown empty with the `HH:mm` placeholder. Digits auto-insert the colon, `00:00` through `23:59` commit canonical `HH:mm` values, partial text stays a draft, and clearing the field commits `null`.",
+        "hidden": false
+      },
+      {
+        "name": "WithPicker",
+        "description": "The field keeps manual typing and adds a trailing clock button inside the padding. Pressing it opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next, and dismissing keeps the committed value and returns focus to the trigger.",
+        "hidden": false
+      },
+      {
+        "name": "MinuteStep",
+        "description": "`minuteStep` changes the picker minute column only. Manual typing still accepts any valid minute, an off-step current minute stays visible and selected in sorted position, and out-of-range or fractional steps normalize (values below 1 or non-finite become 1, values above 60 become 60, fractions truncate).",
+        "hidden": false
+      },
+      {
+        "name": "CustomMask",
+        "description": "`mask` reorders and re-separates the entry: `HH`/`mm` tokens each appear exactly once in any order with literal separators with no ASCII letters or digits (empty and varied separators allowed), the placeholder is the mask itself, and committed values stay canonical 24-hour `HH:mm`. A malformed mask (wrong case, missing or duplicate tokens, lettered or numeric separators) falls back to `HH:mm`, and changing `mask` reformats a committed value.",
+        "hidden": false
+      },
+      {
+        "name": "PickerReorderedMask",
+        "description": "The field mask drives the picker wheel too: `mm-HH` prints `30-14` and places the minutes column before the hours column with a dash separator. Typing a new time updates the wheel selection, and wheel selection rewrites the masked text while the canonical `HH:mm` value stays unchanged.",
+        "hidden": false
+      },
+      {
+        "name": "Invalid",
+        "description": "Invalid drafts are visible and correctable: have the canvas type `24:00` to see the native input marked with `data-invalid=\"true\"` and `aria-invalid=\"true\"` while the invalid text stays on blur with no `onValueChange` call. Fix it to `23:00` to clear the invalid state and commit.",
+        "hidden": false
+      },
+      {
+        "name": "Form",
+        "description": "A React Hook Form `Controller` wiring for `'HH:mm' | null`: `name`, `ref`, `value`, `onValueChange` and `onBlur` reach the control, `Field` places the label, and the picker stays inside the same form. The committed time is shown below after each selection.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` dims the field and the picker button with the disabled opacity token, blocks typing and prevents the overlay from opening.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The dark color scheme forced through story globals; the field and overlay follow semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The accent preset changes the focus ring and the selected hour/minute fill in the picker columns.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "At the 320px phone viewport the field fills the available width capped at 320px, the trailing picker button stays inside the padding, and the overlay opens as a bottom Sheet; each option column scrolls locally without overflowing the sheet.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "At the 1024px desktop viewport the overlay opens as a Popover anchored to the field with the shared overlay width, and the two option columns keep their local scroll and roving tab stops.",
+        "hidden": false
+      },
+      {
+        "name": "Icons",
+        "description": "Storybook examples may use `@tabler/icons-react` icons in surrounding copy; keep them decorative with `aria-hidden=\"true\"`. The picker button uses the internal clock icon sized through the Input adornment.",
+        "hidden": false
+      }
+    ]
+  },
+  "time-picker": {
+    "title": "Forms/TimePicker",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A controlled wheel showing `09:30`: the selected hour and minute rows carry the primary fill on the centered row, with the current value shown below and a contrasting primary-foreground inset focus ring on keyboard focus. Click another hour or minute, scroll a column, or tab into a column and use the Arrow keys to move and commit.",
+        "hidden": false
+      },
+      {
+        "name": "MinuteStep",
+        "description": "`minuteStep={15}` narrows the minute column to `00`, `15`, `30`, `45`; a controlled off-step current minute would stay visible in sorted position. The hour column keeps all 24 options, so the DOM never exceeds 84 option rows.",
+        "hidden": false
+      },
+      {
+        "name": "CustomMask",
+        "description": "`mask` controls the column order and the visible literal separator between them: `HH.mm` keeps hours first with a dot, while `mm-HH` puts the minutes column first with a dash. Committed values stay canonical `HH:mm` (`14:30`). An empty separator (`HHmm`) shows no separator, and a malformed mask falls back to `HH:mm`.",
+        "hidden": false
+      },
+      {
+        "name": "NullValue",
+        "description": "With `value={null}` both columns center the muted `00` placeholder rows without `aria-selected=\"true\"` or a primary fill. The first tap, key or scroll settle commits a real value: selecting `00` commits `00:00` rather than staying empty.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "`disabled` dims the wheel with the disabled opacity token, disables every option and blocks clicks, keyboard movement and commit callbacks; native wheel scrolling can still move a column visually but never commits.",
+        "hidden": false
+      },
+      {
+        "name": "Form",
+        "description": "A React Hook Form `Controller` wiring for the `HH:mm | null` value: `Field` names the wheel group, the controlled value follows the form state, and the picked time is shown below.",
+        "hidden": false
+      },
+      {
+        "name": "Dark",
+        "description": "The dark color scheme forced through story globals; the wheel follows the semantic tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Accent",
+        "description": "The accent preset changes the selected option fill and the contained focus ring: primary-foreground on the selected row, ring-ring on unselected rows.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "A true 320px phone viewport: the two fixed-width wheel columns fit centered inside the narrow container without horizontal overflow or visible scrollbars.",
+        "hidden": false
+      },
+      {
+        "name": "Wide",
+        "description": "A 1024px desktop viewport: the inline wheel stays centered in the available width; inside a Popover it uses the shared 20rem surface and inside a mobile Sheet the bottom safe-area padding.",
+        "hidden": false
+      }
+    ]
+  },
+  "timeline": {
+    "title": "Collections/Timeline",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Three events with a timestamp, a title, and a description. Without an `icon` the marker is a small dot on the connector line.",
+        "hidden": false
+      },
+      {
+        "name": "LongText",
+        "description": "Long copy wraps inside the body column while the marker rail keeps its fixed width; the connector stretches to the height of the tallest item.",
+        "hidden": false
+      },
+      {
+        "name": "Icons",
+        "description": "An `icon` turns the dot into a filled primary circle; the last item has no icon and keeps its dot, so both markers can be mixed.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutTime",
+        "description": "`time` is optional: without it the body starts with the title and no caption is rendered.",
+        "hidden": false
+      },
+      {
+        "name": "Mixed",
+        "description": "Each marker follows the first line of its own event, even when the title wraps.",
+        "hidden": false
+      },
+      {
+        "name": "WithoutDescription",
+        "description": "`description` is optional: timestamp and title only.",
+        "hidden": false
+      },
+      {
+        "name": "Single",
+        "description": "A single event: the last item has no connector below its marker.",
+        "hidden": false
+      }
+    ]
+  },
+  "title": {
+    "title": "Typography/Title",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The defaults: level 2 on an h3 at the regular weight. Size and line height come from the title tokens.",
+        "hidden": false
+      },
+      {
+        "name": "Levels",
+        "description": "The three levels from the largest to the smallest. Each level keeps its own size and line height token.",
+        "hidden": false
+      },
+      {
+        "name": "Level1",
+        "description": "Level 1 is the largest title step and renders an h2 by default.",
+        "hidden": false
+      },
+      {
+        "name": "Level2",
+        "description": "Level 2 is the default step and renders an h3 by default.",
+        "hidden": false
+      },
+      {
+        "name": "Level3",
+        "description": "Level 3 is the smallest title step and renders an h4 by default.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps on one level: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "Weight1",
+        "description": "Weight 1 is the boldest step.",
+        "hidden": false
+      },
+      {
+        "name": "Weight2",
+        "description": "Weight 2 is the semibold step.",
+        "hidden": false
+      },
+      {
+        "name": "Caps",
+        "description": "`caps` uppercases the copy; the size and weight stay the same.",
+        "hidden": false
+      },
+      {
+        "name": "NotPlain",
+        "description": "`plain={false}` drops the margin reset. Under the Tailwind preflight the heading margin is already zero, so it looks the same as the default.",
+        "hidden": false
+      },
+      {
+        "name": "AsDiv",
+        "description": "`Component` renders the role on another element while the level keeps its size. Use it when the heading level is managed elsewhere.",
+        "hidden": false
+      },
+      {
+        "name": "Muted",
+        "description": "The component sets size, line height, weight, and margin only; the color comes from a caller class.",
+        "hidden": false
+      },
+      {
+        "name": "LongText",
+        "description": "Long copy wraps inside the line height of its level.",
+        "hidden": false
+      }
+    ]
+  },
+  "tooltip": {
+    "title": "Overlays/Tooltip",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Opens on mouse hover and on keyboard focus, and closes when the pointer leaves, the trigger is clicked, Escape is pressed, or the pointer presses outside. Use the Controls panel to pick the placement.",
+        "hidden": false
+      },
+      {
+        "name": "Placements",
+        "description": "All twelve placements. Each tooltip points at its trigger from the named side; near a viewport edge the `flip` middleware moves it to the opposite side and `shift` keeps it inside.",
+        "hidden": false
+      },
+      {
+        "name": "Delay",
+        "description": "`delay` takes a number or `{ open, close }` in milliseconds. Here the tooltip opens after 400 ms of hover and closes immediately.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "With `open` set the tooltip stays controlled: interactions report through `onOpenChange` and the owner decides. This one is pinned open.",
+        "hidden": true
+      }
+    ]
+  },
+  "typography": {
+    "title": "Typography/Overview",
+    "stories": [
+      {
+        "name": "Hierarchy",
+        "description": "Every role at its default size, from LargeTitle at the top to Caption level 2 at the bottom.",
+        "hidden": false
+      },
+      {
+        "name": "Weights",
+        "description": "The three weight steps on every role: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.",
+        "hidden": false
+      },
+      {
+        "name": "InContext",
+        "description": "The roles together in one block: a caption label, a large title, a supporting subheadline, body text, and a timestamp caption.",
+        "hidden": false
+      }
+    ]
+  }
+}

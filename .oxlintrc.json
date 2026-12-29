@@ -29,5 +29,12 @@
       }
     }
   ],
-  "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/coverage/**", "storybook-static/**", ".yarn/**"]
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/coverage/**",
+    "storybook-static/**",
+    "docs-static/**",
+    ".yarn/**"
+  ]
 }

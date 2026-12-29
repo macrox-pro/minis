@@ -9,6 +9,7 @@ TypeScript + React UI Kit for building Mini Apps and plain React/PWA interfaces,
 
 - `packages/minis` — Published `@macrox-pro/minis` UI package (tokens, variant/class utilities, provider & portal primitives, optional unibridge integration entry, navigation adapter, and the UI catalog).
 - `apps/playground` — Vite 8 + PWA verification app for desktop and real Mini App hosts.
+- `apps/docs` — Custom Vite + React documentation site (content, props and examples derive from package sources and Storybook stories).
 - `packages/storybook` — Storybook 11 (`@storybook/react-vite`) component workbench.
 
 ## Quick Start
@@ -24,13 +25,19 @@ yarn verify
 ```bash
 yarn storybook                                   # Start Storybook dev server
 yarn workspace @macrox-pro/minis-playground dev  # Start PWA playground
+yarn workspace @macrox-pro/minis-docs dev        # Start docs site dev server
+yarn docs:content                                # Regenerate docs catalog/props/examples JSON
+yarn check:docs                                  # Verify docs content drift
 yarn test                                        # Run Vitest unit & component tests
 yarn verify                                      # Full verification gate
 ```
 
 ## Documentation
 
-- [Storybook](https://macrox-pro.github.io/minis/storybook/) — Published component catalog and interactive examples.
+- [Documentation site](https://macrox-pro.github.io/minis/) — Installation, theming, foundations, catalog and guides for developers.
+- [Playground](https://macrox-pro.github.io/minis/playground/) — Published mobile and desktop verification sandbox with live theme controls.
+- [Storybook](https://macrox-pro.github.io/minis/storybook/) — Interactive component workbench with every story.
+- [Docs site authoring rules](./apps/docs/README.md) — Content structure, source-of-truth pipeline and drift check.
 - [Component review](./docs/component-review.md) — Source findings and verification coverage.
 
 - [Spacing, sizes and typography](./docs/sizing.md) — Layout steps, control sizes and type roles.
