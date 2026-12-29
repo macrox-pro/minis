@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-*/
 storybook-static/
+docs-static/
 coverage/
 *.tsbuildinfo
 .DS_Store

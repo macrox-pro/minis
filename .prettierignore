@@ -1,5 +1,6 @@
 dist/
 storybook-static/
+docs-static/
 coverage/
 yarn.lock
 .yarn/

@@ -57,7 +57,12 @@ function ShellLayout() {
               </button>
             )}
           />
-          <span className="text-sm font-semibold text-foreground">@macrox-pro/minis</span>
+          <span className="text-sm font-semibold text-foreground">
+            @macrox-pro/minis{' '}
+            <span className="font-normal text-muted-foreground" data-testid="minis-version">
+              v{__MINIS_VERSION__}
+            </span>
+          </span>
         </div>
         <span className="text-xs text-muted-foreground">
           {bridgeState.platform} · {bridgeState.status} · safe-top {safeArea.total.top}px
@@ -167,8 +172,15 @@ const rootRoute = createRootRoute({ component: ShellLayout })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
 const detailsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/details', component: DetailsPage })
 
+function resolveRouterBasepath(): string {
+  const base = import.meta.env.BASE_URL
+  if (!base || base === '/') return '/'
+  return base.replace(/\/+$/, '')
+}
+
 const router = createRouter({
   routeTree: rootRoute.addChildren([homeRoute, detailsRoute]),
+  basepath: resolveRouterBasepath(),
   history: createMinisHistory({ mode: 'browser' }),
   defaultViewTransition: createMinisViewTransition(),
 })

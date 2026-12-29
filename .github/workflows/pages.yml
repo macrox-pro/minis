@@ -1,9 +1,10 @@
-name: Storybook Pages
+name: Pages
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -38,12 +39,23 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
+      - name: Build packages
+        run: yarn build:packages
+
+      - name: Build docs
+        run: yarn build:docs
+
+      - name: Build Playground
+        run: yarn build:apps
+
       - name: Build Storybook
         run: yarn build:storybook
 
-      - name: Stage Storybook under /storybook
+      - name: Stage site
         run: |
-          mkdir -p "$RUNNER_TEMP/site/storybook"
+          mkdir -p "$RUNNER_TEMP/site/playground" "$RUNNER_TEMP/site/storybook"
+          cp -R docs-static/. "$RUNNER_TEMP/site/"
+          cp -R apps/playground/dist/. "$RUNNER_TEMP/site/playground/"
           cp -R storybook-static/. "$RUNNER_TEMP/site/storybook/"
 
       - name: Upload Pages artifact
