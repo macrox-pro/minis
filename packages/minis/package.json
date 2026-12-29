@@ -45,8 +45,8 @@
   },
   "peerDependencies": {
     "@tanstack/react-router": "^1.0.0",
-    "@unibridge/core": "^0.3.0",
-    "@unibridge/react": "^0.3.0",
+    "@unibridge/core": "^0.4.2",
+    "@unibridge/react": "^0.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

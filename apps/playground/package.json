@@ -12,8 +12,8 @@
   "dependencies": {
     "@macrox-pro/minis": "workspace:^",
     "@tanstack/react-router": "^1.171.0",
-    "@unibridge/core": "^0.3.0",
-    "@unibridge/react": "^0.3.0",
+    "@unibridge/core": "^0.4.2",
+    "@unibridge/react": "^0.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
