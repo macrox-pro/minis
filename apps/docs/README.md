@@ -2,8 +2,9 @@
 
 Private custom Vite + React documentation site for `@macrox-pro/minis`. It uses
 Minis components, `MinisProvider`, `tv` and the Minis stylesheet; there is no
-docs generator framework and no runtime dependency beyond the existing
-workspace graph.
+docs generator framework. The only added highlighting dependencies are
+`react-shiki` and the explicit Shiki grammar/theme packages described in
+[ADR 0017](../../docs/decisions/0017-react-shiki-docs-code-highlighting.md).
 
 ## Commands
 
@@ -81,6 +82,25 @@ fails on:
   empty copyable source, or an orphan component story module;
 - a component without a TypeScript props declaration or inherited attributes.
 
+## Code highlighting and theme sync
+
+`src/components/code-block.tsx` renders every page code block and every live
+story TSX source with `react-shiki/core`. A module-scope highlighter loads only
+the `tsx`, `bash` and `css` grammars and the `github-light` and `github-dark`
+themes through dynamic imports, using the JavaScript RegExp engine without
+WASM. `CodeBlock` reads the resolved scheme with `useMinisTheme()` from
+`MinisProvider`, so the docs theme control (`auto` → `light` → `dark`) switches
+the token colors and the generated `<pre>` theme class together; the block
+surface stays on Minis `bg-surface` tokens. The header keeps the title,
+language badge, copy button, accessible label and `aria-live` confirmation, and
+the code region is a labelled focusable element with selectable text.
+
+To support another language, add its `@shikijs/langs` dynamic import to the
+highlighter and update ADR 0017 and this section. Do not import the full or web
+react-shiki bundles; they load every bundled grammar and exceed the docs chunk
+budget. The dependency and theme decisions are recorded in
+[ADR 0017](../../docs/decisions/0017-react-shiki-docs-code-highlighting.md).
+
 ## Authoring rules
 
 1. Keep UI strings and page copy in `src/content/en/`; components hold layout
@@ -98,6 +118,8 @@ fails on:
 6. Content links use app-internal paths (`/components/`, `/getting-started/`);
    the router adds the deployment base. External links point to the published
    Storybook and Playground URLs in `src/content/en/site.ts`.
+7. Code examples and story sources are highlighted by `CodeBlock`; do not add
+   ad-hoc `<pre>` markup or another highlighter.
 
 ## Hosting
 

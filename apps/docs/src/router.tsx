@@ -1,3 +1,4 @@
+import { Link } from '@macrox-pro/minis'
 import { useCallback, useSyncExternalStore } from 'react'
 import type { AnchorHTMLAttributes, MouseEvent } from 'react'
 
@@ -103,8 +104,8 @@ export function DocsLink({ to, native, onClick, children, ...props }: DocsLinkPr
     navigate(to)
   }
   return (
-    <a href={toHref(to)} onClick={handleClick} {...props}>
+    <Link href={toHref(to)} onClick={handleClick} {...props}>
       {children}
-    </a>
+    </Link>
   )
 }

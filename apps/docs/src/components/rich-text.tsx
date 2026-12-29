@@ -1,3 +1,4 @@
+import { Code, Link as MinisLink } from '@macrox-pro/minis'
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 
@@ -17,47 +18,36 @@ export function RichText({ text }: RichTextProps) {
     if (match.index > lastIndex) nodes.push(text.slice(lastIndex, match.index))
     if (match[1] != null) {
       nodes.push(
-        <code
-          key={`code-${match.index}`}
-          className="rounded-control bg-secondary px-space-1 py-0.5 font-mono text-size-caption-1 leading-caption-1 text-foreground"
-        >
+        <Code key={`code-${match.index}`} className="font-mono text-size-caption-1 leading-caption-1 text-foreground">
           {match[1]}
-        </code>,
+        </Code>,
       )
     } else if (match[2] != null && match[3] != null) {
       const label = match[2]
       const href = match[3]
       if (href.startsWith('/') && !href.startsWith('//')) {
         nodes.push(
-          <DocsLink
-            key={`link-${match.index}`}
-            to={href}
-            className="text-link underline underline-offset-2 hover:no-underline"
-          >
+          <DocsLink key={`link-${match.index}`} to={href} className="underline underline-offset-2">
             {label}
           </DocsLink>,
         )
       } else if (href.startsWith('#')) {
         nodes.push(
-          <a
-            key={`link-${match.index}`}
-            href={href}
-            className="text-link underline underline-offset-2 hover:no-underline"
-          >
+          <MinisLink key={`link-${match.index}`} href={href} className="underline underline-offset-2">
             {label}
-          </a>,
+          </MinisLink>,
         )
       } else {
         nodes.push(
-          <a
+          <MinisLink
             key={`link-${match.index}`}
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="text-link underline underline-offset-2 hover:no-underline"
+            className="underline underline-offset-2"
           >
             {label}
-          </a>,
+          </MinisLink>,
         )
       }
     }

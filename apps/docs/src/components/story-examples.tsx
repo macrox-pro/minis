@@ -1,4 +1,4 @@
-import { Link, Skeleton, Subheadline, Surface, Text, tv } from '@macrox-pro/minis'
+import { Card, Link, Skeleton, Stack, Subheadline, Surface, Text } from '@macrox-pro/minis'
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 
@@ -59,17 +59,6 @@ function loadSources(): Promise<SourcesMap> {
   }
   return sourcesPromise
 }
-
-const exampleVariants = tv({
-  slots: {
-    root: 'flex flex-col gap-space-3 rounded-surface border border-border bg-surface p-space-4',
-    header: 'flex flex-wrap items-center justify-between gap-space-2',
-    preview: 'relative transform-gpu overflow-x-auto rounded-surface border border-border bg-background p-space-4',
-    stack: 'flex flex-col gap-space-4',
-  },
-})
-
-const variants = exampleVariants()
 
 function humanizeStoryName(name: string): string {
   return name
@@ -132,8 +121,8 @@ function StoryRuntime({ meta, story }: { meta: StoryMeta; story: StoryDef }) {
 
 function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMeta; title?: string }) {
   return (
-    <article className={variants.root()} data-story={entry.name}>
-      <div className={variants.header()}>
+    <Card padding="md" data-story={entry.name}>
+      <Stack direction="row" gap="sm" align="center" className="flex-wrap justify-between">
         <Subheadline weight="2">
           {title ?? (entry.name === 'Default' ? 'Default' : humanizeStoryName(entry.name))}
         </Subheadline>
@@ -147,17 +136,17 @@ function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMet
             {content.ui.storybookStory}
           </Link>
         ) : null}
-      </div>
+      </Stack>
       {entry.description ? (
         <Text className="text-muted-foreground">
           <RichText text={entry.description} />
         </Text>
       ) : null}
-      <div className={variants.preview()}>
+      <Surface className="relative transform-gpu overflow-x-auto bg-background p-space-4">
         <StoryRuntime meta={meta} story={entry.story} />
-      </div>
+      </Surface>
       {entry.source ? <CodeBlock code={entry.source} title={content.ui.sourceLabel} language="tsx" /> : null}
-    </article>
+    </Card>
   )
 }
 
@@ -219,10 +208,10 @@ export function StoryExamples({
 
   if (state.file !== storyFile || state.status === 'loading') {
     return (
-      <div className={variants.stack()} aria-busy="true">
+      <Stack gap="lg" aria-busy="true">
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-16 w-full" />
-      </div>
+      </Stack>
     )
   }
 
@@ -243,10 +232,10 @@ export function StoryExamples({
   }
 
   return (
-    <div className={variants.stack()} data-story-file={storyFile}>
+    <Stack gap="lg" data-story-file={storyFile}>
       {state.stories.map((entry) => (
         <ExampleCard key={entry.name} entry={entry} meta={state.meta} title={titles?.[entry.name]} />
       ))}
-    </div>
+    </Stack>
   )
 }

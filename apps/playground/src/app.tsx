@@ -1,175 +1,439 @@
-import { Link, Outlet, RouterProvider, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
-import { MinisPortal, fromTelegramThemeParams, useMinisTheme } from '@macrox-pro/minis'
-import type { MinisColorScheme, MinisThemeOverrides } from '@macrox-pro/minis'
-import { MinisProvider } from '@macrox-pro/minis/unibridge'
 import {
-  TanStackBackButtonBridge,
+  Outlet,
+  RouterProvider,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router'
+import {
+  ControlSlot,
+  useBridgeState,
+  useColorScheme,
+  useFullscreen,
+  useSafeArea,
+  useThemeColors,
+  useViewport,
+} from '@unibridge/react'
+import type { Insets } from '@unibridge/core'
+import {
+  Badge,
+  Button,
+  Code,
+  Field,
+  IconButton,
+  Input,
+  LargeTitle,
+  Link,
+  NavBar,
+  Section,
+  SegmentedControl,
+  Select,
+  Stack,
+  Subheadline,
+  Surface,
+  Tag,
+  Text,
+  Title,
+  tv,
+  useMinisTheme,
+} from '@macrox-pro/minis'
+import type { MinisColorScheme } from '@macrox-pro/minis'
+import {
   createMinisHistory,
   createMinisViewTransition,
+  TanStackBackButtonBridge,
 } from '@macrox-pro/minis/router-tanstack'
-import { ControlSlot, useBridgeState, useSafeArea } from '@unibridge/react'
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 
-const TELEGRAM_PRESETS: Record<string, { label: string; theme?: MinisThemeOverrides; accent?: string }> = {
-  host: { label: 'Host / Defaults' },
-  violet: { label: 'Accent: Violet', accent: '#7c3aed' },
-  emerald: { label: 'Accent: Emerald', accent: '#059669' },
-  telegramNight: {
-    label: 'Telegram Night ThemeParams',
-    theme: fromTelegramThemeParams({
-      bg_color: '#17212b',
-      secondary_bg_color: '#232e3c',
-      section_bg_color: '#1e2833',
-      header_bg_color: '#17212b',
-      bottom_bar_bg_color: '#101820',
-      text_color: '#f5f5f5',
-      hint_color: '#708499',
-      subtitle_text_color: '#7f91a4',
-      section_header_text_color: '#6ab3f3',
-      link_color: '#6ab3f3',
-      button_color: '#5288c1',
-      button_text_color: '#ffffff',
-      accent_text_color: '#6ab2f2',
-      destructive_text_color: '#ec3942',
-      section_separator_color: '#0d141c',
-    }),
+import { OverlayLab } from './overlay-lab'
+import { routeHref } from './routes'
+import { PLAYGROUND_PRESETS, PlaygroundThemeProvider, usePlaygroundTheme } from './theme'
+
+const navLinkVariants = tv({
+  base: 'flex items-center justify-between rounded-control px-space-2 py-space-2 text-size-subheadline-2 leading-subheadline-2 no-underline hover:bg-secondary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
+  variants: {
+    active: {
+      true: 'bg-secondary font-weight-2 text-foreground',
+      false: 'text-muted-foreground',
+    },
   },
+  defaultVariants: { active: false },
+})
+
+const navItems = [
+  { to: '/', label: 'Home' },
+  { to: '/showcase', label: 'Showcase' },
+  { to: '/details', label: 'Details' },
+] as const
+
+type RouteLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'children'> & {
+  to: string
+  children: ReactNode
 }
 
-function ShellLayout() {
-  const bridgeState = useBridgeState()
-  const safeArea = useSafeArea()
-
+function RouteLink({ to, onClick, children, ...props }: RouteLinkProps) {
+  const navigate = useNavigate()
   return (
-    <div className="min-h-dvh bg-background pt-safe-top pr-safe-right pb-safe-bottom pl-safe-left text-foreground">
-      <TanStackBackButtonBridge />
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-header px-4 py-3">
-        <div className="flex items-center gap-3">
-          <ControlSlot
-            name="backButton"
-            render={(state) => (
-              <button
-                type="button"
-                onClick={state.press}
-                className="rounded-md border border-border bg-secondary px-2.5 py-1 text-xs font-medium text-foreground"
-              >
-                ← Back
-              </button>
-            )}
-          />
-          <span className="text-sm font-semibold text-foreground">
-            @macrox-pro/minis{' '}
-            <span className="font-normal text-muted-foreground" data-testid="minis-version">
-              v{__MINIS_VERSION__}
-            </span>
-          </span>
-        </div>
-        <span className="text-xs text-muted-foreground">
-          {bridgeState.platform} · {bridgeState.status} · safe-top {safeArea.total.top}px
-        </span>
-      </header>
-      <main className="mx-auto max-w-2xl p-4">
-        <Outlet />
-      </main>
-    </div>
+    <Link
+      href={routeHref(to)}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+        if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+        if (props.target && props.target !== '_self') return
+        event.preventDefault()
+        void navigate({ to })
+      }}
+      {...props}
+    >
+      {children}
+    </Link>
   )
 }
 
-function subscribeDocumentStyle(onChange: () => void): () => void {
-  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => {}
-  const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] })
-  return () => observer.disconnect()
+function formatInsets(insets: Insets): string {
+  return `top ${insets.top}px · right ${insets.right}px · bottom ${insets.bottom}px · left ${insets.left}px`
 }
 
-function getHasHostBgVarSnapshot(): boolean {
-  if (typeof document === 'undefined') return false
-  return document.documentElement.style.getPropertyValue('--ub-theme-background').trim().length > 0
+function RouteNav({ pathname }: { pathname: string }) {
+  return (
+    <Section header="Pages">
+      <nav aria-label="Playground pages">
+        <Stack gap="sm">
+          {navItems.map((item) => {
+            const active = pathname === item.to
+            return (
+              <RouteLink
+                key={item.to}
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className={navLinkVariants({ active })}
+              >
+                {item.label}
+              </RouteLink>
+            )
+          })}
+        </Stack>
+      </nav>
+    </Section>
+  )
 }
 
-function getHasHostBgVarServerSnapshot(): boolean {
-  return false
+function ThemeControls() {
+  const minisTheme = useMinisTheme()
+  const { scheme, setScheme, presetKey, selectPreset, preset, selectCustomAccent, resetCustomAccent, accentValue } =
+    usePlaygroundTheme()
+
+  return (
+    <Section header="Theme controls" data-testid="theme-controls">
+      <Stack gap="md">
+        <Field label="Color scheme" description="Auto follows the host scheme, then prefers-color-scheme.">
+          <SegmentedControl
+            name="color-scheme"
+            value={scheme}
+            onValueChange={(value) => setScheme(value as MinisColorScheme)}
+            items={[
+              { value: 'auto', label: 'Auto' },
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+          />
+        </Field>
+        <Field label="Theme preset" description={preset.description}>
+          <Select value={presetKey} onChange={(event) => selectPreset(event.target.value)}>
+            {PLAYGROUND_PRESETS.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.label}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Accent color" description="Pick a custom accent or keep a preset palette.">
+          <Input
+            type="color"
+            value={accentValue}
+            onChange={(event) => selectCustomAccent(event.target.value)}
+            className="h-control-md w-control-md cursor-pointer p-space-1"
+          />
+        </Field>
+        <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+          <Button variant="secondary" size="sm" onClick={resetCustomAccent} disabled={presetKey !== 'custom'}>
+            Reset accent
+          </Button>
+          <Tag size="sm" data-testid="accent-value">
+            {accentValue}
+          </Tag>
+        </Stack>
+        <Text className="text-muted-foreground" data-testid="theme-summary">
+          Mode {minisTheme.mode} · resolved {minisTheme.colorScheme} · accent {accentValue}
+        </Text>
+      </Stack>
+    </Section>
+  )
+}
+
+function BridgePanel() {
+  const bridgeState = useBridgeState()
+  const safeArea = useSafeArea()
+  const viewport = useViewport()
+  const fullscreen = useFullscreen()
+  const hostScheme = useColorScheme()
+  const hostColors = useThemeColors()
+  const launch = bridgeState.launch
+
+  return (
+    <Section header="Bridge state" data-testid="bridge-state">
+      <Stack gap="sm">
+        <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+          <Tag size="sm" data-testid="bridge-platform">
+            {bridgeState.platform ?? 'unknown'}
+          </Tag>
+          <Tag size="sm" data-testid="bridge-status">
+            {bridgeState.status}
+          </Tag>
+          <Tag size="sm" data-testid="safe-area-source">
+            {safeArea.source}
+          </Tag>
+        </Stack>
+        <Text className="text-muted-foreground" data-testid="bridge-launch">
+          {launch
+            ? `${launch.platform} · ${launch.os}${launch.locale ? ` · ${launch.locale}` : ''}${launch.startParam ? ` · start ${launch.startParam}` : ''}`
+            : 'Launch data pending'}
+        </Text>
+        {bridgeState.error ? <Text className="text-destructive">{bridgeState.error.message}</Text> : null}
+        <Text data-testid="safe-area-total">Safe area: {formatInsets(safeArea.total)}</Text>
+        <Text className="text-muted-foreground" data-testid="safe-area-detail">
+          Device {formatInsets(safeArea.device)} · Content {formatInsets(safeArea.content)}
+        </Text>
+        <Text className="text-muted-foreground" data-testid="host-theme">
+          Host scheme {hostScheme ?? 'unknown'} · host palette {hostColors ? 'published' : 'absent'}
+        </Text>
+        {viewport ? (
+          <Text className="text-muted-foreground" data-testid="viewport">
+            Viewport {viewport.width}×{viewport.height}
+          </Text>
+        ) : null}
+        {fullscreen ? (
+          <Text className="text-muted-foreground" data-testid="fullscreen">
+            Fullscreen {fullscreen.fullscreen ? 'on' : 'off'} · scope {fullscreen.scope}
+          </Text>
+        ) : null}
+      </Stack>
+    </Section>
+  )
+}
+
+function SafeAreaPreview() {
+  const safeArea = useSafeArea()
+  const insetStyle: CSSProperties = {
+    paddingTop: safeArea.total.top,
+    paddingRight: safeArea.total.right,
+    paddingBottom: safeArea.total.bottom,
+    paddingLeft: safeArea.total.left,
+  }
+  return (
+    <Section header="Safe-area preview">
+      <Stack gap="sm">
+        <div
+          className="rounded-control border border-dashed border-border bg-secondary p-space-1"
+          style={insetStyle}
+          data-testid="safe-area-preview"
+        >
+          <Surface variant="surface" className="p-space-3">
+            <Text>
+              This inner surface is padded by the live total safe-area insets: {formatInsets(safeArea.total)}.
+            </Text>
+          </Surface>
+        </div>
+        <Text className="text-muted-foreground">
+          Source: {safeArea.source}. Safe-area utilities read host values and fall back to CSS environment insets.
+        </Text>
+      </Stack>
+    </Section>
+  )
+}
+
+function SchemeTag() {
+  const minisTheme = useMinisTheme()
+  return (
+    <Tag size="sm" className="hidden sm:inline-flex" data-testid="resolved-scheme">
+      {minisTheme.mode} · {minisTheme.colorScheme}
+    </Tag>
+  )
 }
 
 function HomePage() {
-  const minisTheme = useMinisTheme()
-  const [portalOpen, setPortalOpen] = useState(false)
-  const hasHostBgVar = useSyncExternalStore(
-    subscribeDocumentStyle,
-    getHasHostBgVarSnapshot,
-    getHasHostBgVarServerSnapshot,
-  )
-
+  const navigate = useNavigate()
   return (
-    <div className="space-y-6">
-      <section className="space-y-2 rounded-xl border border-border bg-surface p-4">
-        <h1 className="text-lg font-semibold text-foreground">Foundation Sandbox</h1>
-        <p className="text-sm text-muted-foreground">
-          Resolved scheme: <strong className="text-accent">{minisTheme.colorScheme}</strong> (mode: {minisTheme.mode}) ·{' '}
-          <code>--ub-theme-background</code>: {hasHostBgVar ? 'present' : 'absent'}. Navigate to test directional View
-          Transitions and host back-button wiring.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-2">
-          <Link to="/details" className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
-            Push Details Route →
-          </Link>
-          <button
-            type="button"
-            onClick={() => setPortalOpen((open) => !open)}
-            className="rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-medium text-foreground"
-          >
-            {portalOpen ? 'Close Portal Probe' : 'Open Portal Probe'}
-          </button>
-        </div>
-      </section>
+    <Stack gap="lg">
+      <Surface variant="elevated" className="flex flex-col gap-space-3 p-space-5">
+        <LargeTitle>Minis Playground</LargeTitle>
+        <Text className="text-muted-foreground">
+          An interactive sandbox for @macrox-pro/minis with the Unibridge-aware MinisProvider, host diagnostics, theme
+          presets and the shipped component catalog.
+        </Text>
+        <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+          <Button onClick={() => navigate({ to: '/showcase' })}>Open component showcase</Button>
+          <Button variant="secondary" onClick={() => navigate({ to: '/details' })}>
+            Push details route
+          </Button>
+        </Stack>
+        <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+          <Tag size="sm">Unibridge provider</Tag>
+          <Tag size="sm">TanStack router + view transitions</Tag>
+          <Tag size="sm">PWA</Tag>
+        </Stack>
+      </Surface>
 
-      {portalOpen ? (
-        <MinisPortal>
-          <div className="fixed right-4 bottom-4 left-4 mx-auto max-w-md rounded-xl border border-border bg-surface p-4 text-sm text-foreground shadow-lg">
-            <div className="flex items-center justify-between gap-4">
-              <span>
-                Mounted in <code className="text-accent">[data-minis-portal-root]</code> (scheme:{' '}
-                <strong className="text-accent">{minisTheme.colorScheme}</strong>).
-              </span>
-              <button
-                type="button"
-                onClick={() => setPortalOpen(false)}
-                className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </MinisPortal>
-      ) : null}
-    </div>
+      <Section header="Host integration">
+        <Stack gap="sm">
+          <Text>
+            The playground mounts the provider from <Code>@macrox-pro/minis/unibridge</Code>, so host scheme, theme
+            colors, safe-area CSS variables and the host back-button binder attach automatically. The browser PWA
+            fallback renders app-owned fallback controls through ControlSlot.
+          </Text>
+          <Text className="text-muted-foreground">
+            Bridge state, host palette and safe-area insets stay visible in the sidebar on every page.
+          </Text>
+          <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+            <Button variant="secondary" size="sm" onClick={() => navigate({ to: '/details' })}>
+              Try host back on Details
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate({ to: '/showcase' })}>
+              Browse the showcase
+            </Button>
+          </Stack>
+        </Stack>
+      </Section>
+
+      <SafeAreaPreview />
+
+      <Section header="Overlay and host-back lab">
+        <Stack gap="sm">
+          <Text>
+            Open a Modal, Sheet, ActionSheet or Popover. On a host device the hardware Back button dismisses the open
+            overlay first through the LIFO host-back stack, then the router bridge pops the route. In the browser
+            fallback, Escape, the backdrop and the overlay actions dismiss overlays, and the fallback Back control
+            appears in the top bar when route history can go back.
+          </Text>
+          <OverlayLab />
+        </Stack>
+      </Section>
+    </Stack>
   )
 }
 
 function DetailsPage() {
-  const safeArea = useSafeArea()
+  const router = useRouter()
+  const canGoBack = useCanGoBack()
+  const navigate = useNavigate()
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-surface p-4">
-      <h1 className="text-lg font-semibold text-foreground">Details Route</h1>
-      <p className="text-sm text-muted-foreground">
-        Press the native host back button (or the fallback Back button in the header) to pop back to Home with a
-        directional View Transition.
-      </p>
-      <dl className="grid grid-cols-2 gap-2 text-xs text-subtitle">
-        <div>Safe source: {safeArea.source}</div>
-        <div>
-          Insets: {safeArea.total.top}/{safeArea.total.right}/{safeArea.total.bottom}/{safeArea.total.left}px
+    <Stack gap="lg">
+      <Stack gap="sm">
+        <Title Component="h1" level="1">
+          Details route
+        </Title>
+        <Text className="text-muted-foreground">
+          This page is pushed with the TanStack router adapter and pops with the directional view transition.
+        </Text>
+      </Stack>
+      <Section header="Host back and transitions">
+        <Stack gap="sm">
+          <Text>
+            Press the fallback Back control in the top bar, the button below, or the host back button. The adapter maps
+            history index changes to the minis-push and minis-pop view transitions.
+          </Text>
+          <Text className="text-muted-foreground">
+            Current route: <Code>/details</Code>
+          </Text>
+          <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+            <Button
+              onClick={() => {
+                if (canGoBack) router.history.back()
+                else void navigate({ to: '/' })
+              }}
+            >
+              Back to home
+            </Button>
+            <Button variant="secondary" onClick={() => navigate({ to: '/showcase' })}>
+              Open showcase
+            </Button>
+          </Stack>
+        </Stack>
+      </Section>
+      <Section header="Back-button precedence">
+        <Text>
+          Overlays opened from any page intercept host Back first; once overlays close, the router bridge pops history
+          with the matching pop transition.
+        </Text>
+      </Section>
+    </Stack>
+  )
+}
+
+function ShellLayout() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  return (
+    <div className="min-h-dvh bg-background pb-safe-bottom text-foreground">
+      <TanStackBackButtonBridge />
+      <NavBar
+        position="sticky"
+        leading={
+          <ControlSlot
+            name="backButton"
+            render={(state) => (
+              <IconButton aria-label="Back" size="md" onClick={state.press}>
+                <span aria-hidden="true">←</span>
+              </IconButton>
+            )}
+          />
+        }
+        title={
+          <span className="flex min-w-0 items-center gap-space-2">
+            <Subheadline Component="span" weight="2" className="truncate">
+              Minis Playground
+            </Subheadline>
+            <Badge size="sm" className="bg-secondary text-muted-foreground" data-testid="minis-version">
+              v{__MINIS_VERSION__}
+            </Badge>
+          </span>
+        }
+        actions={<SchemeTag />}
+      />
+      <div className="pr-safe-right pl-safe-left">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-space-4 px-space-4 py-space-4 lg:flex-row lg:items-start">
+          <aside className="flex w-full shrink-0 flex-col gap-space-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:w-80 lg:overflow-y-auto">
+            <RouteNav pathname={pathname} />
+            <ThemeControls />
+            <BridgePanel />
+          </aside>
+          <main className="min-w-0 flex-1 pb-space-6">
+            <Outlet />
+          </main>
         </div>
-      </dl>
-      <Link to="/" className="inline-block text-sm font-medium text-link underline">
-        Return Home
-      </Link>
+      </div>
     </div>
   )
 }
 
 const rootRoute = createRootRoute({ component: ShellLayout })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
+const showcaseRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/showcase',
+  component: lazyRouteComponent(() => import('./showcase'), 'ShowcasePage'),
+  pendingComponent: () => (
+    <Text className="text-muted-foreground" role="status">
+      Loading showcase…
+    </Text>
+  ),
+})
 const detailsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/details', component: DetailsPage })
 
 function resolveRouterBasepath(): string {
@@ -178,80 +442,20 @@ function resolveRouterBasepath(): string {
   return base.replace(/\/+$/, '')
 }
 
-const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, detailsRoute]),
-  basepath: resolveRouterBasepath(),
-  history: createMinisHistory({ mode: 'browser' }),
-  defaultViewTransition: createMinisViewTransition(),
-})
+function createPlaygroundRouter() {
+  return createRouter({
+    routeTree: rootRoute.addChildren([homeRoute, showcaseRoute, detailsRoute]),
+    basepath: resolveRouterBasepath(),
+    history: createMinisHistory({ mode: 'browser' }),
+    defaultViewTransition: createMinisViewTransition(),
+  })
+}
 
 export function App() {
-  const [scheme, setScheme] = useState<MinisColorScheme>('auto')
-  const [presetKey, setPresetKey] = useState<string>('host')
-  const [customAccent, setCustomAccent] = useState<string>('')
-
-  const preset = TELEGRAM_PRESETS[presetKey] ?? TELEGRAM_PRESETS['host']!
-  const effectiveAccent = customAccent || preset.accent
-
+  const [router] = useState(createPlaygroundRouter)
   return (
-    <MinisProvider
-      colorScheme={scheme}
-      accent={effectiveAccent}
-      theme={preset.theme}
-      unibridge={{ controls: { eagerFallback: true } }}
-    >
-      <div className="border-b border-border bg-secondary px-4 py-2 text-xs text-foreground">
-        <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-3">
-          <label className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">Scheme:</span>
-            <select
-              value={scheme}
-              onChange={(event) => setScheme(event.target.value as MinisColorScheme)}
-              className="rounded border border-border bg-surface px-2 py-1 text-foreground"
-            >
-              <option value="auto">auto</option>
-              <option value="light">light</option>
-              <option value="dark">dark</option>
-            </select>
-          </label>
-
-          <label className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">Preset:</span>
-            <select
-              value={presetKey}
-              onChange={(event) => {
-                setPresetKey(event.target.value)
-                setCustomAccent('')
-              }}
-              className="rounded border border-border bg-surface px-2 py-1 text-foreground"
-            >
-              {Object.entries(TELEGRAM_PRESETS).map(([key, item]) => (
-                <option key={key} value={key}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">Accent:</span>
-            <input
-              type="color"
-              value={customAccent || '#2563eb'}
-              onChange={(event) => setCustomAccent(event.target.value)}
-              aria-label="Custom accent color"
-              className="h-6 w-8 cursor-pointer rounded border border-border bg-surface"
-            />
-            {customAccent ? (
-              <button type="button" onClick={() => setCustomAccent('')} className="text-link underline">
-                reset
-              </button>
-            ) : null}
-          </label>
-        </div>
-      </div>
-
+    <PlaygroundThemeProvider>
       <RouterProvider router={router} />
-    </MinisProvider>
+    </PlaygroundThemeProvider>
   )
 }

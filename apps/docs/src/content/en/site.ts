@@ -39,6 +39,8 @@ export const en: SiteContent = {
     copy: 'Copy',
     copied: 'Copied',
     copyLabel: 'Copy source code',
+    codeLabel: 'Code sample',
+    tableLabel: 'Table',
     sourceLabel: 'TSX source',
     storybookStory: 'Open in Storybook',
     onThisPage: 'On this page',

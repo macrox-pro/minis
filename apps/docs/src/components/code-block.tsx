@@ -1,15 +1,26 @@
-import { tv } from '@macrox-pro/minis'
+import { Badge, Button, tv, useMinisTheme } from '@macrox-pro/minis'
 import { useEffect, useState } from 'react'
+import { createHighlighterCore, createJavaScriptRegexEngine, useShikiHighlighter } from 'react-shiki/core'
 
 import { content } from '../content'
+
+const highlighter = await createHighlighterCore({
+  themes: [import('@shikijs/themes/github-light'), import('@shikijs/themes/github-dark')],
+  langs: [import('@shikijs/langs/tsx'), import('@shikijs/langs/bash'), import('@shikijs/langs/css')],
+  engine: createJavaScriptRegexEngine(),
+})
+
+const SHIKI_OPTIONS = { highlighter } as const
 
 const codeBlockVariants = tv({
   slots: {
     root: 'overflow-hidden rounded-surface border border-border bg-surface',
     header: 'flex items-center justify-between gap-space-2 border-b border-border bg-secondary px-space-3 py-space-2',
-    title: 'min-w-0 truncate text-size-caption-1 leading-caption-1 font-weight-2 text-muted-foreground',
-    body: 'overflow-x-auto bg-surface p-space-3 text-size-caption-1 leading-caption-1 text-foreground',
-    code: 'font-mono whitespace-pre',
+    titleGroup: 'flex min-w-0 items-center gap-space-2',
+    title: 'min-w-0 truncate text-size-caption-1 leading-caption-1 font-weight-2 text-foreground',
+    body: 'relative overflow-x-auto bg-surface text-size-caption-1 leading-caption-1 text-foreground [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:p-space-3 [&_pre]:font-mono [&_pre]:text-size-caption-1 [&_pre]:leading-caption-1 [&_pre]:focus-visible:ring-2 [&_pre]:focus-visible:ring-ring [&_pre]:focus-visible:ring-inset',
+    fallback:
+      'm-0 overflow-x-auto bg-transparent p-space-3 font-mono text-size-caption-1 leading-caption-1 whitespace-pre text-foreground',
   },
 })
 
@@ -17,6 +28,10 @@ const variants = codeBlockVariants()
 
 export function CodeBlock({ code, title, language }: { code: string; title?: string; language?: string }) {
   const [copied, setCopied] = useState(false)
+  const { colorScheme } = useMinisTheme()
+  const theme = colorScheme === 'dark' ? 'github-dark' : 'github-light'
+  const highlighted = useShikiHighlighter(code, language ?? 'text', theme, SHIKI_OPTIONS)
+  const label = title ?? language ?? 'Code'
 
   useEffect(() => {
     if (!copied) return undefined
@@ -35,19 +50,21 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
   return (
     <div className={variants.root()} data-language={language}>
       <div className={variants.header()}>
-        <span className={variants.title()}>{title ?? language ?? 'Code'}</span>
-        <button
-          type="button"
-          onClick={copy}
-          aria-label={content.ui.copyLabel}
-          className="rounded-control border border-border bg-surface px-space-2 py-1 text-size-caption-2 leading-caption-2 font-weight-2 text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
+        <div className={variants.titleGroup()}>
+          <span className={variants.title()}>{label}</span>
+          {language ? <Badge size="sm">{language}</Badge> : null}
+        </div>
+        <Button variant="secondary" size="sm" onClick={copy} aria-label={content.ui.copyLabel}>
           <span aria-live="polite">{copied ? content.ui.copied : content.ui.copy}</span>
-        </button>
+        </Button>
       </div>
-      <pre className={variants.body()}>
-        <code className={variants.code()}>{code}</code>
-      </pre>
+      <div className={variants.body()} role="region" aria-label={`${label}: ${content.ui.codeLabel}`}>
+        {highlighted ?? (
+          <pre className={variants.fallback()} tabIndex={0}>
+            <code>{code}</code>
+          </pre>
+        )}
+      </div>
     </div>
   )
 }
