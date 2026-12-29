@@ -79,5 +79,6 @@ The package import is the namespace. New public names stay short: one noun for a
 | Product or architecture          | [Vision](CONCEPTION.md), [architecture](ARCHITECTURE.md), [decisions](docs/decisions/)                                                         |
 | API or tokens                    | [SDK index](docs/llms.txt), [styling](docs/agents/styling-and-tokens.md)                                                                       |
 | UI work                          | [Catalog](docs/components/README.md), [authoring](docs/agents/component-authoring.md), [component spec](docs/plans/component-spec-template.md) |
+| Docs or Playground               | [Docs and Playground](docs/agents/docs-and-playground.md), [SDK index](docs/llms.txt)                                                          |
 | Tests or stories                 | [Stories and tests](docs/agents/stories-and-tests.md)                                                                                          |
 | Other implementation             | [Task template](docs/plans/task-template.md)                                                                                                   |

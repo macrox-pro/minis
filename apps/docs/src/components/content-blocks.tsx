@@ -10,9 +10,9 @@ import { StoryExamples } from './story-examples'
 
 const blockVariants = tv({
   slots: {
-    root: 'flex flex-col gap-space-4',
-    catalogGrid: 'grid gap-space-3 sm:grid-cols-2 lg:grid-cols-3',
-    catalogSection: 'flex flex-col gap-space-3',
+    root: 'flex flex-col gap-space-6',
+    catalogGrid: 'grid gap-space-4 sm:grid-cols-2 lg:grid-cols-3',
+    catalogSection: 'flex flex-col gap-space-4',
   },
 })
 
@@ -36,7 +36,10 @@ function ComponentLinks() {
                   to={componentPath(component.name)}
                   className="group block h-full no-underline hover:no-underline focus-visible:rounded-surface"
                 >
-                  <Card padding="md" className="h-full transition-shadow group-hover:shadow-elevated">
+                  <Card
+                    padding="md"
+                    className="h-full transition-shadow group-hover:shadow-elevated [&>[data-slot=surface]]:h-full"
+                  >
                     <Subheadline weight="2" className="text-foreground">
                       {component.name}
                     </Subheadline>
@@ -101,7 +104,7 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
         return (
           <Surface
             key={index}
-            className="w-full overflow-x-auto"
+            className="w-full overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             role="region"
             tabIndex={0}
             aria-label={block.caption ?? content.ui.tableLabel}
@@ -152,5 +155,5 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
     }
   })
 
-  return <Stack gap="md">{nodes}</Stack>
+  return <Stack gap="lg">{nodes}</Stack>
 }

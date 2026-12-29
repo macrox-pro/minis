@@ -14,6 +14,7 @@ import {
   ControlSlot,
   useBridgeState,
   useColorScheme,
+  useControl,
   useFullscreen,
   useSafeArea,
   useThemeColors,
@@ -48,28 +49,73 @@ import {
   createMinisViewTransition,
   TanStackBackButtonBridge,
 } from '@macrox-pro/minis/router-tanstack'
-import { useState } from 'react'
+import {
+  IconAdjustments,
+  IconArrowLeft,
+  IconArrowRight,
+  IconColorSwatch,
+  IconDeviceMobile,
+  IconHome,
+  IconInfoCircle,
+  IconLayoutGrid,
+  IconMoon,
+  IconPalette,
+  IconRefresh,
+  IconServer,
+  IconSun,
+  IconSunMoon,
+  IconX,
+} from '@tabler/icons-react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 
+import { useMediaQuery } from './hooks/use-media-query'
+import { CapabilitiesLab } from './capabilities-lab'
 import { OverlayLab } from './overlay-lab'
 import { routeHref } from './routes'
-import { PLAYGROUND_PRESETS, PlaygroundThemeProvider, usePlaygroundTheme } from './theme'
+import { HOST_PREVIEW_OPTIONS, PLAYGROUND_PRESETS, PlaygroundThemeProvider, usePlaygroundTheme } from './theme'
+import type { PlaygroundHostMode } from './theme'
+
+const playgroundVariants = tv({
+  slots: {
+    sidebarSection: 'gap-space-3 p-space-3',
+    body: 'mx-auto flex w-full max-w-6xl flex-col px-space-4 py-space-4 lg:flex-row lg:items-start lg:gap-space-6',
+    sidebarShell:
+      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))] lg:right-auto lg:left-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:px-0 lg:opacity-100 lg:transition-none',
+    sidebarRevealInner: 'min-h-0 overflow-y-auto overscroll-contain lg:overflow-visible',
+    sidebarAside: 'flex w-full flex-col gap-space-3 p-space-2 lg:bg-transparent lg:p-0 lg:shadow-none',
+    controlsButton: 'lg:hidden',
+    navList: 'flex flex-col gap-space-1',
+    page: 'flex flex-col gap-space-4',
+    pageHeader: 'flex flex-col gap-space-2',
+    hero: 'flex flex-col gap-space-3 p-space-4',
+  },
+  variants: {
+    controlsOpen: {
+      true: { sidebarShell: 'grid-rows-[1fr] opacity-100' },
+      false: { sidebarShell: 'grid-rows-[0fr] opacity-0' },
+    },
+  },
+  defaultVariants: { controlsOpen: false },
+})
+
+const styles = playgroundVariants()
 
 const navLinkVariants = tv({
-  base: 'flex items-center justify-between rounded-control px-space-2 py-space-2 text-size-subheadline-2 leading-subheadline-2 no-underline hover:bg-secondary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
+  base: 'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
   variants: {
     active: {
-      true: 'bg-secondary font-weight-2 text-foreground',
-      false: 'text-muted-foreground',
+      true: 'bg-primary/10 font-weight-2 text-foreground',
+      false: 'text-muted-foreground hover:text-foreground',
     },
   },
   defaultVariants: { active: false },
 })
 
 const navItems = [
-  { to: '/', label: 'Home' },
-  { to: '/showcase', label: 'Showcase' },
-  { to: '/details', label: 'Details' },
+  { to: '/', label: 'Home', icon: <IconHome aria-hidden="true" /> },
+  { to: '/showcase', label: 'Showcase', icon: <IconLayoutGrid aria-hidden="true" /> },
+  { to: '/details', label: 'Details', icon: <IconInfoCircle aria-hidden="true" /> },
 ] as const
 
 type RouteLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'children'> & {
@@ -101,28 +147,34 @@ function formatInsets(insets: Insets): string {
   return `top ${insets.top}px · right ${insets.right}px · bottom ${insets.bottom}px · left ${insets.left}px`
 }
 
-function RouteNav({ pathname }: { pathname: string }) {
+function RouteNav({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
-    <Section header="Pages">
-      <nav aria-label="Playground pages">
-        <Stack gap="sm">
-          {navItems.map((item) => {
-            const active = pathname === item.to
-            return (
-              <RouteLink
-                key={item.to}
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                className={navLinkVariants({ active })}
-              >
-                {item.label}
-              </RouteLink>
-            )
-          })}
-        </Stack>
+    <Section header="Pages" className={styles.sidebarSection()}>
+      <nav aria-label="Playground pages" className={styles.navList()}>
+        {navItems.map((item) => {
+          const active = pathname === item.to
+          return (
+            <RouteLink
+              key={item.to}
+              to={item.to}
+              onClick={onNavigate}
+              aria-current={active ? 'page' : undefined}
+              before={item.icon}
+              className={navLinkVariants({ active })}
+            >
+              {item.label}
+            </RouteLink>
+          )
+        })}
       </nav>
     </Section>
   )
+}
+
+function schemeIcon(scheme: MinisColorScheme) {
+  if (scheme === 'light') return <IconSun aria-hidden="true" />
+  if (scheme === 'dark') return <IconMoon aria-hidden="true" />
+  return <IconSunMoon aria-hidden="true" />
 }
 
 function ThemeControls() {
@@ -131,22 +183,27 @@ function ThemeControls() {
     usePlaygroundTheme()
 
   return (
-    <Section header="Theme controls" data-testid="theme-controls">
+    <Section header="Theme controls" className={styles.sidebarSection()} data-testid="theme-controls">
       <Stack gap="md">
-        <Field label="Color scheme" description="Auto follows the host scheme, then prefers-color-scheme.">
+        <Field label="Color scheme" description="Auto follows host or system preference.">
           <SegmentedControl
             name="color-scheme"
             value={scheme}
             onValueChange={(value) => setScheme(value as MinisColorScheme)}
             items={[
-              { value: 'auto', label: 'Auto' },
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
+              { value: 'auto', label: 'Auto', icon: <IconSunMoon aria-hidden="true" /> },
+              { value: 'light', label: 'Light', icon: <IconSun aria-hidden="true" /> },
+              { value: 'dark', label: 'Dark', icon: <IconMoon aria-hidden="true" /> },
             ]}
           />
         </Field>
         <Field label="Theme preset" description={preset.description}>
-          <Select value={presetKey} onChange={(event) => selectPreset(event.target.value)}>
+          <Select
+            size="sm"
+            before={<IconColorSwatch aria-hidden="true" />}
+            value={presetKey}
+            onChange={(event) => selectPreset(event.target.value)}
+          >
             {PLAYGROUND_PRESETS.map((item) => (
               <option key={item.key} value={item.key}>
                 {item.label}
@@ -154,23 +211,30 @@ function ThemeControls() {
             ))}
           </Select>
         </Field>
-        <Field label="Accent color" description="Pick a custom accent or keep a preset palette.">
+        <Field label="Accent color" description="Custom accent overrides primary, accent, link and ring.">
           <Input
             type="color"
+            size="sm"
             value={accentValue}
             onChange={(event) => selectCustomAccent(event.target.value)}
-            className="h-control-md w-control-md cursor-pointer p-space-1"
+            className="w-control-sm cursor-pointer p-space-1"
           />
         </Field>
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-          <Button variant="secondary" size="sm" onClick={resetCustomAccent} disabled={presetKey !== 'custom'}>
+          <Button
+            variant="secondary"
+            size="sm"
+            before={<IconRefresh aria-hidden="true" />}
+            onClick={resetCustomAccent}
+            disabled={presetKey !== 'custom'}
+          >
             Reset accent
           </Button>
-          <Tag size="sm" data-testid="accent-value">
+          <Tag size="sm" before={<IconPalette aria-hidden="true" />} data-testid="accent-value">
             {accentValue}
           </Tag>
         </Stack>
-        <Text className="text-muted-foreground" data-testid="theme-summary">
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="theme-summary">
           Mode {minisTheme.mode} · resolved {minisTheme.colorScheme} · accent {accentValue}
         </Text>
       </Stack>
@@ -185,11 +249,36 @@ function BridgePanel() {
   const fullscreen = useFullscreen()
   const hostScheme = useColorScheme()
   const hostColors = useThemeColors()
+  const backControl = useControl('backButton')
+  const mainControl = useControl('mainButton')
+  const secondaryControl = useControl('secondaryButton')
+  const dialogControl = useControl('dialog')
+  const { hostMode, selectHost } = usePlaygroundTheme()
+  const hostOption = HOST_PREVIEW_OPTIONS.find((option) => option.value === hostMode) ?? HOST_PREVIEW_OPTIONS[0]!
   const launch = bridgeState.launch
 
   return (
-    <Section header="Bridge state" data-testid="bridge-state">
+    <Section header="Bridge state" className={styles.sidebarSection()} data-testid="bridge-state">
       <Stack gap="sm">
+        <Stack gap="sm">
+          <Field label="Host preview" description={hostOption.description}>
+            <Select
+              size="sm"
+              before={<IconServer aria-hidden="true" />}
+              value={hostMode}
+              onChange={(event) => selectHost(event.target.value as PlaygroundHostMode)}
+            >
+              {HOST_PREVIEW_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Tag size="sm" before={<IconDeviceMobile aria-hidden="true" />} data-testid="host-mode">
+            {hostMode === 'auto' ? 'real host / browser' : `mock preview: ${hostMode}`}
+          </Tag>
+        </Stack>
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
           <Tag size="sm" data-testid="bridge-platform">
             {bridgeState.platform ?? 'unknown'}
@@ -201,29 +290,40 @@ function BridgePanel() {
             {safeArea.source}
           </Tag>
         </Stack>
-        <Text className="text-muted-foreground" data-testid="bridge-launch">
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="bridge-launch">
           {launch
             ? `${launch.platform} · ${launch.os}${launch.locale ? ` · ${launch.locale}` : ''}${launch.startParam ? ` · start ${launch.startParam}` : ''}`
             : 'Launch data pending'}
         </Text>
-        {bridgeState.error ? <Text className="text-destructive">{bridgeState.error.message}</Text> : null}
-        <Text data-testid="safe-area-total">Safe area: {formatInsets(safeArea.total)}</Text>
-        <Text className="text-muted-foreground" data-testid="safe-area-detail">
+        {bridgeState.error ? (
+          <Text className="text-size-caption-1 leading-caption-1 text-destructive">{bridgeState.error.message}</Text>
+        ) : null}
+        <Text className="text-size-caption-1 leading-caption-1" data-testid="safe-area-total">
+          Safe area: {formatInsets(safeArea.total)}
+        </Text>
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="safe-area-detail">
           Device {formatInsets(safeArea.device)} · Content {formatInsets(safeArea.content)}
         </Text>
-        <Text className="text-muted-foreground" data-testid="host-theme">
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="host-theme">
           Host scheme {hostScheme ?? 'unknown'} · host palette {hostColors ? 'published' : 'absent'}
         </Text>
         {viewport ? (
-          <Text className="text-muted-foreground" data-testid="viewport">
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="viewport">
             Viewport {viewport.width}×{viewport.height}
           </Text>
         ) : null}
         {fullscreen ? (
-          <Text className="text-muted-foreground" data-testid="fullscreen">
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="fullscreen">
             Fullscreen {fullscreen.fullscreen ? 'on' : 'off'} · scope {fullscreen.scope}
           </Text>
         ) : null}
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="controls-state">
+          Controls: back {backControl.mode}
+          {backControl.visible ? ' visible' : ''} · main {mainControl.mode}
+          {mainControl.visible ? ' visible' : ''} · secondary {secondaryControl.mode}
+          {secondaryControl.visible ? ' visible' : ''} · dialog {dialogControl.mode}
+          {dialogControl.current ? ' active' : ''}
+        </Text>
       </Stack>
     </Section>
   )
@@ -240,8 +340,9 @@ function SafeAreaPreview() {
   return (
     <Section header="Safe-area preview">
       <Stack gap="sm">
-        <div
-          className="rounded-control border border-dashed border-border bg-secondary p-space-1"
+        <Surface
+          variant="subtle"
+          className="rounded-control border border-dashed border-border p-space-1"
           style={insetStyle}
           data-testid="safe-area-preview"
         >
@@ -250,8 +351,8 @@ function SafeAreaPreview() {
               This inner surface is padded by the live total safe-area insets: {formatInsets(safeArea.total)}.
             </Text>
           </Surface>
-        </div>
-        <Text className="text-muted-foreground">
+        </Surface>
+        <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
           Source: {safeArea.source}. Safe-area utilities read host values and fall back to CSS environment insets.
         </Text>
       </Stack>
@@ -262,7 +363,12 @@ function SafeAreaPreview() {
 function SchemeTag() {
   const minisTheme = useMinisTheme()
   return (
-    <Tag size="sm" className="hidden sm:inline-flex" data-testid="resolved-scheme">
+    <Tag
+      size="sm"
+      before={schemeIcon(minisTheme.colorScheme)}
+      className="hidden sm:inline-flex"
+      data-testid="resolved-scheme"
+    >
       {minisTheme.mode} · {minisTheme.colorScheme}
     </Tag>
   )
@@ -272,22 +378,34 @@ function HomePage() {
   const navigate = useNavigate()
   return (
     <Stack gap="lg">
-      <Surface variant="elevated" className="flex flex-col gap-space-3 p-space-5">
+      <Surface variant="elevated" className={styles.hero()}>
         <LargeTitle>Minis Playground</LargeTitle>
         <Text className="text-muted-foreground">
-          An interactive sandbox for @macrox-pro/minis with the Unibridge-aware MinisProvider, host diagnostics, theme
-          presets and the shipped component catalog.
+          A living Mini App test harness for @macrox-pro/minis. Open it inside Telegram, VK or MAX, or run it as a
+          standalone PWA browser fallback to verify components, host controls and device features.
         </Text>
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-          <Button onClick={() => navigate({ to: '/showcase' })}>Open component showcase</Button>
-          <Button variant="secondary" onClick={() => navigate({ to: '/details' })}>
+          <Button before={<IconLayoutGrid aria-hidden="true" />} onClick={() => navigate({ to: '/showcase' })}>
+            Open component showcase
+          </Button>
+          <Button
+            variant="secondary"
+            before={<IconArrowRight aria-hidden="true" />}
+            onClick={() => navigate({ to: '/details' })}
+          >
             Push details route
           </Button>
         </Stack>
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-          <Tag size="sm">Unibridge provider</Tag>
-          <Tag size="sm">TanStack router + view transitions</Tag>
-          <Tag size="sm">PWA</Tag>
+          <Tag size="sm" before={<IconServer aria-hidden="true" />}>
+            Unibridge provider
+          </Tag>
+          <Tag size="sm" before={<IconLayoutGrid aria-hidden="true" />}>
+            TanStack router + view transitions
+          </Tag>
+          <Tag size="sm" before={<IconDeviceMobile aria-hidden="true" />}>
+            PWA
+          </Tag>
         </Stack>
       </Surface>
 
@@ -298,19 +416,32 @@ function HomePage() {
             colors, safe-area CSS variables and the host back-button binder attach automatically. The browser PWA
             fallback renders app-owned fallback controls through ControlSlot.
           </Text>
-          <Text className="text-muted-foreground">
-            Bridge state, host palette and safe-area insets stay visible in the sidebar on every page.
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
+            Choose a mock host preview in the sidebar to exercise native features and controls without leaving the
+            browser.
           </Text>
           <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-            <Button variant="secondary" size="sm" onClick={() => navigate({ to: '/details' })}>
+            <Button
+              variant="secondary"
+              size="sm"
+              before={<IconArrowRight aria-hidden="true" />}
+              onClick={() => navigate({ to: '/details' })}
+            >
               Try host back on Details
             </Button>
-            <Button variant="outline" size="sm" onClick={() => navigate({ to: '/showcase' })}>
+            <Button
+              variant="outline"
+              size="sm"
+              before={<IconLayoutGrid aria-hidden="true" />}
+              onClick={() => navigate({ to: '/showcase' })}
+            >
               Browse the showcase
             </Button>
           </Stack>
         </Stack>
       </Section>
+
+      <CapabilitiesLab />
 
       <SafeAreaPreview />
 
@@ -335,25 +466,29 @@ function DetailsPage() {
   const navigate = useNavigate()
   return (
     <Stack gap="lg">
-      <Stack gap="sm">
+      <div className={styles.pageHeader()}>
         <Title Component="h1" level="1">
           Details route
         </Title>
         <Text className="text-muted-foreground">
-          This page is pushed with the TanStack router adapter and pops with the directional view transition.
+          This page is pushed with the TanStack router adapter. Mobile and narrow widths use directional horizontal
+          slide push/pop transitions; desktop uses a softer fade and slight scale. Reduced motion disables route
+          transitions.
         </Text>
-      </Stack>
+      </div>
       <Section header="Host back and transitions">
         <Stack gap="sm">
           <Text>
             Press the fallback Back control in the top bar, the button below, or the host back button. The adapter maps
-            history index changes to the minis-push and minis-pop view transitions.
+            history index changes to minis-push and minis-pop: horizontal slides on mobile and a subtler fade/scale on
+            desktop, unless reduced motion is preferred.
           </Text>
-          <Text className="text-muted-foreground">
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
             Current route: <Code>/details</Code>
           </Text>
           <Stack direction="row" gap="sm" align="center" className="flex-wrap">
             <Button
+              before={<IconArrowLeft aria-hidden="true" />}
               onClick={() => {
                 if (canGoBack) router.history.back()
                 else void navigate({ to: '/' })
@@ -361,7 +496,11 @@ function DetailsPage() {
             >
               Back to home
             </Button>
-            <Button variant="secondary" onClick={() => navigate({ to: '/showcase' })}>
+            <Button
+              variant="secondary"
+              before={<IconLayoutGrid aria-hidden="true" />}
+              onClick={() => navigate({ to: '/showcase' })}
+            >
               Open showcase
             </Button>
           </Stack>
@@ -379,17 +518,76 @@ function DetailsPage() {
 
 function ShellLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [controlsState, setControlsState] = useState<{ route: string; open: boolean } | null>(null)
+  const controlsOpen = controlsState?.route === pathname ? controlsState.open : false
+  const isDesktop = useMediaQuery('(min-width: 64rem)', true)
+  const controlsVisible = isDesktop || controlsOpen
+  const shellStyles = playgroundVariants({ controlsOpen })
+  const controlsRef = useRef<HTMLDivElement>(null)
+  const controlsButtonRef = useRef<HTMLButtonElement>(null)
+  const focusInsideControlsRef = useRef(false)
+  const pendingFocusRestoreRef = useRef(false)
+  const controlsWereVisibleRef = useRef(controlsVisible)
+
+  const markFocusRestore = () => {
+    if (!isDesktop && controlsRef.current?.contains(document.activeElement)) {
+      pendingFocusRestoreRef.current = true
+    }
+  }
+  const closeControls = () => {
+    markFocusRestore()
+    setControlsState({ route: pathname, open: false })
+  }
+
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as Node | null
+      if (controlsRef.current?.contains(target)) {
+        focusInsideControlsRef.current = true
+      } else if (target instanceof HTMLElement && target !== document.body && target !== document.documentElement) {
+        focusInsideControlsRef.current = false
+      }
+    }
+    document.addEventListener('focusin', onFocusIn)
+    return () => document.removeEventListener('focusin', onFocusIn)
+  }, [])
+
+  useEffect(() => {
+    if (!controlsOpen) return undefined
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (!isDesktop && controlsRef.current?.contains(document.activeElement)) {
+          pendingFocusRestoreRef.current = true
+        }
+        setControlsState({ route: pathname, open: false })
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [controlsOpen, isDesktop, pathname])
+
+  useEffect(() => {
+    const wasVisible = controlsWereVisibleRef.current
+    controlsWereVisibleRef.current = controlsVisible
+    if (!wasVisible || controlsVisible) return
+    const shouldRestoreFocus = pendingFocusRestoreRef.current || focusInsideControlsRef.current
+    pendingFocusRestoreRef.current = false
+    focusInsideControlsRef.current = false
+    if (shouldRestoreFocus) controlsButtonRef.current?.focus()
+  }, [controlsVisible])
+
   return (
     <div className="min-h-dvh bg-background pb-safe-bottom text-foreground">
       <TanStackBackButtonBridge />
       <NavBar
         position="sticky"
+        className="[&>[data-slot=nav-bar-row]]:mx-auto [&>[data-slot=nav-bar-row]]:max-w-6xl [&>[data-slot=nav-bar-row]]:px-space-4"
         leading={
           <ControlSlot
             name="backButton"
             render={(state) => (
-              <IconButton aria-label="Back" size="md" onClick={state.press}>
-                <span aria-hidden="true">←</span>
+              <IconButton aria-label="Back" size="sm" onClick={state.press}>
+                <IconArrowLeft aria-hidden="true" />
               </IconButton>
             )}
           />
@@ -404,15 +602,46 @@ function ShellLayout() {
             </Badge>
           </span>
         }
-        actions={<SchemeTag />}
+        actions={
+          <>
+            <SchemeTag />
+            <IconButton
+              ref={controlsButtonRef}
+              size="sm"
+              className={styles.controlsButton()}
+              aria-label={controlsOpen ? 'Hide controls' : 'Show controls'}
+              aria-expanded={controlsOpen}
+              aria-controls="playground-controls"
+              onClick={() => (controlsOpen ? closeControls() : setControlsState({ route: pathname, open: true }))}
+            >
+              {controlsOpen ? <IconX aria-hidden="true" /> : <IconAdjustments aria-hidden="true" />}
+            </IconButton>
+          </>
+        }
       />
       <div className="pr-safe-right pl-safe-left">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-space-4 px-space-4 py-space-4 lg:flex-row lg:items-start">
-          <aside className="flex w-full shrink-0 flex-col gap-space-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:w-80 lg:overflow-y-auto">
-            <RouteNav pathname={pathname} />
-            <ThemeControls />
-            <BridgePanel />
-          </aside>
+        <div className={shellStyles.body()}>
+          <div
+            id="playground-controls"
+            ref={controlsRef}
+            className={shellStyles.sidebarShell()}
+            data-testid="playground-controls-shell"
+            aria-hidden={controlsVisible ? undefined : true}
+            inert={controlsVisible ? undefined : true}
+          >
+            <div className={styles.sidebarRevealInner()}>
+              <Surface
+                Component="aside"
+                variant="elevated"
+                className={styles.sidebarAside()}
+                aria-label="Playground controls"
+              >
+                <RouteNav pathname={pathname} onNavigate={isDesktop ? undefined : markFocusRestore} />
+                <ThemeControls />
+                <BridgePanel />
+              </Surface>
+            </div>
+          </div>
           <main className="min-w-0 flex-1 pb-space-6">
             <Outlet />
           </main>

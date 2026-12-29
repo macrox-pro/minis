@@ -1,0 +1,10 @@
+---
+description: Rules for maintaining apps/docs and apps/playground UI, harness, icons, motion and layout
+globs:
+  - apps/docs/**
+  - apps/playground/**
+  - docs/agents/docs-and-playground.md
+alwaysApply: false
+---
+
+Read and apply [the shared docs and playground rules](../../docs/agents/docs-and-playground.md) together with the repository root `AGENTS.md`.

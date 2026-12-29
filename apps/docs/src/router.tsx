@@ -1,6 +1,6 @@
 import { Link } from '@macrox-pro/minis'
 import { useCallback, useSyncExternalStore } from 'react'
-import type { AnchorHTMLAttributes, MouseEvent } from 'react'
+import type { ComponentProps, MouseEvent } from 'react'
 
 export const BASE_URL: string = import.meta.env.BASE_URL
 
@@ -87,24 +87,35 @@ export function useRoutePath(): string {
   return useSyncExternalStore(subscribe, currentRoutePath, () => '/')
 }
 
-type DocsLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+type DocsLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & {
   to: string
   /** Skip the client-side navigation handler (for hash-only or custom anchors). */
   native?: boolean
 }
 
+export function handleDocsClick(
+  event: MouseEvent<HTMLAnchorElement>,
+  to: string,
+  options: { native?: boolean; target?: string } = {},
+) {
+  if (event.defaultPrevented || options.native) return
+  if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+  if (options.target && options.target !== '_self') return
+  if (to.startsWith('#')) return
+  event.preventDefault()
+  navigate(to)
+}
+
 export function DocsLink({ to, native, onClick, children, ...props }: DocsLinkProps) {
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    onClick?.(event)
-    if (event.defaultPrevented || native) return
-    if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
-    if (props.target && props.target !== '_self') return
-    if (to.startsWith('#')) return
-    event.preventDefault()
-    navigate(to)
-  }
   return (
-    <Link href={toHref(to)} onClick={handleClick} {...props}>
+    <Link
+      href={toHref(to)}
+      onClick={(event) => {
+        onClick?.(event)
+        handleDocsClick(event, to, { native, target: props.target })
+      }}
+      {...props}
+    >
       {children}
     </Link>
   )

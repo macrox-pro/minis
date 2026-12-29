@@ -10,6 +10,7 @@ import {
   Title,
   tv,
 } from '@macrox-pro/minis'
+import { IconArrowLeft, IconArrowRight, IconBrandStorybook } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 import {
@@ -22,7 +23,7 @@ import {
 } from '../content'
 import type { DocPageContent } from '../content/types'
 import storyMetaJson from '../generated/story-meta.json'
-import { DocsLink, toHref } from '../router'
+import { DocsLink, handleDocsClick, toHref } from '../router'
 import { ContentBlockList } from './content-blocks'
 import { PropsReference, getPropsDoc } from './props-reference'
 import { RichText, RichTextBlock } from './rich-text'
@@ -40,14 +41,14 @@ const pageVariants = tv({
     page: 'flex flex-col gap-space-6',
     header: 'flex flex-col gap-space-2',
     nested: 'flex flex-col gap-space-3',
-    componentHeader: 'flex flex-col gap-space-3',
+    componentHeader: 'flex flex-col gap-space-2',
     metaRow: 'flex flex-wrap items-center gap-x-space-4 gap-y-space-2',
     sourceCode: 'font-mono text-size-caption-1 leading-caption-1 text-foreground',
     section: 'flex flex-col gap-space-4',
-    pager: 'flex flex-col justify-between gap-space-3 border-t border-border pt-space-4 sm:flex-row',
+    pager: 'grid grid-cols-1 gap-space-3 border-t border-border pt-space-4 sm:grid-cols-2',
     relatedList: 'm-0 flex list-none flex-wrap gap-space-2 p-0',
     relatedLink:
-      'inline-flex rounded-control border border-border bg-surface px-space-2 py-space-1 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline hover:bg-secondary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
+      'inline-flex min-h-control-sm items-center rounded-control border border-border bg-surface px-space-2 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
   },
 })
 
@@ -55,7 +56,7 @@ const styles = pageVariants()
 
 export function DocPage({ page }: { page: DocPageContent }) {
   return (
-    <article className={styles.page({ className: 'max-w-3xl' })}>
+    <article className={styles.page()}>
       <header className={styles.header()}>
         <LargeTitle>{page.title}</LargeTitle>
         <Text Component="p" className="text-muted-foreground">
@@ -67,11 +68,28 @@ export function DocPage({ page }: { page: DocPageContent }) {
   )
 }
 
-function PagerLink({ to, label, title }: { to: string; label: string; title: string }) {
+function PagerLink({
+  to,
+  label,
+  title,
+  direction,
+}: {
+  to: string
+  label: string
+  title: string
+  direction: 'previous' | 'next'
+}) {
   return (
-    <DocsLink to={to} className="group block min-w-0 no-underline hover:no-underline focus-visible:rounded-surface">
-      <Card padding="sm" className="h-full transition-shadow group-hover:shadow-elevated">
-        <Text className="text-size-caption-2 leading-caption-2 text-muted-foreground">{label}</Text>
+    <DocsLink to={to} className="group block h-full no-underline hover:no-underline focus-visible:rounded-surface">
+      <Card
+        padding="sm"
+        className="h-full transition-shadow group-hover:shadow-elevated [&>[data-slot=surface]]:h-full"
+      >
+        <Text className="flex items-center gap-space-1 text-size-caption-2 leading-caption-2 text-muted-foreground">
+          {direction === 'previous' ? <IconArrowLeft aria-hidden="true" className="size-icon-sm" /> : null}
+          {label}
+          {direction === 'next' ? <IconArrowRight aria-hidden="true" className="size-icon-sm" /> : null}
+        </Text>
         <Text weight="2" className="text-size-subheadline-2 leading-subheadline-2 text-foreground">
           {title}
         </Text>
@@ -81,11 +99,16 @@ function PagerLink({ to, label, title }: { to: string; label: string; title: str
 }
 
 function RelatedEntry({ name, summary }: { name: string; summary: string }) {
+  const to = componentPath(name)
   return (
     <li>
-      <DocsLink to={componentPath(name)} className={styles.relatedLink()}>
+      <MinisLink
+        href={toHref(to)}
+        onClick={(event) => handleDocsClick(event, to, { target: event.currentTarget.target })}
+        className={styles.relatedLink()}
+      >
         {name}
-      </DocsLink>
+      </MinisLink>
       <span className="sr-only">: {summary}</span>
     </li>
   )
@@ -114,7 +137,7 @@ export function ComponentPage({ slug }: { slug: string }) {
   ]
 
   return (
-    <article className={styles.page({ className: 'max-w-5xl' })} data-component={entry.name}>
+    <article className={styles.page()} data-component={entry.name}>
       <header className={styles.componentHeader()}>
         <Breadcrumbs items={breadcrumbItems} />
         <LargeTitle>{entry.name}</LargeTitle>
@@ -126,7 +149,8 @@ export function ComponentPage({ slug }: { slug: string }) {
             href={storybookUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-size-subheadline-2 leading-subheadline-2"
+            before={<IconBrandStorybook aria-hidden="true" />}
+            className="text-size-subheadline-2 leading-subheadline-2 font-weight-2"
           >
             {content.ui.storybookLinkLabel}
           </MinisLink>
@@ -194,11 +218,18 @@ export function ComponentPage({ slug }: { slug: string }) {
       {previous || next ? (
         <nav aria-label={`${entry.name} navigation`} className={styles.pager()}>
           {previous ? (
-            <PagerLink to={componentPath(previous.name)} label={content.ui.previous} title={previous.name} />
+            <PagerLink
+              to={componentPath(previous.name)}
+              label={content.ui.previous}
+              title={previous.name}
+              direction="previous"
+            />
           ) : (
             <span />
           )}
-          {next ? <PagerLink to={componentPath(next.name)} label={content.ui.next} title={next.name} /> : null}
+          {next ? (
+            <PagerLink to={componentPath(next.name)} label={content.ui.next} title={next.name} direction="next" />
+          ) : null}
         </nav>
       ) : null}
     </article>
@@ -207,14 +238,14 @@ export function ComponentPage({ slug }: { slug: string }) {
 
 export function NotFoundPage() {
   return (
-    <article className={styles.page({ className: 'max-w-3xl' })}>
+    <article className={styles.page()}>
       <header className={styles.header()}>
         <LargeTitle>{content.ui.pageNotFound}</LargeTitle>
         <Text Component="p" className="text-muted-foreground">
           <RichText text={content.ui.componentNotFound} />
         </Text>
       </header>
-      <DocsLink to="/" className={styles.relatedLink()}>
+      <DocsLink to="/" className={styles.relatedLink()} before={<IconArrowLeft aria-hidden="true" />}>
         {content.ui.backToDocs}
       </DocsLink>
     </article>
