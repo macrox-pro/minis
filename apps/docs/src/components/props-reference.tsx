@@ -28,7 +28,7 @@ export function PropsReference({ component }: { component: string }) {
   if (!doc) return null
 
   return (
-    <section id="props" className="flex flex-col gap-space-3">
+    <section id="props" className="flex flex-col gap-space-4">
       <Title level="2">{content.ui.propsTitle}</Title>
       <Text className="text-muted-foreground">
         TypeScript type: <Code className="font-mono">{doc.propsType}</Code>
@@ -40,7 +40,7 @@ export function PropsReference({ component }: { component: string }) {
       ) : null}
       {doc.props.length ? (
         <Surface
-          className="w-full overflow-x-auto"
+          className="w-full overflow-x-auto focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           role="region"
           tabIndex={0}
           aria-label={`${component} ${content.ui.propsTitle}`}

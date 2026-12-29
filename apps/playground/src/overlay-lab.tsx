@@ -13,6 +13,18 @@ import {
   Text,
   Tooltip,
 } from '@macrox-pro/minis'
+import {
+  IconBell,
+  IconCheck,
+  IconClick,
+  IconDeviceMobile,
+  IconInfoCircle,
+  IconList,
+  IconShare,
+  IconTrash,
+  IconWindowMaximize,
+  IconX,
+} from '@tabler/icons-react'
 import { useState } from 'react'
 
 export function OverlayLab() {
@@ -25,14 +37,23 @@ export function OverlayLab() {
   return (
     <Stack gap="md">
       <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-        <Button onClick={() => setModalOpen(true)}>Open modal</Button>
-        <Button variant="secondary" onClick={() => setSheetOpen(true)}>
+        <Button before={<IconWindowMaximize aria-hidden="true" />} onClick={() => setModalOpen(true)}>
+          Open modal
+        </Button>
+        <Button variant="secondary" before={<IconDeviceMobile aria-hidden="true" />} onClick={() => setSheetOpen(true)}>
           Open sheet
         </Button>
-        <Button variant="secondary" onClick={() => setActionsOpen(true)}>
+        <Button variant="secondary" before={<IconList aria-hidden="true" />} onClick={() => setActionsOpen(true)}>
           Open action sheet
         </Button>
-        <Popover trigger={<Button variant="outline">Open popover</Button>} placement="bottom-start">
+        <Popover
+          trigger={
+            <Button variant="outline" before={<IconClick aria-hidden="true" />}>
+              Open popover
+            </Button>
+          }
+          placement="bottom-start"
+        >
           <Stack gap="sm" className="max-w-56">
             <Subheadline Component="p" weight="2">
               Popover surface
@@ -40,16 +61,24 @@ export function OverlayLab() {
             <Text className="text-muted-foreground">
               Click a trigger again, press Escape, or use host Back on a host device to dismiss.
             </Text>
-            <Button size="sm" onClick={() => setLastAction('Popover action selected')}>
+            <Button
+              size="sm"
+              before={<IconCheck aria-hidden="true" />}
+              onClick={() => setLastAction('Popover action selected')}
+            >
               Choose option
             </Button>
           </Stack>
         </Popover>
         <Tooltip
-          trigger={<Button variant="ghost">Hover or focus me</Button>}
+          trigger={
+            <Button variant="ghost" before={<IconInfoCircle aria-hidden="true" />}>
+              Hover or focus me
+            </Button>
+          }
           content="Tooltip from the Overlays group"
         />
-        <Button variant="ghost" onClick={() => setSnackbarOpen(true)}>
+        <Button variant="ghost" before={<IconBell aria-hidden="true" />} onClick={() => setSnackbarOpen(true)}>
           Show snackbar
         </Button>
       </Stack>
@@ -65,6 +94,7 @@ export function OverlayLab() {
           </Text>
           <Stack direction="row" gap="sm" align="center" className="flex-wrap">
             <Button
+              before={<IconCheck aria-hidden="true" />}
               onClick={() => {
                 setLastAction('Modal confirmed')
                 setModalOpen(false)
@@ -72,7 +102,7 @@ export function OverlayLab() {
             >
               Confirm
             </Button>
-            <Button variant="ghost" onClick={() => setModalOpen(false)}>
+            <Button variant="ghost" before={<IconX aria-hidden="true" />} onClick={() => setModalOpen(false)}>
               Close
             </Button>
           </Stack>
@@ -87,6 +117,7 @@ export function OverlayLab() {
           </Field>
           <Stack direction="row" gap="sm" align="center" className="flex-wrap">
             <Button
+              before={<IconCheck aria-hidden="true" />}
               onClick={() => {
                 setLastAction('Sheet applied')
                 setSheetOpen(false)
@@ -94,7 +125,7 @@ export function OverlayLab() {
             >
               Apply
             </Button>
-            <Button variant="ghost" onClick={() => setSheetOpen(false)}>
+            <Button variant="ghost" before={<IconX aria-hidden="true" />} onClick={() => setSheetOpen(false)}>
               Cancel
             </Button>
           </Stack>
@@ -104,6 +135,7 @@ export function OverlayLab() {
       <ActionSheet open={actionsOpen} onOpenChange={setActionsOpen} title="Choose an action">
         <Button
           variant="secondary"
+          before={<IconShare aria-hidden="true" />}
           onClick={() => {
             setLastAction('Action sheet: Share')
             setActionsOpen(false)
@@ -113,6 +145,7 @@ export function OverlayLab() {
         </Button>
         <Button
           variant="destructive"
+          before={<IconTrash aria-hidden="true" />}
           onClick={() => {
             setLastAction('Action sheet: Delete')
             setActionsOpen(false)
@@ -121,7 +154,7 @@ export function OverlayLab() {
           Delete
         </Button>
         <Divider className="my-space-2" />
-        <Button variant="ghost" onClick={() => setActionsOpen(false)}>
+        <Button variant="ghost" before={<IconX aria-hidden="true" />} onClick={() => setActionsOpen(false)}>
           Cancel
         </Button>
       </ActionSheet>

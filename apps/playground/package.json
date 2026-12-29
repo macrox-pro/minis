@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@macrox-pro/minis": "workspace:^",
+    "@tabler/icons-react": "3.60.0",
     "@tanstack/react-router": "^1.171.0",
     "@unibridge/core": "^0.4.2",
     "@unibridge/react": "^0.4.2",
