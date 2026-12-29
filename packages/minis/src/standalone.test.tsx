@@ -1,4 +1,17 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -9,7 +22,9 @@ import { Button, DatePicker, MinisPortal, MinisProvider, Modal, Popover } from '
 
 const here = dirname(fileURLToPath(import.meta.url))
 const packageRoot = resolve(here, '..')
+const repoRoot = resolve(packageRoot, '../..')
 const distDir = resolve(packageRoot, 'dist')
+const repoNodeModules = resolve(repoRoot, 'node_modules')
 
 function isFile(path: string): boolean {
   return existsSync(path) && statSync(path).isFile()
@@ -149,5 +164,192 @@ describe('standalone root package', () => {
         expect(source, relative(resolve(distDir, 'types'), file)).not.toMatch(/@unibridge\//)
       }
     })
+
+    it('resolves, typechecks, and renders the copied built package in an isolated consumer without @unibridge', () => {
+      const tempDir = mkdtempSync(join(tmpdir(), 'minis-standalone-consumer-'))
+      try {
+        const nodeModules = join(tempDir, 'node_modules')
+        const installed = join(nodeModules, '@macrox-pro', 'minis')
+        mkdirSync(installed, { recursive: true })
+        cpSync(distDir, join(installed, 'dist'), { recursive: true })
+        cpSync(resolve(packageRoot, 'package.json'), join(installed, 'package.json'))
+
+        for (const dependency of ['react', 'react-dom', 'cn', 'tailwind-variants', 'jsdom']) {
+          symlinkSync(join(repoNodeModules, dependency), join(nodeModules, dependency), 'dir')
+        }
+        mkdirSync(join(nodeModules, '@floating-ui'), { recursive: true })
+        symlinkSync(join(repoNodeModules, '@floating-ui/react'), join(nodeModules, '@floating-ui/react'), 'dir')
+        mkdirSync(join(nodeModules, '@types'), { recursive: true })
+        for (const types of ['react', 'react-dom']) {
+          symlinkSync(join(repoNodeModules, '@types', types), join(nodeModules, '@types', types), 'dir')
+        }
+        writeFileSync(
+          join(tempDir, 'package.json'),
+          JSON.stringify({ name: 'minis-standalone-consumer', private: true, type: 'module' }, null, 2),
+        )
+
+        writeFileSync(
+          join(tempDir, 'consumer.mjs'),
+          `import assert from 'node:assert/strict'
+import { JSDOM } from 'jsdom'
+
+const dom = new JSDOM('<!doctype html><html><body></body></html>', {
+  url: 'https://standalone-consumer.test/',
+  pretendToBeVisual: true,
+})
+const media = (query) => ({
+  matches: query === '(prefers-color-scheme: dark)',
+  media: query,
+  onchange: null,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent() {
+    return false
+  },
+})
+dom.window.matchMedia = media
+Object.assign(globalThis, {
+  window: dom.window,
+  document: dom.window.document,
+  HTMLElement: dom.window.HTMLElement,
+  Element: dom.window.Element,
+  Node: dom.window.Node,
+  SVGElement: dom.window.SVGElement,
+  Event: dom.window.Event,
+  MouseEvent: dom.window.MouseEvent,
+  KeyboardEvent: dom.window.KeyboardEvent,
+  MutationObserver: dom.window.MutationObserver,
+  getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
+  requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window),
+  cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window),
+  matchMedia: media,
+  IS_REACT_ACT_ENVIRONMENT: true,
+})
+Object.defineProperty(globalThis, 'navigator', { value: dom.window.navigator, configurable: true })
+
+await assert.rejects(import('@unibridge/core'))
+await assert.rejects(import('@unibridge/react'))
+const React = await import('react')
+const { createRoot } = await import('react-dom/client')
+const minis = await import('@macrox-pro/minis')
+assert.equal('fromUnibridgeThemeColors' in minis, false)
+assert.equal('NavBarBackPolicy' in minis, false)
+const { Button, MinisBackButtonBridge, MinisPortal, MinisProvider, Modal } = minis
+let routerBackCalls = 0
+const container = document.createElement('div')
+document.body.append(container)
+const root = createRoot(container)
+await React.act(async () => {
+  root.render(
+    React.createElement(
+      MinisProvider,
+      { colorScheme: 'auto', accent: '#2563eb' },
+      React.createElement(Button, null, 'Action'),
+      React.createElement(MinisBackButtonBridge, {
+        adapter: {
+          canGoBack: true,
+          pathname: '/details',
+          back: () => {
+            routerBackCalls += 1
+          },
+        },
+      }),
+      React.createElement(MinisPortal, null, React.createElement('span', { id: 'portaled' }, 'Portal')),
+      React.createElement(
+        Modal,
+        { open: true, title: 'Standalone' },
+        React.createElement('span', { id: 'modal-body' }, 'Body'),
+      ),
+    ),
+  )
+})
+
+const rootEl = container.querySelector('[data-minis-root]')
+assert.ok(rootEl, 'Minis root should render')
+assert.equal(rootEl.getAttribute('data-minis-theme'), 'dark')
+assert.equal(document.documentElement.getAttribute('data-minis-theme'), 'dark')
+assert.equal(rootEl.style.getPropertyValue('--minis-override-primary'), '#2563eb')
+assert.match(container.textContent, /Action/)
+const portaled = document.querySelector('#portaled')
+assert.ok(portaled, 'portal content should render')
+assert.ok(portaled.closest('[data-minis-portal-root]'), 'portal content should use the Minis portal root')
+const dialog = document.querySelector('[data-slot="modal"]')
+assert.ok(dialog, 'modal dialog should render')
+assert.equal(dialog.getAttribute('role'), 'dialog')
+assert.equal(routerBackCalls, 0)
+await React.act(async () => {
+  root.unmount()
+})
+assert.equal(document.querySelector('[data-minis-portal-root]'), null)
+console.log('STANDALONE_CONSUMER_OK')
+`,
+        )
+
+        writeFileSync(
+          join(tempDir, 'consumer.ts'),
+          `import { createElement } from 'react'
+import { Button, MinisBackButtonBridge, MinisPortal, MinisProvider, Modal } from '@macrox-pro/minis'
+import type { MinisProviderProps, NavBarProps } from '@macrox-pro/minis'
+
+const providerProps: MinisProviderProps = { colorScheme: 'auto', accent: '#2563eb', syncDocumentTheme: true }
+const navBarProps: NavBarProps = { title: 'Title' }
+// @ts-expect-error root MinisProvider has no integration-only props
+const invalidProviderProps: MinisProviderProps = { unibridge: {} }
+export const element = createElement(
+  MinisProvider,
+  providerProps,
+  createElement(Button, null, 'Action'),
+  createElement(MinisPortal, null, createElement('span', null, 'Portal')),
+  createElement(Modal, { open: true, title: 'Standalone' }, 'Body'),
+  createElement(MinisBackButtonBridge, { adapter: { canGoBack: true, pathname: '/details', back: () => {} } }),
+  createElement('div', navBarProps),
+  createElement(MinisProvider, invalidProviderProps),
+)
+`,
+        )
+        writeFileSync(
+          join(tempDir, 'tsconfig.json'),
+          JSON.stringify(
+            {
+              compilerOptions: {
+                target: 'ES2022',
+                lib: ['ES2023', 'DOM', 'DOM.Iterable'],
+                module: 'ESNext',
+                moduleResolution: 'Bundler',
+                jsx: 'react-jsx',
+                strict: true,
+                noEmit: true,
+                skipLibCheck: false,
+                types: [],
+              },
+              include: ['consumer.ts'],
+            },
+            null,
+            2,
+          ),
+        )
+
+        const cleanEnv = { ...process.env, NODE_PATH: '' }
+        const runtime = spawnSync(process.execPath, [join(tempDir, 'consumer.mjs')], {
+          cwd: tempDir,
+          encoding: 'utf8',
+          env: cleanEnv,
+        })
+        expect(runtime.status, `${runtime.stdout}\n${runtime.stderr}`).toBe(0)
+        expect(runtime.stdout).toContain('STANDALONE_CONSUMER_OK')
+
+        const tscBin = resolve(repoNodeModules, 'typescript/bin/tsc')
+        const typecheck = spawnSync(process.execPath, [tscBin, '-p', join(tempDir, 'tsconfig.json')], {
+          cwd: tempDir,
+          encoding: 'utf8',
+          env: cleanEnv,
+        })
+        expect(typecheck.status, `${typecheck.stdout}\n${typecheck.stderr}`).toBe(0)
+      } finally {
+        rmSync(tempDir, { recursive: true, force: true })
+      }
+    }, 30_000)
   })
 })

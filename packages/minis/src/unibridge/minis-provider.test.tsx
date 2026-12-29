@@ -143,22 +143,54 @@ describe('MinisProvider (/unibridge integration)', () => {
     expect(document.documentElement.style.getPropertyValue('--ub-theme-background')).toBe('#222222')
   })
 
-  it('honours unibridge cssVars overrides and nests under an existing UnibridgeProvider without double-mounting', async () => {
+  it('keeps outer controls/fallbacks/viewport and cssVars ownership when nested under an existing UnibridgeProvider', async () => {
     const outer = createMockBridge({
-      platform: 'telegram',
+      platform: 'browser',
       colorScheme: 'dark',
       themeColors: { background: '#17212b' },
     })
     const ignored = createMockBridge({ platform: 'telegram', colorScheme: 'light' })
     const connectIgnored = vi.spyOn(ignored, 'connect')
+    const onPress = vi.fn()
+
+    function OuterFallback({ press }: BackState) {
+      return (
+        <button type="button" onClick={press}>
+          Outer fallback
+        </button>
+      )
+    }
+
+    function IgnoredFallback({ press }: BackState) {
+      return (
+        <button type="button" onClick={press}>
+          Ignored fallback
+        </button>
+      )
+    }
 
     render(
-      <UnibridgeProvider bridge={outer}>
+      <UnibridgeProvider
+        bridge={outer}
+        autoConnect={false}
+        controls={{ eagerFallback: true }}
+        fallbacks={{ backButton: OuterFallback }}
+        viewport={{ width: 430, height: 932 }}
+      >
         <MinisProvider
           colorScheme="auto"
-          unibridge={{ bridge: ignored, theme: { cssVars: false }, safeArea: { cssVars: false } }}
+          unibridge={{
+            bridge: ignored,
+            controls: { eagerFallback: true },
+            fallbacks: { backButton: IgnoredFallback },
+            viewport: { width: 111, height: 111 },
+            theme: { cssVars: true },
+            safeArea: { cssVars: true },
+          }}
         >
           <ThemeInspector />
+          <ViewportProbe />
+          <BackProbe handler={onPress} />
         </MinisProvider>
       </UnibridgeProvider>,
     )
@@ -169,6 +201,10 @@ describe('MinisProvider (/unibridge integration)', () => {
 
     expect(screen.getByTestId('inspector')).toHaveAttribute('data-scheme', 'dark')
     expect(screen.getByTestId('inspector')).toHaveAttribute('data-host-bg', '#17212b')
+    expect(screen.getByTestId('viewport')).toHaveTextContent('430x932')
+    fireEvent.click(screen.getByRole('button', { name: 'Outer fallback' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button', { name: 'Ignored fallback' })).toBeNull()
     expect(document.documentElement.style.getPropertyValue('--ub-theme-background')).toBe('')
     expect(document.documentElement.style.getPropertyValue('--ub-safe-top')).toBe('')
     expect(connectIgnored).not.toHaveBeenCalled()
