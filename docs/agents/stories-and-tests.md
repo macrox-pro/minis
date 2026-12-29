@@ -1,6 +1,6 @@
 # Stories & Tests Rules
 
-- **Storybook 11:** Use CSF format compatible with `@storybook/react-vite` v11 and `@storybook/addon-a11y`. Stories automatically inherit the mock `UnibridgeProvider` + `MinisProvider` decorator (including color scheme and accent toolbar controls) from `packages/storybook/.storybook/preview.tsx`.
+- **Storybook 11:** Use CSF format compatible with `@storybook/react-vite` v11 and `@storybook/addon-a11y`. Stories automatically inherit the mock unibridge host + `@macrox-pro/minis/unibridge` `MinisProvider` decorator (including color scheme and accent toolbar controls) from `packages/storybook/.storybook/preview.tsx`. Root-package tests must stay unibridge-free; put storybook/playground and integration tests behind the `/unibridge` entry, and keep standalone no-op coverage for host Back and router bridges.
 - Inline Docs stories share one document. Keep theme changes scoped to their provider and portal with `syncDocumentTheme={false}`. Verify Light and Dark together in Foundation Docs. Use parent gaps where children reset margins.
 - **Testing Library + Vitest:** Test real DOM behavior, `data-slot` attributes, `ref` forwarding, `className` overrides, keyboard/ARIA accessibility, and portal rendering.
 - **Test placement:** Put each test file beside the source file it covers and give it the same basename and extension with `.test` before the extension. For example, use `name.test.ts` beside `name.ts` and `name.test.tsx` beside `name.tsx`.

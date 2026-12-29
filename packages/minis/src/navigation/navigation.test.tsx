@@ -1,10 +1,11 @@
 import { Outlet, RouterProvider, createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import type { ParsedLocation } from '@tanstack/react-router'
 import { createMockBridge } from '@unibridge/core/mock'
-import { ControlSlot, UnibridgeProvider } from '@unibridge/react'
+import { ControlSlot } from '@unibridge/react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { MinisProvider } from '../unibridge'
 import { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './index'
 import { TanStackBackButtonBridge, createMinisHistory, createMinisViewTransition } from './tanstack'
 
@@ -17,12 +18,20 @@ describe('navigation core and TanStack Router adapter', () => {
     expect(resolveViewTransitionTypes(0, 1, { isTab: true })).toEqual([MINIS_VIEW_TRANSITIONS.tab])
   })
 
-  it('wires router-agnostic NavigationAdapter to @unibridge/react back button', async () => {
+  it('is a safe no-op when no host back integration is mounted', () => {
+    const back = vi.fn()
+    expect(() =>
+      render(<MinisBackButtonBridge adapter={{ canGoBack: true, pathname: '/details', back }} />),
+    ).not.toThrow()
+    expect(back).not.toHaveBeenCalled()
+  })
+
+  it('wires router-agnostic NavigationAdapter to the /unibridge host back binder', async () => {
     const bridge = createMockBridge({ platform: 'browser', colorScheme: 'light' })
     const back = vi.fn()
 
     render(
-      <UnibridgeProvider bridge={bridge} controls={{ eagerFallback: true }}>
+      <MinisProvider unibridge={{ bridge, controls: { eagerFallback: true } }}>
         <MinisBackButtonBridge adapter={{ canGoBack: true, pathname: '/details', back }} />
         <ControlSlot
           name="backButton"
@@ -32,7 +41,7 @@ describe('navigation core and TanStack Router adapter', () => {
             </button>
           )}
         />
-      </UnibridgeProvider>,
+      </MinisProvider>,
     )
 
     await act(async () => {
@@ -118,9 +127,9 @@ describe('navigation core and TanStack Router adapter', () => {
     })
 
     render(
-      <UnibridgeProvider bridge={bridge} controls={{ eagerFallback: true }}>
+      <MinisProvider unibridge={{ bridge, controls: { eagerFallback: true } }}>
         <RouterProvider router={router} />
-      </UnibridgeProvider>,
+      </MinisProvider>,
     )
 
     await act(async () => {

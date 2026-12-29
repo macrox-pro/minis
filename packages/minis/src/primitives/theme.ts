@@ -1,5 +1,3 @@
-import type { ThemeColors } from '@unibridge/core'
-
 /**
  * Semantic color overrides accepted by `<MinisProvider theme={...} />`.
  * Every key maps to a `--minis-override-*` CSS custom property taking highest
@@ -88,7 +86,7 @@ const THEME_OVERRIDE_CSS_VARS: Readonly<Record<keyof MinisThemeOverrides, string
   ring: '--minis-override-ring',
 })
 
-function nonEmpty(value: string | undefined): string | undefined {
+export function nonEmpty(value: string | undefined): string | undefined {
   if (typeof value !== 'string') return undefined
   const trimmed = value.trim()
   return trimmed.length > 0 ? trimmed : undefined
@@ -118,39 +116,6 @@ export function fromTelegramThemeParams(params: TelegramThemeParamsInput | null 
     ['accent', params.accent_text_color],
     ['destructive', params.destructive_text_color],
     ['border', params.section_separator_color],
-  ]
-
-  for (const [key, raw] of entries) {
-    const value = nonEmpty(raw)
-    if (value !== undefined) overrides[key] = value
-  }
-
-  return overrides
-}
-
-/**
- * Maps `@unibridge/core` `ThemeColors` into semantic `MinisThemeOverrides`.
- */
-export function fromUnibridgeThemeColors(colors: ThemeColors | null | undefined): MinisThemeOverrides {
-  if (!colors) return {}
-  const overrides: MinisThemeOverrides = {}
-
-  const entries: Array<[keyof MinisThemeOverrides, string | undefined]> = [
-    ['background', colors.background],
-    ['secondaryBackground', colors.secondaryBackground],
-    ['surface', colors.sectionBackground],
-    ['headerBackground', colors.headerBackground],
-    ['bottomBar', colors.bottomBar],
-    ['foreground', colors.text],
-    ['mutedForeground', colors.hint],
-    ['subtitle', colors.subtitle],
-    ['sectionHeader', colors.sectionHeaderText],
-    ['link', colors.link],
-    ['primary', colors.button],
-    ['primaryForeground', colors.buttonText],
-    ['accent', colors.accentText],
-    ['destructive', colors.destructive],
-    ['border', colors.separator],
   ]
 
   for (const [key, raw] of entries) {

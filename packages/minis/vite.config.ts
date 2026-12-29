@@ -12,6 +12,7 @@ export default defineConfig({
       entry: {
         index: resolve(import.meta.dirname, 'src/index.ts'),
         'router-tanstack': resolve(import.meta.dirname, 'src/navigation/tanstack.tsx'),
+        unibridge: resolve(import.meta.dirname, 'src/unibridge/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "TypeScript + React UI Kit and SDK for Mini Apps built on @unibridge/react.",
+  "description": "TypeScript + React UI Kit for Mini Apps with optional @unibridge integration.",
   "packageManager": "yarn@4.19.0",
   "engines": {
     "node": ">=22.12.0"
@@ -36,8 +36,8 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@unibridge/core": "^0.3.0",
-    "@unibridge/react": "^0.3.0",
+    "@unibridge/core": "^0.4.2",
+    "@unibridge/react": "^0.4.2",
     "@vitejs/plugin-react": "^6.3.1",
     "cn": "^0.5.2",
     "jsdom": "^31.3.0",

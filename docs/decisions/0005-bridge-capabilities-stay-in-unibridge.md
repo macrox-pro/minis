@@ -26,3 +26,19 @@ Consequences: Universal host behavior grows only in unibridge. A Minis screen th
 haptics, storage, QR, share, or launch verification depends on `@unibridge/react` or
 `@unibridge/signed-payload` directly. Single-platform bundles stay the unibridge Vite
 plugin's job (`@unibridge/core/vite` in the playground).
+
+## Update (2026-12-29): standalone root and app-level host capabilities
+
+`@macrox-pro/minis` no longer requires `@unibridge/*`: the root is a standalone React UI
+package with no runtime or type imports of `@unibridge/*`, and both packages are optional
+peers ([ADR 0015](0015-optional-unibridge-integration.md)). `MinisProvider` in the root
+owns only theme/scheme/portal; the bridge-aware provider (auto-mounting or nesting
+`UnibridgeProvider`, host scheme/colors, CSS-variable defaults, forwarding) lives in the
+optional `@macrox-pro/minis/unibridge` entry. App-level host capabilities remain direct
+`@unibridge/react` usage: haptics via `useFeature('haptics')`, closing confirmation via
+`useFeature('closingConfirmation')?.set(enabled)` with cleanup, size-only viewport via
+`useViewport()` (`{ width, height }`, no keyboard signal; keyboard is deferred), and
+read-only source-scoped fullscreen via `useFullscreen()`
+(`{ fullscreen, scope: 'host-shell' | 'host-placement' | 'document-target' }`) with
+native/DOM commands. Minis exposes no haptics, closing-confirmation, viewport, or
+fullscreen APIs.

@@ -1,10 +1,13 @@
 # `@macrox-pro/minis`
 
-TypeScript + React UI Kit and SDK for building Mini Apps interfaces across Telegram, VK (including OK), MAX, and desktop/PWA browsers on top of [`@unibridge/react`](https://github.com/macrox-pro/unibridge).
+TypeScript + React UI Kit for building Mini Apps and plain React/PWA interfaces, with optional [`@unibridge/react`](https://github.com/macrox-pro/unibridge) 0.4.2+ host integration across Telegram, VK (including OK), MAX, and browsers.
+
+- Standalone root (`@macrox-pro/minis`): UI components, tokens, pure `MinisProvider`, portals, overlays, date inputs, navigation helpers, and the router adapter with no `@unibridge/*` requirement.
+- Optional integration (`@macrox-pro/minis/unibridge`): unibridge-aware `MinisProvider` (auto-mounts or nests `UnibridgeProvider`, forwards viewport/fallbacks/controls, host scheme/colors, safe-area/theme CSS vars) plus `fromUnibridgeThemeColors`.
 
 ## Workspace Layout
 
-- `packages/minis` — Published `@macrox-pro/minis` SDK package (tokens, variant/class utilities, provider & portal primitives, navigation adapter, and the UI catalog).
+- `packages/minis` — Published `@macrox-pro/minis` UI package (tokens, variant/class utilities, provider & portal primitives, optional unibridge integration entry, navigation adapter, and the UI catalog).
 - `apps/playground` — Vite 8 + PWA verification app for desktop and real Mini App hosts.
 - `packages/storybook` — Storybook 11 (`@storybook/react-vite`) component workbench.
 

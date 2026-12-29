@@ -215,3 +215,16 @@ keyboard and ARIA contract above stays unchanged.
   switch, initial mount, the recycle restore and `scroll={false}` stay instant;
   user pointer/touch/wheel cancels. The pure interpolation/easing helpers live
   in the internal `src/lib/scroll-animation.ts`.
+
+## Update (2026-12-29): overlay-owned host Back
+
+The generic overlay surfaces now own host Back acquisition through the pure binder
+context ([ADR 0015](0015-optional-unibridge-integration.md)): `DialogSurface` covers
+`Modal`, `Sheet`, and `ActionSheet`, and click-mode `FloatingSurface` covers
+`Popover`. `useDateOverlay` and the `DatePicker`/`DateOverlay` family no longer
+acquire or render a separate binding; the active `Sheet` below `md` or `Popover` at or
+above `md` acquires host Back once per logical overlay, releases immediately when the
+overlay closes (including during exit presence) or unmounts, and returns focus to the
+trigger. Standalone overlays without `/unibridge` remain safe no-ops; `Tooltip` and
+`Snackbar` never acquire host Back. The earlier 2026-12-28 host-back plumbing
+description above is historical.

@@ -118,8 +118,8 @@ export interface TanStackBackButtonBridgeProps {
 }
 
 /**
- * Drop-in bridge connecting TanStack Router's history stack to `@unibridge/react`'s
- * LIFO `useBackButton` (native host back button or fallback slot).
+ * Drop-in bridge connecting TanStack Router's history stack to the host LIFO back binder
+ * supplied by `@macrox-pro/minis/unibridge` (native host back button or fallback slot).
  */
 export function TanStackBackButtonBridge({ enabled = true }: TanStackBackButtonBridgeProps) {
   const adapter = useTanStackNavigationAdapter()

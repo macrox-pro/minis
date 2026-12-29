@@ -9,6 +9,7 @@ import {
 import type { ComponentProps, ReactNode } from 'react'
 import { useId } from 'react'
 
+import { useHostBackButton } from '../../hooks/use-host-back-button'
 import { cn, defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
@@ -80,6 +81,7 @@ function DialogSurface({
     onChange: onOpenChange,
   })
   const { mounted, state } = usePresence(isOpen)
+  const backButton = useHostBackButton(() => setIsOpen(false), isOpen)
   const titleId = useId()
   const { refs, context } = useFloating({
     open: isOpen,
@@ -95,39 +97,42 @@ function DialogSurface({
   if (!mounted) return null
 
   return (
-    <MinisFloatingPortal>
-      <FloatingOverlay
-        lockScroll
-        data-slot={`${slot}-backdrop`}
-        data-state={state}
-        className={cn(backdropVariants(), slots.backdrop())}
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setIsOpen(false)
-        }}
-      >
-        <FloatingFocusManager context={context} modal>
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={title != null ? titleId : undefined}
-            data-slot={slot}
-            data-state={state}
-            tabIndex={-1}
-            {...getFloatingProps(props as ComponentProps<'div'>)}
-            onKeyDown={onKeyDown}
-            className={cn(slots.surface(), surfaceClassName, className)}
-          >
-            {title != null ? (
-              <div data-slot={`${slot}-title`} id={titleId} className={slots.title()}>
-                {title}
-              </div>
-            ) : null}
-            {children}
-          </div>
-        </FloatingFocusManager>
-      </FloatingOverlay>
-    </MinisFloatingPortal>
+    <>
+      {backButton}
+      <MinisFloatingPortal>
+        <FloatingOverlay
+          lockScroll
+          data-slot={`${slot}-backdrop`}
+          data-state={state}
+          className={cn(backdropVariants(), slots.backdrop())}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsOpen(false)
+          }}
+        >
+          <FloatingFocusManager context={context} modal>
+            <div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby={title != null ? titleId : undefined}
+              data-slot={slot}
+              data-state={state}
+              tabIndex={-1}
+              {...getFloatingProps(props as ComponentProps<'div'>)}
+              onKeyDown={onKeyDown}
+              className={cn(slots.surface(), surfaceClassName, className)}
+            >
+              {title != null ? (
+                <div data-slot={`${slot}-title`} id={titleId} className={slots.title()}>
+                  {title}
+                </div>
+              ) : null}
+              {children}
+            </div>
+          </FloatingFocusManager>
+        </FloatingOverlay>
+      </MinisFloatingPortal>
+    </>
   )
 }
 

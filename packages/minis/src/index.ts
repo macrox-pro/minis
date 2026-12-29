@@ -4,7 +4,6 @@ export type { MinisColorScheme, ResolvedColorScheme } from './lib/types'
 
 export {
   fromTelegramThemeParams,
-  fromUnibridgeThemeColors,
   MinisFloatingPortal,
   MinisPortal,
   MinisProvider,
@@ -239,7 +238,6 @@ export type {
   TableProps,
   StackProps,
   FixedBarProps,
-  NavBarBackPolicy,
   NavBarProps,
   SplitMenuPosition,
   SplitProps,

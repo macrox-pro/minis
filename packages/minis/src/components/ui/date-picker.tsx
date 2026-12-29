@@ -112,7 +112,7 @@ function DatePicker(controlProps: DatePickerProps) {
     ...props
   } = useFieldControl(controlProps)
   const todayDate = useToday(today)
-  const { overlayId, isOpen, setIsOpen, wide, overlayRef, backButton } = useDateOverlay({
+  const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useDateOverlay({
     open,
     defaultOpen,
     onOpenChange,
@@ -202,12 +202,9 @@ function DatePicker(controlProps: DatePickerProps) {
 
   if (wide) {
     return (
-      <>
-        <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
-          {overlay}
-        </Adorned>
-        {backButton}
-      </>
+      <Adorned slot="date-picker" layout="inset" size={size} before={before} after={after}>
+        {overlay}
+      </Adorned>
     )
   }
 
@@ -217,7 +214,6 @@ function DatePicker(controlProps: DatePickerProps) {
         {trigger}
       </Adorned>
       {overlay}
-      {backButton}
     </>
   )
 }
