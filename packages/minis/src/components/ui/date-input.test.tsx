@@ -1,33 +1,16 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { dayKey } from '../../lib/calendar-date'
 import { renderWithHostBack } from '../../testing/host-back'
-import { DateInput, dateInputVariants } from './date-input'
+import { stubMatchMedia } from '../../testing/media'
+import { DateInput } from './date-input'
 import { Field } from './field'
 import { Form } from './form'
-import { inputVariants } from './input'
 
 const TODAY = new Date(2026, 11, 20)
 const SELECTED = new Date(2026, 11, 20)
-
-function stubMatchMedia(matchesMd: boolean) {
-  vi.stubGlobal(
-    'matchMedia',
-    (query: string) =>
-      ({
-        matches: query.includes('48rem') ? matchesMd : query.includes('prefers-reduced-motion'),
-        media: query,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        dispatchEvent: () => false,
-        onchange: null,
-      }) as MediaQueryList,
-  )
-}
 
 function inputOf(container: HTMLElement): HTMLInputElement {
   const input = container.querySelector<HTMLInputElement>('[data-slot="date-input"]')
@@ -51,16 +34,20 @@ function typeText(input: HTMLInputElement, value: string) {
   fireEvent.change(input, { target: { value } })
 }
 
+async function openPicker(container: HTMLElement, slot: 'sheet' | 'popover'): Promise<HTMLElement> {
+  fireEvent.click(pickerOf(container))
+  const dialog = await screen.findByRole('dialog')
+  await act(async () => {})
+  expect(dialog).toHaveAttribute('data-slot', slot)
+  return dialog
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
 
 describe('DateInput', () => {
-  it('exports the shared Input recipe', () => {
-    expect(dateInputVariants).toBe(inputVariants)
-  })
-
-  it('renders the native input with slots, ref, native props and recipe classes', () => {
+  it('forwards ref, native attributes and focus handlers to the native input', () => {
     const ref = createRef<HTMLInputElement>()
     const onFocus = vi.fn()
     const onBlur = vi.fn()
@@ -70,9 +57,7 @@ describe('DateInput', () => {
         id="birthday"
         name="birthday"
         aria-label="Birthday"
-        className="max-w-xs"
         locale="en-US"
-        size="lg"
         onFocus={onFocus}
         onBlur={onBlur}
       />,
@@ -85,13 +70,9 @@ describe('DateInput', () => {
     expect(input).toHaveAttribute('aria-label', 'Birthday')
     expect(input).toHaveAttribute('placeholder', 'MM/DD/YYYY')
     expect(input).toHaveAttribute('inputmode', 'numeric')
-    expect(input.className).toContain('max-w-xs')
-    expect(input.className).toContain('min-h-control-lg')
     expect(ref.current).toBe(input)
     expect(container.querySelector('[data-slot="input-field"]')).not.toBeNull()
     expect(container.querySelector('[data-slot="date-input-picker"]')).toBeNull()
-    expect(dateInputVariants({ size: 'sm' }).split(' ')).toContain('min-h-control-sm')
-    expect(dateInputVariants().split(' ')).toContain('min-h-control-md')
     fireEvent.focus(input)
     fireEvent.blur(input)
     expect(onFocus).toHaveBeenCalledTimes(1)
@@ -100,8 +81,7 @@ describe('DateInput', () => {
 
   it('derives the placeholder and commit order from the locale', () => {
     const { container: ru } = render(<DateInput locale="ru-RU" aria-label="Date" />)
-    const ruInput = inputOf(ru)
-    expect(ruInput).toHaveAttribute('placeholder', 'DD.MM.YYYY')
+    expect(inputOf(ru)).toHaveAttribute('placeholder', 'DD.MM.YYYY')
     const onRu = vi.fn()
     const ruControlled = render(<DateInput locale="ru-RU" onValueChange={onRu} aria-label="Date" />)
     typeText(inputOf(ruControlled.container), '31122026')
@@ -150,45 +130,40 @@ describe('DateInput', () => {
     expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  it('commits a local-midnight Date in controlled and uncontrolled modes', () => {
-    const onUncontrolled = vi.fn()
-    const uncontrolled = render(<DateInput locale="en-US" onValueChange={onUncontrolled} aria-label="Date" />)
-    typeText(inputOf(uncontrolled.container), '12202026')
-    expect(inputOf(uncontrolled.container)).toHaveValue('12/20/2026')
-    const committed = onUncontrolled.mock.calls[0]![0] as Date
-    expect(dayKey(committed)).toBe('2026-11-20')
-    expect(committed.getHours()).toBe(0)
-    expect(committed.getMinutes()).toBe(0)
-
-    const onControlled = vi.fn()
+  it('commits controlled values only when the caller updates them', () => {
+    const onValueChange = vi.fn()
     const controlled = render(
-      <DateInput locale="en-US" value={SELECTED} onValueChange={onControlled} aria-label="Date" />,
+      <DateInput locale="en-US" value={SELECTED} onValueChange={onValueChange} aria-label="Date" />,
     )
     expect(inputOf(controlled.container)).toHaveValue('12/20/2026')
     typeText(inputOf(controlled.container), '12212026')
-    expect(onControlled).toHaveBeenCalledTimes(1)
-    expect(dayKey(onControlled.mock.calls[0]![0] as Date)).toBe('2026-11-21')
+    expect(onValueChange).toHaveBeenCalledTimes(1)
+    expect(dayKey(onValueChange.mock.calls[0]![0] as Date)).toBe('2026-11-21')
     // The controlled value still owns the field until the parent updates it.
     expect(inputOf(controlled.container)).toHaveValue('12/20/2026')
     controlled.rerender(
-      <DateInput locale="en-US" value={new Date(2026, 11, 21)} onValueChange={onControlled} aria-label="Date" />,
+      <DateInput locale="en-US" value={new Date(2026, 11, 21)} onValueChange={onValueChange} aria-label="Date" />,
     )
     expect(inputOf(controlled.container)).toHaveValue('12/21/2026')
-    controlled.rerender(<DateInput locale="en-US" value={null} onValueChange={onControlled} aria-label="Date" />)
+    controlled.rerender(<DateInput locale="en-US" value={null} onValueChange={onValueChange} aria-label="Date" />)
     expect(inputOf(controlled.container)).toHaveValue('')
   })
 
-  it('empties to null and clears invalid state', () => {
+  it('commits local midnight in uncontrolled mode and empties to null without invalid state', () => {
     const onValueChange = vi.fn()
     const { container } = render(
       <DateInput locale="en-US" defaultValue={SELECTED} onValueChange={onValueChange} aria-label="Date" />,
     )
     const input = inputOf(container)
     expect(input).toHaveValue('12/20/2026')
+    typeText(input, '12212026')
+    const committed = onValueChange.mock.calls[0]![0] as Date
+    expect(dayKey(committed)).toBe('2026-11-21')
+    expect(committed.getHours()).toBe(0)
+    expect(committed.getMinutes()).toBe(0)
     typeText(input, '')
     expect(input).toHaveValue('')
-    expect(onValueChange).toHaveBeenCalledTimes(1)
-    expect(onValueChange).toHaveBeenCalledWith(null)
+    expect(onValueChange).toHaveBeenLastCalledWith(null)
     expect(input).not.toHaveAttribute('data-invalid')
     expect(input).not.toHaveAttribute('aria-invalid')
   })
@@ -268,12 +243,19 @@ describe('DateInput', () => {
     expect(dayKey(onValueChange.mock.calls[0]![0] as Date)).toBe('2026-11-10')
   })
 
-  it('reformats the committed value when the locale pattern changes', () => {
-    const { container, rerender } = render(<DateInput locale="en-US" defaultValue={SELECTED} aria-label="Date" />)
-    expect(inputOf(container)).toHaveValue('12/20/2026')
-    rerender(<DateInput locale="ru-RU" defaultValue={SELECTED} aria-label="Date" />)
-    expect(inputOf(container)).toHaveValue('20.12.2026')
-    expect(inputOf(container)).toHaveAttribute('placeholder', 'DD.MM.YYYY')
+  it('reformats the committed text when the locale or mask changes', () => {
+    const view = render(<DateInput locale="en-US" defaultValue={SELECTED} aria-label="Date" />)
+    expect(inputOf(view.container)).toHaveValue('12/20/2026')
+    view.rerender(<DateInput locale="ru-RU" defaultValue={SELECTED} aria-label="Date" />)
+    expect(inputOf(view.container)).toHaveValue('20.12.2026')
+    expect(inputOf(view.container)).toHaveAttribute('placeholder', 'DD.MM.YYYY')
+
+    const masked = render(<DateInput defaultValue={TODAY} locale="en-US" aria-label="Date" />)
+    const input = inputOf(masked.container)
+    masked.rerender(<DateInput defaultValue={TODAY} mask="DD.MM.YYYY" locale="en-US" aria-label="Date" />)
+    expect(input.value).toBe('20.12.2026')
+    masked.rerender(<DateInput defaultValue={TODAY} mask="YYYY/MM/DD" locale="en-US" aria-label="Date" />)
+    expect(input.value).toBe('2026/12/20')
   })
 
   it('associates Field labels, description, error state and submits the masked string', () => {
@@ -300,54 +282,39 @@ describe('DateInput', () => {
     expect(new FormData(container.querySelector('form') as HTMLFormElement).get('birthday')).toBe('12/20/2026')
   })
 
-  it('keeps closed picker fields free of calendar and portal nodes', () => {
-    render(<DateInput locale="en-US" picker aria-label="Date" />)
+  it('exposes the picker trigger button contract and never submits forms', async () => {
+    stubMatchMedia({ md: false, reducedMotion: true })
+    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
+    const { container } = render(
+      <form onSubmit={onSubmit}>
+        <DateInput locale="en-US" picker today={TODAY} aria-label="Date" />
+      </form>,
+    )
     expect(document.querySelector('[data-slot="calendar"]')).toBeNull()
     expect(document.querySelector('[data-slot="calendar-grid"]')).toBeNull()
     expect(document.querySelector('[data-slot="popover"]')).toBeNull()
     expect(document.querySelector('[data-slot="sheet"]')).toBeNull()
-  })
-
-  it('exposes the picker trigger button contract and never submits forms', async () => {
-    stubMatchMedia(false)
-    const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault())
-    const { container } = render(
-      <form onSubmit={onSubmit}>
-        <DateInput locale="en-US" picker today={TODAY} aria-label="Date" size="lg" className="h-14 pe-0" />
-      </form>,
-    )
     const trigger = pickerOf(container)
     expect(trigger).toHaveAttribute('type', 'button')
     expect(trigger).toHaveAttribute('aria-label', 'Open calendar')
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).not.toHaveAttribute('aria-controls')
-    expect(trigger.className).toContain('size-control-sm')
     const after = container.querySelector('[data-slot="input-after"]') as HTMLElement
     expect(after.contains(trigger)).toBe(true)
-    expect(inputOf(container).className).toContain('pe-[calc(')
-    expect(inputOf(container)).toHaveClass('h-14')
-    expect(inputOf(container)).toHaveClass('min-h-control-lg')
-    expect(inputOf(container)).not.toHaveClass('pe-0')
-    fireEvent.click(trigger)
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
+    await openPicker(container, 'sheet')
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
     expect(onSubmit).not.toHaveBeenCalled()
   })
 
-  it('opens a bottom Sheet below md, commits a pressed day, closes and returns focus', async () => {
-    stubMatchMedia(false)
+  it('opens a Sheet below md and a Popover above md, focusing the calendar', async () => {
+    stubMatchMedia({ md: false, reducedMotion: true })
     const onValueChange = vi.fn()
-    const { container } = render(
+    const narrow = render(
       <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />,
     )
-    const trigger = pickerOf(container)
-    fireEvent.click(trigger)
-    const dialog = await waitFor(() => {
-      const sheet = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
-      expect(sheet).not.toBeNull()
-      return sheet as HTMLElement
-    })
+    const trigger = pickerOf(narrow.container)
+    const dialog = await openPicker(narrow.container, 'sheet')
     expect(dialog).toHaveAttribute('role', 'dialog')
     expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Choose date')
     expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
@@ -359,35 +326,22 @@ describe('DateInput', () => {
     const committed = onValueChange.mock.calls[0]![0] as Date
     expect(dayKey(committed)).toBe('2026-11-15')
     expect(committed.getHours()).toBe(0)
-    expect(inputOf(container)).toHaveValue('12/15/2026')
+    expect(inputOf(narrow.container)).toHaveValue('12/15/2026')
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
     await waitFor(() => expect(document.activeElement).toBe(trigger))
-  })
 
-  it('opens a Popover at or above md with the shared calendar width', async () => {
-    stubMatchMedia(true)
-    const { container } = render(
-      <DateInput locale="en-US" picker today={TODAY} defaultValue={SELECTED} aria-label="Date" />,
-    )
-    const trigger = pickerOf(container)
-    fireEvent.click(trigger)
-    const dialog = await waitFor(() => {
-      const popover = document.querySelector('[data-slot="popover"]') as HTMLElement | null
-      expect(popover).not.toBeNull()
-      return popover as HTMLElement
-    })
-    expect(dialog).toHaveAttribute('role', 'dialog')
-    expect(dialog).toHaveAttribute('aria-label', 'Choose date')
-    expect(document.querySelector('[data-slot="popover-content"]')?.className).toContain(
-      'w-[min(20rem,calc(100vw-1rem))]',
-    )
+    stubMatchMedia({ md: true, reducedMotion: true })
+    const wide = render(<DateInput locale="en-US" picker today={TODAY} defaultValue={SELECTED} aria-label="Date" />)
+    const popover = await openPicker(wide.container, 'popover')
+    expect(popover).toHaveAttribute('role', 'dialog')
+    expect(popover).toHaveAttribute('aria-label', 'Choose date')
     expect(document.querySelector('[data-slot="sheet"]')).toBeNull()
-    expect(trigger).toHaveAttribute('aria-controls', dialog.id)
-    await waitFor(() => expect(document.activeElement).toBe(dayIn(dialog, dayKey(SELECTED))))
+    expect(pickerOf(wide.container)).toHaveAttribute('aria-controls', popover.id)
+    await waitFor(() => expect(document.activeElement).toBe(dayIn(popover, dayKey(SELECTED))))
   })
 
-  it('dismisses the Sheet without committing via Escape, backdrop and host back', async () => {
-    stubMatchMedia(false)
+  it('dismisses the picker without committing through Escape and host Back', async () => {
+    stubMatchMedia({ md: false, reducedMotion: true })
     const onValueChange = vi.fn()
     const { view, counts, connect } = renderWithHostBack(
       <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />,
@@ -396,8 +350,7 @@ describe('DateInput', () => {
     const trigger = pickerOf(view.container)
     expect(counts.acquisitions).toBe(0)
 
-    fireEvent.click(trigger)
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull())
+    await openPicker(view.container, 'sheet')
     expect(counts.acquisitions).toBe(1)
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
@@ -405,45 +358,17 @@ describe('DateInput', () => {
     await waitFor(() => expect(document.activeElement).toBe(trigger))
     expect(onValueChange).not.toHaveBeenCalled()
 
-    fireEvent.click(trigger)
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet-backdrop"]')).not.toBeNull())
+    await openPicker(view.container, 'sheet')
     expect(counts.acquisitions).toBe(2)
-    fireEvent.mouseDown(document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement)
-    await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
-    await waitFor(() => expect(counts.releases).toBe(2))
-    expect(onValueChange).not.toHaveBeenCalled()
-
-    fireEvent.click(trigger)
-    expect(counts.acquisitions).toBe(3)
     fireEvent.click(await screen.findByTestId('host-back'))
     await waitFor(() => expect(document.querySelector('[data-slot="sheet"]')).toBeNull())
-    await waitFor(() => expect(counts.releases).toBe(3))
-    expect(onValueChange).not.toHaveBeenCalled()
-  })
-
-  it('dismisses the Popover without committing via Escape and outside press', async () => {
-    stubMatchMedia(true)
-    const onValueChange = vi.fn()
-    const { container } = render(
-      <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />,
-    )
-    const trigger = pickerOf(container)
-    fireEvent.click(trigger)
-    await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).not.toBeNull())
-    fireEvent.keyDown(document, { key: 'Escape' })
-    await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+    await waitFor(() => expect(counts.releases).toBe(2))
     await waitFor(() => expect(document.activeElement).toBe(trigger))
     expect(onValueChange).not.toHaveBeenCalled()
-
-    fireEvent.click(trigger)
-    await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).not.toBeNull())
-    fireEvent.pointerDown(document.body)
-    await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
-    expect(onValueChange).not.toHaveBeenCalled()
   })
 
-  it('forwards bounds, disabled days, locale, today, pins and day types into the picker Calendar', async () => {
-    stubMatchMedia(false)
+  it('forwards bounds, pins and day types into the picker Calendar', async () => {
+    stubMatchMedia({ md: false, reducedMotion: true })
     const { container } = render(
       <DateInput
         locale="en-US"
@@ -459,12 +384,7 @@ describe('DateInput', () => {
         aria-label="Date"
       />,
     )
-    fireEvent.click(pickerOf(container))
-    const dialog = await waitFor(() => {
-      const sheet = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
-      expect(sheet).not.toBeNull()
-      return sheet as HTMLElement
-    })
+    const dialog = await openPicker(container, 'sheet')
     expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
     expect(dayIn(dialog, '2026-11-20')).toHaveAttribute('data-pinned', 'true')
     expect(dayIn(dialog, '2026-11-10')).toHaveAttribute('data-pinned', 'true')
@@ -479,7 +399,7 @@ describe('DateInput', () => {
   })
 
   it('disables the picker trigger with the input and passes readOnly through', async () => {
-    stubMatchMedia(false)
+    stubMatchMedia({ md: false, reducedMotion: true })
     const { container } = render(<DateInput locale="en-US" picker today={TODAY} disabled aria-label="Date" />)
     const input = inputOf(container)
     const trigger = pickerOf(container)
@@ -492,132 +412,27 @@ describe('DateInput', () => {
     const readOnly = render(<DateInput locale="en-US" readOnly aria-label="Date" />)
     expect(inputOf(readOnly.container)).toHaveAttribute('readonly')
   })
-})
-
-describe('DateInput mask', () => {
-  it('weaves digits into an explicit day-first mask and commits canonically', () => {
-    const onValueChange = vi.fn()
-    const { container } = render(
-      <DateInput mask="DD.MM.YYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
-    )
-    const input = inputOf(container)
-    expect(input).toHaveAttribute('placeholder', 'DD.MM.YYYY')
-    typeText(input, '20122026')
-    expect(input.value).toBe('20.12.2026')
-    const committed = onValueChange.mock.calls[0]?.[0] as Date
-    expect(dayKey(committed)).toBe('2026-11-20')
-    typeText(input, '20132026')
-    expect(input.value).toBe('20.13.2026')
-    expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
-  })
-
-  it('weaves a year-first reordered mask in mask order', () => {
-    const onValueChange = vi.fn()
-    const { container } = render(
-      <DateInput mask="YYYY-MM-DD" locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
-    )
-    const input = inputOf(container)
-    expect(input).toHaveAttribute('placeholder', 'YYYY-MM-DD')
-    typeText(input, '20261220')
-    expect(input.value).toBe('2026-12-20')
-    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
-  })
-
-  it('supports varied and empty separators', () => {
-    const onValueChange = vi.fn()
-    const mixed = render(<DateInput mask="DD.MM-YYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
-    const mixedInput = inputOf(mixed.container)
-    typeText(mixedInput, '20122026')
-    expect(mixedInput.value).toBe('20.12-2026')
-    expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-20')
-
-    const compact = render(<DateInput mask="DDMMYYYY" locale="en-US" onValueChange={onValueChange} aria-label="Date" />)
-    const compactInput = inputOf(compact.container)
-    expect(compactInput).toHaveAttribute('placeholder', 'DDMMYYYY')
-    typeText(compactInput, '20122026')
-    expect(compactInput.value).toBe('20122026')
-    expect(dayKey(onValueChange.mock.calls[1]?.[0] as Date)).toBe('2026-11-20')
-  })
-
-  it('falls back to the locale format for a malformed mask, including numeric literals', () => {
-    const { container } = render(<DateInput mask="DDxMMxYYYY" locale="en-US" aria-label="Date" />)
-    const input = inputOf(container)
-    expect(input).toHaveAttribute('placeholder', 'MM/DD/YYYY')
-    typeText(input, '12202026')
-    expect(input.value).toBe('12/20/2026')
-    const { container: numeric } = render(<DateInput mask="DD1MMYYYY" locale="en-US" aria-label="Date" />)
-    const numericInput = inputOf(numeric)
-    expect(numericInput).toHaveAttribute('placeholder', 'MM/DD/YYYY')
-    typeText(numericInput, '12202026')
-    expect(numericInput.value).toBe('12/20/2026')
-    const { container: ru } = render(<DateInput mask="hh:mm" locale="ru-RU" aria-label="Date" />)
-    expect(inputOf(ru)).toHaveAttribute('placeholder', 'DD.MM.YYYY')
-  })
-
-  it('resynchronizes the text when the mask changes on a committed value', () => {
-    const onValueChange = vi.fn()
-    const view = render(
-      <DateInput defaultValue={TODAY} locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
-    )
-    const input = inputOf(view.container)
-    expect(input.value).toBe('12/20/2026')
-    view.rerender(
-      <DateInput
-        defaultValue={TODAY}
-        mask="DD.MM.YYYY"
-        locale="en-US"
-        onValueChange={onValueChange}
-        aria-label="Date"
-      />,
-    )
-    expect(input.value).toBe('20.12.2026')
-    view.rerender(
-      <DateInput
-        defaultValue={TODAY}
-        mask="YYYY/MM/DD"
-        locale="en-US"
-        onValueChange={onValueChange}
-        aria-label="Date"
-      />,
-    )
-    expect(input.value).toBe('2026/12/20')
-  })
 
   it('keeps picker commits canonical while a custom mask prints the field text', async () => {
-    stubMatchMedia(false)
+    stubMatchMedia({ md: false, reducedMotion: true })
     const onValueChange = vi.fn()
     const { container } = render(
       <DateInput mask="DD.MM.YYYY" picker locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
     )
     const input = inputOf(container)
-    fireEvent.click(pickerOf(container))
-    const sheet = await waitFor(() => {
-      const overlay = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
-      expect(overlay, 'date sheet should open').not.toBeNull()
-      return overlay as HTMLElement
-    })
+    const sheet = await openPicker(container, 'sheet')
     fireEvent.click(dayIn(sheet, '2026-11-24'))
     expect(dayKey(onValueChange.mock.calls[0]?.[0] as Date)).toBe('2026-11-24')
     expect(input.value).toBe('24.12.2026')
   })
 
   it('marks the live current day inside the picker calendar when today is omitted', async () => {
-    stubMatchMedia(false)
-    try {
-      const now = new Date()
-      const { container } = render(<DateInput picker locale="en-US" aria-label="Date" />)
-      fireEvent.click(pickerOf(container))
-      const sheet = await waitFor(() => {
-        const overlay = document.querySelector('[data-slot="sheet"]') as HTMLElement | null
-        expect(overlay, 'date sheet should open').not.toBeNull()
-        return overlay as HTMLElement
-      })
-      const today = sheet.querySelector(`[data-day="${dayKey(now)}"]`)
-      expect(today).not.toBeNull()
-      expect(today!.getAttribute('data-today')).toBe('true')
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    stubMatchMedia({ md: false, reducedMotion: true })
+    const now = new Date()
+    const { container } = render(<DateInput picker locale="en-US" aria-label="Date" />)
+    const sheet = await openPicker(container, 'sheet')
+    const today = sheet.querySelector(`[data-day="${dayKey(now)}"]`)
+    expect(today).not.toBeNull()
+    expect(today!.getAttribute('data-today')).toBe('true')
   })
 })

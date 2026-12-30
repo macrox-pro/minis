@@ -18,28 +18,33 @@ function renderTooltip(overrides: Partial<Parameters<typeof Tooltip>[0]> = {}) {
   )
 }
 
+async function openTooltip(trigger: HTMLElement, event: 'hover' | 'focus' = 'hover') {
+  if (event === 'hover') fireEvent.mouseEnter(trigger)
+  else fireEvent.focus(trigger)
+  const tooltip = await screen.findByRole('tooltip')
+  await act(async () => {})
+  return tooltip
+}
+
 describe('Tooltip', () => {
   it('opens on mouse hover and focus', async () => {
     const onOpenChange = vi.fn()
-    const { getByTestId, getByRole, queryByRole } = renderTooltip({ onOpenChange })
+    const { getByTestId, queryByRole } = renderTooltip({ onOpenChange })
     const trigger = getByTestId('trigger')
 
-    fireEvent.mouseEnter(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toHaveTextContent('Hint'))
+    expect(await openTooltip(trigger)).toHaveTextContent('Hint')
     expect(onOpenChange).toHaveBeenCalledWith(true)
 
     fireEvent.mouseLeave(trigger)
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull())
 
-    fireEvent.focus(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toHaveTextContent('Hint'))
+    expect(await openTooltip(trigger, 'focus')).toHaveTextContent('Hint')
   })
 
   it('ignores a touch pointer', async () => {
     const { getByTestId, queryByRole } = renderTooltip()
     const trigger = getByTestId('trigger')
 
-    // The hover interaction reads the pointer type from pointer events.
     fireEvent.pointerDown(trigger, { pointerType: 'touch' })
     fireEvent.pointerEnter(trigger, { pointerType: 'touch' })
     fireEvent.mouseEnter(trigger)
@@ -48,25 +53,22 @@ describe('Tooltip', () => {
   })
 
   it('closes on trigger click, Escape, and outside press', async () => {
-    const { getByTestId, getByRole, queryByRole } = renderTooltip()
+    const { getByTestId, queryByRole } = renderTooltip()
     const trigger = getByTestId('trigger')
 
-    fireEvent.mouseEnter(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument())
+    await openTooltip(trigger)
 
     fireEvent.keyDown(document, { key: 'Escape' })
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull())
 
     fireEvent.mouseLeave(trigger)
-    fireEvent.focus(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument())
+    await openTooltip(trigger, 'focus')
 
     fireEvent.click(trigger)
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull())
 
     fireEvent.mouseLeave(trigger)
-    fireEvent.focus(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument())
+    await openTooltip(trigger, 'focus')
 
     fireEvent.pointerDown(document.body)
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull())
@@ -74,11 +76,10 @@ describe('Tooltip', () => {
 
   it('calls onOpenChange once per change', async () => {
     const onOpenChange = vi.fn()
-    const { getByTestId, getByRole, queryByRole } = renderTooltip({ onOpenChange })
+    const { getByTestId, queryByRole } = renderTooltip({ onOpenChange })
     const trigger = getByTestId('trigger')
 
-    fireEvent.mouseEnter(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument())
+    await openTooltip(trigger)
     fireEvent.mouseLeave(trigger)
     await waitFor(() => expect(queryByRole('tooltip')).toBeNull())
 
@@ -87,49 +88,28 @@ describe('Tooltip', () => {
     expect(onOpenChange).toHaveBeenNthCalledWith(2, false)
   })
 
-  it('links the trigger with aria-describedby', async () => {
-    const { getByTestId, getByRole } = renderTooltip()
-    const trigger = getByTestId('trigger')
-
-    fireEvent.mouseEnter(trigger)
-    await waitFor(() => expect(getByRole('tooltip')).toBeInTheDocument())
-
-    const describedBy = trigger.getAttribute('aria-describedby')
-    expect(describedBy).toBeTruthy()
-    expect(getByRole('tooltip')).toHaveAttribute('id', describedBy as string)
-  })
-
   it('keeps the positioning transform on the outer element', async () => {
-    const { getByTestId, getByRole } = renderTooltip()
-    fireEvent.mouseEnter(getByTestId('trigger'))
-    const tooltip = await waitFor(() => {
-      const el = getByRole('tooltip')
-      expect(el).toBeInTheDocument()
-      return el as HTMLElement
-    })
+    const { getByTestId } = renderTooltip()
+    const tooltip = await openTooltip(getByTestId('trigger'))
 
-    expect(tooltip.getAttribute('data-slot')).toBe('tooltip')
+    expect(tooltip).toHaveAttribute('data-slot', 'tooltip')
     expect(tooltip.style.transform).toMatch(/translate/)
-    expect(tooltip.querySelector('[data-slot="tooltip-content"]')).not.toBeNull()
-    expect(tooltip.querySelector('[data-slot="tooltip-content"]')?.className).toContain('minis-motion-float')
-    expect(tooltip.className).not.toContain('minis-motion-float')
+    const content = tooltip.querySelector('[data-slot="tooltip-content"]')
+    expect(content).not.toBeNull()
+    expect(content).toHaveClass('minis-motion-float')
+    expect(tooltip).not.toHaveClass('minis-motion-float')
   })
 
   it('honors placement', async () => {
-    const { getByTestId, getByRole } = renderTooltip({ placement: 'bottom' })
-    fireEvent.mouseEnter(getByTestId('trigger'))
-    const tooltip = await waitFor(() => {
-      const el = getByRole('tooltip')
-      expect(el).toBeInTheDocument()
-      return el as HTMLElement
-    })
+    const { getByTestId } = renderTooltip({ placement: 'bottom' })
+    const tooltip = await openTooltip(getByTestId('trigger'))
 
     expect(tooltip.style.transform).toMatch(/translate/)
-    expect(tooltip.getAttribute('data-placement')).toBe('bottom')
+    expect(tooltip).toHaveAttribute('data-placement', 'bottom')
   })
 
-  it('preserves an existing trigger description while adding and removing the tooltip link', async () => {
-    const { getByRole, findByRole } = renderTooltip({
+  it('links the tooltip with aria-describedby while preserving an existing description', async () => {
+    const { getByRole } = renderTooltip({
       trigger: (
         <button type="button" aria-describedby="help">
           Info
@@ -137,10 +117,8 @@ describe('Tooltip', () => {
       ),
     })
     const trigger = getByRole('button')
-    fireEvent.mouseEnter(trigger)
-    const tooltip = await findByRole('tooltip')
-    await act(async () => {})
-    await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', `help ${tooltip.id}`))
+    const tooltip = await openTooltip(trigger)
+    expect(trigger).toHaveAttribute('aria-describedby', `help ${tooltip.id}`)
     fireEvent.mouseLeave(trigger)
     await waitFor(() => expect(trigger).toHaveAttribute('aria-describedby', 'help'))
   })
@@ -150,8 +128,7 @@ describe('Tooltip', () => {
       <Tooltip trigger={<button type="button">Info</button>} content="Hint" />,
     )
     await connect()
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Info' }))
-    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Hint'))
+    expect(await openTooltip(screen.getByRole('button', { name: 'Info' }))).toHaveTextContent('Hint')
     expect(counts.acquisitions).toBe(0)
     expect(screen.queryByTestId('host-back')).toBeNull()
   })

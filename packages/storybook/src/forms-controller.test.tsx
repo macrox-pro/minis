@@ -233,7 +233,7 @@ function SelectFormDemo({ formRef }: { formRef: { current: UseFormReturn<SelectF
 }
 
 describe('Select Controller wiring', () => {
-  it('reflects value, hidden input, reset, error and single composite blur', async () => {
+  it('syncs value, hidden input, reset and error with RHF and marks the field touched on blur', async () => {
     const handle: { current: UseFormReturn<SelectFormValues> | null } = { current: null }
     const view = render(<SelectFormDemo formRef={handle} />)
     const form = handle.current as UseFormReturn<SelectFormValues>
@@ -270,7 +270,7 @@ describe('Select Controller wiring', () => {
     await waitFor(() => expect(form.formState.touchedFields.city).toBe(true))
 
     fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
-    await waitFor(() => expect(view.getByText('City is required')).toBeInTheDocument())
+    await view.findByText('City is required')
     expect(trigger).toHaveAttribute('aria-invalid', 'true')
     await waitFor(() => expect(trigger).toHaveFocus())
     view.unmount()
@@ -370,7 +370,7 @@ describe('MultiSelect Controller wiring', () => {
     fireEvent.blur(trigger, { relatedTarget: document.body })
     await waitFor(() => expect(form.formState.touchedFields.cities).toBe(true))
     fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
-    await waitFor(() => expect(view.getByText('Choose at least one city')).toBeInTheDocument())
+    await view.findByText('Choose at least one city')
     expect(trigger.getAttribute('aria-invalid')).toBe('true')
     await waitFor(() => expect(trigger).toHaveFocus())
     view.unmount()

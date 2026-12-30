@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { Button, DatePicker, MinisPortal, MinisProvider, Modal, Popover } from './index'
@@ -78,27 +78,30 @@ describe('standalone root package', () => {
 
     expect(screen.getByText('Action')).toBeInTheDocument()
     expect(screen.getByTestId('portaled').closest('[data-minis-portal-root]')).not.toBeNull()
-    await waitFor(() => expect(screen.getByRole('dialog', { name: 'Standalone' })).toBeInTheDocument())
+    await screen.findByRole('dialog', { name: 'Standalone' })
   })
 
   it('renders Popover and DatePicker overlays without unibridge', async () => {
-    render(
+    const popover = render(
       <MinisProvider colorScheme="light">
         <Popover trigger={<button type="button">Open</button>}>Panel</Popover>
       </MinisProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
-  })
+    const popoverDialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(popoverDialog).toHaveAttribute('data-slot', 'popover')
+    popover.unmount()
 
-  it('renders the DatePicker overlay without unibridge', async () => {
     render(
       <MinisProvider colorScheme="light">
         <DatePicker locale="en-US" />
       </MinisProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Select date' }))
-    await waitFor(() => expect(document.querySelector('[data-slot="popover"], [data-slot="sheet"]')).not.toBeNull())
+    const overlay = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(overlay).toHaveAttribute('data-slot', expect.stringMatching(/^(popover|sheet)$/))
   })
 
   it('keeps root source free of @unibridge imports and root-to-unibridge imports', () => {

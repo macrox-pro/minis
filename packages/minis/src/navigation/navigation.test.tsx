@@ -5,37 +5,10 @@ import { ControlSlot } from '@unibridge/react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { stubMatchMedia } from '../testing/media'
 import { MinisProvider } from '../unibridge'
 import { MINIS_VIEW_TRANSITIONS, MinisBackButtonBridge, resolveViewTransitionTypes } from './index'
 import { TanStackBackButtonBridge, createMinisHistory, createMinisViewTransition } from './tanstack'
-
-type MediaState = { md: boolean; reduced: boolean }
-
-function installMatchMedia(initial: Partial<MediaState> = {}) {
-  const state: MediaState = { md: false, reduced: false, ...initial }
-  vi.stubGlobal('matchMedia', (query: string) => {
-    const matches = query.includes('48rem')
-      ? state.md
-      : query.includes('prefers-reduced-motion')
-        ? state.reduced
-        : false
-    return {
-      matches,
-      media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-      onchange: null,
-    } as MediaQueryList
-  })
-  return {
-    set(next: Partial<MediaState>) {
-      Object.assign(state, next)
-    },
-  }
-}
 
 function location(index: number, pathname = `/page-${index}`): ParsedLocation {
   return { pathname, state: { __TSR_index: index } } as unknown as ParsedLocation
@@ -119,7 +92,7 @@ describe('navigation core and TanStack Router adapter', () => {
   })
 
   it('bootstraps memory history from startParam and resolves mobile TanStack ViewTransition types', () => {
-    installMatchMedia()
+    stubMatchMedia()
     const history = createMinisHistory({
       mode: 'memory',
       startParam: 'item_42',
@@ -144,7 +117,7 @@ describe('navigation core and TanStack Router adapter', () => {
   })
 
   it('gates transitions off on desktop, reduced motion and missing matchMedia/window', () => {
-    const media = installMatchMedia()
+    const media = stubMatchMedia()
     const tabClassifier = vi.fn(() => false)
     const vt = createMinisViewTransition({ isTabNavigation: tabClassifier, backTransition: true })
     if (typeof vt.types !== 'function') throw new Error('expected types callback')
@@ -161,12 +134,12 @@ describe('navigation core and TanStack Router adapter', () => {
     expect(vt.types(changeInfo(to, from))).toBe(false)
     expect(tabClassifier).toHaveBeenCalledTimes(1)
 
-    media.set({ md: false, reduced: true })
+    media.set({ md: false, reducedMotion: true })
     expect(vt.types(changeInfo(from, to))).toBe(false)
     expect(tabClassifier).toHaveBeenCalledTimes(1)
 
     // Breakpoint crossing between navigations uses the live media query each time.
-    media.set({ md: false, reduced: false })
+    media.set({ md: false, reducedMotion: false })
     expect(vt.types(changeInfo(from, to))).toEqual(['minis-push'])
     media.set({ md: true })
     expect(vt.types(changeInfo(from, to))).toBe(false)
@@ -194,7 +167,7 @@ describe('navigation core and TanStack Router adapter', () => {
   })
 
   it('never calls the tab classifier for backward traversal, desktop or reduced motion', () => {
-    const media = installMatchMedia()
+    const media = stubMatchMedia()
     const tabClassifier = vi.fn(() => true)
     const vt = createMinisViewTransition({ isTabNavigation: tabClassifier })
     if (typeof vt.types !== 'function') throw new Error('expected types callback')
@@ -205,13 +178,13 @@ describe('navigation core and TanStack Router adapter', () => {
     media.set({ md: true })
     expect(vt.types(changeInfo(location(1, '/a'), location(2, '/b')))).toBe(false)
     expect(tabClassifier).toHaveBeenCalledTimes(1)
-    media.set({ md: false, reduced: true })
+    media.set({ md: false, reducedMotion: true })
     expect(vt.types(changeInfo(location(1, '/a'), location(2, '/b')))).toBe(false)
     expect(tabClassifier).toHaveBeenCalledTimes(1)
   })
 
   it('handles history.go(-n), forward and replace traversals through the resolver', () => {
-    installMatchMedia()
+    stubMatchMedia()
     const history = createMinisHistory({ mode: 'memory', initialEntries: ['/', '/a', '/b'] })
     const vt = createMinisViewTransition()
     const backOptIn = createMinisViewTransition({ backTransition: true })

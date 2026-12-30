@@ -41,14 +41,19 @@ describe('theme helpers', () => {
     })
   })
 
-  it('omits empty strings and handles nullish inputs cleanly', () => {
+  it('omits nullish, non-string and blank Telegram fields and trims colors', () => {
     expect(fromTelegramThemeParams(null)).toEqual({})
+    expect(fromTelegramThemeParams(undefined)).toEqual({})
+    expect(fromTelegramThemeParams({ bg_color: 1 as never })).toEqual({})
     expect(fromTelegramThemeParams({ bg_color: '   ', button_color: '#2563eb' })).toEqual({
       primary: '#2563eb',
     })
+    expect(fromTelegramThemeParams({ bg_color: ' rebeccapurple ' })).toEqual({
+      background: 'rebeccapurple',
+    })
   })
 
-  it('resolves string and object accent shorthands', () => {
+  it('resolves string, object and foreground-only accent shorthands', () => {
     expect(resolveAccentOverrides('#7c3aed')).toEqual({
       primary: '#7c3aed',
       accent: '#7c3aed',
@@ -71,46 +76,31 @@ describe('theme helpers', () => {
       link: '#34d399',
       ring: '#10b981',
     })
+
+    expect(resolveAccentOverrides({ foreground: '#ecfdf5' })).toEqual({
+      primaryForeground: '#ecfdf5',
+      accentForeground: '#ecfdf5',
+    })
   })
 
-  it('gives explicit theme overrides precedence over accent shorthand', () => {
-    const vars = resolveMinisThemeCssVars({
-      accent: '#7c3aed',
-      theme: {
-        link: '#0ea5e9',
-        background: '#0f172a',
-      },
-    })
-
-    expect(vars).toEqual({
+  it('gives explicit theme overrides precedence over accent shorthand and maps semantic success', () => {
+    expect(
+      resolveMinisThemeCssVars({
+        accent: '#7c3aed',
+        theme: {
+          link: '#0ea5e9',
+          background: '#0f172a',
+        },
+      }),
+    ).toEqual({
       '--minis-override-primary': '#7c3aed',
       '--minis-override-accent': '#7c3aed',
       '--minis-override-ring': '#7c3aed',
       '--minis-override-link': '#0ea5e9',
       '--minis-override-background': '#0f172a',
     })
-  })
-
-  it('maps a success theme override onto --minis-override-success', () => {
     expect(resolveMinisThemeCssVars({ theme: { success: '#15803d' } })).toEqual({
       '--minis-override-success': '#15803d',
-    })
-  })
-
-  it('omits a non-string Telegram ThemeParams field', () => {
-    expect(fromTelegramThemeParams({ bg_color: 1 as never })).toEqual({})
-  })
-
-  it('keeps non-hex trimmed CSS color strings in fromTelegramThemeParams', () => {
-    expect(fromTelegramThemeParams({ bg_color: ' rebeccapurple ' })).toEqual({
-      background: 'rebeccapurple',
-    })
-  })
-
-  it('resolves a foreground-only accent object without setting primary', () => {
-    expect(resolveAccentOverrides({ foreground: '#ecfdf5' })).toEqual({
-      primaryForeground: '#ecfdf5',
-      accentForeground: '#ecfdf5',
     })
   })
 })
