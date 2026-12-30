@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconMail, IconSearch, IconX } from '@tabler/icons-react'
 
-import { Field, Input } from '@macrox-pro/minis'
+import {
+  Button,
+  DateInput,
+  DatePicker,
+  Field,
+  Input,
+  NativeSelect,
+  Pagination,
+  Select,
+  TimeInput,
+} from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Input> = {
@@ -42,7 +52,65 @@ export const Sizes: Story = {
     </div>
   ),
   parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. Height and inline padding follow the size step; the radius stays `rounded-control`.',
+    'Three sizes: `sm`, `md` (default), and `lg`. The control height starts at a size-specific minimum and can grow with content or browser zoom; inline padding follows the size step.',
+  ),
+}
+
+export const MinimumHeightFloor: Story = {
+  render: () => (
+    <div className="grid w-full max-w-2xl grid-cols-[4rem_repeat(3,minmax(0,1fr))] items-center gap-space-2">
+      <span />
+      <span className="text-size-caption-1 leading-caption-1">sm · 32px</span>
+      <span className="text-size-caption-1 leading-caption-1">md · 40px</span>
+      <span className="text-size-caption-1 leading-caption-1">lg · 48px</span>
+      <span className="text-size-caption-1 leading-caption-1">Button</span>
+      <Button className="w-full min-w-0 whitespace-normal" size="sm">
+        Long action label can wrap with larger text
+      </Button>
+      <Button className="w-full min-w-0 whitespace-normal" size="md">
+        Long action label can wrap with larger text
+      </Button>
+      <Button className="w-full min-w-0 whitespace-normal" size="lg">
+        Long action label can wrap with larger text
+      </Button>
+      <span className="text-size-caption-1 leading-caption-1">Input</span>
+      <Input aria-label="Small input" size="sm" placeholder="Text" />
+      <Input aria-label="Medium input" size="md" placeholder="Text" />
+      <Input aria-label="Large input" size="lg" placeholder="Text" />
+      <span className="text-size-caption-1 leading-caption-1">NativeSelect</span>
+      <NativeSelect aria-label="Small native select" size="sm" defaultValue="msk">
+        <option value="msk">Moscow</option>
+      </NativeSelect>
+      <NativeSelect aria-label="Medium native select" size="md" defaultValue="msk">
+        <option value="msk">Moscow</option>
+      </NativeSelect>
+      <NativeSelect aria-label="Large native select" size="lg" defaultValue="msk">
+        <option value="msk">Moscow</option>
+      </NativeSelect>
+      <span className="text-size-caption-1 leading-caption-1">Select</span>
+      <Select aria-label="Small select" size="sm" options={[{ value: 'msk', label: 'Moscow' }]} defaultValue="msk" />
+      <Select aria-label="Medium select" size="md" options={[{ value: 'msk', label: 'Moscow' }]} defaultValue="msk" />
+      <Select aria-label="Large select" size="lg" options={[{ value: 'msk', label: 'Moscow' }]} defaultValue="msk" />
+      <span className="text-size-caption-1 leading-caption-1">DateInput</span>
+      <DateInput aria-label="Small date input" size="sm" />
+      <DateInput aria-label="Medium date input" size="md" />
+      <DateInput aria-label="Large date input" size="lg" />
+      <span className="text-size-caption-1 leading-caption-1">TimeInput</span>
+      <TimeInput aria-label="Small time input" size="sm" />
+      <TimeInput aria-label="Medium time input" size="md" />
+      <TimeInput aria-label="Large time input" size="lg" />
+      <span className="text-size-caption-1 leading-caption-1">DatePicker</span>
+      <DatePicker aria-label="Small date picker" size="sm" />
+      <DatePicker aria-label="Medium date picker" size="md" />
+      <DatePicker aria-label="Large date picker" size="lg" />
+      <span className="text-size-caption-1 leading-caption-1">Pagination</span>
+      <div className="col-span-3">
+        <Pagination aria-label="Pages" pageCount={3} page={1} />
+      </div>
+    </div>
+  ),
+  parameters: desc(
+    'Button and field controls start at 32px, 40px and 48px for sm, md and lg. Their min-height can grow with larger text or zoom. The Button label can wrap; native inputs and select values stay vertically aligned within each size.',
   ),
 }
 

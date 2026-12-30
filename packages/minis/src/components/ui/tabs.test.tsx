@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -59,6 +59,80 @@ describe('Tabs', () => {
 
     expect(getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
     expect(tabs[0]).toHaveFocus()
+  })
+
+  it('renders an aria-hidden selection indicator inside the tablist and moves it to the selected tab', async () => {
+    const { container, getByRole, getAllByRole } = render(<Tabs items={items} defaultValue="overview" />)
+    const list = container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const indicator = list.querySelector('[data-slot="tabs-indicator"]') as HTMLElement
+    expect(indicator).not.toBeNull()
+    expect(indicator).toHaveAttribute('aria-hidden', 'true')
+    expect(indicator.className).toContain('pointer-events-none')
+    expect(indicator.className).toContain('minis-motion-indicator')
+    expect(indicator.parentElement).toBe(list)
+    expect(getAllByRole('tab')[0]).not.toHaveClass('border-primary')
+
+    list.getBoundingClientRect = () => new DOMRect(0, 0, 300, 40)
+    const tabs = getAllByRole('tab')
+    tabs[0]!.getBoundingClientRect = () => new DOMRect(0, 0, 100, 40)
+    tabs[1]!.getBoundingClientRect = () => new DOMRect(100, 0, 120, 40)
+    fireEvent.click(getByRole('tab', { name: 'Activity' }))
+    expect(getByRole('tab', { name: 'Activity' })).toHaveAttribute('aria-selected', 'true')
+    expect(indicator.style.width).toBe('120px')
+    expect(indicator.style.transform).toContain('100px')
+    expect(indicator.style.transform).toContain('38px')
+    expect(indicator.style.visibility).toBe('visible')
+
+    await waitFor(() => expect(indicator).toHaveAttribute('data-ready', 'true'))
+    expect(indicator.style.getPropertyValue('--minis-indicator-duration')).toBe('220ms')
+  })
+
+  it('makes the indicator instant with animation={false} and places it from the right edge in RTL', async () => {
+    const view = render(<Tabs items={items} defaultValue="activity" animation={false} aria-label="Account" />)
+    const list = view.container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const indicator = list.querySelector('[data-slot="tabs-indicator"]') as HTMLElement
+    await waitFor(() => expect(indicator).toHaveAttribute('data-ready', 'true'))
+    expect(indicator.style.getPropertyValue('--minis-indicator-duration')).toBe('0ms')
+    view.unmount()
+
+    const rtl = render(
+      <div dir="rtl">
+        <Tabs items={items} defaultValue="activity" />
+      </div>,
+    )
+    const rtlList = rtl.container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const rtlIndicator = rtlList.querySelector('[data-slot="tabs-indicator"]') as HTMLElement
+    rtlList.getBoundingClientRect = () => new DOMRect(0, 0, 300, 40)
+    const activity = rtl.getByRole('tab', { name: 'Activity' })
+    activity.getBoundingClientRect = () => new DOMRect(150, 0, 120, 40)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(rtlIndicator.style.width).toBe('120px')
+    expect(rtlIndicator.style.transform).toContain('-30px')
+  })
+
+  it('reveals a focused tab with direction-aware scroll math in LTR and RTL', () => {
+    const ltr = render(<Tabs items={items} defaultValue="overview" />)
+    const ltrList = ltr.container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const activity = ltr.getByRole('tab', { name: 'Activity' })
+    ltrList.getBoundingClientRect = () => new DOMRect(0, 0, 100, 30)
+    activity.getBoundingClientRect = () => new DOMRect(80, 0, 60, 30)
+    activity.focus()
+    expect(ltrList.scrollLeft).toBe(40)
+    ltr.unmount()
+
+    const rtl = render(
+      <div dir="rtl">
+        <Tabs items={items} defaultValue="overview" />
+      </div>,
+    )
+    const rtlList = rtl.container.querySelector('[data-slot="tabs-list"]') as HTMLElement
+    const rtlActivity = rtl.getByRole('tab', { name: 'Activity' })
+    rtlList.getBoundingClientRect = () => new DOMRect(0, 0, 100, 30)
+    rtlActivity.getBoundingClientRect = () => new DOMRect(-40, 0, 60, 30)
+    rtlActivity.focus()
+    expect(rtlList.scrollLeft).toBe(-40)
   })
 
   it('renders div with data-slot tabs, className, native props, and ref', () => {

@@ -16,7 +16,7 @@ const meta: Meta<typeof SegmentedControl> = {
     docs: {
       description: {
         component:
-          'SegmentedControl is a native radio group wearing the segmented look: one visually hidden radio per item, id and ref on the first radio, arrow-key selection through the shared roving handler, and `onValueChange` reporting the value.',
+          'SegmentedControl is a native radio group wearing the segmented look: one visually hidden radio per item, id and ref on the first radio, arrow-key selection through the shared roving handler, and `onValueChange` reporting the value. A sliding segment indicator sits behind the selected label with shared motion (220ms default, `animation` false or `{ duration, easing }`, reduced-motion safe).',
       },
     },
   },
@@ -53,6 +53,55 @@ export const WithIcons: Story = {
   parameters: desc(
     'Each item may carry an `icon`. The icon sits before the label and follows the icon size of the segment.',
   ),
+}
+
+export const AnimationOff: Story = {
+  args: {
+    defaultValue: 'day',
+    items,
+    animation: false,
+  },
+  parameters: desc(
+    '`animation={false}` moves the segment indicator instantly while keeping the selected label transparent above it.',
+  ),
+}
+
+export const CustomAnimation: Story = {
+  args: {
+    defaultValue: 'day',
+    items,
+    animation: { duration: 120, easing: 'ease-out' },
+  },
+  parameters: desc(
+    "`animation={{ duration: 120, easing: 'ease-out' }}` configures the indicator slide; invalid values fall back to 220ms and the default cubic-bezier curve.",
+  ),
+}
+
+export const Rtl: Story = {
+  render: () => (
+    <div dir="rtl">
+      <SegmentedControl items={items} defaultValue="day" name="period-rtl" />
+    </div>
+  ),
+  parameters: desc(
+    'In `dir="rtl"` the indicator measures from the inline start (the right edge) and follows controlled and uncontrolled selection changes.',
+  ),
+}
+
+export const LongLabels: Story = {
+  render: () => (
+    <div className="w-[20rem] max-w-full">
+      <SegmentedControl
+        defaultValue="day"
+        items={[
+          { value: 'day', label: 'Daily summary' },
+          { value: 'week', label: 'Weekly report' },
+          { value: 'month', label: 'Monthly overview' },
+        ]}
+      />
+    </div>
+  ),
+  parameters: desc('Long labels at a 320px container keep the indicator fitted to the selected segment.'),
 }
 
 export const WithDisabled: Story = {

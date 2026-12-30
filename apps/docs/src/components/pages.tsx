@@ -1,15 +1,4 @@
-import {
-  Banner,
-  Breadcrumbs,
-  Card,
-  Code,
-  LargeTitle,
-  Link as MinisLink,
-  Subheadline,
-  Text,
-  Title,
-  tv,
-} from '@macrox-pro/minis'
+import { Banner, Breadcrumbs, Card, Code, LargeTitle, Link as MinisLink, Text, tv } from '@macrox-pro/minis'
 import { IconArrowLeft, IconArrowRight, IconBrandStorybook } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
@@ -27,6 +16,7 @@ import { DocsLink, handleDocsClick, toHref } from '../router'
 import { ContentBlockList } from './content-blocks'
 import { PropsReference, getPropsDoc } from './props-reference'
 import { RichText, RichTextBlock } from './rich-text'
+import { SectionHeading } from './section-heading'
 import { StoryExamples } from './story-examples'
 
 type StoryMetaData = Record<
@@ -170,20 +160,22 @@ export function ComponentPage({ slug }: { slug: string }) {
       </header>
 
       {entry.accessibility ? (
-        <Banner
-          variant="promo"
-          header={
-            <Subheadline weight="2" className="text-foreground">
-              {content.ui.accessibilityTitle}
-            </Subheadline>
-          }
-          description={
-            <RichTextBlock
-              text={entry.accessibility}
-              className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
-            />
-          }
-        />
+        <section className={styles.section()}>
+          <Banner
+            variant="promo"
+            header={
+              <SectionHeading id="accessibility" label={content.ui.accessibilityTitle}>
+                {content.ui.accessibilityTitle}
+              </SectionHeading>
+            }
+            description={
+              <RichTextBlock
+                text={entry.accessibility}
+                className="m-0 text-size-subheadline-2 leading-subheadline-2 text-foreground"
+              />
+            }
+          />
+        </section>
       ) : null}
 
       {parent ? (
@@ -199,14 +191,18 @@ export function ComponentPage({ slug }: { slug: string }) {
 
       <PropsReference component={entry.name} />
 
-      <section id="examples" className={styles.section()}>
-        <Title level="2">{content.ui.examplesTitle}</Title>
+      <section className={styles.section()}>
+        <SectionHeading id="examples" label={content.ui.examplesTitle}>
+          {content.ui.examplesTitle}
+        </SectionHeading>
         <StoryExamples storyFile={entry.storyFile} filterSource={entry.partOf ? entry.name : undefined} />
       </section>
 
       {relatedParts.length ? (
         <section className={styles.section()}>
-          <Title level="2">{content.ui.subcomponentsTitle}</Title>
+          <SectionHeading id="subcomponents" label={content.ui.subcomponentsTitle}>
+            {content.ui.subcomponentsTitle}
+          </SectionHeading>
           <ul className={styles.relatedList()}>
             {relatedParts.map((part) => (
               <RelatedEntry key={part.name} name={part.name} summary={part.summary} />

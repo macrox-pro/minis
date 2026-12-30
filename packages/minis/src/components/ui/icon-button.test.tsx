@@ -24,6 +24,7 @@ describe('IconButton', () => {
   it('size defaults to md and each size applies its class', () => {
     const { container: def } = render(<IconButton type="button">★</IconButton>)
     expect((def.firstElementChild as HTMLElement).className).toBe(iconButtonVariants({ size: 'md' }))
+    expect((def.firstElementChild as HTMLElement).className).toContain('shrink-0')
     for (const size of ['sm', 'md', 'lg'] as const) {
       const { container } = render(
         <IconButton type="button" size={size}>

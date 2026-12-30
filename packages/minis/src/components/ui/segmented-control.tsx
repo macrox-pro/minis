@@ -1,20 +1,21 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, KeyboardEvent, ReactNode, Ref } from 'react'
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 
+import { useSelectionIndicator } from '../../hooks/use-selection-indicator'
 import { defineVariants, tv } from '../../lib/cn'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { useSelection } from '../../lib/use-selection'
 
 const segmentedControlVariants = tv({
-  base: 'inline-flex gap-space-2 rounded-control bg-secondary p-space-1',
+  base: 'relative isolate inline-flex gap-space-2 rounded-control bg-secondary p-space-1',
 })
 
 const segmentVariants = tv({
-  base: 'inline-flex cursor-pointer items-center gap-space-2 rounded-control px-space-3 py-space-1 text-size-subheadline-1 leading-subheadline-1 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-disabled has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring [&_svg]:size-icon-sm',
+  base: 'relative z-10 inline-flex cursor-pointer items-center gap-space-2 rounded-control px-space-3 py-space-1 text-size-subheadline-1 leading-subheadline-1 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-disabled has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring [&_svg]:size-icon-sm',
   variants: {
     selected: {
-      true: 'bg-background text-foreground',
+      true: 'text-foreground',
       false: 'text-muted-foreground',
     },
   },
@@ -57,6 +58,8 @@ type SegmentedControlProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onCha
   id?: string
   /** Ref to the first radio input. */
   ref?: Ref<HTMLInputElement>
+  /** Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`. */
+  animation?: boolean | { duration?: number; easing?: string }
 }
 
 /** The kit segmented control: one native radio per segment. */
@@ -66,6 +69,7 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
     value,
     defaultValue,
     onValueChange,
+    animation,
     onBlur,
     onFocus,
     onKeyDown,
@@ -80,6 +84,13 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
   } = useFieldControl(controlProps)
   const labelledBy = useFieldGroup(props)
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
+  const rootRef = useRef<HTMLDivElement>(null)
+  const indicator = useSelectionIndicator({
+    containerRef: rootRef,
+    values: items?.map((item) => item.value) ?? [],
+    selected: selection.selected,
+    animation,
+  })
   const slots = segmentedControlSlotVariants()
   // `tabIndex` attributes are only added when the selected radio is not an
   // enabled item; otherwise the DOM keeps the native radio tab behavior.
@@ -104,6 +115,7 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
 
   return (
     <div
+      ref={rootRef}
       role="radiogroup"
       data-slot="segmented-control"
       className={segmentedControlVariants({ className })}
@@ -111,10 +123,24 @@ function SegmentedControl(controlProps: SegmentedControlProps) {
       aria-labelledby={labelledBy}
       onKeyDown={handleKeyDown}
     >
+      {items != null ? (
+        <span
+          data-slot="segmented-control-indicator"
+          aria-hidden="true"
+          data-ready={indicator.ready ? 'true' : 'false'}
+          className="minis-motion-indicator pointer-events-none absolute start-0 top-0 z-0 rounded-control bg-background"
+          style={indicator.style}
+        />
+      ) : null}
       {items?.map((item, index) => {
         const selected = item.value === selection.selected
         return (
-          <label key={item.value} data-slot="segmented-control-item" className={segmentVariants({ selected })}>
+          <label
+            key={item.value}
+            ref={(node) => indicator.registerItem(item.value, node)}
+            data-slot="segmented-control-item"
+            className={segmentVariants({ selected })}
+          >
             <input
               ref={index === 0 ? firstRef : (node) => register(item.value, node)}
               type="radio"

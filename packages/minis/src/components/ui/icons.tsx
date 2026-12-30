@@ -13,7 +13,7 @@ interface IconProps {
 function ChevronDownIcon({ className }: IconProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
-      <path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M4 6 8 10 12 6" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
@@ -30,6 +30,15 @@ function CloseIcon({ className }: IconProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
       <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+function SearchIcon({ className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className={cn('shrink-0', className)}>
+      <circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10.25 10.25 13.5 13.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }
@@ -81,4 +90,4 @@ function ChevronRightIcon({ className }: IconProps) {
   )
 }
 
-export { CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseIcon }
+export { CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon, CloseIcon, SearchIcon }

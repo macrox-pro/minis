@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -47,6 +47,47 @@ describe('SegmentedControl', () => {
 
     expect(ref.current).toBe(radios[0])
     expect(radios[0]).toHaveAttribute('id', 'period')
+  })
+
+  it('renders an aria-hidden indicator behind the selected segment and moves it in LTR and RTL', () => {
+    const view = render(<SegmentedControl items={items} name="period" defaultValue="day" />)
+    const root = view.container.querySelector('[data-slot="segmented-control"]') as HTMLElement
+    const indicator = view.container.querySelector('[data-slot="segmented-control-indicator"]') as HTMLElement
+    expect(indicator).not.toBeNull()
+    expect(indicator).toHaveAttribute('aria-hidden', 'true')
+    expect(indicator.className).toContain('pointer-events-none')
+    expect(indicator.className).toContain('minis-motion-indicator')
+    expect(indicator.className).toContain('bg-background')
+    const labels = [...view.container.querySelectorAll('[data-slot="segmented-control-item"]')] as HTMLElement[]
+    expect(labels[0]?.className).not.toContain('bg-background')
+    expect(labels[0]).toHaveClass('relative', 'z-10')
+    expect(root.firstElementChild).toBe(indicator)
+
+    root.getBoundingClientRect = () => new DOMRect(0, 0, 240, 40)
+    labels[0]!.getBoundingClientRect = () => new DOMRect(4, 4, 70, 32)
+    labels[1]!.getBoundingClientRect = () => new DOMRect(82, 4, 80, 32)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(indicator.style.width).toBe('70px')
+    expect(indicator.style.height).toBe('32px')
+    expect(indicator.style.transform).toContain('4px')
+
+    fireEvent.click(view.getByRole('radio', { name: 'Week' }))
+    expect(indicator.style.width).toBe('80px')
+    expect(indicator.style.transform).toContain('82px')
+    view.unmount()
+
+    const rtl = render(<SegmentedControl dir="rtl" items={items} name="period" defaultValue="week" />)
+    const rtlRoot = rtl.container.querySelector('[data-slot="segmented-control"]') as HTMLElement
+    const rtlIndicator = rtl.container.querySelector('[data-slot="segmented-control-indicator"]') as HTMLElement
+    const rtlLabels = [...rtl.container.querySelectorAll('[data-slot="segmented-control-item"]')] as HTMLElement[]
+    rtlRoot.getBoundingClientRect = () => new DOMRect(0, 0, 240, 40)
+    rtlLabels[1]!.getBoundingClientRect = () => new DOMRect(120, 4, 80, 32)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(rtlIndicator.style.transform).toContain('-40px')
   })
 
   it('selects a segment', () => {

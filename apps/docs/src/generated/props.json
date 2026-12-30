@@ -638,11 +638,11 @@
       }
     ]
   },
-  "Select": {
-    "component": "Select",
-    "propsType": "SelectProps",
+  "NativeSelect": {
+    "component": "NativeSelect",
+    "propsType": "NativeSelectProps",
     "inherits": "Omit<ComponentProps<'select'>, 'size'>",
-    "sourceFile": "packages/minis/src/components/ui/select.tsx",
+    "sourceFile": "packages/minis/src/components/ui/native-select.tsx",
     "props": [
       {
         "name": "size",
@@ -663,7 +663,380 @@
         "name": "after",
         "type": "ReactNode",
         "required": false,
-        "description": "Content rendered inside the trailing padding edge.",
+        "description": "Content rendered inside the trailing padding edge, before the built-in chevron.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Select": {
+    "component": "Select",
+    "propsType": "SelectProps",
+    "inherits": "Omit< ComponentProps<'button'>, 'value' | 'defaultValue' | 'size' | 'type' | 'children' | 'ref' > & Omit< ComponentProps<'input'>, 'value' | 'defaultValue' | 'size' | 'type' | 'children' | 'ref' | 'name' | 'required' | 'pattern' >",
+    "sourceFile": "packages/minis/src/components/ui/select.tsx",
+    "props": [
+      {
+        "name": "editable",
+        "type": "false | true",
+        "required": false,
+        "description": "Enables the inline input combobox with explicit Create and custom-option Manage actions.",
+        "kind": "prop"
+      },
+      {
+        "name": "searchable",
+        "type": "boolean | true",
+        "required": false,
+        "description": "Shows a search input in the popup. Defaults to `false`.",
+        "kind": "prop"
+      },
+      {
+        "name": "renderValue",
+        "type": "((option: SelectOption) => ReactNode) | never",
+        "required": false,
+        "description": "Replaces the selected trigger content.",
+        "kind": "prop"
+      },
+      {
+        "name": "createOption",
+        "type": "never | ((input: string) => Omit<SelectOption, 'disabled'>)",
+        "required": false,
+        "description": "Not available unless `editable` is `true`.",
+        "kind": "prop"
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement> | Ref<HTMLInputElement>",
+        "required": false,
+        "description": "The non-editable button ref.",
+        "kind": "prop"
+      },
+      {
+        "name": "options",
+        "type": "SelectOption[]",
+        "required": true,
+        "description": "Options rendered in the popup and resolved for the selected label.",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": false,
+        "description": "Selected option value, or `null` for no selection. Omit to stay uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "description": "Initial selected value when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null) => void",
+        "required": false,
+        "description": "Called with the next selected value, or `null` when cleared or removed.",
+        "kind": "prop"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Placeholder shown while no value is selected.",
+        "kind": "prop"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Shared field size; defaults to `md`.",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge before the built-in chevron.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the control and omits its hidden form input.",
+        "kind": "prop"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Form field name for the hidden input; omitted while disabled or empty.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled popup open state.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial popup open state when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the popup requests opening or closing.",
+        "kind": "prop"
+      },
+      {
+        "name": "filterOption",
+        "type": "(option: SelectOption, query: string) => boolean",
+        "required": false,
+        "description": "Custom option filter; receives the raw query and replaces the label substring match.",
+        "kind": "prop"
+      },
+      {
+        "name": "searchValue",
+        "type": "string",
+        "required": false,
+        "description": "Controlled search query.",
+        "kind": "prop"
+      },
+      {
+        "name": "onSearchChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the next search query.",
+        "kind": "prop"
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content shown when the filtered option list is empty. Defaults to `\"No options\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "renderOption",
+        "type": "(option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean }) => ReactNode",
+        "required": false,
+        "description": "Replaces the default option row content. Keep it presentational.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOptionsChange",
+        "type": "(options: SelectOption[]) => void",
+        "required": false,
+        "description": "Controlled option editing; called with the next option array after a create or removal.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "MultiSelect": {
+    "component": "MultiSelect",
+    "propsType": "MultiSelectProps",
+    "inherits": "Omit< ComponentProps<'button'>, 'value' | 'defaultValue' | 'size' | 'type' | 'children' | 'ref' > & Omit< ComponentProps<'div'>, 'value' | 'defaultValue' | 'onChange' | 'children' | 'ref' | 'onClick' | 'onBlur' | 'onFocus' | 'onKeyDown' > & Omit< ComponentProps<'input'>, 'value' | 'defaultValue' | 'size' | 'type' | 'children' | 'ref' | 'name' | 'required' | 'pattern' > & Omit<MultiSelectCommonProps, 'editable'>",
+    "sourceFile": "packages/minis/src/components/ui/multi-select.tsx",
+    "props": [
+      {
+        "name": "editable",
+        "type": "false | true",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "searchable",
+        "type": "boolean | true",
+        "required": false,
+        "description": "Shows the search input in the popup. Defaults to `true`.",
+        "kind": "prop"
+      },
+      {
+        "name": "renderSummary",
+        "type": "((count: number) => ReactNode) | never",
+        "required": false,
+        "description": "Replaces the default below-field selected-count summary.",
+        "kind": "prop"
+      },
+      {
+        "name": "createOption",
+        "type": "never | ((input: string) => Omit<SelectOption, 'disabled'>)",
+        "required": false,
+        "description": "Builds an option after explicit Create activation; the stored option is always marked custom. Defaults to the trimmed input for value and label.",
+        "kind": "prop"
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement> | Ref<HTMLInputElement>",
+        "required": false,
+        "description": "The non-editable button ref.",
+        "kind": "prop"
+      },
+      {
+        "name": "options",
+        "type": "SelectOption[]",
+        "required": true,
+        "description": "Options rendered in the popup and resolved for chips and labels.",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string[]",
+        "required": false,
+        "description": "Selected values in selection order. Omit to stay uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string[]",
+        "required": false,
+        "description": "Initial selected values when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string[]) => void",
+        "required": false,
+        "description": "Called with the next selected values in order.",
+        "kind": "prop"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Placeholder shown while no value is selected.",
+        "kind": "prop"
+      },
+      {
+        "name": "chipsPlacement",
+        "type": "'inline' | 'below'",
+        "required": false,
+        "description": "Places selected chips inside the field or in a wrapping row below it.",
+        "kind": "prop"
+      },
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Shared field size; defaults to `md`.",
+        "kind": "prop"
+      },
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the leading padding edge.",
+        "kind": "prop"
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content rendered inside the trailing padding edge before the clear button and chevron.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the trigger, chips, clear and hidden form inputs.",
+        "kind": "prop"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Form field name for one hidden input per selected value; omitted while disabled.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled popup open state.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial popup open state when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the popup requests opening or closing.",
+        "kind": "prop"
+      },
+      {
+        "name": "filterOption",
+        "type": "(option: SelectOption, query: string) => boolean",
+        "required": false,
+        "description": "Custom option filter; receives the raw query and replaces the label substring match.",
+        "kind": "prop"
+      },
+      {
+        "name": "searchValue",
+        "type": "string",
+        "required": false,
+        "description": "Controlled search query.",
+        "kind": "prop"
+      },
+      {
+        "name": "onSearchChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called with the next search query.",
+        "kind": "prop"
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Content shown when the filtered option list is empty. Defaults to `\"No options\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "required": false,
+        "description": "Shows a clear button named `Clear selection` while values are selected and enabled.",
+        "kind": "prop"
+      },
+      {
+        "name": "renderOption",
+        "type": "(option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean }) => ReactNode",
+        "required": false,
+        "description": "Replaces the default option row content.",
+        "kind": "prop"
+      },
+      {
+        "name": "renderValue",
+        "type": "(option: SelectOption) => ReactNode",
+        "required": false,
+        "description": "Replaces the default chip content.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOptionsChange",
+        "type": "(options: SelectOption[]) => void",
+        "required": false,
+        "description": "Controlled option editing; called with the next array after a create or removal.",
         "kind": "prop"
       }
     ]
@@ -752,6 +1125,20 @@
         "type": "(checked: boolean) => void",
         "required": false,
         "description": "Called with the next boolean after a toggle.",
+        "kind": "prop"
+      },
+      {
+        "name": "checkedIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Decorative icon rendered inside the moving thumb while checked.",
+        "kind": "prop"
+      },
+      {
+        "name": "uncheckedIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Decorative icon rendered inside the moving thumb while unchecked.",
         "kind": "prop"
       }
     ]
@@ -1714,6 +2101,13 @@
         "required": false,
         "description": "Ref to the first radio input.",
         "kind": "prop"
+      },
+      {
+        "name": "animation",
+        "type": "boolean | { duration?: number; easing?: string }",
+        "required": false,
+        "description": "Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`.",
+        "kind": "prop"
       }
     ]
   },
@@ -1749,6 +2143,13 @@
         "type": "(value: string) => void",
         "required": false,
         "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "animation",
+        "type": "boolean | { duration?: number; easing?: string }",
+        "required": false,
+        "description": "Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`.",
         "kind": "prop"
       }
     ]
@@ -1793,6 +2194,13 @@
         "required": false,
         "description": "",
         "defaultValue": "true",
+        "kind": "prop"
+      },
+      {
+        "name": "animation",
+        "type": "boolean | { duration?: number; easing?: string }",
+        "required": false,
+        "description": "Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`.",
         "kind": "prop"
       }
     ]

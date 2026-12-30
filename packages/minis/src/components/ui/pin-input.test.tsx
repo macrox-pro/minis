@@ -9,6 +9,7 @@ describe('PinInput', () => {
     const onValueChange = vi.fn()
     const { getByLabelText, container } = render(<PinInput length={4} onValueChange={onValueChange} />)
     expect(container.querySelector('[data-slot="pin-input"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="pin-input-cell"]')).toHaveClass('shrink-0')
     fireEvent.change(getByLabelText('Digit 1 of 4'), { target: { value: '1' } })
     fireEvent.change(getByLabelText('Digit 2 of 4'), { target: { value: '2' } })
     expect(onValueChange).toHaveBeenLastCalledWith('12')

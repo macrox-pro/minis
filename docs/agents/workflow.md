@@ -1,34 +1,31 @@
 # Agent workflow
 
-Start with [AGENTS.md](../../AGENTS.md). Identify the requested outcome, existing changes and applicable contract. Use the strictest applicable row when work spans categories. A documentation change that proposes a new API still needs product approval.
+Use the strictest applicable path. Documentation proposing an API still requires product approval.
 
 ## Choose the task path
 
-| Task                                   | Plan                                                                   | Approval before implementation      | Evidence                                                 |
-| -------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------- |
-| Read-only research or review           | None                                                                   | None for inspection                 | Source locations, findings and limits                    |
-| Documentation or agent rules           | Brief checklist in the session                                         | Resolve ambiguous decisions         | Scoped checks in [harness](harness.md)                   |
-| Bug fix                                | Short local plan with reproduction                                     | Confirm any contract change         | Regression test and full verification                    |
-| Refactor                               | Local plan preserving behavior                                         | Confirm behavior changes            | Full verification and comparison with existing behavior  |
-| New UI component or UI contract change | Full [component spec](../plans/component-spec-template.md) in the plan | Explicit owner approval of the spec | Stories, unit and accessibility tests, full verification |
-| Architecture change                    | Local plan and ADR                                                     | Explicit owner approval             | Decision evidence and full verification                  |
+- **Research/review.** No plan or edits. Report sources, findings and limits. Apply the [recommendation rule](../../AGENTS.md) to decisions.
+- **Documentation or agent rules.** Keep a session checklist, resolve ambiguities and run [scoped checks](harness.md).
+- **Bug fix.** Record reproduction in a short local plan. Follow [Confirm Bug Fixes Before Coding](../../AGENTS.md), including the lead fallback. Check the reproduction against the spec, source and tests. Provide regression evidence.
+- **Refactor.** Plan locally and compare behavior before and after. Get approval for behavior changes.
+- **New UI or changed UI contract.** Require an owner-approved [component spec](../plans/component-spec-template.md) and [UX map](component-authoring.md). Include stories, unit and accessibility checks and rendered evidence.
+- **Architecture.** Require a local plan, ADR, decision evidence and explicit owner approval.
 
-For any component edit, identify the approved spec covering the affected behavior. An existing approved spec suffices for a fix within that contract. If missing, request it. Apply the [authoring rules](component-authoring.md), [style rules](styling-and-tokens.md) and [test rules](stories-and-tests.md) as relevant. Public export changes and runtime dependencies require an ADR and owner approval.
+All implementation paths require full verification. For any component edit, identify the approved spec covering the affected behavior. Request it if missing. An existing spec suffices for a fix within its contract.
 
 ## Plan and approve
 
 1. Read [progress](../../PROGRESS.md) and the relevant [goal](../plans/ROADMAP.md). Match the task by ID or scope. A roadmap item or pending approval is never permission to build.
 2. Use `.agent-runs/plans/<id>-<slug>.plan.md` in the current checkout for local plans. Create the directory as needed. Use the [task template](../plans/task-template.md) or the component spec. Keep the plan in English and outside Git. No editor-specific store is required.
 3. A shared spec under `docs/plans/tasks/<id>-<slug>.md` is optional. Use it when a review or another checkout needs a tracked contract. Keep the approved scope and criteria aligned. Local plans do not travel with a clone or worktree. If a required plan is missing, reconstruct it from the approved spec or request missing decisions before coding.
-4. Name files, public names, behavior, edge cases, exclusions, risks and acceptance evidence. Number implementation todos in order. Give each behavior its own todo followed by its test. Separate each doc edit, route and story. End with separate `yarn format` and `yarn verify` todos. Mark a todo complete only with its named evidence.
-5. Record required owner approval and the exact scope in the plan or shared spec. A changed scope returns to planning. A missing decision blocks only the affected work.
+4. Name files, public names, behavior, boundaries, risks and exclusions. Order todos and map each criterion to evidence. Template test steps may reuse existing coverage or browser checks. List relevant docs, routes and stories. End with separate format and verify steps. Require evidence before marking completion.
+5. Record approval and scope. Return scope changes to planning. For proposed platform emulation, get a fresh review of the native comparison and smallest viable change early, before expanding code or tests. Use an independent reviewer when available and authorized.
 
 ## Execute and review
 
-`proposed → planned → building → evaluating → done`
-
 - **Planner** establishes the contract and resolves open questions. **Builder** works through the approved todos and collects [verification evidence](harness.md). Keep unrelated cleanup out of the diff.
-- **Independent review**, when available and authorized, uses a fresh context. The evaluator reads the contract, diff and verification output, records evidence for each criterion and leaves code untouched. Parallel builders use separate worktrees and disjoint files.
+- **Parallel work.** Use separate worktrees and disjoint files. Serialize shared edits or rebuild after integration. Confirm releases and run one central gate on the combined diff.
+- **Independent review.** Use fresh context, read the final contract, diff and verification output, record evidence per criterion and leave code untouched.
 - **Single agent** performs a separate self-review against the contract after implementation. Label it self-review. If independent review was explicitly required, leave the task in `evaluating` until that review occurs.
 - **Verdict** defaults to FAIL until every criterion has evidence. A failed check or review enters `failed` and returns to building within the [retry limit](harness.md). Missing decisions enter `blocked`. Escalate exhausted retries to the owner. Resume from `planned` after the decision. Root `AGENT_STOP` halts all work immediately.
 - **Done** requires the checks for the selected task path and a passing review where applicable. Read-only work ends with findings in chat.
@@ -54,9 +51,4 @@ unibridge `docs/decisions/`:
 - Optional `Alternatives rejected:`.
 - A dated `## Update (YYYY-MM-DD)` when the decision changes without a new number.
 
-Write an ADR before adding a runtime dependency, changing a public export, or locking a
-toolchain fork. One decision per file. State the Minis decision. When the choice comes from
-unibridge, name that ADR by number and link. Do not copy an unibridge ADR that does not
-apply here (compile-time platform flags, storage features, signed-payload verification);
-record the boundary instead, as in ADR 0005. Do not renumber an existing file. Extend the
-next number. List the set in `docs/llms.txt`.
+Write the ADR before adding a runtime dependency, changing a public export or locking a toolchain fork. Use the next number, one decision per file. Link relevant Unibridge ADRs by number and state the Minis-specific boundary. List decisions in `docs/llms.txt`.

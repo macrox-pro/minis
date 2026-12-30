@@ -106,7 +106,7 @@ describe('resolveStripAnimation', () => {
       easing: 'cubic-bezier(0.2, 0, 0.4, 1)',
     })
     expect(resolveStripAnimation({ duration: 80 })).toEqual({ duration: 80, easing: 'ease-in-out' })
-    expect(resolveStripAnimation({ duration: 100, easing: 'nope' })).toEqual({ duration: 100, easing: 'nope' })
+    expect(resolveStripAnimation({ duration: 100, easing: 'nope' })).toEqual({ duration: 100, easing: 'ease-in-out' })
   })
 
   it('treats zero as instant and falls back to the default for invalid durations', () => {

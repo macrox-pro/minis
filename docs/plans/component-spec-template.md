@@ -1,6 +1,6 @@
 # Component Spec Template (Extended Planning)
 
-> Fill every section before writing component code. Leave no section guessed — mark missing details as `OPEN QUESTION` and confirm with the human owner at the Approval Gate.
+> Complete applicable sections before coding. Follow the [workflow](../agents/workflow.md) and [UX validation rules](../agents/component-authoring.md). Mark unresolved decisions as `OPEN QUESTION` and confirm them before dependent work.
 
 ```markdown
 # Component Spec: <ComponentName>
@@ -17,6 +17,8 @@
 
 - **Purpose:** One concise paragraph in the owner's terms.
 - **References provided by owner:** <links, screenshots, Figma frames, shadcn/ui references — never invented>
+- **UX map for interaction changes:** <visual references, states, action placement and count, keyboard, focus, mobile, approvals>
+- **Before platform emulation:** <observed native behavior, approved gap, simpler alternatives and trade-offs>
 
 ## 2. Anatomy & Public API Contract
 
@@ -52,12 +54,11 @@
 - **Haptics:** Explicit haptic calls (if requested in spec; never added silently).
 - **Desktop vs Mobile:** Touch target sizing, hover gating, responsive layout adjustments.
 
-## 6. Stories & Test Matrix
+## 6. Stories and evidence
 
-- **Storybook (`<kebab-name>.stories.tsx`):** Default, all variant axes, dark/light + accent override, disabled/loading/error states.
-- **Unit & a11y tests (`<kebab-name>.test.tsx`):**
-  - Renders `data-slot` attributes and forwards `ref` + `className` override via `cn`/`tv`.
-  - Covers every variant, keyboard/click interaction, controlled/uncontrolled behavior, and overlay dismiss/portal mounting.
+- **Stories:** <affected states and variants to demonstrate, existing or new>
+- **Regression checks:** <distinct failure and owning layer, including relevant accessibility checks>
+- **Browser evidence:** <interaction or layout checks against the UX map, native baseline where applicable>
 
 ## 7. Explicit Out-of-Scope
 
@@ -65,18 +66,15 @@
 
 ## 8. Implementation Order
 
-In the local plan, repeat each behavior and test pair as needed. Name evidence for each todo.
-
-1. Implement one approved behavior.
-2. Test that behavior.
-3. Add one story in `packages/storybook/.storybook/`.
-4. Update `docs/llms.txt`.
-5. Run `yarn format` and inspect the diff.
-6. Run `yarn verify` and inspect warnings.
+1. Implement the approved behavior.
+2. Verify each criterion. Reuse existing evidence that still applies. Add a check only for a coverage gap.
+3. Update affected stories and documentation, including `docs/llms.txt` for public changes.
+4. Run `yarn format` and inspect the diff.
+5. Run `yarn verify` and inspect warnings.
 
 ## 9. Acceptance Criteria & Evidence Log
 
-1. <Observable criterion> — Evidence: `<test name | command>`
+1. <Observable criterion> — Evidence: `<test name | command | browser result>`
 2. `yarn verify` exits `0` with zero warnings.
 
 Review: independent | self-review. Verdict: FAIL until each criterion has evidence.

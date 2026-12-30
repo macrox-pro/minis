@@ -16,8 +16,10 @@ describe('Popover', () => {
 
     fireEvent.click(getByRole('button', { name: 'Open' }))
     await waitFor(() => expect(getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
+    expect(getByRole('dialog').querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'open')
 
     fireEvent.keyDown(document, { key: 'Escape' })
+    expect(getByRole('dialog').querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'closed')
     await waitFor(() => expect(queryByRole('dialog')).toBeNull())
 
     fireEvent.click(getByRole('button', { name: 'Open' }))
@@ -64,6 +66,23 @@ describe('Popover', () => {
     )
     fireEvent.click(getByRole('button'))
     expect(change).not.toHaveBeenCalled()
+  })
+
+  it('positions fixed for sticky triggers and absolute for page-flow triggers', async () => {
+    const sticky = render(
+      <div style={{ position: 'sticky', top: 0 }}>
+        <Popover trigger={<button type="button">Sticky trigger</button>}>Sticky panel</Popover>
+      </div>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Sticky trigger' }))
+    const stickyPopover = await screen.findByRole('dialog')
+    await waitFor(() => expect(stickyPopover.style.position).toBe('fixed'))
+    sticky.unmount()
+
+    render(<Popover trigger={<button type="button">Flow trigger</button>}>Flow panel</Popover>)
+    fireEvent.click(screen.getByRole('button', { name: 'Flow trigger' }))
+    const flowPopover = await screen.findByRole('dialog')
+    expect(flowPopover.style.position).toBe('absolute')
   })
 
   it('acquires host Back while open, closes from it, and releases', async () => {

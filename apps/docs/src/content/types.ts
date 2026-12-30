@@ -86,6 +86,12 @@ export type SiteContent = {
     themeAuto: string
     themeLight: string
     themeDark: string
+    preview: string
+    code: string
+    exampleTabsLabel: string
+    linkToHeading: string
+    noSource: string
+    partsLabel: string
     copy: string
     copied: string
     copyLabel: string

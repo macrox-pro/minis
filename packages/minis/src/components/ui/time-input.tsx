@@ -11,7 +11,7 @@ import {
   parseMaskedTime,
   resolveTimeInputFormat,
 } from '../../lib/time-input'
-import { DateOverlayPicker } from './date-overlay'
+import { FieldPopupPicker } from './field-popup'
 import { ClockIcon } from './icons'
 import { Input, inputVariants as timeInputVariants } from './input'
 import { TimePicker } from './time-picker'
@@ -54,7 +54,7 @@ type TimeInputPickerProps = {
  */
 function TimeInputPicker({ disabled, value, minuteStep, mask, onSelect }: TimeInputPickerProps) {
   return (
-    <DateOverlayPicker
+    <FieldPopupPicker
       slot="time-input-picker"
       label="Open time picker"
       dialogLabel="Choose time"
@@ -73,7 +73,7 @@ function TimeInputPicker({ disabled, value, minuteStep, mask, onSelect }: TimeIn
           }}
         />
       )}
-    </DateOverlayPicker>
+    </FieldPopupPicker>
   )
 }
 

@@ -29,11 +29,22 @@ export interface ResolveViewTransitionOptions {
   tabType?: string
   /** Treat this transition as a peer tab switch rather than a stack push/pop. */
   isTab?: boolean
+  /**
+   * Allow a View Transition when history moves backward (`toIndex < fromIndex`).
+   * Defaults to `false`: Back, host Back and edge-swipe traversals skip the
+   * animation and update directly. Backward traversal is checked before `isTab`.
+   */
+  backTransition?: boolean
 }
 
 /**
  * Pure helper mapping numeric history indices (or route depths) to directional
  * CSS View Transition types, returning `false` when no transition should run.
+ * Missing/invalid/equal indices and backward traversals skip the animation by
+ * default; `backTransition: true` opts a backward traversal into `popType`.
+ * `isTab` only applies to valid forward changes (Back never becomes a tab
+ * transition). Forward index increases are push-like because the callback
+ * cannot distinguish a new push from forward history traversal.
  */
 export function resolveViewTransitionTypes(
   fromIndex: number | undefined,
@@ -45,13 +56,15 @@ export function resolveViewTransitionTypes(
     popType = MINIS_VIEW_TRANSITIONS.pop,
     tabType = MINIS_VIEW_TRANSITIONS.tab,
     isTab = false,
+    backTransition = false,
   } = options
 
-  if (isTab) return [tabType]
   if (fromIndex === undefined || toIndex === undefined) return false
-  if (!Number.isFinite(fromIndex) || !Number.isFinite(toIndex) || fromIndex === toIndex) return false
-
-  return toIndex > fromIndex ? [pushType] : [popType]
+  if (!Number.isFinite(fromIndex) || !Number.isFinite(toIndex) || fromIndex < 0 || toIndex < 0) return false
+  if (fromIndex === toIndex) return false
+  if (toIndex < fromIndex) return backTransition ? [popType] : false
+  if (isTab) return [tabType]
+  return [pushType]
 }
 
 export interface MinisBackButtonBridgeProps {

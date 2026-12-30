@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconLoader2 } from '@tabler/icons-react'
 
 import { Spinner, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
@@ -71,9 +72,7 @@ export const Colors: Story = {
 export const CustomContent: Story = {
   render: () => (
     <Spinner size="lg" aria-label="Syncing">
-      <svg aria-hidden="true" className="size-full animate-spin" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="42 14" />
-      </svg>
+      <IconLoader2 aria-hidden="true" className="size-full animate-spin motion-reduce:animate-none" />
     </Spinner>
   ),
   parameters: desc(

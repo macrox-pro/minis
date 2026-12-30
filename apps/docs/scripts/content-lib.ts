@@ -242,6 +242,7 @@ function extractTypeExpression(source: string, start: number): { text: string; e
   let depthParen = 0
   let depthBrace = 0
   let depthBracket = 0
+  let depthAngle = 0
   let quote: string | null = null
   let index = start
   for (; index < source.length; index += 1) {
@@ -271,7 +272,9 @@ function extractTypeExpression(source: string, start: number): { text: string; e
     else if (char === '}') depthBrace -= 1
     else if (char === '[') depthBracket += 1
     else if (char === ']') depthBracket -= 1
-    if (depthParen === 0 && depthBrace === 0 && depthBracket === 0) {
+    else if (char === '<') depthAngle += 1
+    else if (char === '>') depthAngle = Math.max(0, depthAngle - 1)
+    if (depthParen === 0 && depthBrace === 0 && depthBracket === 0 && depthAngle === 0) {
       if (char === ';') return { text: source.slice(start, index), end: index }
       if (char === '\n') {
         const line = source.slice(start, index).trimEnd()
@@ -522,6 +525,22 @@ function resolveAliasProps(
   for (const part of parts) {
     if (part.includes('?')) continue
     if (!/^[A-Za-z_$][\w$]*$/.test(part)) {
+      const omittedAlias = part.match(/^Omit<\s*([A-Za-z_$][\w$]*)\s*,\s*([^>]+)>$/)
+      if (omittedAlias) {
+        const omitted = Array.from(omittedAlias[2]!.matchAll(/["']([^"']+)["']/g), (item) => item[1]!)
+        const aliasName = omittedAlias[1]!
+        const alias = seen.has(aliasName) ? null : findTypeAlias(source, aliasName)
+        if (alias) {
+          seen.add(aliasName)
+          const nested = resolveAliasProps(source, alias, seen)
+          own.push(...nested.own.filter((prop) => !omitted.includes(prop.name)))
+          variants.push(
+            ...nested.variants.map((variant) => ({ ...variant, omitted: [...variant.omitted, ...omitted] })),
+          )
+          inherits.push(...nested.inherits)
+          continue
+        }
+      }
       inherits.push(part)
       continue
     }

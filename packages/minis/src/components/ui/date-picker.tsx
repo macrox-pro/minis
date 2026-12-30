@@ -2,15 +2,15 @@ import { useMergeRefs } from '@floating-ui/react'
 import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 import { useRef } from 'react'
 
-import { useDateOverlay } from '../../hooks/use-date-overlay'
+import { useFieldPopup } from '../../hooks/use-field-popup'
 import { useToday } from '../../hooks/use-today'
 import { formatDateMedium, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { cn, tv } from '../../lib/cn'
 import { Adorned, adornedPad } from './adornment'
-import { Calendar } from './calendar'
-import { DateOverlay } from './date-overlay'
+import { Calendar, calendarFocusSelector } from './calendar'
+import { FieldPopup } from './field-popup'
 import { fieldBase, fieldSizes } from './control'
 import { useFieldControl } from './field-context'
 
@@ -112,10 +112,11 @@ function DatePicker(controlProps: DatePickerProps) {
     ...props
   } = useFieldControl(controlProps)
   const todayDate = useToday(today)
-  const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useDateOverlay({
+  const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useFieldPopup({
     open,
     defaultOpen,
     onOpenChange,
+    focusSelector: calendarFocusSelector,
   })
   const [selected, setSelected] = useControllableState<Date | null>({
     value,
@@ -187,7 +188,7 @@ function DatePicker(controlProps: DatePickerProps) {
   )
 
   const overlay = (
-    <DateOverlay
+    <FieldPopup
       wide={wide}
       open={isOpen}
       onOpenChange={setIsOpen}
@@ -197,7 +198,7 @@ function DatePicker(controlProps: DatePickerProps) {
       trigger={trigger}
     >
       {calendar}
-    </DateOverlay>
+    </FieldPopup>
   )
 
   if (wide) {

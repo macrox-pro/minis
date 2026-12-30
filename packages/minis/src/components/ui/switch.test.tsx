@@ -104,6 +104,126 @@ describe('Switch', () => {
     expect(thumb.className).toContain('minis-motion-switch-thumb')
   })
 
+  it('renders state icons inside the thumb with inert decorative wrappers and token colors', () => {
+    const view = render(
+      <Switch
+        defaultChecked
+        checkedIcon={<svg data-testid="checked-icon" />}
+        uncheckedIcon={<svg data-testid="unchecked-icon" />}
+      >
+        Notifications
+      </Switch>,
+    )
+    const input = view.container.querySelector('[data-slot="switch"]') as HTMLInputElement
+    const thumb = view.container.querySelector('[data-slot="switch-thumb"]') as HTMLElement
+    expect(thumb.className).toContain('grid')
+    expect(thumb.className).toContain('place-items-center')
+    expect(thumb.className).toContain('overflow-hidden')
+    expect(thumb.querySelector('[data-testid="checked-icon"]')).not.toBeNull()
+    expect(thumb.querySelector('[data-testid="unchecked-icon"]')).not.toBeNull()
+
+    const icons = [...thumb.querySelectorAll<HTMLElement>('[data-slot="switch-icon"]')]
+    expect(icons).toHaveLength(2)
+    const checked = thumb.querySelector<HTMLElement>('[data-slot="switch-icon"][data-state="checked"]')!
+    const unchecked = thumb.querySelector<HTMLElement>('[data-slot="switch-icon"][data-state="unchecked"]')!
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute('aria-hidden', 'true')
+      expect(icon).toHaveAttribute('inert')
+      expect(icon.className).toContain('pointer-events-none')
+      expect(icon.className).toContain('minis-motion-switch-icon')
+    }
+    expect(checked).toHaveAttribute('data-active', 'true')
+    expect(checked.className).toContain('text-primary')
+    expect(unchecked).toHaveAttribute('data-active', 'false')
+    expect(unchecked.className).toContain('text-muted-foreground')
+
+    fireEvent.click(input)
+    expect(input.checked).toBe(false)
+    expect(checked).toHaveAttribute('data-active', 'false')
+    expect(unchecked).toHaveAttribute('data-active', 'true')
+  })
+
+  it('renders only the provided single icon and toggles its active state', () => {
+    const view = render(<Switch checkedIcon={<span>on</span>} />)
+    expect(view.container.querySelectorAll('[data-slot="switch-icon"]')).toHaveLength(1)
+    const icon = view.container.querySelector('[data-slot="switch-icon"]')!
+    expect(icon).toHaveAttribute('data-state', 'checked')
+    expect(icon).toHaveAttribute('data-active', 'false')
+    fireEvent.click(view.container.querySelector('[data-slot="switch"]') as HTMLInputElement)
+    expect(icon).toHaveAttribute('data-active', 'true')
+    view.unmount()
+
+    const checkedView = render(<Switch defaultChecked uncheckedIcon={<span>off</span>} />)
+    const only = checkedView.container.querySelector('[data-slot="switch-icon"]')!
+    expect(only).toHaveAttribute('data-state', 'unchecked')
+    expect(only).toHaveAttribute('data-active', 'false')
+    fireEvent.click(checkedView.container.querySelector('[data-slot="switch"]') as HTMLInputElement)
+    expect(only).toHaveAttribute('data-active', 'true')
+  })
+
+  it('keeps the accessible name, role and form contract free of icon content', () => {
+    const ref = createRef<HTMLInputElement>()
+    const view = render(
+      <Switch
+        ref={ref}
+        id="notifications"
+        name="notifications"
+        checkedIcon={
+          <button type="button" data-testid="nested">
+            Icon text
+          </button>
+        }
+      >
+        Notifications
+      </Switch>,
+    )
+    const input = view.getByRole('switch', { name: 'Notifications' })
+    expect(input).toBe(ref.current)
+    expect(input).toHaveAttribute('id', 'notifications')
+    expect(input).toHaveAttribute('name', 'notifications')
+    const wrapper = view.container.querySelector('[data-slot="switch-icon"]')!
+    expect(wrapper).toHaveAttribute('aria-hidden', 'true')
+    expect(wrapper).toHaveAttribute('inert')
+    expect(wrapper.className).toContain('pointer-events-none')
+    expect(wrapper.contains(view.getByTestId('nested'))).toBe(true)
+  })
+
+  it('keeps controlled icon state in sync with rerenders', () => {
+    const onCheckedChange = vi.fn()
+    const view = render(
+      <Switch
+        checked={false}
+        onCheckedChange={onCheckedChange}
+        checkedIcon={<span>on</span>}
+        uncheckedIcon={<span>off</span>}
+      />,
+    )
+    const checkedIcon = view.container.querySelector('[data-slot="switch-icon"][data-state="checked"]')!
+    const uncheckedIcon = view.container.querySelector('[data-slot="switch-icon"][data-state="unchecked"]')!
+    fireEvent.click(view.container.querySelector('[data-slot="switch"]') as HTMLInputElement)
+    expect(onCheckedChange).toHaveBeenCalledWith(true)
+    expect(checkedIcon).toHaveAttribute('data-active', 'false')
+    expect(uncheckedIcon).toHaveAttribute('data-active', 'true')
+    view.rerender(
+      <Switch
+        checked
+        onCheckedChange={onCheckedChange}
+        checkedIcon={<span>on</span>}
+        uncheckedIcon={<span>off</span>}
+      />,
+    )
+    expect(checkedIcon).toHaveAttribute('data-active', 'true')
+    expect(uncheckedIcon).toHaveAttribute('data-active', 'false')
+  })
+
+  it('sizes state icons per switch size through thumb svg classes', () => {
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const { container } = render(<Switch size={size} checkedIcon={<svg />} uncheckedIcon={<svg />} />)
+      const thumb = container.querySelector('[data-slot="switch-thumb"]') as HTMLElement
+      expect(thumb.className).toContain(`[&_svg]:size-icon-${size}`)
+    }
+  })
+
   it('derives the thumb travel from tokens for every size and reports data-state', () => {
     for (const size of ['sm', 'md', 'lg'] as const) {
       const { container } = render(<Switch size={size} />)

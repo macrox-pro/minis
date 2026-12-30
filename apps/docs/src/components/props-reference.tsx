@@ -1,8 +1,9 @@
-import { Code, Surface, Table, Text, Title } from '@macrox-pro/minis'
+import { Code, Surface, Table, Text } from '@macrox-pro/minis'
 
 import { content } from '../content'
 import propsJson from '../generated/props.json'
 import { RichText } from './rich-text'
+import { SectionHeading } from './section-heading'
 
 type DocProp = {
   name: string
@@ -28,8 +29,10 @@ export function PropsReference({ component }: { component: string }) {
   if (!doc) return null
 
   return (
-    <section id="props" className="flex flex-col gap-space-4">
-      <Title level="2">{content.ui.propsTitle}</Title>
+    <section className="flex flex-col gap-space-4">
+      <SectionHeading id="props" label={content.ui.propsTitle}>
+        {content.ui.propsTitle}
+      </SectionHeading>
       <Text className="text-muted-foreground">
         TypeScript type: <Code className="font-mono">{doc.propsType}</Code>
       </Text>

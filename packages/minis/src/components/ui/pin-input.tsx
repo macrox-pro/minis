@@ -13,7 +13,7 @@ const pinInputVariants = tv({
 })
 
 const pinCellVariants = tv({
-  base: 'rounded-control border border-border bg-background text-center text-size-headline leading-headline font-weight-2 text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
+  base: 'shrink-0 rounded-control border border-border bg-background text-center text-size-headline leading-headline font-weight-2 text-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
   variants: {
     size: {
       sm: 'size-control-sm',

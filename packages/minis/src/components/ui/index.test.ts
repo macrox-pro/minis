@@ -1,4 +1,8 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import * as packageExports from '@macrox-pro/minis'
 import type { StepsItem } from './steps'
 
 import {
@@ -21,7 +25,9 @@ import {
   PinInput,
   Input,
   Radio,
+  NativeSelect,
   Select,
+  MultiSelect,
   Slider,
   Switch,
   Textarea,
@@ -91,7 +97,9 @@ import {
   pinInputVariants,
   inputVariants,
   radioVariants,
+  nativeSelectVariants,
   selectVariants,
+  multiSelectVariants,
   sliderVariants,
   switchVariants,
   textareaVariants,
@@ -163,7 +171,9 @@ describe('ui barrel root exports', () => {
     expect(typeof PinInput).toBe('function')
     expect(typeof Input).toBe('function')
     expect(typeof Radio).toBe('function')
+    expect(typeof NativeSelect).toBe('function')
     expect(typeof Select).toBe('function')
+    expect(typeof MultiSelect).toBe('function')
     expect(typeof Slider).toBe('function')
     expect(typeof Switch).toBe('function')
     expect(typeof Textarea).toBe('function')
@@ -235,7 +245,9 @@ describe('ui barrel root exports', () => {
     expect(typeof pinInputVariants).toBe('function')
     expect(typeof inputVariants).toBe('function')
     expect(typeof radioVariants).toBe('function')
+    expect(typeof nativeSelectVariants).toBe('function')
     expect(typeof selectVariants).toBe('function')
+    expect(typeof multiSelectVariants).toBe('function')
     expect(typeof sliderVariants).toBe('function')
     expect(typeof switchVariants).toBe('function')
     expect(typeof textareaVariants).toBe('function')
@@ -284,5 +296,67 @@ describe('ui barrel root exports', () => {
     expect(typeof fixedBarVariants).toBe('function')
     expect(typeof navBarVariants).toBe('function')
     expect(typeof splitVariants).toBe('function')
+  })
+})
+
+describe('icon policy', () => {
+  const uiDir = dirname(fileURLToPath(import.meta.url))
+  const packageRoot = resolve(uiDir, '../../..')
+  const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
+    peerDependencies?: Record<string, string>
+    optionalDependencies?: Record<string, string>
+    exports?: Record<string, unknown>
+  }
+
+  function sourceFiles(dir: string): string[] {
+    const files: string[] = []
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry)
+      if (statSync(full).isDirectory()) files.push(...sourceFiles(full))
+      else if (/\.tsx?$/.test(entry) && !/\.test\.tsx?$/.test(entry)) files.push(full)
+    }
+    return files
+  }
+
+  it('keeps packages/minis free of icon-library dependencies and imports', () => {
+    const manifestDeps = [
+      ...Object.keys(manifest.dependencies ?? {}),
+      ...Object.keys(manifest.devDependencies ?? {}),
+      ...Object.keys(manifest.peerDependencies ?? {}),
+      ...Object.keys(manifest.optionalDependencies ?? {}),
+    ]
+    for (const dep of manifestDeps) {
+      expect(dep).not.toMatch(/icon|tabler|lucide|heroicons|phosphor|feather|iconify/i)
+    }
+    const iconLibraryImport =
+      /from\s+['"](@tabler\/icons-react|lucide-react|react-icons|@heroicons\/|@phosphor-icons\/|phosphor-react|react-feather|@iconify\/)/i
+    for (const file of sourceFiles(resolve(packageRoot, 'src'))) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(iconLibraryImport)
+    }
+  })
+
+  it('keeps internal icon primitives private and out of every package export', () => {
+    expect(existsSync(join(uiDir, 'icons.tsx'))).toBe(true)
+    const internalIcons = [
+      'CalendarIcon',
+      'CheckIcon',
+      'ChevronDownIcon',
+      'ChevronLeftIcon',
+      'ChevronRightIcon',
+      'ClockIcon',
+      'CloseIcon',
+      'SearchIcon',
+    ]
+    for (const name of internalIcons) expect(packageExports).not.toHaveProperty(name)
+    expect(packageExports).not.toHaveProperty('icons')
+    for (const subpath of Object.keys(manifest.exports ?? {})) {
+      expect(subpath).not.toMatch(/icon/i)
+    }
+    const rootBarrel = readFileSync(resolve(packageRoot, 'src/index.ts'), 'utf8')
+    const uiBarrel = readFileSync(join(uiDir, 'index.ts'), 'utf8')
+    expect(rootBarrel).not.toMatch(/from ['"]\.\/components\/ui\/icons['"]/)
+    expect(uiBarrel).not.toMatch(/from ['"]\.\/icons['"]/)
   })
 })

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 const stylesDir = dirname(fileURLToPath(import.meta.url))
 const motionCss = readFileSync(resolve(stylesDir, 'motion.css'), 'utf8')
 const accessibilityCss = readFileSync(resolve(stylesDir, 'accessibility.css'), 'utf8')
+const transitionsCss = readFileSync(resolve(stylesDir, 'transitions.css'), 'utf8')
 
 describe('motion.css', () => {
   it('gates overlay and accordion motion behind prefers-reduced-motion', () => {
@@ -63,6 +64,28 @@ describe('control state motion', () => {
 
     expect(motionCss).toContain("[data-slot='switch-control'][data-state='checked'] .minis-motion-switch-thumb {")
     expect(motionCss).toContain('transform: translateX(var(--minis-switch-travel, 0px))')
+  })
+
+  it('transitions selection indicators from the shared timing variables only after data-ready', () => {
+    const rule = motionCss.match(/\.minis-motion-indicator\[data-ready='true'\] \{([^}]*)\}/)
+    expect(rule, 'Missing selection indicator rule').not.toBeNull()
+    expect(rule![1]).toContain('transition-property: transform, width, height')
+    expect(rule![1]).toContain('transition-duration: var(--minis-indicator-duration, 0ms)')
+    expect(rule![1]).toContain('transition-timing-function: var(--minis-indicator-easing, linear)')
+  })
+
+  it('crossfades and scales switch state icons in 180ms with an active-state rule', () => {
+    const iconRule = motionCss.match(/\.minis-motion-switch-icon \{([^}]*)\}/)
+    expect(iconRule, 'Missing switch icon rule').not.toBeNull()
+    expect(iconRule![1]).toContain('opacity: 0')
+    expect(iconRule![1]).toContain('transform: scale(0.75)')
+    expect(iconRule![1]).toContain('opacity 180ms ease-out')
+    expect(iconRule![1]).toContain('transform 180ms ease-out')
+
+    const activeRule = motionCss.match(/\.minis-motion-switch-icon\[data-active='true'\] \{([^}]*)\}/)
+    expect(activeRule, 'Missing active switch icon rule').not.toBeNull()
+    expect(activeRule![1]).toContain('opacity: 1')
+    expect(activeRule![1]).toContain('transform: scale(1)')
   })
 })
 
@@ -294,6 +317,35 @@ describe('button cursor glow', () => {
   })
 })
 
+describe('route transition CSS', () => {
+  it('scopes route animation presets to narrow no-preference viewports and removes desktop motion', () => {
+    const narrowStart = transitionsCss.indexOf(
+      '@media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference)',
+    )
+    expect(narrowStart).toBeGreaterThan(-1)
+    const desktopStart = transitionsCss.indexOf('@media (min-width: 48rem)')
+    expect(desktopStart).toBeGreaterThan(narrowStart)
+    const narrowBlock = transitionsCss.slice(narrowStart, desktopStart)
+    expect(narrowBlock).toContain('active-view-transition-type(minis-push)')
+    expect(narrowBlock).toContain('active-view-transition-type(minis-pop)')
+    expect(narrowBlock).toContain('active-view-transition-type(minis-tab)')
+    // No route animation rule may live outside the narrow no-preference block.
+    expect(transitionsCss.slice(0, narrowStart)).not.toContain('active-view-transition-type')
+
+    const reduceStart = transitionsCss.indexOf('@media (prefers-reduced-motion: reduce)')
+    expect(reduceStart).toBeGreaterThan(desktopStart)
+    const desktopBlock = transitionsCss.slice(desktopStart, reduceStart)
+    expect(desktopBlock).toContain('html:active-view-transition::view-transition-group(*)')
+    expect(desktopBlock).toContain('html:active-view-transition::view-transition-old(*)')
+    expect(desktopBlock).toContain('html:active-view-transition::view-transition-new(*)')
+    expect(desktopBlock).toContain('animation: none !important')
+
+    const reduceBlock = transitionsCss.slice(reduceStart)
+    expect(reduceBlock).toContain('animation: none !important')
+    expect(reduceBlock).toContain('::view-transition-image-pair(*)')
+  })
+})
+
 describe('motion accessibility', () => {
   it('disables the new control and button motion under prefers-reduced-motion', () => {
     const reduceStart = motionCss.indexOf('@media (prefers-reduced-motion: reduce)')
@@ -302,6 +354,9 @@ describe('motion accessibility', () => {
 
     expect(reduceBlock).toContain("[data-slot='checkbox']")
     expect(reduceBlock).toContain("[data-slot='radio']")
+    expect(reduceBlock).toContain('.minis-motion-switch-thumb')
+    expect(reduceBlock).toContain('.minis-motion-switch-icon')
+    expect(reduceBlock).toContain('.minis-motion-indicator')
     expect(reduceBlock).toContain("[data-slot='button'][data-effect]")
 
     expect(reduceBlock).toContain("[data-slot='button'][data-effect='flow'] {")
@@ -333,6 +388,12 @@ describe('motion accessibility', () => {
     expect(accessibilityCss).toContain("[data-slot='button'][data-effect]::before")
     expect(accessibilityCss).toContain("[data-slot='button'][data-effect='flow']")
     expect(accessibilityCss).toMatch(/forced-colors: active[\s\S]*display: none/)
+    // Switch icons stay readable on the forced-colors thumb surface.
+    const forcedSwitchThumb = accessibilityCss.match(/\[data-slot='switch-thumb'\] \{([^}]*)\}/)
+    expect(forcedSwitchThumb![1]).toContain('background: Canvas')
+    expect(forcedSwitchThumb![1]).toContain('border: 1px solid ButtonText')
+    const forcedSwitchIcon = accessibilityCss.match(/\[data-slot='switch-icon'\] \{([^}]*)\}/)
+    expect(forcedSwitchIcon![1]).toContain('color: CanvasText')
 
     // The glow is an authored highlight with no system equivalent.
     const glow = accessibilityCss.match(/\[data-slot='button'\]\[data-hover='glow'\]::after \{([^}]*)\}/)

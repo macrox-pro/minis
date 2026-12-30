@@ -2,83 +2,66 @@
 
 `@macrox-pro/minis`: TypeScript + React UI Kit and SDK for Mini Apps (mobile + desktop/PWA) built on `@unibridge/react`.
 
-Keep this file short and high-signal. Add a rule only after a real failure; delete rules that no longer prevent failures. Detailed guidance lives in the topic docs under "Read next".
+Add rules only after real failures. Retire ineffective rules.
 
-## Language Rules (Hard)
+## Working agreement
 
-- All repository files, docs, specs, plans, code comments, commit messages, and PR text MUST be in **English**.
-- Communicate with the human owner in **Russian** only. Never write Russian into the repository.
+- Write repository files, plans, comments, commits and PRs in English. Speak to the owner only in Russian.
+- Check root `AGENT_STOP` before work and between steps. Halt immediately if present. Read `PROGRESS.md`, check `git status --short`, then load relevant guidance below.
+- Follow the owner’s approved task. Repository precedence is this file, then `docs/agents/`, then templates and examples. Classify work in [workflow](docs/agents/workflow.md). Read matching untracked `.agent-runs/plans/` and any matching shared specs in `docs/plans/tasks/`.
+- Preserve unrelated changes. Never bypass hooks, overwrite others’ work or run destructive Git commands. Commit, push or publish only with explicit authorization.
 
-## Non-Negotiable Boundaries (Hard)
+## Before coding
 
-- **No Unrequested Components:** Never invent, scaffold, or sneak in UI components, variants, design tokens, APIs, or names. Delivery is **catalog-first refinement**: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved specification before it is built. Plan files stay out of git.
-- **Stop and Ask:** If visual references, variant names/values, token semantics, platform UX behavior, or external APIs are missing or ambiguous, stop and ask the human before writing code.
-- **Verify Before Claiming:** Never guess package versions, APIs, or configs. Verify against installed `node_modules` types, official docs/`llms.txt`, or live command output.
-- **No `cn build` in Library:** `packages/minis` uses runtime `createCn` / `createTwMerge` from `'cn/config'` (named kit class groups) and `createTV({ twMerge })` from `'tailwind-variants/lite'`. Never run `cn build` inside the library package.
+- **No Unapproved Scope.** Require approval for new or renamed components, variants, tokens, public APIs and names. Follow [catalog-first refinement](ARCHITECTURE.md). Each component row needs its own approved spec. Scoped fixes stay within it. Public export or runtime dependency changes require an ADR and explicit owner approval.
+- **Verify Before Claiming.** Check APIs, versions and configuration against installed types, official docs or live output. Ask the owner about unclear requirements, references, tokens, platform behavior or unresolved facts. Pause only dependent work.
+- **Prefer native behavior.** Try existing primitives first. Before emulating platform behavior with selectors, ordering rules, state machines or constants, reproduce the gap in a real browser or host. Compare simpler options and show the owner any required trade-off before coding. Ordinary local helpers and constants follow Maintainability and Naming.
+- **Confirm Bug Fixes Before Coding.** When a developer finds a bug, pause that fix. Send the analyst reproduction, expected and actual results, suspected `file:line`, options with trade-offs and regression scope. Wait for confirmation and agreement on the fix. The lead decides if the analyst is unavailable or there is disagreement.
+- **Argue Recommendations.** When recommending a decision, state criteria, compare at least three viable options when available (explain fewer), cite evidence, weigh risks and justify the choice.
+- **Validate UX Before Building.** For interaction changes, follow the [visual benchmark, UX map and browser checks](docs/agents/component-authoring.md). Contested UX needs two independent reviews and owner approval before coding.
+- **Parallelize When Useful.** Split independent, file-disjoint work among eligible workers with explicit ownership and acceptance criteria. Coordinate shared contracts, integration, verification and review centrally.
 
-## Commands
+## Verification
 
-Use Yarn 4 (`yarn@4.19.0`) via Corepack (`nodeLinker: node-modules`).
+Use Corepack Yarn 4.19.0 with `node-modules`. On Corepack permission errors prefix commands with `COREPACK_HOME=/tmp/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0`.
 
-| Command                                           | Purpose                                                                                                   |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `yarn install`                                    | Install dependencies into `node_modules/`                                                                 |
-| `yarn format`                                     | Format with Prettier (run before `yarn verify`)                                                           |
-| `yarn verify`                                     | Single done-gate: format check, lint, build packages, typecheck, tests, Storybook build, playground build |
-| `yarn test`                                       | Run Vitest against sources (no build required)                                                            |
-| `yarn storybook`                                  | Launch Storybook 11 dev server on port 6006                                                               |
-| `yarn workspace @macrox-pro/minis-playground dev` | Launch Vite PWA playground                                                                                |
+Follow [scope checks and retry limits](docs/agents/harness.md). Implementation requires `yarn format` then `yarn verify`, exit 0, zero warnings and evidence for every criterion. Update `docs/llms.txt` for public API, behavior or token changes. Update `PROGRESS.md` only when project status changes.
 
-If Corepack fails with a permission error, prefix with `COREPACK_HOME=/tmp/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0`.
+## Architecture invariants
 
-## Definition of Done
-
-Implementation is done only when `yarn verify` exits `0` with zero warnings and every acceptance criterion in the task spec has concrete evidence (test name or command output). Exit status alone cannot confirm zero warnings. For research and documentation, follow the scoped checks in the harness.
-
-## Architecture Invariants
-
-- Respect the acyclic layer DAG: `styles (tokens)` → `lib (cn/tv)` → `primitives (provider/portal)` → `navigation` → `components/ui`. Never import upward.
+- **Icons Stay Outside UI Components.** No icon dependency or icon exports in `packages/minis`. Callers supply content icons via `ReactNode`. Use `@tabler/icons-react` only in Docs, Playground and stories. Allow private defaults only for component-owned affordances under [ADR 0022](docs/decisions/0022-no-icons-in-ui-package.md).
+- **No `cn build` in `packages/minis`.** Keep runtime `createCn` / `createTwMerge` from `cn/config` and `createTV({ twMerge })` from `tailwind-variants/lite` in `src/lib/cn.ts`.
+- Imports follow the acyclic DAG in [ARCHITECTURE.md](ARCHITECTURE.md): higher layers may import lower layers only; UI peer imports are allowed only when approved and acyclic.
 - In `packages/minis/src/`, place standalone algorithms in `lib/` and extracted React hooks in `hooks/use-*.ts`, even with one caller. Keep JSX, recipes and prop wiring in `components/ui/`.
+- **Shared Names:** Name shared internals for their common responsibility or established domain family, not their first consumer. Keep the abstraction as narrow as its actual callers require; keep one-consumer composition local. Update callers, tests, and docs when extracting or renaming. See [component authoring](docs/agents/component-authoring.md).
 - Core components and primitives stay **router-agnostic**; router integrations live under `src/navigation/` as optional subpath entries (primary: `@macrox-pro/minis/router-tanstack`).
 - Style every component with tailwind-variants recipes through `src/lib/cn.ts`: `import { tv } from '../../lib/cn'` (relative to `src/components/ui/`; `defineVariants` for slot recipes). Never import `tailwind-variants`, `tailwind-merge`, or `clsx` directly.
 - Keep Tailwind utilities literal at their point of use. Do not extract class strings or fragments into standalone constants or lookup objects. Reuse a compatible component or compose complete recipes.
-- For component reuse tasks, render the existing component in JSX when its contract fits. Style or recipe sharing does not satisfy component reuse.
+- Component reuse requires rendering the compatible component in JSX.
 - Sort Tailwind classes with Prettier (`prettier-plugin-tailwindcss`, ADR 0007). Do not reorder class strings by hand.
 - Use React 19 direct `ref` props (`React.ComponentProps<'...'>`), `data-slot="<part>"` attributes, and kebab-case component filenames (`shadcn/ui` v4 convention).
-- Do not add runtime dependencies without an ADR in `docs/decisions/`. Do not use `any` or `console` in library code.
-- `vite-plugin-dts` does not work with TypeScript 7; emit `.d.ts` via `tsc --emitDeclarationOnly -p tsconfig.build.json`.
-- Keep Yarn `npmMinimalAgeGate` enabled (24h supply-chain quarantine).
+- No explicit `any` or `console` in library source. See `.oxlintrc.json`.
 
 ## Maintainability
 
 - Inline a simple calculation only when it has one call site. Reuse a local constant when the same result is needed more than once in one scope.
-- Share a helper when multiple callers need the same calculation or rule, even if it is a single expression. Check actual callers before extracting for reuse. Keep single-use functions when they isolate a distinct algorithm or require stable callback identity.
-- Bound work by the rendered items. Check repeated lookups, DOM measurements and allocations in render and event handlers. Verify an optimization with a call count or a reproducible measurement.
-- Every test must catch a distinct regression at its owning layer; do not duplicate the same behavior across lib, hook and component tests. Use table-driven cases for equivalent inputs and merge or remove redundant tests in review. See [stories and tests](docs/agents/stories-and-tests.md).
-- Test transitions as well as initial renders. Cover relevant empty, disabled, reordered and shrinking inputs, batched edits and no-op callbacks. Keep valid falsy values distinct from missing state.
-- Preserve React 19 ref cleanup, caller event cancellation and existing ARIA links. Test rerender and unmount for subscriptions, timers, observers and changes to shared DOM state.
+- Share a helper when multiple callers need the same calculation or rule, even if it is a single expression. Check callers first. Keep single-use functions when they isolate a distinct algorithm or require stable callback identity.
+- Bound repeated lookups, DOM measurements, and allocations by rendered items; support optimization claims with a call count or reproducible measurement.
+- Test distinct approved behavior at its owning layer. Never keep obsolete code to satisfy tests. See [test economy](docs/agents/stories-and-tests.md).
 
 ## Naming
 
-The package import is the namespace. New public names stay short: one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Names use the domain's specific term, never a literal translation of the description (`CalendarStrip`, not `HorizontalCalendar`; `ProseList`, not `ArticleList`). A locked name stays verbatim in every channel, including Russian chat — never translate or transliterate it. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
-
-## Working agreement
-
-1. Check for root `AGENT_STOP` before work and between steps. Halt immediately if present. Read `PROGRESS.md`, check `git status --short`, then load only the relevant documents below.
-2. Follow the owner's explicit task and approved scope. Within repository guidance this file takes precedence, followed by the relevant shared rules in `docs/agents/`, then templates and examples. Editor rules point to the shared rules. Resolve factual questions against source and installed types. Ask before proceeding on conflicting product decisions.
-3. Classify the task using [workflow](docs/agents/workflow.md). Read the matching local plan in `.agent-runs/plans/` and any matching shared spec in `docs/plans/tasks/`. Keep plans out of Git. Respect approval gates and preserve unrelated changes.
-4. Follow [verification and retry limits](docs/agents/harness.md). Update `docs/llms.txt` for public API, behavior or token changes. Record handoff only when project state changes.
-5. Keep edits within scope. Never overwrite another contributor's work, bypass hooks, or commit, push, or publish without explicit authorization.
+The package is the namespace. Use one noun for a component (`Split`), `use` plus a noun for a hook (`useSplit`), one verb for an action (`select`). Props name the slot (`list`, `detail`, `empty`), not the implementation. Use domain terms such as `CalendarStrip` and `ProseList`. A locked name stays verbatim in every channel, including Russian chat — never translate or transliterate it. Do not add `Helper`, `Manager`, `Utils`, `Data`, or `Info`. Do not prefix new exports with `Minis`. Do not rename an export that is already published.
 
 ## Read next
 
-| When                             | Read                                                                                                                                           |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scope, approval, review, handoff | [Workflow](docs/agents/workflow.md), [progress](PROGRESS.md), [goals](docs/plans/ROADMAP.md)                                                   |
-| Verification or uncertainty      | [Harness](docs/agents/harness.md), [source hierarchy](docs/agents/anti-hallucination.md)                                                       |
-| Product or architecture          | [Vision](CONCEPTION.md), [architecture](ARCHITECTURE.md), [decisions](docs/decisions/)                                                         |
-| API or tokens                    | [SDK index](docs/llms.txt), [styling](docs/agents/styling-and-tokens.md)                                                                       |
-| UI work                          | [Catalog](docs/components/README.md), [authoring](docs/agents/component-authoring.md), [component spec](docs/plans/component-spec-template.md) |
-| Docs or Playground               | [Docs and Playground](docs/agents/docs-and-playground.md), [SDK index](docs/llms.txt)                                                          |
-| Tests or stories                 | [Stories and tests](docs/agents/stories-and-tests.md)                                                                                          |
-| Other implementation             | [Task template](docs/plans/task-template.md)                                                                                                   |
+| When                        | Read                                                                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scope and review            | [Workflow](docs/agents/workflow.md), [progress](PROGRESS.md), [goals](docs/plans/ROADMAP.md)                                                   |
+| Verification or uncertainty | [Harness](docs/agents/harness.md), [source hierarchy](docs/agents/anti-hallucination.md)                                                       |
+| Product or architecture     | [Vision](CONCEPTION.md), [architecture](ARCHITECTURE.md), [decisions](docs/decisions/)                                                         |
+| API or tokens               | [SDK index](docs/llms.txt), [styling](docs/agents/styling-and-tokens.md)                                                                       |
+| UI work                     | [Catalog](docs/components/README.md), [authoring](docs/agents/component-authoring.md), [component spec](docs/plans/component-spec-template.md) |
+| Docs or Playground          | [Docs and Playground](docs/agents/docs-and-playground.md), [SDK index](docs/llms.txt)                                                          |
+| Tests or stories            | [Stories and tests](docs/agents/stories-and-tests.md)                                                                                          |
+| Other implementation        | [Task template](docs/plans/task-template.md)                                                                                                   |

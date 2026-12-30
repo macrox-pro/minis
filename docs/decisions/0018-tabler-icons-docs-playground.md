@@ -59,3 +59,13 @@ pinned icon dependency. The docs app adds two small icon modules and CSS
 keyframes to its bundle; no public Minis exports, tokens or components change.
 Future app chrome should use the existing Tabler set and the documented
 reduced-motion disclosure pattern instead of text symbols or new libraries.
+
+## Update (2026-12-29)
+
+ADR 0022 clarifies the boundary: `@tabler/icons-react` `3.60.0` stays the
+pinned icon set in `apps/docs`, `apps/playground` and Storybook stories, which
+must use it instead of creating bespoke icon components. `packages/minis` has
+no icon-library dependency or import and exports no icon components; its
+private internal default icon primitives (chevrons, check, close, calendar,
+clock, search mark) are strictly for component-owned affordances and are never
+re-exported from barrels or subpaths.

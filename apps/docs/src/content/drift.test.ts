@@ -59,6 +59,14 @@ describe('docs content source of truth', () => {
     expect(switchDoc?.props.map((prop) => prop.name)).toContain('onCheckedChange')
     expect(switchDoc?.props.map((prop) => prop.name)).not.toContain('checked-unsupported')
 
+    const select = generated.props['Select']
+    expect(select?.props.map((prop) => prop.name)).toContain('createOption')
+    expect(select?.props.map((prop) => prop.name)).toContain('editable')
+
+    const multiSelect = generated.props['MultiSelect']
+    expect(multiSelect?.props.map((prop) => prop.name)).toContain('chipsPlacement')
+    expect(multiSelect?.props.map((prop) => prop.name)).toContain('renderSummary')
+
     const separator = generated.props['BreadcrumbsSeparator']
     expect(separator?.propsType).toBe('BreadcrumbsSeparatorProps')
     expect(separator?.props.map((prop) => prop.name)).toContain('divider')

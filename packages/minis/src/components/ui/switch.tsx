@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useState } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
@@ -29,15 +29,26 @@ const switchVariants = tv({
  * symmetrically inset on both edges for every size.
  */
 const thumbVariants = tv({
-  base: 'minis-motion-switch-thumb rounded-full bg-background',
+  base: 'minis-motion-switch-thumb grid place-items-center overflow-hidden rounded-full bg-background',
   variants: {
     size: {
-      sm: 'size-icon-md [--minis-switch-travel:calc(var(--minis-size-control-md)_-_var(--minis-size-icon-md)_-_var(--minis-space-1)_-_2px)]',
-      md: 'size-icon-lg [--minis-switch-travel:calc(var(--minis-size-control-lg)_-_var(--minis-size-icon-lg)_-_var(--minis-space-1)_-_2px)]',
-      lg: 'size-control-sm [--minis-switch-travel:calc(var(--minis-size-control-lg)_+_var(--minis-size-icon-md)_-_var(--minis-size-control-sm)_-_var(--minis-space-1)_-_2px)]',
+      sm: 'size-icon-md [--minis-switch-travel:calc(var(--minis-size-control-md)_-_var(--minis-size-icon-md)_-_var(--minis-space-1)_-_2px)] [&_svg]:size-icon-sm',
+      md: 'size-icon-lg [--minis-switch-travel:calc(var(--minis-size-control-lg)_-_var(--minis-size-icon-lg)_-_var(--minis-space-1)_-_2px)] [&_svg]:size-icon-md',
+      lg: 'size-control-sm [--minis-switch-travel:calc(var(--minis-size-control-lg)_+_var(--minis-size-icon-md)_-_var(--minis-size-control-sm)_-_var(--minis-space-1)_-_2px)] [&_svg]:size-icon-lg',
     },
   },
   defaultVariants: { size: 'md' },
+})
+
+const switchIconVariants = tv({
+  base: 'minis-motion-switch-icon pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center',
+  variants: {
+    state: {
+      checked: 'text-primary',
+      unchecked: 'text-muted-foreground',
+    },
+  },
+  defaultVariants: { state: 'unchecked' },
 })
 
 const switchRecipe = defineVariants({
@@ -55,7 +66,10 @@ const switchSlotVariants = tv(switchRecipe)
  * the form control — it owns `id`, `ref`, `name`, `disabled`, the aria
  * attributes, and native `onChange`. Use `Controller` for form state. The
  * visible track is driven by `peer-focus-visible` and `peer-disabled` states of
- * that input. `children` becomes the visually hidden accessible text.
+ * that input. `children` becomes the visually hidden accessible text. Optional
+ * `checkedIcon` and `uncheckedIcon` render inside the moving thumb as
+ * decorative `aria-hidden`/`inert` wrappers and never change the name or form
+ * contract.
  */
 type SwitchProps = Omit<ComponentProps<'input'>, 'size' | 'checked'> &
   Omit<VariantProps<typeof switchVariants>, 'checked'> & {
@@ -63,6 +77,10 @@ type SwitchProps = Omit<ComponentProps<'input'>, 'size' | 'checked'> &
     checked?: boolean
     /** Called with the next boolean after a toggle. */
     onCheckedChange?: (checked: boolean) => void
+    /** Decorative icon rendered inside the moving thumb while checked. */
+    checkedIcon?: ReactNode
+    /** Decorative icon rendered inside the moving thumb while unchecked. */
+    uncheckedIcon?: ReactNode
   }
 
 /** The kit switch: a hidden native checkbox under an animated track. */
@@ -76,6 +94,8 @@ function Switch(controlProps: SwitchProps) {
     onChange,
     disabled,
     children,
+    checkedIcon,
+    uncheckedIcon,
     ref,
     ...props
   } = useFieldControl(controlProps)
@@ -106,7 +126,32 @@ function Switch(controlProps: SwitchProps) {
         data-state={isChecked ? 'checked' : 'unchecked'}
         className={switchVariants({ size, checked: isChecked, className })}
       >
-        <span data-slot="switch-thumb" className={thumbVariants({ size })} />
+        <span data-slot="switch-thumb" className={thumbVariants({ size })}>
+          {checkedIcon != null ? (
+            <span
+              data-slot="switch-icon"
+              data-state="checked"
+              data-active={isChecked}
+              aria-hidden="true"
+              inert={true}
+              className={switchIconVariants({ state: 'checked' })}
+            >
+              {checkedIcon}
+            </span>
+          ) : null}
+          {uncheckedIcon != null ? (
+            <span
+              data-slot="switch-icon"
+              data-state="unchecked"
+              data-active={!isChecked}
+              aria-hidden="true"
+              inert={true}
+              className={switchIconVariants({ state: 'unchecked' })}
+            >
+              {uncheckedIcon}
+            </span>
+          ) : null}
+        </span>
       </span>
       {children != null ? (
         <span data-slot="switch-label" className={slots.label()}>

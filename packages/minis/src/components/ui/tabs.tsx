@@ -1,8 +1,10 @@
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 import { useId, useRef } from 'react'
 
+import { useSelectionIndicator } from '../../hooks/use-selection-indicator'
 import { defineVariants, tv } from '../../lib/cn'
 import { hasContent } from '../../lib/has-content'
+import { resolveSelectionDirection, revealScrollDelta } from '../../lib/selection-geometry'
 import { useSelection } from '../../lib/use-selection'
 
 const tabsVariants = tv({
@@ -10,14 +12,14 @@ const tabsVariants = tv({
 })
 
 const tabListVariants = tv({
-  base: 'flex gap-space-2 overflow-x-auto border-b border-border',
+  base: 'relative flex gap-space-2 overflow-x-auto border-b border-border',
 })
 
 const tabVariants = tv({
   base: 'inline-flex items-center gap-space-2 border-b-2 border-transparent px-space-3 py-space-2 text-size-subheadline-1 leading-subheadline-1 text-muted-foreground focus-visible:inset-ring-2 focus-visible:inset-ring-ring disabled:opacity-disabled [&_svg]:size-icon-sm',
   variants: {
     selected: {
-      true: 'border-primary text-foreground',
+      true: 'text-foreground',
       false: '',
     },
   },
@@ -52,15 +54,30 @@ type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  /** Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`. */
+  animation?: boolean | { duration?: number; easing?: string }
 }
 
-function Tabs({ items, value, defaultValue, onValueChange, className, children, ...props }: TabsProps) {
+function Tabs({ items, value, defaultValue, onValueChange, animation, className, children, ...props }: TabsProps) {
   const baseId = useId()
   const list = useRef<HTMLDivElement>(null)
   const selection = useSelection({ items: items ?? [], value, defaultValue, onChange: onValueChange })
+  const indicator = useSelectionIndicator({
+    containerRef: list,
+    values: items?.map((item) => item.value) ?? [],
+    selected: selection.selected,
+    animation,
+  })
   const selectedIndex = items?.findIndex((item) => item.value === selection.selected) ?? -1
   const panel = items?.[selectedIndex]
   const slots = tabsSlotVariants()
+  const indicatorStyle: CSSProperties = indicator.geometry
+    ? {
+        ...indicator.style,
+        height: '2px',
+        transform: `translate3d(${indicator.geometry.x}px, ${indicator.geometry.y + indicator.geometry.height - 2}px, 0)`,
+      }
+    : { ...indicator.style, height: '2px' }
 
   return (
     <div
@@ -86,8 +103,8 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
             onFocus={(event) => {
               const row = event.currentTarget.getBoundingClientRect()
               const tab = event.target.getBoundingClientRect()
-              if (tab.left < row.left) event.currentTarget.scrollLeft += tab.left - row.left
-              else if (tab.right > row.right) event.currentTarget.scrollLeft += tab.right - row.right
+              const delta = revealScrollDelta(row, tab, resolveSelectionDirection(event.currentTarget))
+              if (delta !== 0) event.currentTarget.scrollLeft += delta
             }}
           >
             {items.map((item, index) => {
@@ -95,7 +112,10 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
               return (
                 <button
                   key={item.value}
-                  ref={(node) => selection.register(item.value, node)}
+                  ref={(node) => {
+                    selection.register(item.value, node)
+                    indicator.registerItem(item.value, node)
+                  }}
                   type="button"
                   role="tab"
                   id={`${baseId}-${index}-tab`}
@@ -116,6 +136,13 @@ function Tabs({ items, value, defaultValue, onValueChange, className, children, 
                 </button>
               )
             })}
+            <span
+              data-slot="tabs-indicator"
+              aria-hidden="true"
+              data-ready={indicator.ready ? 'true' : 'false'}
+              className="minis-motion-indicator pointer-events-none absolute start-0 top-0 h-0.5 rounded-full bg-primary"
+              style={indicatorStyle}
+            />
           </div>
           {panel && (
             <div

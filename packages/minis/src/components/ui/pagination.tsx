@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { Button } from './button'
 
 const paginationVariants = tv({
   base: 'flex flex-wrap items-center gap-space-2',
@@ -15,17 +16,6 @@ const paginationRecipe = defineVariants({
 })
 
 const paginationSlotVariants = tv(paginationRecipe)
-
-const pageButtonVariants = tv({
-  base: 'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control px-space-3 text-size-subheadline-2 leading-subheadline-2 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
-  variants: {
-    current: {
-      true: 'bg-primary text-primary-foreground',
-      false: 'bg-transparent text-foreground hover:bg-secondary',
-    },
-  },
-  defaultVariants: { current: false },
-})
 
 /**
  * A page navigator with previous, next, ellipsis, and current page state.
@@ -78,15 +68,17 @@ function Pagination({
     <nav aria-label="Pagination" data-slot="pagination" className={paginationVariants({ className })} {...props}>
       {pageCount != null ? (
         <>
-          <button
+          <Button
             type="button"
             data-slot="pagination-prev"
-            className={pageButtonVariants()}
+            size="sm"
+            variant="ghost"
+            className="min-w-control-sm font-weight-3"
             disabled={count < 1 || current <= 1}
             onClick={() => go(current - 1)}
           >
             Previous
-          </button>
+          </Button>
           {visible.map((value, index) => {
             const previous = visible[index - 1]
             const showEllipsis = previous != null && value - previous > 1
@@ -97,27 +89,31 @@ function Pagination({
                     …
                   </span>
                 ) : null}
-                <button
+                <Button
                   type="button"
                   data-slot="pagination-page"
                   aria-current={value === current ? 'page' : undefined}
-                  className={pageButtonVariants({ current: value === current })}
+                  size="sm"
+                  variant={value === current ? 'primary' : 'ghost'}
+                  className="min-w-control-sm font-weight-3"
                   onClick={() => go(value)}
                 >
                   {value}
-                </button>
+                </Button>
               </span>
             )
           })}
-          <button
+          <Button
             type="button"
             data-slot="pagination-next"
-            className={pageButtonVariants()}
+            size="sm"
+            variant="ghost"
+            className="min-w-control-sm font-weight-3"
             disabled={count < 1 || current >= count}
             onClick={() => go(current + 1)}
           >
             Next
-          </button>
+          </Button>
         </>
       ) : (
         children

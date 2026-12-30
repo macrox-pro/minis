@@ -9,7 +9,7 @@ The six steps `space-1` through `space-6` default to **4, 8, 12, 16, 20 and 24px
 - `Stack` uses gaps of 8, 12 and 16px for `sm`, `md` and `lg`. The default is `md`.
 - `Card` pairs padding of 12, 16 and 20px with gaps of 8, 8 and 12px. Its `padding="none"` removes both.
 - `NavBar` uses a `min-h-control-lg` row (48px floor) with `px-space-3` (12px), `py-space-2` (8px), and `gap-space-2` (8px) below `md`; from `md` the horizontal padding is `px-space-4` (16px) and the gap is `gap-space-3` (12px). With the default 40px `IconButton` `md` controls and `py-space-2`, the row resolves to 56px. The full-width bar root has no corner radius and adds horizontal safe-area padding only; an app-composed back control in `leading` uses the existing `IconButton` `md` (40px, `rounded-control`, 20px icon).
-- `rounded-control` and `rounded-surface` default to 8 and 12px. Circular shapes use `rounded-full`.
+- `rounded-control` and `rounded-surface` default to 8 and 12px. Circular shapes use `rounded-full`. `Checkbox` intentionally uses a 4px (`0.25rem`) mark radius inside its control; keep that documented visual exception rather than rounding the check mark to the 8px control radius.
 - Safe-area offsets come from the host or browser. Keep them separate from layout spacing.
 
 Compare the six steps in Storybook under **Foundation → Tokens & Portal → Spacing**. The bars use the active theme. Their labels show the defaults.
@@ -20,21 +20,21 @@ The 14 sized components default to `md`. The step selects a value within a famil
 
 | Measurement              |  sm |  md |  lg |
 | ------------------------ | --: | --: | --: |
-| Control height           |  32 |  40 |  48 |
+| Control min-height       |  32 |  40 |  48 |
 | Control padding per side |  12 |  16 |  20 |
 | Control gap              |   8 |   8 |  12 |
 | Icon side                |  16 |  20 |  24 |
 | Avatar side              |  24 |  40 |  48 |
 | Button label font size   |  15 |  16 |  17 |
 
-- `Button`, `Input` and `Select` share heights and horizontal padding. Fields keep 17px text at all three sizes. An adornment reserves its icon width and gap on the corresponding side.
-- `IconButton` and `PinInput` cells use square control sizes. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
+- `Button`, `Input`, `NativeSelect`, `Select`, `MultiSelect`, `DateInput`, `TimeInput` and `DatePicker` use the control size as a minimum-height floor and share horizontal padding where they are fields. Fields keep 17px text at all three sizes. An adornment reserves its icon width and gap on the corresponding side. MultiSelect's `chipsPlacement="below"` keeps the field on that floor and lets the chip row add only the height its wrapped content needs.
+- `IconButton` and `PinInput` cells keep square control sizes and do not shrink inside flex layouts. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
 - `Avatar` and `AvatarStack` use the avatar scale. The stack overlap is one fifth of the avatar size.
 - `Tag` uses control height, small control padding and Caption level 1. `Badge` counts use icon heights, while dots have their own diameters.
 - `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` scales the box and uses the large icon size for both medium and large rings.
 - `Textarea` uses native `rows`, a minimum height of one large control, medium horizontal padding and small vertical padding.
 
-Control padding and gaps have independent theme overrides. Use `px-padding-control-md` and `gap-gap-control-md` in a control recipe even where the default pixels match a layout step. With `cn` or `tv`, a later `h-12` replaces `h-control-md` while `sm:h-control-md` still applies at its breakpoint.
+Control padding and gaps have independent theme overrides. Use `px-padding-control-md` and `gap-gap-control-md` in a control recipe even where the default pixels match a layout step. `min-h-control-*` sets a floor: larger text, wrapping content and browser zoom can grow the control beyond 32, 40 or 48px. With `cn` or `tv`, a later `min-h-12` replaces `min-h-control-md` while `sm:min-h-control-md` still applies at its breakpoint. A fixed `h-*` utility sets an explicit height and can prevent content from growing; use `min-h-*` when the control should grow.
 
 ## Typography
 
