@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { installFrameQueue } from '../testing/frame-queue'
 import { useSelectionIndicator } from './use-selection-indicator'
 
 class StubResizeObserver {
@@ -63,39 +64,8 @@ function mockRect(element: Element, value: DOMRect) {
   element.getBoundingClientRect = () => value
 }
 
-function installFrameQueue() {
-  const frames = new Map<number, FrameRequestCallback>()
-  let nextId = 1
-  const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-    const id = nextId
-    nextId += 1
-    frames.set(id, callback)
-    return id
-  })
-  const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => {
-    frames.delete(id)
-  })
-  return {
-    raf,
-    cancel,
-    flush() {
-      for (const [id, callback] of frames) {
-        frames.delete(id)
-        callback(16)
-      }
-    },
-    restore() {
-      raf.mockRestore()
-      cancel.mockRestore()
-    },
-  }
-}
-
-const originalResizeObserver = globalThis.ResizeObserver
-
 afterEach(() => {
   StubResizeObserver.instances = []
-  globalThis.ResizeObserver = originalResizeObserver
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -200,7 +170,7 @@ describe('useSelectionIndicator', () => {
   it('observes the container and every rendered item, updates on reflow and cleanup disconnects', () => {
     const frames = installFrameQueue()
     const rafCancel = frames.cancel
-    globalThis.ResizeObserver = StubResizeObserver as unknown as typeof ResizeObserver
+    vi.stubGlobal('ResizeObserver', StubResizeObserver)
     const addSpy = vi.spyOn(window, 'addEventListener')
     const removeSpy = vi.spyOn(window, 'removeEventListener')
     const view = render(<Probe values={['a', 'b', 'c']} selected="a" />)

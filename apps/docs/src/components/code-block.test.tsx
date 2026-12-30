@@ -54,11 +54,11 @@ describe('CodeBlock', () => {
 
     const copy = screen.getByRole('button', { name: content.ui.copyLabel })
     expect(copy).toHaveTextContent(content.ui.copy)
-    expect(copy.querySelector('svg[aria-hidden="true"]')).toHaveClass('tabler-icon-copy')
     fireEvent.click(copy)
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(source))
     await waitFor(() => expect(copy).toHaveTextContent(content.ui.copied))
-    expect(copy.querySelector('svg[aria-hidden="true"]')).toHaveClass('tabler-icon-check')
+    expect(copy).toHaveAttribute('aria-label', content.ui.copyLabel)
+    expect(copy.querySelector('[aria-live="polite"]')).toHaveTextContent(content.ui.copied)
   })
 
   it('resets the copied state after the copy confirmation window', async () => {

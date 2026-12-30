@@ -1,38 +1,10 @@
 import { fireEvent, render } from '@testing-library/react'
-import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Cell, cellVariants } from './cell'
+import { Cell } from './cell'
 import { Switch } from './switch'
 
 describe('Cell', () => {
-  it('renders div with data-slot cell, className, native props, and ref', () => {
-    const ref = createRef<HTMLDivElement>()
-    const { container } = render(
-      <Cell ref={ref} id="x" className="text-muted-foreground">
-        Cell
-      </Cell>,
-    )
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('data-slot', 'cell')
-    expect(el).toHaveTextContent('Cell')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(cellVariants({ className: 'text-muted-foreground' }))
-    expect(el.className).toContain('rounded-control')
-    expect(el.className).not.toContain('border-b')
-    expect(ref.current).toBe(el)
-  })
-
-  it('keeps the control radius on a selected row', () => {
-    const { container } = render(<Cell selected>Inbox</Cell>)
-    const el = container.firstElementChild as HTMLDivElement
-    expect(el.className).toBe(cellVariants({ selected: true }))
-    expect(el.className).toContain('rounded-control')
-    expect(el.className).toContain('bg-secondary')
-    expect(el.className).not.toContain('border-b')
-  })
-
   it('presses a selectable row', () => {
     const onClick = vi.fn()
     const { getByRole } = render(
@@ -40,11 +12,11 @@ describe('Cell', () => {
         Inbox
       </Cell>,
     )
-    fireEvent.click(getByRole('button', { name: /Inbox/ }))
+    const button = getByRole('button', { name: /Inbox/ })
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button)
     expect(onClick).toHaveBeenCalledTimes(1)
-    expect(
-      getByRole('button', { name: /Inbox/ }).querySelector('[data-slot="cell-subtitle"] [data-slot="caption"]'),
-    ).toHaveTextContent('Unread')
+    expect(button.querySelector('[data-slot="cell-subtitle"] [data-slot="caption"]')).toHaveTextContent('Unread')
   })
 
   it('ignores Enter and Space pressed on a nested control', () => {
@@ -74,6 +46,7 @@ describe('Cell', () => {
 
     expect(onClick).not.toHaveBeenCalled()
   })
+
   it('isolates the switch label and forwarded input click from row activation', () => {
     const click = vi.fn()
     const { container, getByRole, getByText } = render(

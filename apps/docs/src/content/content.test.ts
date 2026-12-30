@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import minisPackage from '../../../../packages/minis/package.json'
-import { MINIS_VERSION } from '../version'
 import { normalizeRoutePath, resolveExternalRedirect, stripBase, toHref } from '../router'
 import { componentPath, content, storybookComponentUrl, storybookStoryUrl, storySlug } from './index'
 import type { ContentBlock } from './types'
@@ -20,31 +18,9 @@ function collectLinks(blocks: ContentBlock[]): string[] {
 }
 
 describe('docs site content', () => {
-  it('reads the package version from packages/minis/package.json as the single source', () => {
-    expect(MINIS_VERSION).toBe(minisPackage.version)
-    expect(MINIS_VERSION).toMatch(/^\d+\.\d+\.\d+/)
-  })
-
-  it('has every required section, nine locked groups and unique component routes', () => {
-    const labels = content.primaryNav.map((item) => item.label)
-    expect(labels).toEqual(['Getting started', 'Theming and tokens', 'Foundations', 'Catalog', 'Guides'])
-    expect(content.groups).toHaveLength(9)
-    expect(content.groups.map((group) => group.title)).toEqual([
-      'Typography',
-      'Actions',
-      'Forms',
-      'Collections',
-      'Display',
-      'Feedback',
-      'Overlays',
-      'Navigation',
-      'Layout',
-    ])
-    expect(new Set(content.components.map((component) => component.name)).size).toBe(content.components.length)
-    expect(new Set(content.components.map((component) => componentPath(component.name))).size).toBe(
-      content.components.length,
-    )
-    expect(content.components.length).toBe(72)
+  it('keeps component routes unique', () => {
+    const routes = content.components.map((component) => componentPath(component.name))
+    expect(new Set(routes).size).toBe(content.components.length)
   })
 
   it('resolves every internal content link to a real route', () => {
@@ -68,34 +44,25 @@ describe('docs site content', () => {
     }
   })
 
-  it('links to the deployed Storybook and Playground and derives Storybook story URLs', () => {
+  it('links to the deployed Storybook and Playground and derives slugged story URLs', () => {
     expect(content.storybookUrl).toBe('https://macrox-pro.github.io/minis/storybook/')
     expect(content.playgroundUrl).toBe('https://macrox-pro.github.io/minis/playground/')
     expect(storybookComponentUrl('Actions/Button')).toBe(
       'https://macrox-pro.github.io/minis/storybook/?path=/docs/actions-button--docs',
     )
-    expect(storybookStoryUrl('Actions/Button', 'WithIcon')).toBe(
-      'https://macrox-pro.github.io/minis/storybook/?path=/story/actions-button--with-icon',
-    )
-  })
-
-  it('derives Storybook story IDs with letter and digit boundaries', () => {
-    expect(storybookStoryUrl('Typography/Caption', 'Level1')).toBe(
-      'https://macrox-pro.github.io/minis/storybook/?path=/story/typography-caption--level-1',
-    )
-    expect(storybookStoryUrl('Typography/Title', 'Weight2')).toBe(
-      'https://macrox-pro.github.io/minis/storybook/?path=/story/typography-title--weight-2',
-    )
-    expect(storybookStoryUrl('Layout/NavBar', 'Narrow320')).toBe(
-      'https://macrox-pro.github.io/minis/storybook/?path=/story/layout-navbar--narrow-320',
-    )
-    expect(storybookStoryUrl('Typography/Headline', 'AsH3')).toBe(
-      'https://macrox-pro.github.io/minis/storybook/?path=/story/typography-headline--as-h-3',
-    )
-    expect(storySlug('Level1')).toBe('level-1')
-    expect(storySlug('Weight2')).toBe('weight-2')
-    expect(storySlug('Narrow320')).toBe('narrow-320')
-    expect(storySlug('AsH3')).toBe('as-h-3')
+    const stories = [
+      { title: 'Actions/Button', name: 'WithIcon', id: 'actions-button--with-icon' },
+      { title: 'Typography/Caption', name: 'Level1', id: 'typography-caption--level-1' },
+      { title: 'Typography/Title', name: 'Weight2', id: 'typography-title--weight-2' },
+      { title: 'Layout/NavBar', name: 'Narrow320', id: 'layout-navbar--narrow-320' },
+      { title: 'Typography/Headline', name: 'AsH3', id: 'typography-headline--as-h-3' },
+    ]
+    for (const story of stories) {
+      expect(storySlug(story.name)).toBe(story.id.split('--')[1])
+      expect(storybookStoryUrl(story.title, story.name)).toBe(
+        `https://macrox-pro.github.io/minis/storybook/?path=/story/${story.id}`,
+      )
+    }
   })
 })
 

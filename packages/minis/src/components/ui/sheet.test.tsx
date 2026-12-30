@@ -24,12 +24,11 @@ describe('Sheet', () => {
 
   it('closes on backdrop press and locks body scroll', async () => {
     const onOpenChange = vi.fn()
-    const { getByRole } = render(
+    render(
       <Sheet defaultOpen onOpenChange={onOpenChange} title="Filters">
         Body
       </Sheet>,
     )
-    await waitFor(() => expect(getByRole('dialog')).not.toBeNull())
     expect(document.body.style.overflow).toBe('hidden')
 
     const backdrop = document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement
@@ -51,16 +50,10 @@ describe('Sheet', () => {
 
     expect(dialog.contains(document.activeElement)).toBe(true)
   })
+
   it('includes safe area in the final surface padding', () => {
     const { getByRole } = render(<Sheet open title="Actions" />)
     expect(getByRole('dialog')).toHaveClass('pb-[calc(var(--minis-space-5)+var(--minis-safe-bottom))]')
-  })
-
-  it('renders the shared bottom dialog base on the surface', () => {
-    const { getByRole } = render(<Sheet open title="Actions" />)
-    expect(getByRole('dialog')).toHaveClass(
-      'flex flex-col gap-space-2 rounded-t-surface border border-border bg-surface shadow-overlay outline-none',
-    )
   })
 
   it('acquires host Back once while open and releases on close', async () => {

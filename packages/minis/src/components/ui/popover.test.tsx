@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithHostBack } from '../../testing/host-back'
@@ -15,15 +15,18 @@ describe('Popover', () => {
     expect(queryByRole('dialog')).toBeNull()
 
     fireEvent.click(getByRole('button', { name: 'Open' }))
-    await waitFor(() => expect(getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
-    expect(getByRole('dialog').querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'open')
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(dialog).toHaveAttribute('data-slot', 'popover')
+    expect(dialog.querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'open')
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(getByRole('dialog').querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'closed')
     await waitFor(() => expect(queryByRole('dialog')).toBeNull())
 
     fireEvent.click(getByRole('button', { name: 'Open' }))
-    await waitFor(() => expect(getByRole('dialog')).toBeInTheDocument())
+    await screen.findByRole('dialog')
+    await act(async () => {})
     fireEvent.pointerDown(document.body)
     await waitFor(() => expect(queryByRole('dialog')).toBeNull())
 
@@ -39,16 +42,13 @@ describe('Popover', () => {
       </Popover>,
     )
     fireEvent.click(getByRole('button', { name: 'Open' }))
-    const popover = await waitFor(() => {
-      const el = getByRole('dialog')
-      expect(el).toBeInTheDocument()
-      return el as HTMLElement
-    })
+    const popover = await screen.findByRole('dialog')
+    await act(async () => {})
 
-    expect(popover.getAttribute('data-slot')).toBe('popover')
+    expect(popover).toHaveAttribute('data-slot', 'popover')
     expect(popover.style.transform).toMatch(/translate/)
-    expect(popover.getAttribute('data-placement')).toBe('top')
-    expect(popover.querySelector('[data-slot="popover-content"]')?.className).toContain('minis-motion-float')
+    expect(popover).toHaveAttribute('data-placement', 'top')
+    expect(popover.querySelector('[data-slot="popover-content"]')).toHaveClass('minis-motion-float')
   })
   it('respects a cancelled trigger click', () => {
     const change = vi.fn()
@@ -76,12 +76,14 @@ describe('Popover', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Sticky trigger' }))
     const stickyPopover = await screen.findByRole('dialog')
-    await waitFor(() => expect(stickyPopover.style.position).toBe('fixed'))
+    await act(async () => {})
+    expect(stickyPopover.style.position).toBe('fixed')
     sticky.unmount()
 
     render(<Popover trigger={<button type="button">Flow trigger</button>}>Flow panel</Popover>)
     fireEvent.click(screen.getByRole('button', { name: 'Flow trigger' }))
     const flowPopover = await screen.findByRole('dialog')
+    await act(async () => {})
     expect(flowPopover.style.position).toBe('absolute')
   })
 
@@ -96,7 +98,9 @@ describe('Popover', () => {
     expect(counts.acquisitions).toBe(0)
 
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
-    await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-slot', 'popover'))
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(dialog).toHaveAttribute('data-slot', 'popover')
     expect(counts.acquisitions).toBe(1)
 
     fireEvent.click(await screen.findByTestId('host-back'))

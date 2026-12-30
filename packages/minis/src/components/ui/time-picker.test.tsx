@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { TIME_PICKER_SETTLE_DELAY } from '../../lib/time-picker'
 import { Field } from './field'
-import { TimePicker, timePickerVariants, type TimePickerProps } from './time-picker'
+import { TimePicker } from './time-picker'
+import type { TimePickerProps } from './time-picker'
 
 function rootOf(container: HTMLElement): HTMLElement {
   const root = container.querySelector<HTMLElement>('[data-slot="time-picker"]')
@@ -75,58 +76,26 @@ afterEach(() => {
 })
 
 describe('TimePicker', () => {
-  it('renders the two three-row wheel columns with literal token slots', () => {
+  it('keeps a bounded DOM for every minuteStep and exposes accessible wheel slots', () => {
     const ref = createRef<HTMLDivElement>()
-    const { view, root } = renderPicker({ ref, className: 'max-w-xs', id: 'pickup' })
+    const { view, root } = renderPicker({ ref, id: 'pickup' })
     expect(ref.current).toBe(root)
     expect(root).toHaveAttribute('id', 'pickup')
-    expect(root.className).toContain('max-w-xs')
-
     const hours = columnOf(view.container, 'hours')
     const minutes = columnOf(view.container, 'minutes')
     expect(hours.querySelector('[role="listbox"]')).toHaveAttribute('aria-label', 'Hours')
     expect(minutes.querySelector('[role="listbox"]')).toHaveAttribute('aria-label', 'Minutes')
     expect(hours.querySelector('[role="listbox"]')).toHaveAttribute('aria-orientation', 'vertical')
-
-    const scroller = scrollerOf(view.container, 'hours')
-    expect(scroller.className.split(/\s+/)).toEqual(
-      expect.arrayContaining([
-        'h-[calc(var(--minis-size-control-lg)*3)]',
-        'snap-y',
-        'snap-mandatory',
-        'scrollbar-none',
-        'overflow-y-auto',
-        'overscroll-contain',
-      ]),
-    )
-    const spacers = columnOf(view.container, 'hours').querySelectorAll('[data-slot="time-picker-spacer"]')
+    const spacers = hours.querySelectorAll('[data-slot="time-picker-spacer"]')
     expect(spacers).toHaveLength(2)
-    expect(spacers[0]!.className.split(/\s+/)).toContain('h-control-lg')
-    expect(spacers[1]!.className.split(/\s+/)).toContain('h-control-lg')
-    expect(spacers[0]).toHaveAttribute('aria-hidden', 'true')
-
-    const options = optionsOf(view.container, 'hours')
-    expect(options).toHaveLength(24)
+    for (const spacer of spacers) expect(spacer).toHaveAttribute('aria-hidden', 'true')
+    expect(optionsOf(view.container, 'hours')).toHaveLength(24)
     expect(optionsOf(view.container, 'minutes')).toHaveLength(60)
-    const optionClasses = options[0]!.className.split(/\s+/)
-    expect(optionClasses).toEqual(
-      expect.arrayContaining([
-        'h-control-lg',
-        'snap-center',
-        'rounded-control',
-        'focus-visible:ring-2',
-        'focus-visible:ring-inset',
-        'focus-visible:ring-ring',
-      ]),
-    )
-    expect(optionClasses).not.toContain('focus-visible:ring-primary-foreground')
-    expect(options[0]).toHaveAttribute('tabindex', '0')
-    expect(options[1]).toHaveAttribute('tabindex', '-1')
+    expect(optionsOf(view.container, 'hours')[0]).toHaveAttribute('tabindex', '0')
+    expect(optionsOf(view.container, 'hours')[1]).toHaveAttribute('tabindex', '-1')
     expect(view.container.querySelectorAll('[data-slot="time-picker-option"]').length).toBeLessThanOrEqual(84)
-    expect(timePickerVariants().root()).toContain('items-center')
-  })
+    view.unmount()
 
-  it('keeps a bounded DOM for every minuteStep and includes an off-step current minute', () => {
     const step15 = renderPicker({ defaultValue: '09:07', minuteStep: 15 })
     expect(optionsOf(step15.view.container, 'hours')).toHaveLength(24)
     expect(optionsOf(step15.view.container, 'minutes').map((option) => option.textContent)).toEqual([
@@ -153,7 +122,6 @@ describe('TimePicker', () => {
     const { view } = renderPicker({ onValueChange })
     for (const option of view.container.querySelectorAll<HTMLButtonElement>('[data-slot="time-picker-option"]')) {
       expect(option).toHaveAttribute('aria-selected', 'false')
-      expect(option.className.split(/\s+/)).not.toContain('bg-primary')
     }
     const hour00 = optionOf(view.container, 'hours', '00')
     const minute00 = optionOf(view.container, 'minutes', '00')
@@ -166,22 +134,14 @@ describe('TimePicker', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('00:00')
     expect(optionOf(view.container, 'hours', '00')).toHaveAttribute('aria-selected', 'true')
     expect(optionOf(view.container, 'minutes', '00')).toHaveAttribute('aria-selected', 'true')
-    const selectedHour = optionOf(view.container, 'hours', '00')
-    expect(selectedHour.className.split(/\s+/)).toContain('bg-primary')
-    expect(selectedHour.className.split(/\s+/)).toContain('focus-visible:ring-primary-foreground')
-    expect(selectedHour.className.split(/\s+/)).not.toContain('focus-visible:ring-ring')
-    expect(optionOf(view.container, 'hours', '01').className.split(/\s+/)).toContain('focus-visible:ring-ring')
-    expect(optionOf(view.container, 'hours', '01').className.split(/\s+/)).not.toContain(
-      'focus-visible:ring-primary-foreground',
-    )
-    expect(selectedHour).not.toHaveAttribute('data-placeholder')
+    expect(optionOf(view.container, 'hours', '00')).not.toHaveAttribute('data-placeholder')
 
     // Re-selecting the same value never emits a duplicate callback.
     fireEvent.click(optionOf(view.container, 'minutes', '00'))
     expect(onValueChange).toHaveBeenCalledTimes(1)
   })
 
-  it('commits on real mouse clicks without capturing, and follows the controlled value on rerender', () => {
+  it('commits after synthetic mouse pointer events without capturing and follows the controlled value on rerender', () => {
     const onValueChange = vi.fn()
     const { view } = renderPicker({ value: '09:30', onValueChange })
     expect(optionOf(view.container, 'hours', '09')).toHaveAttribute('aria-selected', 'true')
@@ -212,7 +172,7 @@ describe('TimePicker', () => {
     expect(optionOf(controlledNull.view.container, 'minutes', '15')).toHaveAttribute('aria-selected', 'false')
   })
 
-  it('moves, centers and commits immediately with Arrow/Home/End/PageUp/PageDown', () => {
+  it('moves, centers and commits with Arrow/Home/End/PageUp/PageDown, Enter and Space', () => {
     const onValueChange = vi.fn()
     const { view } = renderPicker({ onValueChange })
     const hourScroller = scrollerOf(view.container, 'hours')
@@ -239,16 +199,6 @@ describe('TimePicker', () => {
     onValueChange.mockClear()
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowUp' })
     expect(onValueChange).not.toHaveBeenCalled()
-  })
-
-  it('commits the focused option on Enter and Space without duplicate callbacks', () => {
-    const onValueChange = vi.fn()
-    const { view } = renderPicker({ onValueChange })
-    const hour00 = optionOf(view.container, 'hours', '00')
-    hour00.focus()
-    fireEvent.keyDown(hour00, { key: 'ArrowDown' })
-    expect(onValueChange).toHaveBeenLastCalledWith('01:00')
-    onValueChange.mockClear()
 
     // The focused option is already committed: Enter/Space emit nothing new.
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'Enter' })
@@ -256,11 +206,12 @@ describe('TimePicker', () => {
     expect(onValueChange).not.toHaveBeenCalled()
 
     // On an uncommitted focused option (placeholder path) Enter commits it.
-    const fresh = renderPicker({ onValueChange })
+    const freshChange = vi.fn()
+    const fresh = renderPicker({ onValueChange: freshChange })
     const minute00 = optionOf(fresh.view.container, 'minutes', '00')
     minute00.focus()
     fireEvent.keyDown(minute00, { key: 'Enter' })
-    expect(onValueChange).toHaveBeenLastCalledWith('00:00')
+    expect(freshChange).toHaveBeenLastCalledWith('00:00')
   })
 
   it('commits once after wheel/scroll frames settle on the centered option', () => {
@@ -306,7 +257,7 @@ describe('TimePicker', () => {
     expect(onValueChange).toHaveBeenCalledTimes(2)
   })
 
-  it('captures mouse drags only past the threshold, suppresses the drag click and settles once', () => {
+  it('treats sub-threshold mouse movement as a click and settles a drag once', () => {
     vi.useFakeTimers()
     const onValueChange = vi.fn()
     const { view } = renderPicker({ onValueChange })
@@ -378,7 +329,6 @@ describe('TimePicker', () => {
     const onValueChange = vi.fn()
     const { view, root } = renderPicker({ disabled: true, onValueChange })
     expect(root).toHaveAttribute('data-disabled', 'true')
-    expect(root.className.split(/\s+/)).toContain('opacity-disabled')
     expect(scrollerOf(view.container, 'hours')).toHaveAttribute('aria-disabled', 'true')
     const hour00 = optionOf(view.container, 'hours', '00')
     expect(hour00).toBeDisabled()

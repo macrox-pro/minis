@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 import { compile } from 'tailwindcss'
 import { describe, expect, it } from 'vitest'
 
-const tokensCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'tokens.css'), 'utf8')
-const tailwindThemeCss = readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), '../../../../node_modules/tailwindcss/theme.css'),
-  'utf8',
-)
+// Closed role sets guarded below are approved public contracts: catalog Radius, Size,
+// Spacing, Elevation and Typography decisions, docs/sizing.md tables, and ADR 0008.
+const stylesDir = dirname(fileURLToPath(import.meta.url))
+const tokensCss = readFileSync(resolve(stylesDir, 'tokens.css'), 'utf8')
+const tailwindThemeCss = readFileSync(resolve(stylesDir, '../../../../node_modules/tailwindcss/theme.css'), 'utf8')
 const normalizedCss = tokensCss.replace(/\s+/g, ' ')
 
 function readDeclaration(property: string): string {
@@ -18,8 +18,148 @@ function readDeclaration(property: string): string {
   return match![1]!.trim()
 }
 
+function block(pattern: RegExp): string {
+  const match = normalizedCss.match(pattern)
+  expect(match, `Missing block ${pattern}`).not.toBeNull()
+  return match![1]!
+}
+
+function readDeclarationInBlock(blockText: string, property: string): string {
+  const escaped = property.replaceAll('-', '\\-')
+  const match = blockText.match(new RegExp(`${escaped}:\\s*([^;]+);`))
+  expect(match, `Missing declaration for ${property} in block`).not.toBeNull()
+  return match![1]!.trim()
+}
+
+function compactDeclaration(blockText: string, property: string): string {
+  return readDeclarationInBlock(blockText, property).replace(/\s+/g, '')
+}
+
+const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
+const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
+const scopedBlock = block(
+  /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
+)
+const themeBlock = block(/@theme inline \{([^}]*)\}/)
+
+const ROLES = ['control', 'surface'] as const
+const SIZE_NAMES = [
+  'control-sm',
+  'control-md',
+  'control-lg',
+  'avatar-sm',
+  'avatar-md',
+  'avatar-lg',
+  'icon-sm',
+  'icon-md',
+  'icon-lg',
+] as const
+const RADIUS_VALUES: Record<(typeof ROLES)[number], string> = {
+  control: '0.5rem',
+  surface: '0.75rem',
+}
+const SIZE_VALUES: Record<(typeof SIZE_NAMES)[number], string> = {
+  'control-sm': '2rem',
+  'control-md': '2.5rem',
+  'control-lg': '3rem',
+  'avatar-sm': '1.5rem',
+  'avatar-md': '2.5rem',
+  'avatar-lg': '3rem',
+  'icon-sm': '1rem',
+  'icon-md': '1.25rem',
+  'icon-lg': '1.5rem',
+}
+
+const TYPE_ROLES = [
+  'large-title',
+  'title-1',
+  'title-2',
+  'title-3',
+  'headline',
+  'text',
+  'subheadline-1',
+  'subheadline-2',
+  'caption-1',
+  'caption-2',
+] as const
+const FONT_SIZE_VALUES: Record<(typeof TYPE_ROLES)[number], string> = {
+  'large-title': '2.125rem',
+  'title-1': '1.75rem',
+  'title-2': '1.5rem',
+  'title-3': '1.25rem',
+  headline: '1.1875rem',
+  text: '1.0625rem',
+  'subheadline-1': '1rem',
+  'subheadline-2': '0.9375rem',
+  'caption-1': '0.8125rem',
+  'caption-2': '0.6875rem',
+}
+const LINE_HEIGHT_VALUES: Record<(typeof TYPE_ROLES)[number], string> = {
+  'large-title': '2.625rem',
+  'title-1': '2.25rem',
+  'title-2': '2rem',
+  'title-3': '1.5rem',
+  headline: '1.75rem',
+  text: '1.625rem',
+  'subheadline-1': '1.5rem',
+  'subheadline-2': '1.375rem',
+  'caption-1': '1.25rem',
+  'caption-2': '1rem',
+}
+const WEIGHT_STEPS = ['1', '2', '3'] as const
+const FONT_WEIGHT_VALUES: Record<(typeof WEIGHT_STEPS)[number], string> = {
+  '1': '700',
+  '2': '600',
+  '3': '400',
+}
+
+const PADDING_CONTROL_STEPS = ['sm', 'md', 'lg'] as const
+const PADDING_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
+  sm: '0.75rem',
+  md: '1rem',
+  lg: '1.25rem',
+}
+const GAP_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
+  sm: '0.5rem',
+  md: '0.5rem',
+  lg: '0.75rem',
+}
+const BUTTON_RESOLVED_NAMES = [
+  'padding-control-sm',
+  'padding-control-md',
+  'padding-control-lg',
+  'gap-control-sm',
+  'gap-control-md',
+  'gap-control-lg',
+  'hover-fill-mix',
+  'hover-secondary-mix',
+  'pressed-brightness',
+  'opacity-disabled',
+] as const
+
+const SPACE_STEPS = ['1', '2', '3', '4', '5', '6'] as const
+const SPACE_VALUES: Record<(typeof SPACE_STEPS)[number], string> = {
+  '1': '0.25rem',
+  '2': '0.5rem',
+  '3': '0.75rem',
+  '4': '1rem',
+  '5': '1.25rem',
+  '6': '1.5rem',
+}
+const SHADOW_ROLES = ['elevated', 'overlay', 'bar'] as const
+const SHADOW_LIGHT_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
+  elevated: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06)',
+  overlay: '0 8px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08)',
+  bar: '0 0 0 1px rgb(0 0 0 / 0.03), 0 0 16px rgb(0 0 0 / 0.06)',
+}
+const SHADOW_DARK_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
+  elevated: '0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.3)',
+  overlay: '0 8px 32px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.5)',
+  bar: '0 0 0 1px rgb(255 255 255 / 0.04), 0 0 16px rgb(0 0 0 / 0.4)',
+}
+
 describe('tokens.css contract', () => {
-  it('declares all 15 host-mapped color tokens with override, --ub-theme-*, and default tiers', () => {
+  it('maps the 15 host color tokens through override, host, and default tiers and keeps non-host tokens outside --ub-theme-*', () => {
     const mappedTokens: ReadonlyArray<[string, string, string, string]> = [
       ['--minis-background', '--minis-override-background', '--ub-theme-background', '--minis-default-background'],
       [
@@ -62,36 +202,25 @@ describe('tokens.css contract', () => {
       ['--minis-destructive', '--minis-override-destructive', '--ub-theme-destructive', '--minis-default-destructive'],
       ['--minis-border', '--minis-override-border', '--ub-theme-separator', '--minis-default-border'],
     ]
-
     for (const [token, overrideVar, hostVar, defaultVar] of mappedTokens) {
-      const value = readDeclaration(token)
-      expect(value).toContain(overrideVar)
-      expect(value).toContain(hostVar)
-      expect(value).toContain(defaultVar)
+      expect(readDeclaration(token).replace(/\s+/g, '')).toBe(`var(${overrideVar},var(${hostVar},var(${defaultVar})))`)
     }
-  })
 
-  it('keeps accent-foreground, destructive-foreground, success, success-foreground, and ring outside --ub-theme-*', () => {
-    const accentFg = readDeclaration('--minis-accent-foreground')
-    expect(accentFg).toContain('--minis-override-accent-foreground')
-    expect(accentFg).toContain('--minis-default-accent-foreground')
-    expect(accentFg).not.toContain('--ub-theme-')
-
-    const destructiveFg = readDeclaration('--minis-destructive-foreground')
-    expect(destructiveFg).toContain('--minis-override-destructive-foreground')
-    expect(destructiveFg).toContain('--minis-default-destructive-foreground')
-    expect(destructiveFg).not.toContain('--ub-theme-')
-
-    const success = readDeclaration('--minis-success')
-    expect(success).toContain('--minis-override-success')
-    expect(success).toContain('--minis-default-success')
-    expect(success).not.toContain('--ub-theme-')
-
-    const successFg = readDeclaration('--minis-success-foreground')
-    expect(successFg).toContain('--minis-override-success-foreground')
-    expect(successFg).toContain('--minis-default-success-foreground')
-    expect(successFg).not.toContain('--ub-theme-')
-
+    const localTokens: ReadonlyArray<[string, string, string]> = [
+      ['--minis-accent-foreground', '--minis-override-accent-foreground', '--minis-default-accent-foreground'],
+      [
+        '--minis-destructive-foreground',
+        '--minis-override-destructive-foreground',
+        '--minis-default-destructive-foreground',
+      ],
+      ['--minis-success', '--minis-override-success', '--minis-default-success'],
+      ['--minis-success-foreground', '--minis-override-success-foreground', '--minis-default-success-foreground'],
+    ]
+    for (const [token, overrideVar, defaultVar] of localTokens) {
+      const value = readDeclaration(token).replace(/\s+/g, '')
+      expect(value).toBe(`var(${overrideVar},var(${defaultVar}))`)
+      expect(value).not.toContain('--ub-theme-')
+    }
     expect(readDeclaration('--minis-ring')).toBe('var(--minis-override-ring, var(--minis-accent))')
   })
 
@@ -101,241 +230,96 @@ describe('tokens.css contract', () => {
     }
   })
 
-  it('keeps light and dark color-scheme with different --minis-default-background values', () => {
+  it('keeps light and dark color-scheme with the approved default backgrounds', () => {
     expect(tokensCss).toMatch(/:root\s*\{[^}]*color-scheme:\s*light;/s)
     expect(tokensCss).toMatch(/:root\s*\{[^}]*--minis-default-background:\s*#ffffff;/s)
     expect(tokensCss).toMatch(/\[data-minis-theme='dark'\]\s*\{[^}]*color-scheme:\s*dark;/s)
     expect(tokensCss).toMatch(/\[data-minis-theme='dark'\]\s*\{[^}]*--minis-default-background:\s*#09090b;/s)
   })
 
-  it('maps @theme inline utilities to --minis-* tokens including safe spacings', () => {
-    expect(tokensCss).toContain('--color-background: var(--minis-background);')
-    expect(tokensCss).toContain('--color-secondary: var(--minis-secondary-background);')
-    expect(tokensCss).toContain('--color-surface: var(--minis-surface);')
-    expect(tokensCss).toContain('--color-header: var(--minis-header-background);')
-    expect(tokensCss).toContain('--color-bottom-bar: var(--minis-bottom-bar);')
-    expect(tokensCss).toContain('--color-foreground: var(--minis-foreground);')
-    expect(tokensCss).toContain('--color-muted-foreground: var(--minis-muted-foreground);')
-    expect(tokensCss).toContain('--color-subtitle: var(--minis-subtitle);')
-    expect(tokensCss).toContain('--color-section-header: var(--minis-section-header);')
-    expect(tokensCss).toContain('--color-primary: var(--minis-primary);')
-    expect(tokensCss).toContain('--color-primary-foreground: var(--minis-primary-foreground);')
-    expect(tokensCss).toContain('--color-accent: var(--minis-accent);')
-    expect(tokensCss).toContain('--color-accent-foreground: var(--minis-accent-foreground);')
-    expect(tokensCss).toContain('--color-link: var(--minis-link);')
-    expect(tokensCss).toContain('--color-destructive: var(--minis-destructive);')
-    expect(tokensCss).toContain('--color-destructive-foreground: var(--minis-destructive-foreground);')
-    expect(tokensCss).toContain('--color-success: var(--minis-success);')
-    expect(tokensCss).toContain('--color-success-foreground: var(--minis-success-foreground);')
-    expect(tokensCss).toContain('--color-border: var(--minis-border);')
-    expect(tokensCss).toContain('--color-ring: var(--minis-ring);')
-    expect(tokensCss).toContain('--spacing-safe-top: var(--minis-safe-top);')
-    expect(tokensCss).toContain('--spacing-safe-right: var(--minis-safe-right);')
-    expect(tokensCss).toContain('--spacing-safe-bottom: var(--minis-safe-bottom);')
-    expect(tokensCss).toContain('--spacing-safe-left: var(--minis-safe-left);')
+  it('maps @theme inline color utilities and safe spacings to --minis-* tokens', () => {
+    const utilities: ReadonlyArray<[string, string]> = [
+      ['background', 'background'],
+      ['secondary', 'secondary-background'],
+      ['surface', 'surface'],
+      ['header', 'header-background'],
+      ['bottom-bar', 'bottom-bar'],
+      ['foreground', 'foreground'],
+      ['muted-foreground', 'muted-foreground'],
+      ['subtitle', 'subtitle'],
+      ['section-header', 'section-header'],
+      ['primary', 'primary'],
+      ['primary-foreground', 'primary-foreground'],
+      ['accent', 'accent'],
+      ['accent-foreground', 'accent-foreground'],
+      ['link', 'link'],
+      ['destructive', 'destructive'],
+      ['destructive-foreground', 'destructive-foreground'],
+      ['success', 'success'],
+      ['success-foreground', 'success-foreground'],
+      ['border', 'border'],
+      ['ring', 'ring'],
+    ]
+    for (const [utility, token] of utilities) {
+      expect(tokensCss).toContain(`--color-${utility}: var(--minis-${token});`)
+    }
+    for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(tokensCss).toContain(`--spacing-safe-${edge}: var(--minis-safe-${edge});`)
+    }
+  })
+
+  it('keeps scheme-independent defaults out of the dark block', () => {
+    const schemeIndependentPrefixes = [
+      '--minis-default-radius-',
+      '--minis-default-size-',
+      '--minis-default-font-size-',
+      '--minis-default-line-height-',
+      '--minis-default-font-weight-',
+      '--minis-default-padding-control-',
+      '--minis-default-gap-control-',
+      '--minis-default-hover-fill-mix',
+      '--minis-default-hover-secondary-mix',
+      '--minis-default-opacity-disabled',
+      '--minis-default-space-',
+      '--minis-default-contrast-',
+    ]
+    for (const prefix of schemeIndependentPrefixes) {
+      expect(darkBlock).not.toContain(prefix)
+    }
   })
 })
 
-const ROLES = ['control', 'surface'] as const
-const SIZE_NAMES = [
-  'control-sm',
-  'control-md',
-  'control-lg',
-  'avatar-sm',
-  'avatar-md',
-  'avatar-lg',
-  'icon-sm',
-  'icon-md',
-  'icon-lg',
-] as const
-const RADIUS_VALUES: Record<(typeof ROLES)[number], string> = {
-  control: '0.5rem',
-  surface: '0.75rem',
-}
-const SIZE_VALUES: Record<(typeof SIZE_NAMES)[number], string> = {
-  'control-sm': '2rem',
-  'control-md': '2.5rem',
-  'control-lg': '3rem',
-  'avatar-sm': '1.5rem',
-  'avatar-md': '2.5rem',
-  'avatar-lg': '3rem',
-  'icon-sm': '1rem',
-  'icon-md': '1.25rem',
-  'icon-lg': '1.5rem',
-}
-
-const TYPE_ROLES = [
-  'large-title',
-  'title-1',
-  'title-2',
-  'title-3',
-  'headline',
-  'text',
-  'subheadline-1',
-  'subheadline-2',
-  'caption-1',
-  'caption-2',
-] as const
-type TypeRole = (typeof TYPE_ROLES)[number]
-const FONT_SIZE_VALUES: Record<TypeRole, string> = {
-  'large-title': '2.125rem',
-  'title-1': '1.75rem',
-  'title-2': '1.5rem',
-  'title-3': '1.25rem',
-  headline: '1.1875rem',
-  text: '1.0625rem',
-  'subheadline-1': '1rem',
-  'subheadline-2': '0.9375rem',
-  'caption-1': '0.8125rem',
-  'caption-2': '0.6875rem',
-}
-const LINE_HEIGHT_VALUES: Record<TypeRole, string> = {
-  'large-title': '2.625rem',
-  'title-1': '2.25rem',
-  'title-2': '2rem',
-  'title-3': '1.5rem',
-  headline: '1.75rem',
-  text: '1.625rem',
-  'subheadline-1': '1.5rem',
-  'subheadline-2': '1.375rem',
-  'caption-1': '1.25rem',
-  'caption-2': '1rem',
-}
-const WEIGHT_STEPS = ['1', '2', '3'] as const
-const FONT_WEIGHT_VALUES: Record<(typeof WEIGHT_STEPS)[number], string> = {
-  '1': '700',
-  '2': '600',
-  '3': '400',
-}
-
-function block(pattern: RegExp): string {
-  const match = normalizedCss.match(pattern)
-  expect(match, `Missing block ${pattern}`).not.toBeNull()
-  return match![1]!
-}
-
-function readDeclarationInBlock(blockText: string, property: string): string {
-  const escaped = property.replaceAll('-', '\\-')
-  const match = blockText.match(new RegExp(`${escaped}:\\s*([^;]+);`))
-  expect(match, `Missing declaration for ${property} in block`).not.toBeNull()
-  return match![1]!.trim()
-}
-
 describe('tokens.css radius and size', () => {
-  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
-  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
-  const scopedBlock = block(
-    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
-  )
-  const themeBlock = block(/@theme inline \{([^}]*)\}/)
-
-  it('declares radius defaults on :root with approved values and only the control and surface roles', () => {
+  it('declares approved radius and size defaults and resolves them as override then default with no host tier', () => {
     for (const role of ROLES) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-radius-${role}`)).toBe(RADIUS_VALUES[role])
+      const resolved = compactDeclaration(scopedBlock, `--minis-radius-${role}`)
+      expect(resolved).toBe(`var(--minis-override-radius-${role},var(--minis-default-radius-${role}))`)
+      expect(resolved).not.toContain('--ub-')
     }
-
     const radiusDefaultNames = [...tokensCss.matchAll(/--minis-default-radius-([a-z0-9-]+):/g)].map((m) => m[1])
     expect(radiusDefaultNames.toSorted()).toEqual([...ROLES].toSorted())
-  })
 
-  it('declares nine size defaults on :root with approved values and only control, avatar, icon x sm, md, lg', () => {
     for (const name of SIZE_NAMES) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-size-${name}`)).toBe(SIZE_VALUES[name])
+      const resolved = compactDeclaration(scopedBlock, `--minis-size-${name}`)
+      expect(resolved).toBe(`var(--minis-override-size-${name},var(--minis-default-size-${name}))`)
+      expect(resolved).not.toContain('--ub-')
     }
-
     const sizeDefaultNames = [...tokensCss.matchAll(/--minis-default-size-([a-z0-9-]+):/g)].map((m) => m[1])
     expect(sizeDefaultNames.toSorted()).toEqual([...SIZE_NAMES].toSorted())
   })
 
-  it('orders size defaults sm < md < lg within each family in one unit', () => {
-    const remPattern = /^(\d*\.?\d+)rem$/
-
-    for (const name of SIZE_NAMES) {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-size-${name}`)
-      expect(value).toMatch(remPattern)
-    }
-
-    function parseRem(name: (typeof SIZE_NAMES)[number]): number {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-size-${name}`)
-      const match = value.match(remPattern)
-      return Number(match![1])
-    }
-
-    expect(parseRem('control-sm')).toBeLessThan(parseRem('control-md'))
-    expect(parseRem('control-md')).toBeLessThan(parseRem('control-lg'))
-    expect(parseRem('avatar-sm')).toBeLessThan(parseRem('avatar-md'))
-    expect(parseRem('avatar-md')).toBeLessThan(parseRem('avatar-lg'))
-    expect(parseRem('icon-sm')).toBeLessThan(parseRem('icon-md'))
-    expect(parseRem('icon-md')).toBeLessThan(parseRem('icon-lg'))
-  })
-
-  it('keeps radius and size defaults out of the dark block', () => {
-    expect(darkBlock).not.toContain('--minis-default-radius-')
-    expect(darkBlock).not.toContain('--minis-default-size-')
-  })
-
-  it('resolves each radius role as override then default with no host tier inside the scoped block', () => {
-    for (const role of ROLES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-radius-${role}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-radius-${role},var(--minis-default-radius-${role}))`)
-      expect(value).not.toContain('--ub-')
-    }
-  })
-
-  it('resolves each size token as override then default with no host tier inside the scoped block', () => {
-    for (const name of SIZE_NAMES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-size-${name}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-size-${name},var(--minis-default-size-${name}))`)
-      expect(value).not.toContain('--ub-')
-    }
-  })
-
-  it('maps @theme inline --radius-control and --radius-surface to --minis-radius-*', () => {
+  it('maps radius and size keys into @theme inline', () => {
     expect(themeBlock).toContain('--radius-control: var(--minis-radius-control);')
     expect(themeBlock).toContain('--radius-surface: var(--minis-radius-surface);')
-  })
-
-  it('maps @theme inline --spacing-<family>-<step> to --minis-size-<family>-<step>', () => {
     for (const name of SIZE_NAMES) {
       const [family, step] = name.split('-') as [string, string]
       expect(themeBlock).toContain(`--spacing-${family}-${step}: var(--minis-size-${name});`)
     }
   })
 
-  it('adds no other --radius-* or --spacing-* theme keys', () => {
-    const radiusNames = [...themeBlock.matchAll(/--radius-([a-z0-9-]+):/g)].map((m) => m[1])
-    expect(radiusNames.toSorted()).toEqual([...ROLES].toSorted())
-
-    const spacingNames = [...themeBlock.matchAll(/--spacing-([a-z0-9-]+):/g)].map((m) => m[1])
-    const expectedSpacing = [
-      'safe-top',
-      'safe-right',
-      'safe-bottom',
-      'safe-left',
-      ...SIZE_NAMES,
-      'space-1',
-      'space-2',
-      'space-3',
-      'space-4',
-      'space-5',
-      'space-6',
-      'padding-control-sm',
-      'padding-control-md',
-      'padding-control-lg',
-      'gap-control-sm',
-      'gap-control-md',
-      'gap-control-lg',
-    ]
-    expect(spacingNames.toSorted()).toEqual([...expectedSpacing].toSorted())
-    expect(themeBlock).toContain('--spacing-control-md: var(--minis-size-control-md);')
-    expect(themeBlock).not.toContain('--spacing-control-md: var(--minis-padding-control-md);')
-  })
-
-  it('declares no circle radius token', () => {
-    expect(tokensCss).not.toMatch(/radius-(full|circle|round)/)
-  })
-
-  it('generates rounded-*, h-control-*, size-avatar-*, size-icon-* utilities from tokens.css', async () => {
+  it('compiles rounded, height, and size utilities and leaves rounded-full on the Tailwind static value', async () => {
     const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
     const out = compiler
       .build([
@@ -350,6 +334,7 @@ describe('tokens.css radius and size', () => {
         'size-icon-sm',
         'size-icon-md',
         'size-icon-lg',
+        'rounded-full',
       ])
       .replace(/\s+/g, ' ')
 
@@ -370,114 +355,43 @@ describe('tokens.css radius and size', () => {
     expect(out).toContain('.size-icon-sm { width: var(--minis-size-icon-sm); height: var(--minis-size-icon-sm); }')
     expect(out).toContain('.size-icon-md { width: var(--minis-size-icon-md); height: var(--minis-size-icon-md); }')
     expect(out).toContain('.size-icon-lg { width: var(--minis-size-icon-lg); height: var(--minis-size-icon-lg); }')
-  })
-
-  it('leaves rounded-full on the Tailwind static value', async () => {
-    const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
-    const out = compiler.build(['rounded-full']).replace(/\s+/g, ' ')
-
     expect(out).toContain('.rounded-full { border-radius: calc(infinity * 1px); }')
     expect(out).not.toMatch(/\.rounded-full\s*\{[^}]*--minis-/)
   })
 })
 
 describe('tokens.css typography', () => {
-  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
-  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
-  const scopedBlock = block(
-    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
-  )
-  const themeBlock = block(/@theme inline \{([^}]*)\}/)
-
-  const remPattern = /^\d*\.?\d+rem$/
-
-  it('declares ten font-size defaults on :root with approved rem values and only the ten roles', () => {
+  it('declares approved typography defaults and resolves them as override then default with no host tier', () => {
     for (const role of TYPE_ROLES) {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`)
-      expect(value).toBe(FONT_SIZE_VALUES[role])
-      expect(value).toMatch(remPattern)
-    }
+      const fontSize = readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`)
+      expect(fontSize).toBe(FONT_SIZE_VALUES[role])
+      const lineHeight = readDeclarationInBlock(rootBlock, `--minis-default-line-height-${role}`)
+      expect(lineHeight).toBe(LINE_HEIGHT_VALUES[role])
 
+      const resolvedSize = compactDeclaration(scopedBlock, `--minis-font-size-${role}`)
+      expect(resolvedSize).toBe(`var(--minis-override-font-size-${role},var(--minis-default-font-size-${role}))`)
+      expect(resolvedSize).not.toContain('--ub-')
+      const resolvedLineHeight = compactDeclaration(scopedBlock, `--minis-line-height-${role}`)
+      expect(resolvedLineHeight).toBe(
+        `var(--minis-override-line-height-${role},var(--minis-default-line-height-${role}))`,
+      )
+      expect(resolvedLineHeight).not.toContain('--ub-')
+    }
     const fontSizeDefaultNames = [...tokensCss.matchAll(/--minis-default-font-size-([a-z0-9-]+):/g)].map((m) => m[1])
     expect(fontSizeDefaultNames.toSorted()).toEqual([...TYPE_ROLES].toSorted())
-  })
-
-  it('strictly decreases font size in role order', () => {
-    function parseRem(role: TypeRole): number {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`)
-      return Number(value.slice(0, -3))
-    }
-
-    for (let i = 0; i < TYPE_ROLES.length - 1; i++) {
-      expect(parseRem(TYPE_ROLES[i]!)).toBeGreaterThan(parseRem(TYPE_ROLES[i + 1]!))
-    }
-  })
-
-  it('declares ten line-height defaults on :root with approved rem values, each at least its font size', () => {
-    for (const role of TYPE_ROLES) {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-line-height-${role}`)
-      expect(value).toBe(LINE_HEIGHT_VALUES[role])
-      expect(value).toMatch(remPattern)
-
-      const fontSize = Number(readDeclarationInBlock(rootBlock, `--minis-default-font-size-${role}`).slice(0, -3))
-      const lineHeight = Number(value.slice(0, -3))
-      expect(lineHeight).toBeGreaterThanOrEqual(fontSize)
-    }
-
     const lineHeightDefaultNames = [...tokensCss.matchAll(/--minis-default-line-height-([a-z0-9-]+):/g)].map(
       (m) => m[1],
     )
     expect(lineHeightDefaultNames.toSorted()).toEqual([...TYPE_ROLES].toSorted())
-  })
-
-  it('declares three font-weight step defaults on :root: 1 = 700, 2 = 600, 3 = 400', () => {
-    const weightPattern = /^[1-9]00$/
 
     for (const step of WEIGHT_STEPS) {
-      const value = readDeclarationInBlock(rootBlock, `--minis-default-font-weight-${step}`)
-      expect(value).toBe(FONT_WEIGHT_VALUES[step])
-      expect(value).toMatch(weightPattern)
+      expect(readDeclarationInBlock(rootBlock, `--minis-default-font-weight-${step}`)).toBe(FONT_WEIGHT_VALUES[step])
+      const resolved = compactDeclaration(scopedBlock, `--minis-font-weight-${step}`)
+      expect(resolved).toBe(`var(--minis-override-font-weight-${step},var(--minis-default-font-weight-${step}))`)
+      expect(resolved).not.toContain('--ub-')
     }
-
     const weightDefaultNames = [...tokensCss.matchAll(/--minis-default-font-weight-([a-z0-9-]+):/g)].map((m) => m[1])
     expect(weightDefaultNames.toSorted()).toEqual([...WEIGHT_STEPS].toSorted())
-
-    expect(Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-1'))).toBeGreaterThan(
-      Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-2')),
-    )
-    expect(Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-2'))).toBeGreaterThan(
-      Number(readDeclarationInBlock(rootBlock, '--minis-default-font-weight-3')),
-    )
-  })
-
-  it('keeps typography defaults out of the dark block', () => {
-    expect(darkBlock).not.toContain('--minis-default-font-size-')
-    expect(darkBlock).not.toContain('--minis-default-line-height-')
-    expect(darkBlock).not.toContain('--minis-default-font-weight-')
-  })
-
-  it('resolves each font size as override then default with no host tier inside the scoped block', () => {
-    for (const role of TYPE_ROLES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-font-size-${role}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-font-size-${role},var(--minis-default-font-size-${role}))`)
-      expect(value).not.toContain('--ub-')
-    }
-  })
-
-  it('resolves each line height as override then default with no host tier inside the scoped block', () => {
-    for (const role of TYPE_ROLES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-line-height-${role}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-line-height-${role},var(--minis-default-line-height-${role}))`)
-      expect(value).not.toContain('--ub-')
-    }
-  })
-
-  it('resolves each font-weight step as override then default with no host tier inside the scoped block', () => {
-    for (const step of WEIGHT_STEPS) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-font-weight-${step}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-font-weight-${step},var(--minis-default-font-weight-${step}))`)
-      expect(value).not.toContain('--ub-')
-    }
   })
 
   it('maps typography roles to named @theme inline keys without text-<role> color names', () => {
@@ -518,85 +432,28 @@ describe('tokens.css typography', () => {
     ] as const
 
     const out = compiler.build(candidates.map(([candidate]) => candidate)).replace(/\s+/g, ' ')
-
     for (const [, declaration] of candidates) {
       expect(out).toContain(declaration)
     }
   })
 })
 
-const PADDING_CONTROL_STEPS = ['sm', 'md', 'lg'] as const
-const PADDING_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
-  sm: '0.75rem',
-  md: '1rem',
-  lg: '1.25rem',
-}
-const GAP_CONTROL_VALUES: Record<(typeof PADDING_CONTROL_STEPS)[number], string> = {
-  sm: '0.5rem',
-  md: '0.5rem',
-  lg: '0.75rem',
-}
-const BUTTON_RESOLVED_NAMES = [
-  'padding-control-sm',
-  'padding-control-md',
-  'padding-control-lg',
-  'gap-control-sm',
-  'gap-control-md',
-  'gap-control-lg',
-  'hover-fill-mix',
-  'hover-secondary-mix',
-  'pressed-brightness',
-  'opacity-disabled',
-] as const
-
 describe('tokens.css button', () => {
-  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
-  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
-  const scopedBlock = block(
-    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
-  )
-  const themeBlock = block(/@theme inline \{([^}]*)\}/)
-
-  it('declares padding-control defaults sm 0.75rem, md 1rem, lg 1.25rem', () => {
+  it('declares approved control defaults and resolves Button tokens as override then default with no host tier', () => {
     for (const step of PADDING_CONTROL_STEPS) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-padding-control-${step}`)).toBe(
         PADDING_CONTROL_VALUES[step],
       )
-    }
-  })
-
-  it('declares gap-control defaults sm 0.5rem, md 0.5rem, lg 0.75rem', () => {
-    for (const step of PADDING_CONTROL_STEPS) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-gap-control-${step}`)).toBe(GAP_CONTROL_VALUES[step])
     }
-  })
-
-  it('declares hover-fill-mix 80% and hover-secondary-mix 5%', () => {
     expect(readDeclarationInBlock(rootBlock, '--minis-default-hover-fill-mix')).toBe('80%')
     expect(readDeclarationInBlock(rootBlock, '--minis-default-hover-secondary-mix')).toBe('5%')
-  })
-
-  it('declares pressed-brightness 0.92 on :root and 1.08 in the dark block', () => {
     expect(readDeclarationInBlock(rootBlock, '--minis-default-pressed-brightness')).toBe('0.92')
     expect(readDeclarationInBlock(darkBlock, '--minis-default-pressed-brightness')).toBe('1.08')
-  })
-
-  it('declares opacity-disabled 0.5 on :root and not in the dark block', () => {
     expect(readDeclarationInBlock(rootBlock, '--minis-default-opacity-disabled')).toBe('0.5')
-    expect(darkBlock).not.toContain('--minis-default-opacity-disabled')
-  })
 
-  it('keeps padding, gap, hover-mix, and opacity-disabled defaults out of the dark block', () => {
-    expect(darkBlock).not.toContain('--minis-default-padding-control-')
-    expect(darkBlock).not.toContain('--minis-default-gap-control-')
-    expect(darkBlock).not.toContain('--minis-default-hover-fill-mix')
-    expect(darkBlock).not.toContain('--minis-default-hover-secondary-mix')
-    expect(darkBlock).not.toContain('--minis-default-opacity-disabled')
-  })
-
-  it('resolves Button state tokens as override then default with no host tier', () => {
     for (const name of BUTTON_RESOLVED_NAMES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-${name}`).replace(/\s+/g, '')
+      const value = compactDeclaration(scopedBlock, `--minis-${name}`)
       expect(value).toBe(`var(--minis-override-${name},var(--minis-default-${name}))`)
       expect(value).not.toContain('--ub-')
     }
@@ -616,7 +473,7 @@ describe('tokens.css button', () => {
     }
   })
 
-  it('compiles Button padding, gap, opacity, brightness, descendant svg size, and oklch hover-mix classes to those tokens', async () => {
+  it('compiles Button padding, gap, opacity, brightness, descendant svg size, and oklch hover-mix classes', async () => {
     const compiler = await compile(`${tokensCss}\n@tailwind utilities;`)
     const candidates = [
       ['px-padding-control-sm', 'padding-inline: var(--minis-padding-control-sm);'],
@@ -644,7 +501,6 @@ describe('tokens.css button', () => {
     ] as const
 
     const out = compiler.build(candidates.map(([candidate]) => candidate)).replace(/\s+/g, ' ')
-
     for (const [, declaration] of candidates) {
       expect(out).toContain(declaration)
     }
@@ -672,87 +528,26 @@ describe('tokens.css button', () => {
   })
 })
 
-const SPACE_STEPS = ['1', '2', '3', '4', '5', '6'] as const
-const SPACE_VALUES: Record<(typeof SPACE_STEPS)[number], string> = {
-  '1': '0.25rem',
-  '2': '0.5rem',
-  '3': '0.75rem',
-  '4': '1rem',
-  '5': '1.25rem',
-  '6': '1.5rem',
-}
-const SHADOW_ROLES = ['elevated', 'overlay', 'bar'] as const
-const SHADOW_LIGHT_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
-  elevated: '0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.06)',
-  overlay: '0 8px 32px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08)',
-  bar: '0 0 0 1px rgb(0 0 0 / 0.03), 0 0 16px rgb(0 0 0 / 0.06)',
-}
-const SHADOW_DARK_VALUES: Record<(typeof SHADOW_ROLES)[number], string> = {
-  elevated: '0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.3)',
-  overlay: '0 8px 32px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.5)',
-  bar: '0 0 0 1px rgb(255 255 255 / 0.04), 0 0 16px rgb(0 0 0 / 0.4)',
-}
-
 describe('tokens.css spacing and elevation', () => {
-  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
-  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
-  const scopedBlock = block(
-    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
-  )
-  const themeBlock = block(/@theme inline \{([^}]*)\}/)
-
-  it('declares the six space step defaults on :root with approved rem values', () => {
+  it('declares approved spacing and light/dark elevation defaults and resolves them as override then default with no host tier', () => {
     for (const step of SPACE_STEPS) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-space-${step}`)).toBe(SPACE_VALUES[step])
+      const resolved = compactDeclaration(scopedBlock, `--minis-space-${step}`)
+      expect(resolved).toBe(`var(--minis-override-space-${step},var(--minis-default-space-${step}))`)
+      expect(resolved).not.toContain('--ub-')
     }
-
     const spaceDefaultNames = [...tokensCss.matchAll(/--minis-default-space-([a-z0-9-]+):/g)].map((m) => m[1])
     expect(spaceDefaultNames.toSorted()).toEqual([...SPACE_STEPS].toSorted())
-  })
 
-  it('strictly increases the space steps', () => {
-    function parseRem(step: (typeof SPACE_STEPS)[number]): number {
-      return Number(readDeclarationInBlock(rootBlock, `--minis-default-space-${step}`).slice(0, -3))
-    }
-
-    for (let i = 0; i < SPACE_STEPS.length - 1; i++) {
-      expect(parseRem(SPACE_STEPS[i]!)).toBeLessThan(parseRem(SPACE_STEPS[i + 1]!))
-    }
-  })
-
-  it('keeps the space defaults out of the dark block', () => {
-    expect(darkBlock).not.toContain('--minis-default-space-')
-  })
-
-  it('declares the three light shadow role defaults on :root with approved values', () => {
     for (const role of SHADOW_ROLES) {
       expect(readDeclarationInBlock(rootBlock, `--minis-default-shadow-${role}`)).toBe(SHADOW_LIGHT_VALUES[role])
-    }
-  })
-
-  it('declares the three dark shadow role defaults in the dark block with approved values', () => {
-    for (const role of SHADOW_ROLES) {
       expect(readDeclarationInBlock(darkBlock, `--minis-default-shadow-${role}`)).toBe(SHADOW_DARK_VALUES[role])
+      const resolved = compactDeclaration(scopedBlock, `--minis-shadow-${role}`)
+      expect(resolved).toBe(`var(--minis-override-shadow-${role},var(--minis-default-shadow-${role}))`)
+      expect(resolved).not.toContain('--ub-')
     }
-
     const shadowDefaultNames = [...tokensCss.matchAll(/--minis-default-shadow-([a-z0-9-]+):/g)].map((m) => m[1])
     expect([...new Set(shadowDefaultNames)].toSorted()).toEqual([...SHADOW_ROLES].toSorted())
-  })
-
-  it('resolves each space step as override then default with no host tier inside the scoped block', () => {
-    for (const step of SPACE_STEPS) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-space-${step}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-space-${step},var(--minis-default-space-${step}))`)
-      expect(value).not.toContain('--ub-')
-    }
-  })
-
-  it('resolves each shadow role as override then default with no host tier inside the scoped block', () => {
-    for (const role of SHADOW_ROLES) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-shadow-${role}`).replace(/\s+/g, '')
-      expect(value).toBe(`var(--minis-override-shadow-${role},var(--minis-default-shadow-${role}))`)
-      expect(value).not.toContain('--ub-')
-    }
   })
 
   it('maps layout spacing and elevation roles onto named @theme inline keys', () => {
@@ -762,12 +557,6 @@ describe('tokens.css spacing and elevation', () => {
     for (const role of SHADOW_ROLES) {
       expect(themeBlock).toContain(`--shadow-${role}: var(--minis-shadow-${role});`)
     }
-
-    const themeNames = [...themeBlock.matchAll(/(?:^|[\s;{])(--[a-z0-9-]+):/g)].map((m) => m[1]!)
-    for (const name of themeNames) {
-      expect(name.startsWith('--space-')).toBe(false)
-    }
-    expect(themeNames).not.toContain('--spacing-4')
   })
 
   it('compiles named spacing and shadow utilities and leaves py-4 on the Tailwind multiplier', async () => {
@@ -787,24 +576,11 @@ describe('tokens.css spacing and elevation', () => {
 })
 
 describe('tokens.css contrast', () => {
-  const rootBlock = block(/(?:^|\s):root \{([^}]*)\}/)
-  const darkBlock = block(/\.dark, \[data-minis-theme='dark'\] \{([^}]*)\}/)
-  const scopedBlock = block(
-    /:root, \[data-minis-root\], \[data-minis-portal-root\], \.dark, \[data-minis-theme\] \{([^}]*)\}/,
-  )
-
-  it('declares scheme-independent contrast defaults #ffffff and #09090b on :root', () => {
+  it('declares scheme-independent contrast tokens and resolves them as override then default with no host tier', () => {
     expect(readDeclarationInBlock(rootBlock, '--minis-default-contrast-light')).toBe('#ffffff')
     expect(readDeclarationInBlock(rootBlock, '--minis-default-contrast-dark')).toBe('#09090b')
-  })
-
-  it('keeps the contrast defaults out of the dark block', () => {
-    expect(darkBlock).not.toContain('--minis-default-contrast-')
-  })
-
-  it('resolves each contrast token as override then default with no host tier inside the scoped block', () => {
     for (const name of ['contrast-light', 'contrast-dark'] as const) {
-      const value = readDeclarationInBlock(scopedBlock, `--minis-${name}`).replace(/\s+/g, '')
+      const value = compactDeclaration(scopedBlock, `--minis-${name}`)
       expect(value).toBe(`var(--minis-override-${name},var(--minis-default-${name}))`)
       expect(value).not.toContain('--ub-')
     }

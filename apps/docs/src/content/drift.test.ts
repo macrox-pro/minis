@@ -88,7 +88,7 @@ function storyMetaOutput(generated: GeneratedContent) {
 describe('Storybook deep-link IDs', () => {
   it('points every generated component and story link at an existing Storybook entry', async () => {
     const indexFile = resolve(docsRoot, '../../storybook-static/index.json')
-    if (!existsSync(indexFile)) return
+    expect(existsSync(indexFile), 'Run yarn build:storybook before the docs drift tests').toBe(true)
     const entries = (JSON.parse(readFileSync(indexFile, 'utf8')) as { entries: Record<string, unknown> }).entries
     const generated = await buildGeneratedContent(resolve(docsRoot, '../..'))
     const missing: string[] = []

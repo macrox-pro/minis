@@ -1,41 +1,8 @@
+import { act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { installFrameQueue } from '../testing/frame-queue'
 import { animateScrollLeft, resolveEasing, resolveStripAnimation } from './scroll-animation'
-
-/** A deterministic rAF queue: frames only advance when flushed with a timestamp. */
-function installFrameQueue() {
-  const frames = new Map<number, (timestamp: number) => void>()
-  let nextId = 1
-  const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback: FrameRequestCallback) => {
-    const id = nextId
-    nextId += 1
-    frames.set(id, (timestamp) => callback(timestamp))
-    return id
-  })
-  const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((handle: number) => {
-    frames.delete(handle)
-  })
-  return {
-    get frameCount() {
-      return frames.size
-    },
-    flush(count: number, startAt: number, stepMs: number) {
-      let timestamp = startAt
-      for (let index = 0; index < count; index += 1) {
-        const first = frames.entries().next()
-        if (first.done) break
-        frames.delete(first.value[0])
-        first.value[1](timestamp)
-        timestamp += stepMs
-      }
-      return timestamp
-    },
-    restore() {
-      rafSpy.mockRestore()
-      cancelSpy.mockRestore()
-    },
-  }
-}
 
 function makeScroller(left = 0): HTMLDivElement {
   const scroller = document.createElement('div')
@@ -63,7 +30,7 @@ describe('resolveEasing', () => {
     expect(previous).toBeCloseTo(1, 6)
   })
 
-  it('evaluates explicit cubic-bezier curves and falls back to ease-out for any other input', () => {
+  it('evaluates explicit cubic-bezier curves and falls back to ease-in-out for any other input', () => {
     expect(resolveEasing('cubic-bezier(0, 0, 1, 1)')(0.25)).toBeCloseTo(0.25, 6)
     expect(resolveEasing('cubic-bezier(0.25, 0.1, 0.25, 1)')(0.5)).toBeGreaterThan(0.5)
     const fallback = resolveEasing('ease-in-out')
@@ -120,6 +87,14 @@ describe('resolveStripAnimation', () => {
 describe('animateScrollLeft', () => {
   let queue: ReturnType<typeof installFrameQueue>
 
+  function flushFrames(count: number, startAt: number, stepMs: number) {
+    let timestamp = startAt
+    act(() => {
+      timestamp = queue.flush(count, startAt, stepMs)
+    })
+    return timestamp
+  }
+
   beforeEach(() => {
     queue = installFrameQueue()
   })
@@ -156,16 +131,16 @@ describe('animateScrollLeft', () => {
     const scroller = makeScroller(0)
     animateScrollLeft({ element: scroller, to: 280, duration: 300, easing: 'linear' })
     // Frames at t=0 (start) and t=100 (a third of the duration).
-    queue.flush(2, 0, 100)
+    flushFrames(2, 0, 100)
     expect(scroller.scrollLeft).toBeCloseTo(280 / 3, 4)
     // Frames at t=200 and t=300; the last frame lands exactly on the target.
-    queue.flush(2, 200, 100)
+    flushFrames(2, 200, 100)
     expect(scroller.scrollLeft).toBe(280)
     expect(queue.frameCount).toBe(0)
 
     const late = makeScroller(0)
     animateScrollLeft({ element: late, to: 280, duration: 100, easing: 'linear' })
-    queue.flush(2, 0, 250)
+    flushFrames(2, 0, 250)
     expect(late.scrollLeft).toBe(280)
     expect(queue.frameCount).toBe(0)
   })
@@ -173,15 +148,15 @@ describe('animateScrollLeft', () => {
   it('eases writes with the resolved curve and the default fallback for invalid strings', () => {
     const eased = makeScroller(0)
     animateScrollLeft({ element: eased, to: 280, duration: 300, easing: 'ease-out' })
-    queue.flush(2, 0, 150)
+    flushFrames(2, 0, 150)
     expect(eased.scrollLeft).toBeGreaterThan(140)
 
     const invalid = makeScroller(0)
     const invalidAnimation = animateScrollLeft({ element: invalid, to: 280, duration: 300, easing: 'not-an-easing' })
-    queue.flush(2, 0, 150)
+    flushFrames(2, 0, 150)
     const fallback = makeScroller(0)
     const fallbackAnimation = animateScrollLeft({ element: fallback, to: 280, duration: 300, easing: 'ease-in-out' })
-    queue.flush(2, 0, 150)
+    flushFrames(2, 0, 150)
     invalidAnimation.cancel()
     fallbackAnimation.cancel()
     expect(invalid.scrollLeft).toBeCloseTo(fallback.scrollLeft, 6)
@@ -190,28 +165,28 @@ describe('animateScrollLeft', () => {
   it('stops writing frames after an idempotent cancel', () => {
     const scroller = makeScroller(0)
     const animation = animateScrollLeft({ element: scroller, to: 280, duration: 300, easing: 'linear' })
-    queue.flush(2, 0, 50)
+    flushFrames(2, 0, 50)
     const afterSecondFrame = scroller.scrollLeft
     expect(afterSecondFrame).toBeGreaterThan(0)
     animation.cancel()
     animation.cancel()
     expect(queue.frameCount).toBe(0)
-    queue.flush(2, 100, 50)
+    flushFrames(2, 100, 50)
     expect(scroller.scrollLeft).toBe(afterSecondFrame)
   })
 
   it('preserves the current velocity when a running glide reverses target', () => {
     const scroller = makeScroller(0)
     const animation = animateScrollLeft({ element: scroller, to: 600, duration: 360, easing: 'ease-in-out' })
-    queue.flush(5, 0, 20)
+    flushFrames(5, 0, 20)
     const beforeRetarget = scroller.scrollLeft
 
     animation.retarget(20)
 
     expect(scroller.scrollLeft).toBe(beforeRetarget)
-    queue.flush(1, 100, 20)
+    flushFrames(1, 100, 20)
     expect(scroller.scrollLeft).toBeGreaterThan(beforeRetarget)
-    queue.flush(30, 120, 20)
+    flushFrames(30, 120, 20)
     expect(scroller.scrollLeft).toBe(20)
     expect(queue.frameCount).toBe(0)
   })
@@ -233,9 +208,9 @@ describe('animateScrollLeft', () => {
     const animated = makeScroller(0)
     const finish = vi.fn()
     animateScrollLeft({ element: animated, to: 280, duration: 100, easing: 'linear', onFinish: finish })
-    queue.flush(2, 0, 50)
+    flushFrames(2, 0, 50)
     expect(finish).not.toHaveBeenCalled()
-    queue.flush(2, 100, 50)
+    flushFrames(2, 100, 50)
     expect(animated.scrollLeft).toBe(280)
     expect(finish).toHaveBeenCalledTimes(1)
 
@@ -248,9 +223,9 @@ describe('animateScrollLeft', () => {
       easing: 'linear',
       onFinish: never,
     })
-    queue.flush(2, 0, 50)
+    flushFrames(2, 0, 50)
     animation.cancel()
-    queue.flush(2, 100, 50)
+    flushFrames(2, 100, 50)
     expect(never).not.toHaveBeenCalled()
   })
 })

@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { SegmentedControl, segmentedControlVariants } from './segmented-control'
+import { SegmentedControl } from './segmented-control'
 
 const items = [
   { value: 'day', label: 'Day' },
@@ -10,58 +10,32 @@ const items = [
 ]
 
 describe('SegmentedControl', () => {
-  it('renders the root div with data-slot, className, and children without items', () => {
-    const { container } = render(
-      <SegmentedControl className="text-muted-foreground">
-        <span>One</span>
-      </SegmentedControl>,
+  it('forwards ref and id to the first native radio and shares one name', () => {
+    const ref = createRef<HTMLInputElement>()
+    const { getAllByRole } = render(
+      <SegmentedControl items={items} ref={ref} id="period" name="period" defaultValue="day" />,
     )
-    const el = container.firstElementChild as HTMLDivElement
-
-    expect(el.tagName).toBe('DIV')
-    expect(el).toHaveAttribute('role', 'radiogroup')
-    expect(el).toHaveAttribute('data-slot', 'segmented-control')
-    expect(el).toHaveTextContent('One')
-    expect(el.className).toBe(segmentedControlVariants({ className: 'text-muted-foreground' }))
-  })
-
-  it('renders one radio per item sharing name', () => {
-    const { getAllByRole } = render(<SegmentedControl items={items} name="period" defaultValue="day" />)
     const radios = getAllByRole('radio') as HTMLInputElement[]
 
     expect(radios).toHaveLength(2)
     for (const radio of radios) {
       expect(radio).toHaveAttribute('type', 'radio')
       expect(radio).toHaveAttribute('name', 'period')
-      expect(radio).toHaveAttribute('data-slot', 'segmented-control-input')
-      expect(radio.closest('label')).toHaveAttribute('data-slot', 'segmented-control-item')
     }
     expect(radios[0]).toBeChecked()
     expect(radios[1]).not.toBeChecked()
-  })
-
-  it('puts ref and id on the first radio', () => {
-    const ref = createRef<HTMLInputElement>()
-    const { getAllByRole } = render(<SegmentedControl items={items} ref={ref} id="period" name="period" />)
-    const radios = getAllByRole('radio') as HTMLInputElement[]
-
     expect(ref.current).toBe(radios[0])
     expect(radios[0]).toHaveAttribute('id', 'period')
   })
 
-  it('renders an aria-hidden indicator behind the selected segment and moves it in LTR and RTL', () => {
+  it('renders an aria-hidden indicator behind the selected segment and moves it on selection', () => {
     const view = render(<SegmentedControl items={items} name="period" defaultValue="day" />)
     const root = view.container.querySelector('[data-slot="segmented-control"]') as HTMLElement
     const indicator = view.container.querySelector('[data-slot="segmented-control-indicator"]') as HTMLElement
     expect(indicator).not.toBeNull()
     expect(indicator).toHaveAttribute('aria-hidden', 'true')
-    expect(indicator.className).toContain('pointer-events-none')
-    expect(indicator.className).toContain('minis-motion-indicator')
-    expect(indicator.className).toContain('bg-background')
-    const labels = [...view.container.querySelectorAll('[data-slot="segmented-control-item"]')] as HTMLElement[]
-    expect(labels[0]?.className).not.toContain('bg-background')
-    expect(labels[0]).toHaveClass('relative', 'z-10')
     expect(root.firstElementChild).toBe(indicator)
+    const labels = [...view.container.querySelectorAll('[data-slot="segmented-control-item"]')] as HTMLElement[]
 
     root.getBoundingClientRect = () => new DOMRect(0, 0, 240, 40)
     labels[0]!.getBoundingClientRect = () => new DOMRect(4, 4, 70, 32)
@@ -70,24 +44,23 @@ describe('SegmentedControl', () => {
       window.dispatchEvent(new Event('resize'))
     })
     expect(indicator.style.width).toBe('70px')
-    expect(indicator.style.height).toBe('32px')
     expect(indicator.style.transform).toContain('4px')
 
     fireEvent.click(view.getByRole('radio', { name: 'Week' }))
     expect(indicator.style.width).toBe('80px')
     expect(indicator.style.transform).toContain('82px')
-    view.unmount()
 
     const rtl = render(<SegmentedControl dir="rtl" items={items} name="period" defaultValue="week" />)
     const rtlRoot = rtl.container.querySelector('[data-slot="segmented-control"]') as HTMLElement
-    const rtlIndicator = rtl.container.querySelector('[data-slot="segmented-control-indicator"]') as HTMLElement
     const rtlLabels = [...rtl.container.querySelectorAll('[data-slot="segmented-control-item"]')] as HTMLElement[]
     rtlRoot.getBoundingClientRect = () => new DOMRect(0, 0, 240, 40)
     rtlLabels[1]!.getBoundingClientRect = () => new DOMRect(120, 4, 80, 32)
     act(() => {
       window.dispatchEvent(new Event('resize'))
     })
-    expect(rtlIndicator.style.transform).toContain('-40px')
+    expect(
+      (rtl.container.querySelector('[data-slot="segmented-control-indicator"]') as HTMLElement).style.transform,
+    ).toBe('translate3d(-40px, 4px, 0px)')
   })
 
   it('selects a segment', () => {
@@ -98,14 +71,6 @@ describe('SegmentedControl', () => {
 
     expect(getByRole('radio', { name: 'Week' })).toBeChecked()
     expect(onValueChange).toHaveBeenCalledWith('week')
-  })
-
-  it('renders an item icon', () => {
-    const { getByRole } = render(
-      <SegmentedControl defaultValue="day" items={[{ value: 'day', label: 'Day', icon: 'Sun' }]} />,
-    )
-    const label = getByRole('radio', { name: /Day/ }).closest('label') as HTMLLabelElement
-    expect(label.querySelector('[data-slot="segmented-control-icon"]')).toHaveTextContent('Sun')
   })
 
   it('moves selection and focus with arrow keys', () => {

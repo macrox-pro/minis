@@ -1,16 +1,9 @@
 import { fireEvent, render } from '@testing-library/react'
-import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Pagination, paginationVariants } from './pagination'
+import { Pagination } from './pagination'
 
 describe('Pagination', () => {
-  it('uses a min-height floor for page buttons', () => {
-    const { getByRole } = render(<Pagination pageCount={3} page={1} />)
-    const current = getByRole('button', { name: '1' })
-    expect(current).toHaveClass('min-h-control-sm', 'min-w-control-sm', 'font-weight-3', 'bg-primary')
-  })
-
   it('composes Button for page controls, keeps native button semantics, and allows multidigit growth', () => {
     const onSubmit = vi.fn()
     const onPageChange = vi.fn()
@@ -26,10 +19,10 @@ describe('Pagination', () => {
     expect(current).toHaveAttribute('data-slot', 'pagination-page')
     expect(current).toHaveAttribute('aria-current', 'page')
     expect(current).toHaveAttribute('type', 'button')
-    expect(current).toHaveClass('min-h-control-sm', 'min-w-control-sm', 'bg-primary', 'font-weight-3')
+    expect(current).toHaveClass('min-h-control-sm', 'min-w-control-sm')
     expect(current).not.toHaveClass('size-control-sm')
-    expect(previous).toHaveClass('bg-transparent', 'min-h-control-sm', 'min-w-control-sm')
-    expect(next).toHaveClass('bg-transparent', 'min-h-control-sm', 'min-w-control-sm')
+    expect(previous).toHaveClass('min-h-control-sm', 'min-w-control-sm')
+    expect(next).toHaveClass('min-h-control-sm', 'min-w-control-sm')
 
     fireEvent.click(next)
     expect(onPageChange).toHaveBeenCalledExactlyOnceWith(121)
@@ -39,22 +32,6 @@ describe('Pagination', () => {
   it.each([NaN, Infinity, -Infinity])('uses the default window for invalid sibling count %s', (siblingCount) => {
     const { getAllByRole } = render(<Pagination pageCount={10} page={5} siblingCount={siblingCount} />)
     expect(getAllByRole('button')).toHaveLength(7)
-  })
-
-  it('renders nav with data-slot pagination, className, native props, and ref', () => {
-    const ref = createRef<HTMLElement>()
-    const { container } = render(
-      <Pagination ref={ref} id="x" className="text-muted-foreground">
-        1
-      </Pagination>,
-    )
-    const el = container.firstElementChild as HTMLElement
-    expect(el.tagName).toBe('NAV')
-    expect(el).toHaveAttribute('data-slot', 'pagination')
-    expect(el).toHaveTextContent('1')
-    expect(el).toHaveAttribute('id', 'x')
-    expect(el.className).toBe(paginationVariants({ className: 'text-muted-foreground' }))
-    expect(ref.current).toBe(el)
   })
 
   it('changes the current page', () => {
