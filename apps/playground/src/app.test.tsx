@@ -46,6 +46,25 @@ function installMatchMedia(initial: boolean) {
   }
 }
 
+async function openSelect(label: string) {
+  fireEvent.click(screen.getByLabelText(label))
+  return waitFor(() => {
+    const listbox = document.querySelector<HTMLElement>(
+      '[data-slot="select-listbox"], [data-slot="multi-select-listbox"]',
+    )
+    expect(listbox).not.toBeNull()
+    return listbox as HTMLElement
+  })
+}
+
+async function chooseSelect(label: string, optionName: RegExp | string) {
+  const listbox = await openSelect(label)
+  fireEvent.click(within(listbox).getByRole('option', { name: optionName }))
+  await waitFor(() =>
+    expect(document.querySelector('[data-slot="select-listbox"], [data-slot="multi-select-listbox"]')).toBeNull(),
+  )
+}
+
 beforeEach(() => {
   visit('/')
 })
@@ -68,20 +87,22 @@ describe('playground sandbox', () => {
     expect(screen.getByTestId('resolved-scheme')).toHaveTextContent('dark')
 
     const preset = screen.getByLabelText('Theme preset')
-    fireEvent.change(preset, { target: { value: 'telegram-night' } })
+    await chooseSelect('Theme preset', /Telegram Night ThemeParams/)
     await waitFor(() =>
       expect(document.documentElement.style.getPropertyValue('--minis-override-background')).toBe('#17212b'),
     )
+    expect(preset).toHaveTextContent('Telegram Night ThemeParams')
 
     fireEvent.change(screen.getByLabelText('Accent color'), { target: { value: '#ff0000' } })
     await waitFor(() =>
       expect(document.documentElement.style.getPropertyValue('--minis-override-primary')).toBe('#ff0000'),
     )
-    expect(preset).toHaveValue('custom')
+    expect(preset).toHaveTextContent('Custom accent')
 
     fireEvent.click(screen.getByRole('button', { name: 'Reset accent' }))
-    await waitFor(() => expect(preset).toHaveValue('host'))
+    await waitFor(() => expect(preset).toHaveTextContent('Host defaults'))
     expect(document.documentElement.style.getPropertyValue('--minis-override-primary')).toBe('')
+    expect(document.querySelector('[data-slot="select-after"] svg[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('shows live bridge state, launch and safe-area diagnostics', async () => {
@@ -93,6 +114,12 @@ describe('playground sandbox', () => {
     expect(screen.getByTestId('safe-area-detail')).toHaveTextContent(/Device .* Content /)
     expect(screen.getByTestId('bridge-launch')).toBeInTheDocument()
     expect(screen.getByTestId('safe-area-preview')).toBeInTheDocument()
+    expect(screen.getByTestId('preview-mode')).toHaveTextContent('Preview mode: real host / browser detection')
+    expect(screen.getByTestId('adapter-source')).toHaveTextContent('Runtime adapter source: browser-fallback')
+    const fullscreen = screen.getByTestId('fullscreen')
+    expect(fullscreen).toHaveAttribute('data-state', 'unavailable')
+    expect(fullscreen).toHaveTextContent(/Fullscreen unknown.*read-only/)
+    expect(screen.queryByRole('button', { name: /fullscreen/i })).not.toBeInTheDocument()
   })
 
   it('closes an overlay with host Back before popping the details route', async () => {
@@ -108,8 +135,8 @@ describe('playground sandbox', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
-    expect(screen.getByText(/Mobile and narrow widths use directional horizontal slide/)).toBeInTheDocument()
-    expect(screen.getByText(/desktop uses a softer fade and slight scale/)).toBeInTheDocument()
+    expect(screen.getByText(/Narrow mobile widths use directional horizontal slide/)).toBeInTheDocument()
+    expect(screen.getByText(/desktop has no route animation/)).toBeInTheDocument()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Minis Playground'))
@@ -139,6 +166,27 @@ describe('playground sandbox', () => {
     expect(notifications).toBeChecked()
     fireEvent.click(notifications)
     expect(notifications).not.toBeChecked()
+
+    const starting = screen.getByLabelText('Starting screen')
+    const startingList = await openSelect('Starting screen')
+    fireEvent.click(within(startingList).getByRole('option', { name: /Details/ }))
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="select-listbox"], [data-slot="multi-select-listbox"]')).toBeNull(),
+    )
+    expect(starting).toHaveTextContent('Details')
+    expect(screen.getByTestId('form-state')).toHaveTextContent('screen details')
+
+    const sectionsList = await openSelect('Showcase filters')
+    fireEvent.click(within(sectionsList).getByRole('option', { name: /Navigation/ }))
+    await waitFor(() =>
+      expect(screen.getByTestId('form-state')).toHaveTextContent('sections forms,overlays,navigation'),
+    )
+    expect(document.querySelectorAll('[data-slot="multi-select-chip"]').length).toBe(3)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(document.querySelector('[data-slot="multi-select-listbox"]')).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }))
+    await waitFor(() => expect(screen.getByTestId('form-state')).toHaveTextContent('sections none'))
+    expect(document.querySelectorAll('[data-slot="multi-select-chip"]').length).toBe(0)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Opened showcase')
@@ -207,9 +255,16 @@ describe('playground sandbox', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
     await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Confirm returned true'))
 
+    expect(screen.getByTestId('storage-scope-storage')).toHaveAttribute('data-source', 'browser-fallback')
+    expect(screen.getByTestId('storage-source-storage')).toHaveTextContent('Source: browser-fallback · available')
+    expect(screen.getByTestId('storage-limits-storage')).toHaveTextContent('Limits: No documented limits')
+    expect(screen.getByTestId('storage-scope-cloudStorage')).toHaveAttribute('data-available', 'false')
+    expect(screen.getByTestId('storage-source-secureStorage')).toHaveTextContent('unavailable')
+
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() =>
-      expect(screen.getByTestId('storage-status')).toHaveTextContent('Saved "minis-playground-note" in storage.'),
+    await waitFor(() => expect(screen.getByTestId('storage-status')).toHaveAttribute('data-outcome', 'success'))
+    expect(screen.getByTestId('storage-status')).toHaveTextContent(
+      'Saved "minis-playground-note" in storage; read-after-write matched.',
     )
     fireEvent.click(screen.getByRole('button', { name: 'Read' }))
     await waitFor(() =>
@@ -217,9 +272,43 @@ describe('playground sandbox', () => {
         'Read "minis-playground-note": Hello from the Minis playground',
       ),
     )
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('storage-status')).toHaveTextContent('Removed "minis-playground-note" from storage.'),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Read' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('storage-status')).toHaveTextContent('"minis-playground-note" is not set in storage.'),
+    )
+
+    // Invalid key (empty) surfaces an explicit failed outcome and error message.
+    fireEvent.change(screen.getByLabelText('Storage key'), { target: { value: '' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(screen.getByTestId('storage-status')).toHaveAttribute('data-outcome', 'failed'))
+    expect(screen.getByTestId('storage-status')).toHaveTextContent('Storage key must be a non-empty string')
+
     fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'cloudStorage' } })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    await waitFor(() => expect(screen.getByTestId('storage-status')).toHaveAttribute('data-outcome', 'unsupported'))
     expect(screen.getByText('cloudStorage is unavailable on this host.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Read' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled()
+
+    // Dialog outcomes: alert acknowledgement, confirm cancel and confirm choice.
+    fireEvent.click(screen.getByRole('button', { name: 'Show alert' }))
+    const alertDialog = await screen.findByRole('dialog', { name: 'Alert' })
+    fireEvent.click(within(alertDialog).getByRole('button', { name: 'OK' }))
+    await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Alert acknowledged'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ask confirmation' }))
+    const confirmDialog = await screen.findByRole('dialog', { name: 'Confirm' })
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Confirm returned false'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show choices' }))
+    const choiceDialog = await screen.findByRole('dialog', { name: 'Choose an option' })
+    fireEvent.click(within(choiceDialog).getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Show returned discard'))
   })
 
   it('animates the mobile controls panel open and closed with inert content, focus restore and breakpoint changes', async () => {
@@ -251,6 +340,10 @@ describe('playground sandbox', () => {
       'max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))]',
     )
     expect(shell).not.toHaveClass('playground-sidebar-reveal')
+    expect(shell).not.toHaveClass('lg:overflow-y-auto')
+    const panel = screen.getByTestId('playground-controls-panel')
+    expect(panel).toHaveClass('min-h-0', 'overflow-y-auto', 'overscroll-contain')
+    expect(panel.parentElement).not.toHaveClass('overflow-y-auto')
     expect(shell.parentElement).not.toHaveClass('transition-[gap]')
     expect(screen.queryByRole('complementary', { name: 'Playground controls' })).not.toBeInTheDocument()
 
@@ -310,17 +403,16 @@ describe('playground sandbox', () => {
     expect(shell).not.toHaveAttribute('inert')
   })
 
-  it('uses mobile directional slides and desktop crossfade route motion with reduced-motion guards', () => {
+  it('has no desktop route transition CSS and relies on the narrow-only library presets', () => {
     const playgroundStyles = readFileSync(resolve('apps/playground/src/styles.css'), 'utf8')
-    expect(playgroundStyles).toContain('@media (min-width: 48rem) and (prefers-reduced-motion: no-preference)')
-    const desktopMotion = playgroundStyles.slice(playgroundStyles.indexOf('@media (min-width: 48rem)'))
-    expect(desktopMotion).toContain('playground-route-enter-desktop')
-    expect(desktopMotion).toContain('playground-route-exit-desktop')
-    expect(playgroundStyles).toContain('translateY(6px) scale(0.995)')
-    expect(playgroundStyles).toContain('translateY(-4px) scale(0.995)')
+    expect(playgroundStyles).toContain("@import '@macrox-pro/minis/styles.css';")
+    expect(playgroundStyles).not.toContain('playground-route-enter-desktop')
+    expect(playgroundStyles).not.toContain('playground-route-exit-desktop')
+    expect(playgroundStyles).not.toContain('@keyframes')
+    expect(playgroundStyles).not.toContain('@media')
+    expect(playgroundStyles).not.toContain('translateY')
     expect(playgroundStyles).not.toContain('translateX')
     expect(playgroundStyles).not.toContain('minis-slide')
-    expect(playgroundStyles).not.toContain('@media (max-width')
     expect(playgroundStyles).not.toContain('.playground-sidebar-reveal')
   })
 
@@ -328,8 +420,12 @@ describe('playground sandbox', () => {
     render(<App />)
     await screen.findByRole('heading', { level: 1 })
 
-    fireEvent.change(screen.getByLabelText('Host preview'), { target: { value: 'telegram' } })
+    await chooseSelect('Host preview', /Mock Telegram/)
     await waitFor(() => expect(screen.getByTestId('bridge-platform')).toHaveTextContent('telegram'))
+    expect(screen.getByTestId('preview-mode')).toHaveTextContent('Preview mode: mock preview — Mock Telegram')
+    expect(screen.getByTestId('adapter-source')).toHaveTextContent('Runtime adapter source: mock preview')
+    expect(screen.getByTestId('fullscreen')).toHaveAttribute('data-state', 'off')
+    expect(screen.getByTestId('fullscreen')).toHaveTextContent('Fullscreen off · scope host-shell (read-only)')
     await waitFor(() => {
       expect(document.querySelector('[data-feature="qr"]')).toHaveAttribute('data-state', 'mock')
       expect(document.querySelector('[data-feature="dialog"]')).toHaveAttribute('data-state', 'mock')
@@ -363,15 +459,45 @@ describe('playground sandbox', () => {
     await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Confirm returned true'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
+    fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'cloudStorage' } })
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('storage-status')).toHaveTextContent(
+        'Saved "minis-playground-note" in cloudStorage; read-after-write matched.',
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Read' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('storage-status')).toHaveTextContent(
+        'Read "minis-playground-note": Hello from the Minis playground',
+      ),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('storage-status')).toHaveTextContent(
+        'Removed "minis-playground-note" from cloudStorage.',
+      ),
+    )
+
     fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'secureStorage' } })
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
-      expect(screen.getByTestId('storage-status')).toHaveTextContent('Saved "minis-playground-note" in secureStorage.'),
+      expect(screen.getByTestId('storage-status')).toHaveTextContent(
+        'Saved "minis-playground-note" in secureStorage; read-after-write matched.',
+      ),
     )
 
-    fireEvent.change(screen.getByLabelText('Host preview'), { target: { value: 'vk' } })
+    await chooseSelect('Host preview', /Mock VK/)
     await waitFor(() => expect(screen.getByTestId('bridge-platform')).toHaveTextContent('vk'))
+    expect(screen.getByTestId('fullscreen')).toHaveAttribute('data-state', 'off')
+    expect(screen.getByTestId('fullscreen')).toHaveTextContent('scope host-placement')
+    await chooseSelect('Host preview', /Mock browser PWA/)
+    await waitFor(() => expect(screen.getByTestId('bridge-platform')).toHaveTextContent('browser'))
+    expect(screen.getByTestId('preview-mode')).toHaveTextContent('Preview mode: mock preview — Mock browser PWA')
+    expect(screen.getByTestId('adapter-source')).toHaveTextContent('Runtime adapter source: browser-fallback')
+    await chooseSelect('Host preview', /Mock VK/)
     await waitFor(() => {
       expect(document.querySelector('[data-feature="share"]')).toHaveAttribute('data-state', 'mock')
       expect(document.querySelector('[data-feature="cloudStorage"]')).toHaveAttribute('data-state', 'mock')

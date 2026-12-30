@@ -1,11 +1,12 @@
-import { Banner, Card, ProseList, Stack, Subheadline, Surface, Table, Text, Title, tv } from '@macrox-pro/minis'
+import { Badge, Banner, Card, ProseList, Stack, Subheadline, Surface, Table, Text, tv } from '@macrox-pro/minis'
 import type { ReactNode } from 'react'
 
 import { componentPath, componentsInGroup, content } from '../content'
 import type { ContentBlock } from '../content/types'
 import { DocsLink } from '../router'
-import { CodeBlock } from './code-block'
+import { CodePanel } from './lazy-code-block'
 import { RichTextBlock } from './rich-text'
+import { SectionHeading } from './section-heading'
 import { StoryExamples } from './story-examples'
 
 const blockVariants = tv({
@@ -13,6 +14,11 @@ const blockVariants = tv({
     root: 'flex flex-col gap-space-6',
     catalogGrid: 'grid gap-space-4 sm:grid-cols-2 lg:grid-cols-3',
     catalogSection: 'flex flex-col gap-space-4',
+    catalogCard: 'h-full [&>[data-slot=surface]]:h-full',
+    catalogTitleLink:
+      'w-fit rounded-control no-underline hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
+    partLink:
+      'inline-flex min-h-control-sm items-center rounded-control px-space-1 text-size-caption-1 leading-caption-1 text-muted-foreground no-underline hover:bg-secondary hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring',
   },
 })
 
@@ -23,32 +29,66 @@ function ComponentLinks() {
     <div className={styles.root()}>
       {content.groups.map((group) => {
         const components = componentsInGroup(group.id)
+        const topLevel = components.filter(
+          (component) => component.partOf == null || !components.some((parent) => parent.name === component.partOf),
+        )
         return (
-          <section key={group.id} id={`group-${group.id}`} className={styles.catalogSection()}>
+          <section key={group.id} className={styles.catalogSection()} aria-labelledby={`group-${group.id}`}>
             <div className="flex flex-col gap-space-1">
-              <Title level="2">{group.title}</Title>
-              <Text className="text-muted-foreground">{group.purpose}</Text>
+              <div className="flex flex-wrap items-center gap-space-2">
+                <SectionHeading id={`group-${group.id}`} label={group.title}>
+                  {group.title}
+                </SectionHeading>
+                <Badge size="sm">
+                  {components.length} {content.ui.catalogCountLabel}
+                </Badge>
+              </div>
+              <Text Component="p" className="text-muted-foreground">
+                {group.purpose}
+              </Text>
             </div>
             <div className={styles.catalogGrid()}>
-              {components.map((component) => (
-                <DocsLink
-                  key={component.name}
-                  to={componentPath(component.name)}
-                  className="group block h-full no-underline hover:no-underline focus-visible:rounded-surface"
-                >
+              {topLevel.map((component) => {
+                const parts = components.filter((part) => part.partOf === component.name)
+                return (
                   <Card
+                    key={component.name}
                     padding="md"
-                    className="h-full transition-shadow group-hover:shadow-elevated [&>[data-slot=surface]]:h-full"
+                    data-component={component.name}
+                    className={styles.catalogCard()}
                   >
-                    <Subheadline weight="2" className="text-foreground">
-                      {component.name}
-                    </Subheadline>
-                    <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
-                      {component.summary}
-                    </Text>
+                    <div className="flex flex-col gap-space-1">
+                      <DocsLink to={componentPath(component.name)} className={styles.catalogTitleLink()}>
+                        <Subheadline weight="2" className="text-foreground">
+                          {component.name}
+                        </Subheadline>
+                      </DocsLink>
+                      <Text Component="p" className="text-size-caption-1 leading-caption-1 text-muted-foreground">
+                        {component.summary}
+                      </Text>
+                    </div>
+                    {parts.length ? (
+                      <div className="mt-auto flex flex-col gap-space-1 border-t border-border pt-space-2">
+                        <Text
+                          Component="p"
+                          className="text-size-caption-2 leading-caption-2 font-weight-2 text-section-header uppercase"
+                        >
+                          {content.ui.partsLabel}
+                        </Text>
+                        <ul className="m-0 flex list-none flex-col gap-space-1 p-0">
+                          {parts.map((part) => (
+                            <li key={part.name}>
+                              <DocsLink to={componentPath(part.name)} className={styles.partLink()}>
+                                {part.name}
+                              </DocsLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
                   </Card>
-                </DocsLink>
-              ))}
+                )
+              })}
             </div>
           </section>
         )
@@ -64,9 +104,9 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
         return <RichTextBlock key={index} text={block.text} />
       case 'heading':
         return (
-          <Title key={index} level="2" id={block.id}>
+          <SectionHeading key={index} id={block.id} label={block.text}>
             {block.text}
-          </Title>
+          </SectionHeading>
         )
       case 'list': {
         const items = block.items.map((item, itemIndex) => (
@@ -99,7 +139,7 @@ export function ContentBlockList({ blocks }: { blocks: ContentBlock[] }) {
           />
         )
       case 'code':
-        return <CodeBlock key={index} code={block.code} language={block.language} title={block.title} />
+        return <CodePanel key={index} code={block.code} language={block.language} title={block.title} />
       case 'table':
         return (
           <Surface

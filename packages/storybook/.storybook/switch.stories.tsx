@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { IconCheck, IconX } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { Field, Stack, Switch } from '@macrox-pro/minis'
@@ -9,7 +10,7 @@ const meta: Meta<typeof Switch> = {
     docs: {
       description: {
         component:
-          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes; wire the value through `Controller` with `checked` and `onCheckedChange`, and the focus and disabled visuals follow the input. The thumb translates between track ends with token-derived travel per size over 180ms cubic-bezier(0.32, 0.72, 0, 1) while the track color transitions over 150ms; reduced motion disables both and forced colors keeps the track border and thumb visible.',
+          'Switch is a native checkbox wearing the kit track. The hidden input owns id, ref, name, and the aria attributes; wire the value through `Controller` with `checked` and `onCheckedChange`, and the focus and disabled visuals follow the input. The thumb translates between track ends with token-derived travel per size over 180ms cubic-bezier(0.32, 0.72, 0, 1) while the track color transitions over 150ms; reduced motion disables both and forced colors keeps the track border and thumb visible. Optional `checkedIcon` and `uncheckedIcon` render inside the moving thumb as decorative inert wrappers with size-aware tokens and a reduced-motion-safe opacity/scale swap.',
       },
     },
   },
@@ -106,6 +107,79 @@ export const Controlled: Story = {
   },
   parameters: desc(
     'Controlled with `checked` and `onCheckedChange`: the owner holds the state and the callback reports the next boolean.',
+  ),
+}
+
+export const StateIcons: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field orientation="horizontal" label="Off with state icons">
+        <Switch uncheckedIcon={<IconX aria-hidden="true" />} checkedIcon={<IconCheck aria-hidden="true" />} />
+      </Field>
+      <Field orientation="horizontal" label="On with state icons">
+        <Switch
+          defaultChecked
+          uncheckedIcon={<IconX aria-hidden="true" />}
+          checkedIcon={<IconCheck aria-hidden="true" />}
+        />
+      </Field>
+      <Field orientation="horizontal" label="Disabled with state icons">
+        <Switch disabled uncheckedIcon={<IconX aria-hidden="true" />} checkedIcon={<IconCheck aria-hidden="true" />} />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    '`checkedIcon` and `uncheckedIcon` sit inside the movable thumb. The active icon is visible through an opacity/scale swap over 180ms ease-out while the inactive wrapper stays hidden; the checked icon uses `text-primary` and the unchecked icon `text-muted-foreground`. Wrappers are decorative (`aria-hidden`, `inert`, `pointer-events-none`), so the native switch name, role and form behavior stay unchanged.',
+  ),
+}
+
+export const CheckedIconOnly: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field orientation="horizontal" label="Check appears when on">
+        <Switch checkedIcon={<IconCheck aria-hidden="true" />} />
+      </Field>
+      <Field orientation="horizontal" label="Check starts visible">
+        <Switch defaultChecked checkedIcon={<IconCheck aria-hidden="true" />} />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    'Passing only `checkedIcon` keeps the thumb plain while unchecked and reveals the icon only in the checked state; an unchecked-only icon behaves symmetrically.',
+  ),
+}
+
+export const IconSizes: Story = {
+  render: () => (
+    <Stack gap="sm">
+      <Field orientation="horizontal" label="Small icons">
+        <Switch
+          size="sm"
+          defaultChecked
+          uncheckedIcon={<IconX aria-hidden="true" />}
+          checkedIcon={<IconCheck aria-hidden="true" />}
+        />
+      </Field>
+      <Field orientation="horizontal" label="Medium icons">
+        <Switch
+          size="md"
+          defaultChecked
+          uncheckedIcon={<IconX aria-hidden="true" />}
+          checkedIcon={<IconCheck aria-hidden="true" />}
+        />
+      </Field>
+      <Field orientation="horizontal" label="Large icons">
+        <Switch
+          size="lg"
+          defaultChecked
+          uncheckedIcon={<IconX aria-hidden="true" />}
+          checkedIcon={<IconCheck aria-hidden="true" />}
+        />
+      </Field>
+    </Stack>
+  ),
+  parameters: desc(
+    'State icons follow the switch size scale: `sm` uses `size-icon-sm`, `md` uses `size-icon-md`, and `lg` uses `size-icon-lg`, staying centered inside the thumb circle.',
   ),
 }
 

@@ -7,7 +7,7 @@ import { Input } from './input'
 import { PinInput } from './pin-input'
 import { Radio } from './radio'
 import { SegmentedControl } from './segmented-control'
-import { Select } from './select'
+import { NativeSelect } from './native-select'
 import { Slider } from './slider'
 import { Switch } from './switch'
 import { Textarea } from './textarea'
@@ -30,9 +30,9 @@ describe('Forms native compatibility', () => {
         <Textarea ref={textareaRef} aria-label="Textarea" />
         <Checkbox ref={checkboxRef} aria-label="Checkbox" />
         <Radio ref={radioRef} aria-label="Radio" />
-        <Select ref={selectRef} aria-label="Select">
+        <NativeSelect ref={selectRef} aria-label="Select">
           <option value="one">One</option>
-        </Select>
+        </NativeSelect>
         <Slider ref={sliderRef} aria-label="Slider" />
         <Switch ref={switchRef} aria-label="Switch" />
         <SegmentedControl
@@ -67,9 +67,9 @@ describe('Forms native compatibility', () => {
       <>
         <Input ref={inputRef} aria-label="Input" before="Find" />
         <Textarea ref={textareaRef} aria-label="Textarea" before="Edit" />
-        <Select ref={selectRef} aria-label="Select" before="Pin">
+        <NativeSelect ref={selectRef} aria-label="Select" before="Pin">
           <option value="one">One</option>
-        </Select>
+        </NativeSelect>
         <Slider ref={sliderRef} aria-label="Slider" before="Quiet" />
       </>,
     )
@@ -87,10 +87,10 @@ describe('Forms native compatibility', () => {
         <Textarea aria-label="Notes" defaultValue="Hello" name="notes" />
         <Checkbox aria-label="Subscribe" defaultChecked name="subscribe" />
         <Radio aria-label="Plan" defaultChecked name="plan" value="free" />
-        <Select aria-label="City" defaultValue="msk" name="city">
+        <NativeSelect aria-label="City" defaultValue="msk" name="city">
           <option value="msk">Moscow</option>
           <option value="spb">Petersburg</option>
-        </Select>
+        </NativeSelect>
         <Slider aria-label="Volume" defaultValue={40} name="volume" />
       </>,
     )

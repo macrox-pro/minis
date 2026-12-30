@@ -75,7 +75,7 @@ describe('DatePicker', () => {
     expect(trigger).toHaveAttribute('data-placeholder', 'true')
     expect(trigger).toHaveTextContent('Choose a day')
     expect(trigger.className).toContain('max-w-xs')
-    expect(trigger.className).toContain('h-control-lg')
+    expect(trigger.className).toContain('min-h-control-lg')
     expect(trigger.className).toContain('text-muted-foreground')
     expect(ref.current).toBe(trigger)
     expect(getByText('Choose a day')).toBe(trigger)
@@ -88,7 +88,7 @@ describe('DatePicker', () => {
   it('shows the default placeholder or the formatted selected date by locale', () => {
     const { container: empty } = render(<DatePicker today={TODAY} />)
     expect(triggerOf(empty)).toHaveTextContent('Select date')
-    expect(datePickerVariants({ size: 'sm' }).split(' ')).toContain('h-control-sm')
+    expect(datePickerVariants({ size: 'sm' }).split(' ')).toContain('min-h-control-sm')
 
     const { container } = render(<DatePicker defaultValue={SELECTED} locale="ru-RU" today={TODAY} />)
     const trigger = triggerOf(container)

@@ -1,10 +1,10 @@
-import { Card, Link, Skeleton, Stack, Subheadline, Surface, Text } from '@macrox-pro/minis'
+import { Card, Link, Skeleton, Stack, Subheadline, Surface, Tabs, Text } from '@macrox-pro/minis'
 import { IconExternalLink } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 
 import { content, storybookStoryUrl } from '../content'
-import { CodeBlock } from './code-block'
+import { CodePanel } from './lazy-code-block'
 import { RichText } from './rich-text'
 
 type StoryParameters = {
@@ -121,13 +121,23 @@ function StoryRuntime({ meta, story }: { meta: StoryMeta; story: StoryDef }) {
 }
 
 function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMeta; title?: string }) {
+  const displayTitle = title ?? (entry.name === 'Default' ? 'Default' : humanizeStoryName(entry.name))
+  const preview = (
+    <Surface className="relative overflow-x-auto bg-background p-space-4">
+      <StoryRuntime meta={meta} story={entry.story} />
+    </Surface>
+  )
+  const code = entry.source ? (
+    <CodePanel code={entry.source} title={content.ui.sourceLabel} language="tsx" />
+  ) : (
+    <Text className="text-muted-foreground">{content.ui.noSource}</Text>
+  )
+
   return (
     <Card padding="md" data-story={entry.name}>
       <Stack gap="md">
         <Stack direction="row" gap="sm" align="center" className="flex-wrap justify-between">
-          <Subheadline weight="2">
-            {title ?? (entry.name === 'Default' ? 'Default' : humanizeStoryName(entry.name))}
-          </Subheadline>
+          <Subheadline weight="2">{displayTitle}</Subheadline>
           {meta.title ? (
             <Link
               href={storybookStoryUrl(meta.title, entry.name)}
@@ -145,10 +155,14 @@ function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMet
             <RichText text={entry.description} />
           </Text>
         ) : null}
-        <Surface className="relative transform-gpu overflow-x-auto bg-background p-space-4">
-          <StoryRuntime meta={meta} story={entry.story} />
-        </Surface>
-        {entry.source ? <CodeBlock code={entry.source} title={content.ui.sourceLabel} language="tsx" /> : null}
+        <Tabs
+          aria-label={`${displayTitle} ${content.ui.exampleTabsLabel}`}
+          defaultValue="preview"
+          items={[
+            { value: 'preview', label: content.ui.preview, content: preview },
+            { value: 'code', label: content.ui.code, content: code },
+          ]}
+        />
       </Stack>
     </Card>
   )

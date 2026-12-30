@@ -248,6 +248,25 @@
   transform: translateX(var(--minis-switch-travel, 0px));
 }
 
+.minis-motion-switch-icon {
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.minis-motion-switch-icon[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.minis-motion-indicator[data-ready='true'] {
+  transition-property: transform, width, height;
+  transition-duration: var(--minis-indicator-duration, 0ms);
+  transition-timing-function: var(--minis-indicator-easing, linear);
+}
+
 @keyframes minis-skeleton-pulse {
   0%,
   100% {
@@ -520,6 +539,8 @@
   .minis-motion-accordion,
   .minis-motion-progress,
   .minis-motion-switch-thumb,
+  .minis-motion-switch-icon,
+  .minis-motion-indicator,
   .minis-motion-skeleton,
   [data-slot='checkbox'],
   [data-slot='radio'],

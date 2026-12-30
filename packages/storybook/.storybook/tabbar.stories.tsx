@@ -46,7 +46,7 @@ const meta: Meta<typeof Tabbar> = {
     docs: {
       description: {
         component:
-          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name.',
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name. A sliding pill indicator sits behind the selected item icon with the shared motion contract (220ms by default, `animation` false or `{ duration, easing }`, reduced-motion safe).',
       },
     },
   },
@@ -70,6 +70,69 @@ export const Default: Story = {
   },
   parameters: desc(
     'Three sections with icons and labels, controlled through `value` and `onValueChange`. The selected item is drawn in the accent color; ArrowLeft and ArrowRight move between the items.',
+  ),
+}
+
+export const AnimationOff: Story = {
+  render: function AnimationOffTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Instant indicator">
+        <Tabbar items={items} value={value} onValueChange={setValue} animation={false} />
+      </Frame>
+    )
+  },
+  parameters: desc('`animation={false}` makes the selection pill jump instantly behind the selected icon.'),
+}
+
+export const CustomAnimation: Story = {
+  render: function CustomAnimationTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Custom motion">
+        <Tabbar items={items} value={value} onValueChange={setValue} animation={{ duration: 120, easing: 'linear' }} />
+      </Frame>
+    )
+  },
+  parameters: desc(
+    "`animation={{ duration: 120, easing: 'linear' }}` configures the indicator pill transition; invalid values fall back to the 220ms default curve.",
+  ),
+}
+
+export const Rtl: Story = {
+  render: function RtlTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <div dir="rtl">
+        <Frame title="RTL">
+          <Tabbar items={items} value={value} onValueChange={setValue} />
+        </Frame>
+      </div>
+    )
+  },
+  parameters: desc(
+    'In `dir="rtl"` the indicator pill measures from the inline start (the right edge) and keeps its position across selection changes.',
+  ),
+}
+
+export const LongLabels: Story = {
+  render: function LongLabelsTabbar() {
+    const longItems: Item[] = [
+      { value: 'home', label: 'Home and overview', icon: <IconHome aria-hidden="true" /> },
+      { value: 'inbox', label: 'Unread messages and activity', icon: <IconInbox aria-hidden="true" /> },
+      { value: 'profile', label: 'Account and preferences', icon: <IconUser aria-hidden="true" /> },
+    ]
+    const [value, setValue] = useState('home')
+    return (
+      <div className="w-[20rem] max-w-full">
+        <Frame title="Long labels">
+          <Tabbar items={longItems} value={value} onValueChange={setValue} />
+        </Frame>
+      </div>
+    )
+  },
+  parameters: desc(
+    'Variable-width long labels in a 320px frame: labels truncate inside equal-width items while the indicator stays centered behind the selected icon.',
   ),
 }
 

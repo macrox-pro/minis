@@ -52,6 +52,9 @@ import {
 import {
   IconAdjustments,
   IconArrowLeft,
+  IconBrandOkRu,
+  IconBrandTelegram,
+  IconBrandVk,
   IconArrowRight,
   IconColorSwatch,
   IconDeviceMobile,
@@ -81,9 +84,10 @@ const playgroundVariants = tv({
     sidebarSection: 'gap-space-3 p-space-3',
     body: 'mx-auto flex w-full max-w-6xl flex-col px-space-4 py-space-4 lg:flex-row lg:items-start lg:gap-space-6',
     sidebarShell:
-      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))] lg:right-auto lg:left-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:px-0 lg:opacity-100 lg:transition-none',
-    sidebarRevealInner: 'min-h-0 overflow-y-auto overscroll-contain lg:overflow-visible',
-    sidebarAside: 'flex w-full flex-col gap-space-3 p-space-2 lg:bg-transparent lg:p-0 lg:shadow-none',
+      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))] lg:right-auto lg:left-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:w-80 lg:shrink-0 lg:px-0 lg:opacity-100 lg:transition-none',
+    sidebarRevealInner: 'max-h-full min-h-0',
+    sidebarAside:
+      'flex max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] min-h-0 w-full flex-col gap-space-3 overflow-y-auto overscroll-contain p-space-2 lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:bg-transparent lg:p-0 lg:shadow-none',
     controlsButton: 'lg:hidden',
     navList: 'flex flex-col gap-space-1',
     page: 'flex flex-col gap-space-4',
@@ -200,16 +204,29 @@ function ThemeControls() {
         <Field label="Theme preset" description={preset.description}>
           <Select
             size="sm"
+            name="theme-preset"
+            placeholder="Choose a preset"
             before={<IconColorSwatch aria-hidden="true" />}
+            after={<IconPalette aria-hidden="true" />}
+            searchable
+            options={PLAYGROUND_PRESETS.map((item) => ({
+              value: item.key,
+              label: item.label,
+              description: item.description,
+              icon:
+                item.key === 'host' ? (
+                  <IconServer aria-hidden="true" />
+                ) : item.key === 'custom' ? (
+                  <IconPalette aria-hidden="true" />
+                ) : (
+                  <IconColorSwatch aria-hidden="true" />
+                ),
+            }))}
             value={presetKey}
-            onChange={(event) => selectPreset(event.target.value)}
-          >
-            {PLAYGROUND_PRESETS.map((item) => (
-              <option key={item.key} value={item.key}>
-                {item.label}
-              </option>
-            ))}
-          </Select>
+            onValueChange={(next) => {
+              if (next != null) selectPreset(next)
+            }}
+          />
         </Field>
         <Field label="Accent color" description="Custom accent overrides primary, accent, link and ring.">
           <Input
@@ -256,6 +273,16 @@ function BridgePanel() {
   const { hostMode, selectHost } = usePlaygroundTheme()
   const hostOption = HOST_PREVIEW_OPTIONS.find((option) => option.value === hostMode) ?? HOST_PREVIEW_OPTIONS[0]!
   const launch = bridgeState.launch
+  const ready = bridgeState.status === 'ready'
+  const previewMode = hostMode === 'auto' ? 'real host / browser detection' : `mock preview — ${hostOption.label}`
+  const adapterSource = !ready
+    ? 'pending'
+    : bridgeState.platform === 'browser'
+      ? 'browser-fallback'
+      : hostMode !== 'auto'
+        ? 'mock preview'
+        : 'native host'
+  const fullscreenState = fullscreen ? (fullscreen.fullscreen ? 'on' : 'off') : ready ? 'unavailable' : 'pending'
 
   return (
     <Section header="Bridge state" className={styles.sidebarSection()} data-testid="bridge-state">
@@ -264,20 +291,42 @@ function BridgePanel() {
           <Field label="Host preview" description={hostOption.description}>
             <Select
               size="sm"
+              name="host-preview"
+              placeholder="Choose a preview"
               before={<IconServer aria-hidden="true" />}
+              after={<IconDeviceMobile aria-hidden="true" />}
+              options={HOST_PREVIEW_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+                description: option.description,
+                icon:
+                  option.value === 'telegram' ? (
+                    <IconBrandTelegram aria-hidden="true" />
+                  ) : option.value === 'vk' ? (
+                    <IconBrandVk aria-hidden="true" />
+                  ) : option.value === 'ok' ? (
+                    <IconBrandOkRu aria-hidden="true" />
+                  ) : option.value === 'browser' ? (
+                    <IconDeviceMobile aria-hidden="true" />
+                  ) : (
+                    <IconServer aria-hidden="true" />
+                  ),
+              }))}
               value={hostMode}
-              onChange={(event) => selectHost(event.target.value as PlaygroundHostMode)}
-            >
-              {HOST_PREVIEW_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </Select>
+              onValueChange={(next) => {
+                if (next != null) selectHost(next as PlaygroundHostMode)
+              }}
+            />
           </Field>
           <Tag size="sm" before={<IconDeviceMobile aria-hidden="true" />} data-testid="host-mode">
             {hostMode === 'auto' ? 'real host / browser' : `mock preview: ${hostMode}`}
           </Tag>
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="preview-mode">
+            Preview mode: {previewMode}
+          </Text>
+          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="adapter-source">
+            Runtime adapter source: {adapterSource}
+          </Text>
         </Stack>
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
           <Tag size="sm" data-testid="bridge-platform">
@@ -312,11 +361,17 @@ function BridgePanel() {
             Viewport {viewport.width}×{viewport.height}
           </Text>
         ) : null}
-        {fullscreen ? (
-          <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="fullscreen">
-            Fullscreen {fullscreen.fullscreen ? 'on' : 'off'} · scope {fullscreen.scope}
-          </Text>
-        ) : null}
+        <Text
+          className="text-size-caption-1 leading-caption-1 text-muted-foreground"
+          data-testid="fullscreen"
+          data-state={fullscreenState}
+        >
+          {fullscreen
+            ? `Fullscreen ${fullscreen.fullscreen ? 'on' : 'off'} · scope ${fullscreen.scope} (read-only)`
+            : fullscreenState === 'pending'
+              ? 'Fullscreen pending · waiting for a host snapshot (read-only)'
+              : 'Fullscreen unknown · this host exposes no snapshot (read-only)'}
+        </Text>
         <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="controls-state">
           Controls: back {backControl.mode}
           {backControl.visible ? ' visible' : ''} · main {mainControl.mode}
@@ -471,17 +526,17 @@ function DetailsPage() {
           Details route
         </Title>
         <Text className="text-muted-foreground">
-          This page is pushed with the TanStack router adapter. Mobile and narrow widths use directional horizontal
-          slide push/pop transitions; desktop uses a softer fade and slight scale. Reduced motion disables route
-          transitions.
+          This page is pushed with the TanStack router adapter. Narrow mobile widths use directional horizontal slide
+          push/pop transitions; desktop has no route animation, and reduced motion disables transitions.
         </Text>
       </div>
       <Section header="Host back and transitions">
         <Stack gap="sm">
           <Text>
             Press the fallback Back control in the top bar, the button below, or the host back button. The adapter maps
-            history index changes to minis-push and minis-pop: horizontal slides on mobile and a subtler fade/scale on
-            desktop, unless reduced motion is preferred.
+            history index changes to minis-push and minis-pop: horizontal slides on narrow mobile, while desktop and
+            reduced motion update without route animation. Back, host Back, edge-swipe and history traversal skip the
+            transition by default.
           </Text>
           <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
             Current route: <Code>/details</Code>
@@ -635,6 +690,7 @@ function ShellLayout() {
                 variant="elevated"
                 className={styles.sidebarAside()}
                 aria-label="Playground controls"
+                data-testid="playground-controls-panel"
               >
                 <RouteNav pathname={pathname} onNavigate={isDesktop ? undefined : markFocusRestore} />
                 <ThemeControls />

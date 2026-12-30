@@ -9,9 +9,9 @@ const fieldBase =
 
 /** Per-size height and inline padding for the text field controls. */
 const fieldSizes = {
-  sm: 'h-control-sm px-padding-control-sm',
-  md: 'h-control-md px-padding-control-md',
-  lg: 'h-control-lg px-padding-control-lg',
+  sm: 'min-h-control-sm px-padding-control-sm',
+  md: 'min-h-control-md px-padding-control-md',
+  lg: 'min-h-control-lg px-padding-control-lg',
 } as const
 
 export { fieldBase, fieldSizes }

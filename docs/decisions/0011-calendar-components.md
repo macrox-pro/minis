@@ -146,7 +146,7 @@ type?: string }`, the last entry per local day wins, and a typed color
 - **Overlay reuse.** The width-based overlay plumbing of `DatePicker` (overlay
   id, `md`-width query, controllable open state, LIFO host back wiring, and the
   double-animation-frame focus on open) moved into the internal
-  `use-date-overlay` hook plus a `date-overlay` branch component so the
+  `use-field-popup` hook plus a `field-popup` branch component so the
   `DateInput`/`TimeInput` pickers (ADR 0012) reuse one implementation; the
   `DatePicker` DOM, ARIA links, focus and dismissal contracts are unchanged.
 
@@ -221,7 +221,7 @@ keyboard and ARIA contract above stays unchanged.
 The generic overlay surfaces now own host Back acquisition through the pure binder
 context ([ADR 0015](0015-optional-unibridge-integration.md)): `DialogSurface` covers
 `Modal`, `Sheet`, and `ActionSheet`, and click-mode `FloatingSurface` covers
-`Popover`. `useDateOverlay` and the `DatePicker`/`DateOverlay` family no longer
+`Popover`. `useFieldPopup` and the `DatePicker`/`FieldPopup` family no longer
 acquire or render a separate binding; the active `Sheet` below `md` or `Popover` at or
 above `md` acquires host Back once per logical overlay, releases immediately when the
 overlay closes (including during exit presence) or unmounts, and returns focus to the

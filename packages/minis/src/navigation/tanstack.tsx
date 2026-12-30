@@ -67,24 +67,41 @@ function readHistoryIndex(location: ParsedLocation | undefined): number | undefi
   return typeof state?.__TSR_index === 'number' ? state.__TSR_index : undefined
 }
 
+/** Width and motion gate: desktop (min-width 48rem), reduced motion and missing matchMedia skip transitions. */
+function shouldAnimateRouteTransitions(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  if (window.matchMedia('(min-width: 48rem)').matches) return false
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  return true
+}
+
 /**
  * Returns a TanStack Router `defaultViewTransition` configuration that computes directional
  * `minis-push` / `minis-pop` / `minis-tab` View Transition types across links, programmatic
  * navigation, and browser/host Back (`popstate`).
  */
 export function createMinisViewTransition(options: CreateMinisViewTransitionOptions = {}): MinisViewTransitionOptions {
-  const { isTabNavigation, pushType, popType, tabType } = options
+  const { isTabNavigation, pushType, popType, tabType, backTransition } = options
 
   return {
     types: ({ fromLocation, toLocation, pathChanged }) => {
       if (!pathChanged) return false
-      const isTab = isTabNavigation ? isTabNavigation({ fromLocation, toLocation }) : false
-      return resolveViewTransitionTypes(readHistoryIndex(fromLocation), readHistoryIndex(toLocation), {
+      if (!shouldAnimateRouteTransitions()) return false
+      const fromIndex = readHistoryIndex(fromLocation)
+      const toIndex = readHistoryIndex(toLocation)
+      const base = resolveViewTransitionTypes(fromIndex, toIndex, {
         pushType,
         popType,
         tabType,
-        isTab,
+        backTransition,
       })
+      if (base === false) return false
+      const backward = fromIndex !== undefined && toIndex !== undefined && toIndex < fromIndex
+      if (backward || !isTabNavigation) return base
+      const isTab = isTabNavigation({ fromLocation, toLocation })
+      return isTab
+        ? resolveViewTransitionTypes(fromIndex, toIndex, { pushType, popType, tabType, isTab: true, backTransition })
+        : base
     },
   }
 }

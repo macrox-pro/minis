@@ -53,9 +53,11 @@ const NAVIGATION_EVENT = 'minis-docs:navigate'
 
 function subscribeNavigation(onChange: () => void): () => void {
   window.addEventListener('popstate', onChange)
+  window.addEventListener('hashchange', onChange)
   window.addEventListener(NAVIGATION_EVENT, onChange)
   return () => {
     window.removeEventListener('popstate', onChange)
+    window.removeEventListener('hashchange', onChange)
     window.removeEventListener(NAVIGATION_EVENT, onChange)
   }
 }
@@ -65,19 +67,35 @@ export function currentRoutePath(): string {
   return stripBase(window.location.pathname)
 }
 
+/** Full browser location snapshot including search and hash for hash-aware scroll effects. */
+export function currentLocationSnapshot(): string {
+  if (typeof window === 'undefined') return '/'
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`
+}
+
+export function useLocationSnapshot(): string {
+  const subscribe = useCallback((onChange: () => void) => subscribeNavigation(onChange), [])
+  return useSyncExternalStore(subscribe, currentLocationSnapshot, () => '/')
+}
+
+/** Decodes the hash id from a location snapshot (`/path/#id` or `#id`). */
+export function locationHashId(location: string): string | undefined {
+  const index = location.indexOf('#')
+  if (index === -1) return undefined
+  const raw = location.slice(index + 1)
+  if (!raw) return undefined
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
 export function navigate(to: string): void {
   const href = toHref(to)
   window.history.pushState(null, '', href)
   window.dispatchEvent(new Event(NAVIGATION_EVENT))
-  const hashIndex = to.indexOf('#')
-  if (hashIndex !== -1) {
-    // Hash targets may be rendered by the route transition; scroll after render.
-    const id = to.slice(hashIndex + 1)
-    window.setTimeout(() => {
-      const target = document.getElementById(id)
-      if (target) target.scrollIntoView()
-    }, 0)
-  } else if (typeof window.scrollTo === 'function') {
+  if (!to.includes('#') && typeof window.scrollTo === 'function') {
     window.scrollTo({ top: 0 })
   }
 }
@@ -101,7 +119,6 @@ export function handleDocsClick(
   if (event.defaultPrevented || options.native) return
   if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
   if (options.target && options.target !== '_self') return
-  if (to.startsWith('#')) return
   event.preventDefault()
   navigate(to)
 }

@@ -13,8 +13,8 @@ import {
   parseMaskedDate,
   resolveDateInputFormat,
 } from '../../lib/date-input'
-import { Calendar } from './calendar'
-import { DateOverlayPicker } from './date-overlay'
+import { Calendar, calendarFocusSelector } from './calendar'
+import { FieldPopupPicker } from './field-popup'
 import { CalendarIcon } from './icons'
 import { Input, inputVariants as dateInputVariants } from './input'
 
@@ -94,11 +94,12 @@ function DateInputPicker({
   onSelect,
 }: DateInputPickerProps) {
   return (
-    <DateOverlayPicker
+    <FieldPopupPicker
       slot="date-input-picker"
       label="Open calendar"
       dialogLabel="Choose date"
       disabled={disabled}
+      focusSelector={calendarFocusSelector}
       icon={<CalendarIcon />}
     >
       {({ close }) => (
@@ -119,7 +120,7 @@ function DateInputPicker({
           dayTypes={dayTypes}
         />
       )}
-    </DateOverlayPicker>
+    </FieldPopupPicker>
   )
 }
 

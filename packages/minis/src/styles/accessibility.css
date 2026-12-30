@@ -12,7 +12,12 @@
   }
 
   [data-slot='switch-thumb'] {
-    background: ButtonText;
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  [data-slot='switch-icon'] {
+    color: CanvasText;
   }
 
   [data-slot='switch']:focus-visible + [data-slot='switch-control'] {

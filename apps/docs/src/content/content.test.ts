@@ -37,14 +37,14 @@ describe('docs site content', () => {
       'Display',
       'Feedback',
       'Overlays',
-      'Navigation (in-app)',
+      'Navigation',
       'Layout',
     ])
     expect(new Set(content.components.map((component) => component.name)).size).toBe(content.components.length)
     expect(new Set(content.components.map((component) => componentPath(component.name))).size).toBe(
       content.components.length,
     )
-    expect(content.components.length).toBe(70)
+    expect(content.components.length).toBe(72)
   })
 
   it('resolves every internal content link to a real route', () => {

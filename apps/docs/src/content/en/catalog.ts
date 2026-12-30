@@ -1,14 +1,14 @@
 import type { CatalogGroup, ComponentContent } from '../types'
 
 export const groups: CatalogGroup[] = [
-  { id: 'typography', title: 'Typography', purpose: 'Text hierarchy and article typography' },
-  { id: 'actions', title: 'Actions', purpose: 'Trigger work' },
+  { id: 'typography', title: 'Typography', purpose: 'Text hierarchy and article rhythm' },
+  { id: 'actions', title: 'Actions', purpose: 'Trigger actions' },
   { id: 'forms', title: 'Forms', purpose: 'Enter and choose values' },
   { id: 'collections', title: 'Collections', purpose: 'Browse and pick rows' },
   { id: 'display', title: 'Display', purpose: 'Media, metadata and surfaces' },
-  { id: 'feedback', title: 'Feedback', purpose: 'Communicate state and progress' },
+  { id: 'feedback', title: 'Feedback', purpose: 'State and progress' },
   { id: 'overlays', title: 'Overlays', purpose: 'Temporary floating surfaces' },
-  { id: 'navigation', title: 'Navigation (in-app)', purpose: 'Move within the app' },
+  { id: 'navigation', title: 'Navigation', purpose: 'Move within the app' },
   { id: 'layout', title: 'Layout', purpose: 'Structure space' },
 ]
 
@@ -146,11 +146,30 @@ export const components: ComponentContent[] = [
     accessibility: 'Renders role=switch over a hidden native input; children provide the accessible name.',
   },
   {
+    name: 'NativeSelect',
+    group: 'forms',
+    storyFile: 'native-select',
+    summary: 'Native select styled like the kit text fields with an internal chevron.',
+    accessibility:
+      'Native select; label it with Field or Label, keep option children native, and use register() for forms.',
+  },
+  {
     name: 'Select',
     group: 'forms',
     storyFile: 'select',
-    summary: 'Native select styled like the kit text fields.',
-    accessibility: 'Native select; label it with Field or Label and keep option children native.',
+    summary:
+      'Custom single select with a field button or inline editable combobox, listbox search, explicit creation and custom-option management.',
+    accessibility:
+      'Button mode uses an HTMLButtonElement ref; editable mode uses an inline HTMLInputElement combobox that owns the Field label and ARIA. Its anchored popup is non-modal at every width. Edit options opens a custom-only manager with a named Delete button per row; predefined options are not deletable. Wire forms through Controller.',
+  },
+  {
+    name: 'MultiSelect',
+    group: 'forms',
+    storyFile: 'multi-select',
+    summary:
+      'Custom multiple select with chips, field button or inline editable combobox, search, explicit creation, custom-option management and inline or below-field chips.',
+    accessibility:
+      'Editable mode uses an HTMLInputElement combobox and non-modal anchored popup at every width; Edit options opens a custom-only manager with a named Delete button per row, chips retain their own remove buttons, and the listbox is aria-multiselectable. chipsPlacement can keep chips inside the field or move them to a wrapping row below with an overridable summary in non-editable mode. Wire forms through Controller.',
   },
   {
     name: 'Slider',

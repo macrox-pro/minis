@@ -48,3 +48,29 @@ storybook-demonstrated wiring for Switch, Slider (single and range),
 SegmentedControl, PinInput, and CalendarStrip is `Controller` with the value-first
 callback, with `Field` placed inside `render` so the label reaches the control.
 No public API changed.
+
+## Update (2026-12-29)
+
+The Forms family splits the native select from the custom selects (ADR 0019):
+
+- `NativeSelect` owns the native `<select>` contract. It keeps `register()`,
+  `ref`, `name`, native constraint validation and `FormData`, and replaces the
+  old native `Select` call sites. It is one of the plain native inputs driven
+  by `register()` alongside Input, Textarea, Checkbox and Radio.
+- `Select` (single, `string | null`) and `MultiSelect` (`string[]`) are custom
+  composite controls and are Controller-only. They keep the value-first
+  `onValueChange` callback and accept `name`, `ref` (the trigger button) and
+  `onBlur` (composite blur once). Their hidden `input[type=hidden]` elements
+  submit the value with native `FormData` — one input for `Select` when
+  `name` is set, enabled and non-null; one input per selected value for
+  `MultiSelect` when `name` is set and enabled — but they provide no constraint
+  validation. Put validation rules on the `Controller` and read
+  `fieldState`/`aria-invalid` through `Field`.
+- `Controller` recipes map `value={field.value ?? (MultiSelect ? [] : null)}`,
+  `onValueChange={field.onChange}`, `name={field.name}`, `ref={field.ref}`
+  and `onBlur={field.onBlur}` with `Field` inside `render`. `reset()` and
+  `setError()` flow through the controlled value and `Field` error state.
+
+`register()` no longer drives `Select`; the export name stays for the custom
+single select while `NativeSelect` is the new native export. The callback
+names (`onValueChange`) and the composite `Controller` contract are unchanged.

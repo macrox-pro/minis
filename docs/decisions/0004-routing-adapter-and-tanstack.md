@@ -22,3 +22,43 @@ Alternatives rejected: importing a router from primitives or from `components/ui
 Consequences: Direction-aware View Transitions run on forward navigation and on
 Back/`popstate`. An app on React Router or a custom history implements `NavigationAdapter`
 and does not install `@tanstack/react-router`.
+
+## Update (2026-12-29)
+
+Desktop route animations are removed; mobile keeps directional View Transitions
+and Back/Back-swipe traversal stops replaying motion.
+
+- Runtime gate: `createMinisViewTransition` checks
+  `window.matchMedia('(min-width: 48rem)')` and
+  `window.matchMedia('(prefers-reduced-motion: reduce)')` on every navigation.
+  On desktop (`min-width: 48rem`), reduced motion, or when `window` or
+  `matchMedia` is unavailable, the `types` callback returns `false` before
+  computing types, so TanStack Router does not call `startViewTransition` at
+  all. No route transition runs on desktop.
+- Backward traversal: `resolveViewTransitionTypes(fromIndex, toIndex, options)`
+  returns `false` when both finite indices are valid and `toIndex < fromIndex`,
+  before any `isTab` evaluation. Back, host Back, edge-swipe and
+  `history.go(-n)` therefore skip the View Transition by default. The explicit
+  `backTransition?: boolean` opt-in (default `false`) returns `[popType]` for a
+  backward traversal; `isTabNavigation` is not called for backward traversals.
+- Initial/missing/negative/non-finite indices, equal indices (replace, same
+  page) and `pathChanged: false` (hash-only or unchanged path) return `false`.
+  `isTab` only applies to valid forward index changes. Forward index increases
+  (`toIndex > fromIndex`) remain push-like and are documented as
+  indistinguishable from fresh pushes in the callback (forward history
+  traversal is out of scope for a distinct animation; a future opt-in would
+  need history-action tracking).
+- CSS: `transitions.css` keeps the `minis-push`, `minis-pop` and `minis-tab`
+  keyframes for narrow viewports only (`max-width: 47.999rem` and
+  `prefers-reduced-motion: no-preference`) and adds desktop safety rules
+  (`min-width: 48rem`) that force `animation: none !important` on
+  view-transition group/old/new/image-pair pseudo elements for raw or custom
+  callers. The reduced-motion kill rule covers the same pseudo elements.
+- No navigation library, gesture recognizer or swipe physics is added;
+  TanStack Router and the LIFO host Back bridge remain unchanged. Overlay host
+  Back precedence is unchanged: overlays close first and the router bridge
+  pops after them.
+- Verification note: real iOS Safari edge-swipe feel cannot be exercised in
+  desktop browser or jsdom tests; that device check stays unverified unless run
+  on a real device. Synthetic history traversals, `popstate`-style location
+  changes and the Playground browser check cover the transition skip logic.

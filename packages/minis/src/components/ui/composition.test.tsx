@@ -14,25 +14,29 @@ import { Card } from './card'
 import { Prose } from './prose'
 import { ProseList } from './prose-list'
 import { Section } from './section'
+import { NativeSelect } from './native-select'
 import { Select } from './select'
 import { Stack } from './stack'
 import { Textarea } from './textarea'
 import { Timeline } from './timeline'
 
 describe('Public composition', () => {
-  it('renders the shared field base on Input, Select, and Textarea', () => {
+  it('renders the shared field base on Input, NativeSelect, Select, and Textarea', () => {
     const { container } = render(
       <>
         <Input aria-label="Email" />
-        <Select aria-label="City" />
+        <NativeSelect aria-label="City" />
+        <Select aria-label="City" options={[]} />
         <Textarea aria-label="Notes" />
       </>,
     )
     const classes = [
-      ...container.querySelectorAll('[data-slot="input"], [data-slot="select"], [data-slot="textarea"]'),
+      ...container.querySelectorAll(
+        '[data-slot="input"], [data-slot="native-select"], [data-slot="select"], [data-slot="textarea"]',
+      ),
     ].map((el) => el.className.split(' '))
 
-    expect(classes).toHaveLength(3)
+    expect(classes).toHaveLength(4)
     for (const base of fieldBase.split(' ')) {
       for (const parts of classes) {
         expect(parts).toContain(base)

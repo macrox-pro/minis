@@ -2,6 +2,7 @@ import { Badge, Button, Divider, IconButton, Link, Stack, Surface, Text, tv } fr
 import type { MinisColorScheme } from '@macrox-pro/minis'
 import {
   IconBook2,
+  IconCheck,
   IconChevronRight,
   IconMenu2,
   IconMoon,
@@ -10,13 +11,14 @@ import {
   IconSunMoon,
   IconX,
 } from '@tabler/icons-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { componentPath, componentsInGroup, content } from '../content'
 import { useMediaQuery } from '../hooks/use-media-query'
 import { DocsLink } from '../router'
 import { MINIS_VERSION } from '../version'
+import { OnThisPage } from './on-this-page'
 
 const layoutVariants = tv({
   slots: {
@@ -33,9 +35,10 @@ const layoutVariants = tv({
     headerLinkSlot: 'hidden sm:inline-flex',
     body: 'mx-auto flex max-w-7xl flex-col px-space-4 py-space-6 md:flex-row md:items-start md:gap-space-6',
     sidebarShell:
-      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none md:sticky md:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-6))] md:right-auto md:left-auto md:z-auto md:block md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)] md:w-64 md:shrink-0 md:overflow-y-auto md:px-0 md:opacity-100 md:transition-none',
-    sidebarRevealInner: 'min-h-0 overflow-y-auto overscroll-contain md:overflow-visible',
-    sidebar: 'w-full p-space-2',
+      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none md:sticky md:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-6))] md:right-auto md:left-auto md:z-auto md:block md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)] md:w-64 md:shrink-0 md:px-0 md:opacity-100 md:transition-none',
+    sidebarRevealInner: 'max-h-full min-h-0',
+    sidebar:
+      'max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] min-h-0 w-full overflow-y-auto overscroll-contain p-space-2 md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)]',
     main: 'min-w-0 flex-1',
     navSection: 'flex flex-col gap-space-2',
     navList: 'm-0 flex list-none flex-col gap-space-1 p-0',
@@ -56,7 +59,6 @@ const layoutVariants = tv({
       'flex min-h-control-sm items-center rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     externalLink:
       'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
-    version: 'px-space-2 pt-space-2 text-size-caption-2 leading-caption-2 text-muted-foreground',
     menuButton: 'md:hidden',
   },
   variants: {
@@ -99,6 +101,9 @@ type SidebarNavProps = {
 function CatalogGroupNav({ groupId, route, onNavigate }: { groupId: string; route: string; onNavigate?: () => void }) {
   const group = content.groups.find((item) => item.id === groupId)
   const components = componentsInGroup(groupId)
+  const topLevel = components.filter(
+    (component) => component.partOf == null || !components.some((parent) => parent.name === component.partOf),
+  )
   const active = components.some((component) => route === componentPath(component.name))
   const [toggled, setToggled] = useState<{ route: string; open: boolean } | null>(null)
   const open = toggled?.route === route ? toggled.open : active
@@ -138,9 +143,10 @@ function CatalogGroupNav({ groupId, route, onNavigate }: { groupId: string; rout
       >
         <div className={groupStyles.groupPanelInner()}>
           <ul className={groupStyles.groupList()}>
-            {components.map((component) => {
+            {topLevel.map((component) => {
               const isCurrent = route === componentPath(component.name)
               const linkStyles = layoutVariants({ active: isCurrent, open })
+              const parts = components.filter((part) => part.partOf === component.name)
               return (
                 <li key={component.name}>
                   <DocsLink
@@ -151,6 +157,26 @@ function CatalogGroupNav({ groupId, route, onNavigate }: { groupId: string; rout
                   >
                     {component.name}
                   </DocsLink>
+                  {parts.length ? (
+                    <ul className={groupStyles.groupList()}>
+                      {parts.map((part) => {
+                        const partCurrent = route === componentPath(part.name)
+                        const partStyles = layoutVariants({ active: partCurrent, open })
+                        return (
+                          <li key={part.name}>
+                            <DocsLink
+                              to={componentPath(part.name)}
+                              aria-current={partCurrent ? 'page' : undefined}
+                              onClick={onNavigate}
+                              className={partStyles.groupLink()}
+                            >
+                              {part.name}
+                            </DocsLink>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
                 </li>
               )
             })}
@@ -220,42 +246,37 @@ export function SidebarNav({ route, onNavigate }: SidebarNavProps) {
           </Link>
         </li>
       </ul>
-      <Text Component="p" className={styles.version()}>
-        {content.siteName} v{MINIS_VERSION}
-      </Text>
     </nav>
   )
 }
 
-function themeButtonLabel(scheme: MinisColorScheme): string {
-  if (scheme === 'light') return content.ui.themeLight
-  if (scheme === 'dark') return content.ui.themeDark
-  return content.ui.themeAuto
-}
-
-function themeButtonIcon(scheme: MinisColorScheme) {
-  if (scheme === 'light') return <IconSun aria-hidden="true" />
-  if (scheme === 'dark') return <IconMoon aria-hidden="true" />
-  return <IconSunMoon aria-hidden="true" />
-}
-
 export function SiteLayout({
   route,
+  locationKey,
   scheme,
-  onCycleScheme,
+  onSchemeChange,
   children,
 }: {
   route: string
+  locationKey: string
   scheme: MinisColorScheme
-  onCycleScheme: () => void
+  onSchemeChange: (scheme: MinisColorScheme) => void
   children: ReactNode
 }) {
   const [menuState, setMenuState] = useState<{ route: string; open: boolean } | null>(null)
   const menuOpen = menuState?.route === route ? menuState.open : false
+  const [themeOpen, setThemeOpen] = useState(false)
+  const [themeFocus, setThemeFocus] = useState<MinisColorScheme>(scheme)
+  const themeTriggerId = useId()
+  const themeMenuId = `${themeTriggerId}-menu`
+  const themeControlRef = useRef<HTMLDivElement>(null)
+  const themeMenuRef = useRef<HTMLDivElement>(null)
+  const themeTriggerRef = useRef<HTMLButtonElement>(null)
   const isDesktop = useMediaQuery('(min-width: 48rem)', true)
   const sidebarVisible = isDesktop || menuOpen
   const shellStyles = layoutVariants({ menuOpen })
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const focusInsideSidebarRef = useRef(false)
   const pendingFocusRestoreRef = useRef(false)
@@ -309,6 +330,41 @@ export function SiteLayout({
     if (shouldRestoreFocus) menuButtonRef.current?.focus()
   }, [sidebarVisible])
 
+  useEffect(() => {
+    if (!themeOpen) return undefined
+    themeMenuRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus()
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && themeControlRef.current?.contains(event.target)) return
+      setThemeOpen(false)
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )
+      ) {
+        themeTriggerRef.current?.focus({ preventScroll: true })
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [themeOpen])
+
+  const activeThemeLabel =
+    scheme === 'dark' ? content.ui.themeDark : scheme === 'light' ? content.ui.themeLight : content.ui.themeAuto
+  const themeTriggerIcon =
+    scheme === 'dark' ? (
+      <IconMoon aria-hidden="true" />
+    ) : scheme === 'light' ? (
+      <IconSun aria-hidden="true" />
+    ) : (
+      <IconSunMoon aria-hidden="true" />
+    )
+  const themeOptions = [
+    { value: 'auto' as const, label: content.ui.themeAuto, icon: <IconSunMoon aria-hidden="true" /> },
+    { value: 'light' as const, label: content.ui.themeLight, icon: <IconSun aria-hidden="true" /> },
+    { value: 'dark' as const, label: content.ui.themeDark, icon: <IconMoon aria-hidden="true" /> },
+  ]
+
   return (
     <div className={styles.root()}>
       <a href="#main-content" className={styles.skip()}>
@@ -345,15 +401,123 @@ export function SiteLayout({
                 {content.links.playground}
               </Link>
             </span>
-            <Button
-              variant="secondary"
-              size="sm"
-              before={themeButtonIcon(scheme)}
-              onClick={onCycleScheme}
-              aria-label={`${content.ui.themeLabel}: ${scheme}`}
-            >
-              {themeButtonLabel(scheme)}
-            </Button>
+            <div ref={themeControlRef} className="relative">
+              <IconButton
+                id={themeTriggerId}
+                ref={themeTriggerRef}
+                size="sm"
+                aria-label={`${content.ui.themeLabel}: ${activeThemeLabel}`}
+                aria-haspopup="menu"
+                aria-expanded={themeOpen}
+                aria-controls={themeMenuId}
+                onClick={() => {
+                  const next = !themeOpen
+                  setThemeOpen(next)
+                  if (next) setThemeFocus(scheme)
+                }}
+              >
+                {themeTriggerIcon}
+              </IconButton>
+              <Surface
+                id={themeMenuId}
+                ref={themeMenuRef}
+                role="menu"
+                aria-label={content.ui.themeLabel}
+                hidden={!themeOpen}
+                className="absolute top-full right-0 z-50 mt-space-2 flex min-w-40 flex-col gap-space-1 p-space-1 shadow-overlay"
+                onKeyDown={(event) => {
+                  const items = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+                  const current = items.indexOf(document.activeElement as HTMLButtonElement)
+                  if (
+                    event.key === 'ArrowDown' ||
+                    event.key === 'ArrowUp' ||
+                    event.key === 'Home' ||
+                    event.key === 'End'
+                  ) {
+                    event.preventDefault()
+                    if (items.length === 0) return
+                    const nextIndex =
+                      event.key === 'Home'
+                        ? 0
+                        : event.key === 'End'
+                          ? items.length - 1
+                          : event.key === 'ArrowDown'
+                            ? (current + 1) % items.length
+                            : (current - 1 + items.length) % items.length
+                    setThemeFocus(themeOptions[nextIndex]!.value)
+                    items[nextIndex]?.focus()
+                    return
+                  }
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    if (current >= 0) items[current]?.click()
+                    return
+                  }
+                  if (event.key === 'Escape') {
+                    event.preventDefault()
+                    setThemeOpen(false)
+                    themeTriggerRef.current?.focus({ preventScroll: true })
+                    return
+                  }
+                  if (event.key === 'Tab') {
+                    const focusable = [
+                      ...document.querySelectorAll<HTMLElement>(
+                        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                      ),
+                    ].filter((element) => {
+                      if (themeMenuRef.current?.contains(element)) return false
+                      let ancestor: HTMLElement | null = element
+                      while (ancestor) {
+                        const { display, visibility } = getComputedStyle(ancestor)
+                        if (
+                          ancestor.hasAttribute('hidden') ||
+                          ancestor.hasAttribute('inert') ||
+                          ancestor.getAttribute('aria-hidden') === 'true' ||
+                          display === 'none' ||
+                          visibility === 'hidden' ||
+                          visibility === 'collapse'
+                        ) {
+                          return false
+                        }
+                        ancestor = ancestor.parentElement
+                      }
+                      return true
+                    })
+                    const triggerIndex = focusable.indexOf(themeTriggerRef.current!)
+                    focusable[triggerIndex + (event.shiftKey ? -1 : 1)]?.focus()
+                    event.preventDefault()
+                    setThemeOpen(false)
+                  }
+                }}
+              >
+                {themeOptions.map((option, index) => {
+                  const selected = option.value === scheme
+                  return (
+                    <Fragment key={option.value}>
+                      <Button
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        tabIndex={themeFocus === option.value ? 0 : -1}
+                        variant={selected ? 'secondary' : 'ghost'}
+                        size="sm"
+                        stretched
+                        before={option.icon}
+                        after={selected ? <IconCheck aria-hidden="true" /> : undefined}
+                        className="justify-start"
+                        onClick={() => {
+                          onSchemeChange(option.value)
+                          setThemeOpen(false)
+                          themeTriggerRef.current?.focus({ preventScroll: true })
+                        }}
+                      >
+                        {option.label}
+                      </Button>
+                      {index === 0 ? <Divider decorative={false} /> : null}
+                    </Fragment>
+                  )
+                })}
+              </Surface>
+            </div>
             <IconButton
               ref={menuButtonRef}
               size="sm"
@@ -380,15 +544,17 @@ export function SiteLayout({
             <Surface
               Component="aside"
               variant="surface"
+              data-testid="docs-sidebar-panel"
               className={`${styles.sidebar()} shadow-elevated md:shadow-none`}
             >
               <SidebarNav route={route} onNavigate={closeMenu} />
             </Surface>
           </div>
         </div>
-        <main id="main-content" tabIndex={-1} className={styles.main()}>
+        <main ref={mainRef} id="main-content" tabIndex={-1} className={styles.main()}>
           {children}
         </main>
+        <OnThisPage mainRef={mainRef} route={route} locationKey={locationKey} />
       </div>
     </div>
   )

@@ -9,7 +9,7 @@ import {
   PinInput,
   Radio,
   SegmentedControl,
-  Select,
+  NativeSelect,
   Slider,
   Switch,
   Textarea,
@@ -62,10 +62,10 @@ export default function FormReactHookForm() {
         <Radio value="pro" {...register('plan')} />
       </Field>
       <Field label="City">
-        <Select {...register('city')}>
+        <NativeSelect {...register('city')}>
           <option value="msk">Moscow</option>
           <option value="spb">Petersburg</option>
-        </Select>
+        </NativeSelect>
       </Field>
       <Controller
         name="volume"

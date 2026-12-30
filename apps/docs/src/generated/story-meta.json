@@ -1354,7 +1354,12 @@
       },
       {
         "name": "Sizes",
-        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height and inline padding follow the size step; the radius stays `rounded-control`.",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The control height starts at a size-specific minimum and can grow with content or browser zoom; inline padding follows the size step.",
+        "hidden": false
+      },
+      {
+        "name": "MinimumHeightFloor",
+        "description": "Button and field controls start at 32px, 40px and 48px for sm, md and lg. Their min-height can grow with larger text or zoom. The Button label can wrap; native inputs and select values stay vertically aligned within each size.",
         "hidden": false
       },
       {
@@ -1545,6 +1550,141 @@
       {
         "name": "LongContent",
         "description": "Content longer than the viewport scrolls inside the overlay; the dialog width stays capped at 24rem.",
+        "hidden": false
+      }
+    ]
+  },
+  "multi-select": {
+    "title": "Forms/MultiSelect",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Pick several options: toggling keeps the popup open and chips appear in selection order. The search input is focused on open because `searchable` defaults to `true` for MultiSelect; press Backspace on an empty query to remove the last chip.",
+        "hidden": false
+      },
+      {
+        "name": "Searchable",
+        "description": "Searchable is the default. Typing filters the listbox and moves the active option; Enter toggles the active option, Escape closes and returns focus to the trigger.",
+        "hidden": false
+      },
+      {
+        "name": "ChipIcons",
+        "description": "Each selected option renders a `Tag` chip with its optional option icon in the Tag before slot and a real remove button named `Remove <label>` beside the label (never nested in the trigger). Chips wrap onto new lines at narrow widths.",
+        "hidden": false
+      },
+      {
+        "name": "MinimumHeightAndWrapping",
+        "description": "The field keeps the `sm`/`md`/`lg` minimum-height floor while selected chips wrap below it. Increase browser text zoom to check that the fields and chip row grow with content instead of clipping.",
+        "hidden": false
+      },
+      {
+        "name": "Clearable",
+        "description": "`clearable` adds a `Clear selection` button beside the trigger chevron while removable values are selected and the control is enabled. It clears enabled and raw values, keeps disabled selected values and returns focus to the trigger.",
+        "hidden": false
+      },
+      {
+        "name": "RenderProps",
+        "description": "`renderValue` replaces the chip label content while keeping the icon and remove button; `renderOption` replaces the option row content and receives `{ selected, active, disabled }`.",
+        "hidden": false
+      },
+      {
+        "name": "Editable",
+        "description": "`editable` puts a text input in the field. The factory maps a trimmed query to an id, label, icon and description; created options are marked `custom: true`. Activate `Create <query>` with Enter or click. `Edit options` opens a separate list containing only custom options, with a real `Delete option <label>` button per row. Deleting a selected custom option clears its chip and submits the remaining ordered values. Disabled options cannot be created over, selected or removed; `onOptionsChange` receives the next option array.",
+        "hidden": false
+      },
+      {
+        "name": "EditableUncontrolled",
+        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount.",
+        "hidden": false
+      },
+      {
+        "name": "ChipPlacement",
+        "description": "`chipsPlacement` applies to editable and non-editable MultiSelect and defaults to `inline`. `below` keeps the field compact and moves removable chips into a wrapping row under it; the non-editable field shows a selected-count summary. `renderSummary` can supply caller-owned copy for localization and plural rules.",
+        "hidden": false
+      },
+      {
+        "name": "EditableManageOptions",
+        "description": "This uses the below-chip layout with one selected custom option. The normal listbox has no Delete controls; choose `Edit options` to open the custom-only manager. Deleting `River walk` also removes it from the chip row and committed hidden input values.",
+        "hidden": false
+      },
+      {
+        "name": "EditableDisabledSelection",
+        "description": "Kazan is selected and disabled. Its chip Remove button is disabled, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.",
+        "hidden": false
+      },
+      {
+        "name": "EditableNarrow",
+        "description": "At the phone viewport the editable MultiSelect keeps a non-modal anchored popup and leaves focus in the field input. Compare with Narrow, which uses the non-editable modal Sheet.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "Fully controlled value and open state. Every toggle, chip remove and clear reports the next `string[]`; `onOpenChange` reports popup transitions.",
+        "hidden": false
+      },
+      {
+        "name": "Backspace",
+        "description": "Inside the search input with an empty query, Backspace removes the last chip if that option is enabled; with a disabled last chip it does nothing, and with text in the query it edits the text. In editable mode, Delete and Backspace stay native text-editing keys; use each chip remove button or Manage options to delete values and custom options.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled MultiSelect keeps its chips, disables the trigger and chip remove buttons, hides the clear button and omits hidden form inputs.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "Chip fields wrap and grow at narrow widths. Below 48rem the popup opens as a modal bottom Sheet with focus trapping and safe-area padding; above it opens a Popover matching the trigger width.",
+        "hidden": false
+      },
+      {
+        "name": "ReactHookForm",
+        "description": "A react-hook-form `Controller` example using editable MultiSelect. Its `ref` targets the inline input; map `value={field.value ?? []}`, `onValueChange={field.onChange}`, `name` and `onBlur`. Hidden inputs submit only committed selections in order, without constraint validation, so validation rules stay on the Controller.",
+        "hidden": false
+      }
+    ]
+  },
+  "native-select": {
+    "title": "Forms/NativeSelect",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A native select with a selected option. The platform opens its own option menu; the closed control wears the kit field look with the internal chevron.",
+        "hidden": false
+      },
+      {
+        "name": "Sizes",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height, inline padding and the reserved chevron end padding follow the size step.",
+        "hidden": false
+      },
+      {
+        "name": "Placeholder",
+        "description": "A disabled empty option works as the placeholder. It shows until the user picks a real option and cannot be picked again.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled select keeps its selected option, uses the disabled opacity token, and cannot be opened.",
+        "hidden": false
+      },
+      {
+        "name": "Before",
+        "description": "The `before` slot renders a decorative leading icon inside the padding; the internal chevron stays in the trailing slot.",
+        "hidden": false
+      },
+      {
+        "name": "After",
+        "description": "`before` and `after` can be combined. The trailing slot reserves room for both the caller icon and the built-in chevron, so the value never overlaps either icon at any size.",
+        "hidden": false
+      },
+      {
+        "name": "WithField",
+        "description": "Inside `Field`: the label sits above and is associated with the select through its generated id; the description is linked with `aria-describedby`.",
+        "hidden": false
+      },
+      {
+        "name": "RegisterForm",
+        "description": "A react-hook-form `register()` example. NativeSelect stays a native select, so default values, reset and form submission keep working without a Controller.",
         "hidden": false
       }
     ]
@@ -1963,6 +2103,26 @@
         "hidden": false
       },
       {
+        "name": "AnimationOff",
+        "description": "`animation={false}` moves the segment indicator instantly while keeping the selected label transparent above it.",
+        "hidden": false
+      },
+      {
+        "name": "CustomAnimation",
+        "description": "`animation={{ duration: 120, easing: 'ease-out' }}` configures the indicator slide; invalid values fall back to 220ms and the default cubic-bezier curve.",
+        "hidden": false
+      },
+      {
+        "name": "Rtl",
+        "description": "In `dir=\"rtl\"` the indicator measures from the inline start (the right edge) and follows controlled and uncontrolled selection changes.",
+        "hidden": false
+      },
+      {
+        "name": "LongLabels",
+        "description": "Long labels at a 320px container keep the indicator fitted to the selected segment.",
+        "hidden": false
+      },
+      {
         "name": "WithDisabled",
         "description": "A disabled item cannot be picked, is skipped by the arrow keys, and uses the disabled opacity token.",
         "hidden": false
@@ -1979,32 +2139,82 @@
     "stories": [
       {
         "name": "Default",
-        "description": "A native select with a selected option. The platform opens its own option menu; the closed control wears the kit field look.",
+        "description": "The uncontrolled trigger shows the placeholder. Press it to open the listbox; focus moves to the listbox and Arrow keys, Home/End, typeahead, Enter and Space move and pick options. A selected option closes the popup and returns focus to the trigger.",
         "hidden": false
       },
       {
         "name": "Sizes",
-        "description": "Three sizes: `sm`, `md` (default), and `lg`. Height and inline padding follow the size step.",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The trigger, value icon and chevron follow the size tokens.",
         "hidden": false
       },
       {
         "name": "Placeholder",
-        "description": "A disabled empty option works as the placeholder. It shows until the user picks a real option and cannot be picked again.",
+        "description": "The `placeholder` renders muted while the value is `null`.",
         "hidden": false
       },
       {
         "name": "Disabled",
-        "description": "A disabled select keeps its selected option, uses the disabled opacity token, and cannot be opened.",
+        "description": "A disabled select keeps its value, uses the disabled opacity token and cannot open or submit a hidden input.",
         "hidden": false
       },
       {
-        "name": "Before",
-        "description": "The `before` slot renders a leading icon inside the padding; the native arrow stays on the right.",
+        "name": "Icons",
+        "description": "`before` and `after` mirror the Input adornments. The trigger reserves trailing space for the caller `after` content and the built-in chevron, so the selected icon and label never overlap them.",
         "hidden": false
       },
       {
-        "name": "WithField",
-        "description": "Inside `Field`: the label sits above and is associated with the select through its generated id.",
+        "name": "OptionIcons",
+        "description": "Options carry icons and descriptions; the selected option shows its icon in the trigger and a check in the row. The disabled Kazan option is skipped by keyboard navigation and cannot be picked.",
+        "hidden": false
+      },
+      {
+        "name": "RenderProps",
+        "description": "`renderValue` customizes the trigger content; `renderOption` replaces the row content and receives `{ selected, active, disabled }` for its own styling.",
+        "hidden": false
+      },
+      {
+        "name": "Searchable",
+        "description": "`searchable` adds a search input with a leading icon. Focus moves to the combobox input, which owns `aria-controls` and `aria-activedescendant`; typing filters by label and the empty state shows when nothing matches.",
+        "hidden": false
+      },
+      {
+        "name": "ControlledSearch",
+        "description": "`searchValue` and `onSearchChange` make the query controlled; the caller filters or loads options. Closing the popup keeps the controlled query intact.",
+        "hidden": false
+      },
+      {
+        "name": "Editable",
+        "description": "`editable` puts the text input directly in the field and keeps focus there while the listbox opens. A factory maps a trimmed query to an id, label, icon and description; created options are marked `custom: true`. Activate the visible `Create <query>` row with Enter or click. `Edit options` opens a separate custom-only list with a real `Delete option <label>` button on each row; deleting the selected custom option also clears the field value. Predefined and disabled options cannot be deleted. With `onOptionsChange`, the caller owns the next array; without it, local adds and removes persist until remount.",
+        "hidden": false
+      },
+      {
+        "name": "EditableManageOptions",
+        "description": "Open the popup and choose `Edit options`. Only options marked `custom: true` appear in the Manage options list. Delete removes that option; deleting the selected option also commits `null`. Predefined options never appear in the manager.",
+        "hidden": false
+      },
+      {
+        "name": "EditableUncontrolled",
+        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both the value and label and marks it custom. Use `Edit options` to remove locally created values; option edits stay local until the control remounts.",
+        "hidden": false
+      },
+      {
+        "name": "EditableNarrow",
+        "description": "At the phone viewport the editable Select stays attached to the field in a non-modal anchored popup. Compare with Narrow, which keeps the non-editable modal Sheet.",
+        "hidden": false
+      },
+      {
+        "name": "ManyOptions",
+        "description": "Long lists scroll inside the popup; the popup height stays bounded by the available viewport space.",
+        "hidden": false
+      },
+      {
+        "name": "Narrow",
+        "description": "At narrow viewports (below 48rem) the popup opens as a modal bottom Sheet with focus trapping and safe-area padding; resize the Storybook viewport to compare it with the desktop Popover.",
+        "hidden": false
+      },
+      {
+        "name": "ReactHookForm",
+        "description": "A react-hook-form `Controller` example using editable Select. Its `ref` targets the inline input; map `value={field.value ?? null}`, `onValueChange={field.onChange}`, `name` and `onBlur`. Hidden inputs submit only the committed value and do not provide constraint validation; use rules on the Controller.",
         "hidden": false
       }
     ]
@@ -2413,6 +2623,21 @@
         "hidden": false
       },
       {
+        "name": "StateIcons",
+        "description": "`checkedIcon` and `uncheckedIcon` sit inside the movable thumb. The active icon is visible through an opacity/scale swap over 180ms ease-out while the inactive wrapper stays hidden; the checked icon uses `text-primary` and the unchecked icon `text-muted-foreground`. Wrappers are decorative (`aria-hidden`, `inert`, `pointer-events-none`), so the native switch name, role and form behavior stay unchanged.",
+        "hidden": false
+      },
+      {
+        "name": "CheckedIconOnly",
+        "description": "Passing only `checkedIcon` keeps the thumb plain while unchecked and reveals the icon only in the checked state; an unchecked-only icon behaves symmetrically.",
+        "hidden": false
+      },
+      {
+        "name": "IconSizes",
+        "description": "State icons follow the switch size scale: `sm` uses `size-icon-sm`, `md` uses `size-icon-md`, and `lg` uses `size-icon-lg`, staying centered inside the thumb circle.",
+        "hidden": false
+      },
+      {
         "name": "Motion",
         "description": "Toggle each size: the thumb translates along the track using token-derived travel (`14px`/`18px`/`30px` for `sm`/`md`/`lg` at the default 16px root, symmetric 3px insets) over 180ms cubic-bezier(0.32, 0.72, 0, 1) instead of jumping with `justify-content`, while the track color transitions over 150ms. The `translateX` travel assumes left-to-right layout. Motion stops under `prefers-reduced-motion: reduce` and forced colors keeps the track border and thumb visible.",
         "hidden": false
@@ -2425,6 +2650,26 @@
       {
         "name": "Default",
         "description": "Three sections with icons and labels, controlled through `value` and `onValueChange`. The selected item is drawn in the accent color; ArrowLeft and ArrowRight move between the items.",
+        "hidden": false
+      },
+      {
+        "name": "AnimationOff",
+        "description": "`animation={false}` makes the selection pill jump instantly behind the selected icon.",
+        "hidden": false
+      },
+      {
+        "name": "CustomAnimation",
+        "description": "`animation={{ duration: 120, easing: 'linear' }}` configures the indicator pill transition; invalid values fall back to the 220ms default curve.",
+        "hidden": false
+      },
+      {
+        "name": "Rtl",
+        "description": "In `dir=\"rtl\"` the indicator pill measures from the inline start (the right edge) and keeps its position across selection changes.",
+        "hidden": false
+      },
+      {
+        "name": "LongLabels",
+        "description": "Variable-width long labels in a 320px frame: labels truncate inside equal-width items while the indicator stays centered behind the selected icon.",
         "hidden": false
       },
       {
@@ -2515,6 +2760,26 @@
       {
         "name": "Controlled",
         "description": "Controlled with `value` and `onValueChange`: the owner holds the selected tab.",
+        "hidden": false
+      },
+      {
+        "name": "AnimationOff",
+        "description": "`animation={false}` (or `{ duration: 0 }`) makes the selection indicator jump instantly between tabs while preserving focus, ARIA and keyboard behavior.",
+        "hidden": false
+      },
+      {
+        "name": "CustomAnimation",
+        "description": "`animation={{ duration: 120, easing: 'linear' }}` configures the indicator transition. Invalid durations fall back to 220ms and invalid easing strings to the default curve; reduced motion stays instant.",
+        "hidden": false
+      },
+      {
+        "name": "Rtl",
+        "description": "Inside `dir=\"rtl\"` the indicator measures from the inline start (the right edge) and keeps its offset in scroll-content coordinates; focus scroll reveals tabs with direction-aware deltas.",
+        "hidden": false
+      },
+      {
+        "name": "LongLabels",
+        "description": "Variable-width labels at a 320px container: the tab row scrolls horizontally, the indicator keeps the selected tab width, and focus moves reveal the tab without detaching the underline.",
         "hidden": false
       },
       {

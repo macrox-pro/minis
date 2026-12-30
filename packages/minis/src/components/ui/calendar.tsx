@@ -70,6 +70,9 @@ const calendarVariants = tv(calendarRecipe)
  */
 const fallbackViewMonth = localDate(2000, 0, 1)
 
+/** Selector of the single-date calendar's roving day tab stop. */
+const calendarFocusSelector = '[data-slot="calendar-day"][tabindex="0"]'
+
 /**
  * The month-grid single-date selector of the Forms group: one displayed month
  * with one selected day. `value` omitted keeps the selection uncontrolled;
@@ -236,5 +239,5 @@ function Calendar(controlProps: CalendarProps) {
   )
 }
 
-export { Calendar, calendarVariants }
+export { Calendar, calendarFocusSelector, calendarVariants }
 export type { CalendarProps }

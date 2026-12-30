@@ -1,36 +1,18 @@
 import { MinisProvider } from '@macrox-pro/minis'
 import type { MinisColorScheme } from '@macrox-pro/minis'
-import { useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { SiteLayout } from './components/layout'
 import { renderPage } from './components/pages'
-import { useRoutePath } from './router'
-
-const THEME_STORAGE_KEY = 'minis-docs-color-scheme'
-
-function readStoredScheme(): MinisColorScheme {
-  if (typeof window === 'undefined') return 'auto'
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    if (stored === 'light' || stored === 'dark' || stored === 'auto') return stored
-  } catch {
-    // Storage can be unavailable in restricted webviews.
-  }
-  return 'auto'
-}
-
-function nextScheme(scheme: MinisColorScheme): MinisColorScheme {
-  if (scheme === 'auto') return 'light'
-  if (scheme === 'light') return 'dark'
-  return 'auto'
-}
+import { locationHashId, useLocationSnapshot, useRoutePath } from './router'
+import { readStoredScheme, THEME_STORAGE_KEY } from './theme'
 
 export function App() {
   const route = useRoutePath()
+  const locationKey = useLocationSnapshot()
   const [scheme, setScheme] = useState<MinisColorScheme>(readStoredScheme)
 
-  const cycleScheme = () => {
-    const next = nextScheme(scheme)
+  const changeScheme = (next: MinisColorScheme) => {
     setScheme(next)
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, next)
@@ -39,10 +21,21 @@ export function App() {
     }
   }
 
+  useEffect(() => {
+    const id = locationHashId(locationKey)
+    if (!id) return undefined
+    // Hash targets render with the route; scroll after the commit of the new location.
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(id)
+      if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [locationKey])
+
   return (
     <MinisProvider colorScheme={scheme} syncDocumentTheme className="min-h-dvh">
-      <SiteLayout route={route} scheme={scheme} onCycleScheme={cycleScheme}>
-        {renderPage(route)}
+      <SiteLayout route={route} locationKey={locationKey} scheme={scheme} onSchemeChange={changeScheme}>
+        <Fragment key={route}>{renderPage(route)}</Fragment>
       </SiteLayout>
     </MinisProvider>
   )

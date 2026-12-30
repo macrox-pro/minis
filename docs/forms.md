@@ -15,7 +15,7 @@ Use one control per Field. With sibling Label and Input elements, Field supplies
 </Field>
 ```
 
-Changing orientation preserves the mounted control. Horizontal descriptions and errors align with the label. A false or empty error does not mark the control invalid. Input, Select, Textarea, PinInput and Slider keep their adornment wrapper mounted even without icons. Use the control's own ref or data slot when targeting the native element.
+Changing orientation preserves the mounted control. Horizontal descriptions and errors align with the label. A false or empty error does not mark the control invalid. Input, NativeSelect, Select, Textarea, PinInput and Slider keep their adornment wrapper mounted even without icons. Use the control's own ref or data slot when targeting the native element.
 
 Field labels name the group for SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange and a range Slider. Clicking the label does not select the first option. A DatePicker trigger is a native button, so its label names the control and clicking the label opens the overlay. Individual radio labels and digit and thumb names stay available.
 
@@ -26,19 +26,38 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 1. The focusable native input owns `id`, `ref`, `name`, `disabled`, the `aria-*`
    attributes, `onBlur`, and `onFocus` for simple inputs. Composite controls put the ref and id on the first cell, radio or thumb. Group names belong to the group. PinInput submits through a hidden input and reports blur on leaving the group. CalendarStrip uses the strip ref and day buttons.
 2. A control is uncontrolled when its value prop is omitted.
-3. `register()` drives the five plain native inputs: Input, Textarea, Select,
-   Checkbox, and Radio. The stateful controls keep their visual state inside the
-   component (or across inputs `react-hook-form` never sees), so `register()`
-   cannot feed them: `defaultValues` and `reset()` are not reflected in the UI
-   and `getValues()` diverges from what is rendered. Switch, Slider (single and
-   range), SegmentedControl, PinInput, CalendarStrip, Calendar, CalendarRange,
-   DatePicker, DateInput, TimeInput, and TimePicker are wired through `Controller`
-   with their value-first callback.
+3. `register()` drives the five plain native inputs: Input, Textarea,
+   NativeSelect, Checkbox, and Radio. The stateful controls keep their visual
+   state inside the component (or across inputs `react-hook-form` never sees),
+   so `register()` cannot feed them: `defaultValues` and `reset()` are not
+   reflected in the UI and `getValues()` diverges from what is rendered.
+   Switch, Slider (single and range), SegmentedControl, PinInput, CalendarStrip,
+   Calendar, CalendarRange, DatePicker, DateInput, TimeInput, TimePicker,
+   Select, and MultiSelect are wired through `Controller` with their value-first
+   callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
    `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
    `Field` associates its label with the control child, and `Controller`
    forwards nothing it wraps.
+5. Select family (ADR 0019 and ADR 0023): `NativeSelect` is the native
+   `<select>` and works with `register()`, ref, `name` and native constraint
+   validation. `Select` (value `string | null`) and `MultiSelect` (value
+   `string[]`) are Controller controls. With `editable` omitted or `false`,
+   the custom select uses a button; with `editable={true}`, it uses an inline
+   text input. `ref`, `id`, field `aria-*`, `disabled`, focus and native event
+   types target the active element: `HTMLButtonElement` in button mode and
+   `HTMLInputElement` in editable mode. `Controller` works with either branch;
+   `register()` does not. Composite `onBlur` fires once when focus leaves the
+   field plus popup. Both controls submit through hidden inputs but do not
+   provide constraint validation: `Select` renders one hidden
+   `input[data-slot=select-value]` only when `name` is set, the control is not
+   disabled and the committed value is non-null; `MultiSelect` renders one
+   hidden input per committed selected value in order only when `name` is set
+   and enabled. Draft query text never submits. Disabled controls omit hidden
+   inputs. Put validation rules on the `Controller` and surface errors through
+   `Field`/`aria-invalid`; `reset()` flows through the controlled value. Map
+   `value={field.value ?? (multiple ? [] : null)}` for `Select`/`MultiSelect`.
 
 ## Control matrix
 
@@ -46,7 +65,9 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 | ------------------ | ---------------------------------------- | ------------ | ----------------- | -------------------------------------------------------------- |
 | `Input`            | `input`                                  | yes          | optional          | `onChange` event                                               |
 | `Textarea`         | `textarea`                               | yes          | optional          | `onChange` event                                               |
-| `Select`           | `select`                                 | yes          | optional          | `onChange` event                                               |
+| `NativeSelect`     | `select`                                 | yes          | optional          | `onChange` event                                               |
+| `Select`           | button trigger + hidden input (`name`)   | no           | required          | `string \| null` (value accepts `string \| null`)              |
+| `MultiSelect`      | field button + hidden inputs (`name`)    | no           | required          | `string[]` (value accepts `string[]`)                          |
 | `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                               |
 | `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                               |
 | `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                      |
@@ -66,15 +87,150 @@ Native form submission: `Switch`, `SegmentedControl`, and range `Slider` submit
 under one `name` (the range submits two entries). `PinInput` submits through its
 hidden input. `DateInput` and `TimeInput` submit their displayed masked string
 under `name`; the optional picker button is `type="button"` and never submits.
+`Select` submits one hidden value under `name` when non-null and enabled;
+`MultiSelect` submits one hidden entry per selected value in order when
+enabled. Hidden inputs are omitted when disabled and provide no constraint
+validation (`required`, `pattern`, custom messages); validate through the
+form library or the caller and reflect the error with `Field`/`aria-invalid`.
+
+## Select family
+
+`NativeSelect` keeps the platform menu and native form contract. `Select`
+(single, `string | null`) and `MultiSelect` (`string[]`) share one accessible
+listbox popup core (ADR 0019 and ADR 0023):
+
+- Non-editable mode uses a native button with `aria-haspopup="listbox"`,
+  `aria-expanded` and `aria-controls`; it opens a non-modal `Popover` at or
+  above `md` (48rem) and a modal bottom `Sheet` below it. The active overlay
+  owns host Back once and focus returns to the button on close.
+- Editable mode puts a text input combobox directly in the field. That input
+  owns `id`, `ref`, label association, field `aria-*`, `disabled` and focus.
+  It keeps `aria-autocomplete="list"`, `aria-haspopup="listbox"`,
+  `aria-expanded`, `aria-controls` pointing to the popup listbox, and
+  `aria-activedescendant` while an option or Create row is active. It uses the
+  shared non-modal anchored popup at every width; the popup has no Sheet or
+  dialog wrapper and opening keeps focus in the input. `Field` labels and
+  descriptions attach to this input. A `Controller` ref works in either mode.
+- Non-searchable popups focus the listbox, which owns `aria-activedescendant`;
+  searchable popups (`Select` default off, `MultiSelect` default on) focus the
+  search input combobox, which owns `aria-controls` and `aria-activedescendant`.
+  Editable mode's inline field input is always the search combobox. Arrow keys
+  move active options, Home/End and horizontal arrows preserve native caret
+  movement, Enter picks or toggles, and Escape closes.
+- Options are `{ value, label, icon?, description?, disabled?, custom? }`;
+  `custom: true` marks caller-supplied options that can be removed from
+  editable Manage options. `renderOption`
+  replaces row content. `renderValue` replaces the non-editable Select button
+  value or MultiSelect chip content; editable Select uses the option label or
+  raw-value fallback and does not accept `renderValue`. `filterOption`,
+  `empty`, `open`/`defaultOpen`/`onOpenChange`, controlled
+  `searchValue`/`onSearchChange` and `before`/`after` adornments follow the
+  approved API. There is no `animation`, `max` or `renderTag` prop.
+- `createOption` is available only with `editable={true}`. Its factory receives
+  an outer-trimmed, non-empty query only when the user activates `Create
+<query>` with Enter or click. Without a factory the trimmed query is both
+  value and label and marks the created option `custom: true`. Exact values and case-insensitive trimmed labels in the full
+  options source suppress Create and remain visible through custom filters;
+  enabled collisions select/toggle normally, disabled collisions do nothing.
+  Invalid results (empty value/label or any `disabled` property) throw before
+  callbacks; factory errors propagate. Blur, Escape, Tab, outside press, paste
+  and typing never create.
+- The normal editable listbox has no Delete or Remove controls and no option
+  row has an interactive descendant. With at least one custom option, an
+  `Edit options` button outside the listbox opens a separate custom-only list.
+  Each row has one real button named `Delete option <label>` with a private
+  hidden close icon. Predefined and disabled options cannot be deleted.
+  Deleting a selected custom Select option emits `null`; MultiSelect emits the
+  remaining ordered values. Focus moves to the next Delete button or Done;
+  deleting the last custom option, choosing Done, or pressing Escape returns
+  to the input/listbox as documented in ADR 0023. MultiSelect chips keep their
+  own remove buttons; Backspace removes the last chip only for an empty query
+  with the caret at the input start. If that last selected option is disabled,
+  Backspace leaves it selected. Clear selection removes enabled and raw values
+  while preserving disabled selected values.
+- With `onOptionsChange`, each create or removal calls back once with the next
+  array and does not update the option view optimistically. Without it, local
+  additions and external removals overlay options across prop identity changes
+  until remount. Removing a local addition drops it without a tombstone; removing
+  an external option keeps it hidden. Recreating a removed value replaces any
+  prior local entry and stays visible over the hidden external value. An
+  external option wins over a same-value local addition unless that external
+  value was locally removed. Removing a selected Select option emits `null`;
+  MultiSelect emits the remaining ordered array. Closed
+  Select shows the committed label/raw fallback/placeholder; its open input
+  shows a draft query. Escape, blur, outside press and Tab discard that draft.
+  MultiSelect keeps committed chips beside its draft input. Its
+  `chipsPlacement` defaults to `inline`; `below` moves chips into a wrapping
+  row under the field while keeping the field compact. Non-editable below mode
+  shows `${count} selected`, overridable with `renderSummary`; editable below
+  mode keeps only the draft/placeholder in a full-width input. Hidden form
+  inputs always submit committed values only.
+- Composite `onBlur` fires once when focus leaves the field plus popup, so
+  `field.onBlur` works directly. Hidden inputs submit with `FormData` but do not
+  provide constraint validation.
+- Forward Tab from the editable popup's `Edit options` or `Done` footer focuses
+  the last enabled real control in the field composite, closes and inerts the
+  popup, then lets the browser perform its native Tab navigation. Radio-group,
+  positive-tabindex and end-of-page behavior follows the browser's order.
 
 ## Recipes
 
 ```tsx
-// Input, Textarea, Select, Checkbox, Radio — register() directly
+// Input, Textarea, NativeSelect, Checkbox, Radio — register() directly
 <Input {...register('email')} />
 <Textarea {...register('notes')} />
-<Select {...register('city')}>…</Select>
+<NativeSelect {...register('city')}>…</NativeSelect>
 <Checkbox {...register('subscribe')} />
+```
+
+```tsx
+// Select — Controller, the value is string | null
+<Controller
+  name="city"
+  control={control}
+  rules={{ required: 'Choose a city' }}
+  render={({ field, fieldState }) => (
+    <Field label="City" error={fieldState.error?.message}>
+      <Select
+        options={[
+          { value: 'msk', label: 'Moscow' },
+          { value: 'spb', label: 'Petersburg' },
+        ]}
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? null}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        placeholder="Choose a city"
+        searchable
+      />
+    </Field>
+  )}
+/>
+```
+
+```tsx
+// MultiSelect — Controller, the value is string[]
+<Controller
+  name="cities"
+  control={control}
+  render={({ field }) => (
+    <Field label="Cities">
+      <MultiSelect
+        options={[
+          { value: 'msk', label: 'Moscow' },
+          { value: 'spb', label: 'Petersburg' },
+        ]}
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? []}
+        onValueChange={field.onChange}
+        onBlur={field.onBlur}
+        clearable
+      />
+    </Field>
+  )}
+/>
 ```
 
 ```tsx
@@ -326,4 +482,4 @@ masks fall back to the locale pattern), and `TimeInput` accepts the same over
 jumps; `{ duration, easing }` configures the glide; retargeting preserves its
 current speed; reduced motion jumps).
 
-The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the optional host back button owned once by the active Sheet/Popover binder (no-op standalone). The working example lives in the Storybook story `Forms/Form` → ReactHookForm. The date and time inputs live in `Forms/DateInput` → Form and `Forms/TimeInput` → Form.
+The optional `before`/`after` slots render decorative adornments inside the trigger padding, mirroring Input, NativeSelect and Select. Keep the icons decorative (`aria-hidden="true"`) and name the control through the `Field` label; the `date-picker-field` wrapper stays mounted when the slots toggle, so the trigger keeps its focus and identity. The DatePicker overlay closes without committing on Escape, outside press, backdrop press, or the optional host back button owned once by the active Sheet/Popover binder (no-op standalone). The working example lives in the Storybook story `Forms/Form` → ReactHookForm. The date and time inputs live in `Forms/DateInput` → Form and `Forms/TimeInput` → Form.

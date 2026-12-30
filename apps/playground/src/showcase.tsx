@@ -25,6 +25,8 @@ import {
   Progress,
   Section,
   SegmentedControl,
+  MultiSelect,
+  NativeSelect,
   Select,
   Skeleton,
   Slider,
@@ -51,12 +53,14 @@ import {
   IconClock,
   IconCompass,
   IconForms,
+  IconHome,
   IconInfoCircle,
   IconLayout,
   IconLayoutGrid,
   IconList,
   IconMinus,
   IconPlus,
+  IconSearch,
   IconStack2,
   IconTypography,
 } from '@tabler/icons-react'
@@ -213,6 +217,8 @@ function ActionsSection() {
 
 function FormsSection() {
   const [name, setName] = useState('Mini App')
+  const [screen, setScreen] = useState('home')
+  const [tools, setTools] = useState<string[]>(['forms', 'overlays'])
   const [volume, setVolume] = useState(60)
   const [notifications, setNotifications] = useState(true)
   const [terms, setTerms] = useState(false)
@@ -223,15 +229,90 @@ function FormsSection() {
         <Field label="Display name" description="Controlled native input with a description.">
           <Input value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" />
         </Field>
-        <div className="grid gap-space-3 sm:grid-cols-2">
-          <Field label="Starting screen">
-            <Select defaultValue="home">
-              <option value="home">Home</option>
-              <option value="showcase">Showcase</option>
-              <option value="details">Details</option>
-            </Select>
+        <div className="grid gap-space-4 sm:grid-cols-2">
+          <Field
+            label="Starting screen"
+            description="Custom Select with before/after icons, option icons and descriptions."
+          >
+            <Select
+              name="starting-screen"
+              value={screen}
+              onValueChange={(next) => {
+                if (next != null) setScreen(next)
+              }}
+              before={<IconCompass aria-hidden="true" />}
+              after={<IconLayoutGrid aria-hidden="true" />}
+              placeholder="Pick a start screen"
+              options={[
+                {
+                  value: 'home',
+                  label: 'Home',
+                  description: 'Landing screen with quick routes',
+                  icon: <IconHome aria-hidden="true" />,
+                },
+                {
+                  value: 'showcase',
+                  label: 'Showcase',
+                  description: 'Component gallery across nine groups',
+                  icon: <IconLayoutGrid aria-hidden="true" />,
+                },
+                {
+                  value: 'details',
+                  label: 'Details',
+                  description: 'Pushed route with host Back',
+                  icon: <IconInfoCircle aria-hidden="true" />,
+                },
+              ]}
+            />
           </Field>
-          <Field label="Notes">
+          <Field label="Layout density" description="NativeSelect keeps the platform menu.">
+            <NativeSelect defaultValue="comfortable">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </NativeSelect>
+          </Field>
+          <Field
+            label="Showcase filters"
+            description="MultiSelect with searchable options, chips, icons and clearable selection."
+            className="sm:col-span-2"
+          >
+            <MultiSelect
+              name="showcase-sections"
+              value={tools}
+              onValueChange={setTools}
+              before={<IconSearch aria-hidden="true" />}
+              after={<IconAdjustments aria-hidden="true" />}
+              clearable
+              placeholder="Pick showcase sections"
+              options={[
+                {
+                  value: 'forms',
+                  label: 'Forms',
+                  description: 'Inputs, selects and switches',
+                  icon: <IconForms aria-hidden="true" />,
+                },
+                {
+                  value: 'navigation',
+                  label: 'Navigation',
+                  description: 'Tabs, tabbar and segmented control',
+                  icon: <IconCompass aria-hidden="true" />,
+                },
+                {
+                  value: 'feedback',
+                  label: 'Feedback',
+                  description: 'Banners, spinners and badges',
+                  icon: <IconBell aria-hidden="true" />,
+                },
+                {
+                  value: 'overlays',
+                  label: 'Overlays',
+                  description: 'Modals, sheets and popovers',
+                  icon: <IconStack2 aria-hidden="true" />,
+                },
+              ]}
+            />
+          </Field>
+          <Field label="Notes" className="sm:col-span-2">
             <Textarea rows={2} defaultValue="Native textarea with the kit field look." />
           </Field>
         </div>
@@ -260,8 +341,8 @@ function FormsSection() {
           />
         </Stack>
         <Text className="text-muted-foreground" data-testid="form-state">
-          {name || 'Unnamed'} · notifications {notifications ? 'on' : 'off'} · terms {terms ? 'accepted' : 'pending'} ·
-          range {range}
+          {name || 'Unnamed'} · screen {screen} · sections {tools.join(',') || 'none'} · notifications{' '}
+          {notifications ? 'on' : 'off'} · terms {terms ? 'accepted' : 'pending'} · range {range}
         </Text>
       </Stack>
     </Section>

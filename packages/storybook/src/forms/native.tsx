@@ -1,4 +1,4 @@
-import { Button, Checkbox, Field, Form, Input, Radio, Select, Slider, Switch, Textarea } from '@macrox-pro/minis'
+import { Button, Checkbox, Field, Form, Input, Radio, NativeSelect, Slider, Switch, Textarea } from '@macrox-pro/minis'
 
 export default function NativeForm() {
   return (
@@ -19,10 +19,10 @@ export default function NativeForm() {
         <Radio name="plan" value="pro" />
       </Field>
       <Field label="City">
-        <Select name="city" defaultValue="msk">
+        <NativeSelect name="city" defaultValue="msk">
           <option value="msk">Moscow</option>
           <option value="spb">Petersburg</option>
-        </Select>
+        </NativeSelect>
       </Field>
       <Field label="Volume">
         <Slider name="volume" defaultValue={40} min={0} max={100} />

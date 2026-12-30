@@ -40,9 +40,9 @@ const GRADIENT_HOVER_STOPS = `${GATE}:hover:bg-[linear-gradient(var(--minis-butt
 const VARIANTS = ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'gradient'] as const
 
 const SIZE = {
-  sm: 'h-control-sm px-padding-control-sm gap-gap-control-sm [&_svg]:size-icon-sm text-size-subheadline-2 leading-subheadline-2',
-  md: 'h-control-md px-padding-control-md gap-gap-control-md [&_svg]:size-icon-md text-size-subheadline-1 leading-subheadline-1',
-  lg: 'h-control-lg px-padding-control-lg gap-gap-control-lg [&_svg]:size-icon-lg text-size-body leading-text',
+  sm: 'min-h-control-sm px-padding-control-sm gap-gap-control-sm [&_svg]:size-icon-sm text-size-subheadline-2 leading-subheadline-2',
+  md: 'min-h-control-md px-padding-control-md gap-gap-control-md [&_svg]:size-icon-md text-size-subheadline-1 leading-subheadline-1',
+  lg: 'min-h-control-lg px-padding-control-lg gap-gap-control-lg [&_svg]:size-icon-lg text-size-body leading-text',
 } as const
 
 const FONT = {
@@ -63,9 +63,9 @@ const FONT = {
 const WEIGHT = 'font-weight-2'
 
 const HEIGHT = {
-  sm: 'h-control-sm',
-  md: 'h-control-md',
-  lg: 'h-control-lg',
+  sm: 'min-h-control-sm',
+  md: 'min-h-control-md',
+  lg: 'min-h-control-lg',
 } as const
 
 function cls(s: string) {
@@ -568,10 +568,10 @@ describe('Button', () => {
     expect(gapClasses).toContain('gap-2')
     expect(gapClasses).not.toContain('gap-gap-control-md')
 
-    const { container: height } = render(<Button className="h-10">Hi</Button>)
+    const { container: height } = render(<Button className="min-h-10">Hi</Button>)
     const heightClasses = classesOf((height.firstElementChild as HTMLElement).className)
-    expect(heightClasses).not.toContain('h-control-md')
-    expect(heightClasses).toContain('h-10')
+    expect(heightClasses).not.toContain('min-h-control-md')
+    expect(heightClasses).toContain('min-h-10')
 
     const { container: svg } = render(<Button className="[&_svg]:size-icon-lg">Hi</Button>)
     const svgClasses = classesOf((svg.firstElementChild as HTMLElement).className)

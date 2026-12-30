@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -44,6 +44,44 @@ describe('Tabbar', () => {
     expect(el).toHaveAttribute('id', 'x')
     expect(el.className).toBe(tabbarVariants().base({ className: 'text-muted-foreground' }))
     expect(ref.current).toBe(el)
+  })
+
+  it('renders a decorative indicator behind the selected icon and slides it with selection and RTL', () => {
+    const view = render(<Tabbar items={items} defaultValue="home" />)
+    const nav = view.container.querySelector('[data-slot="tabbar"]') as HTMLElement
+    const indicator = view.container.querySelector('[data-slot="tabbar-indicator"]') as HTMLElement
+    expect(indicator).not.toBeNull()
+    expect(indicator).toHaveAttribute('aria-hidden', 'true')
+    expect(indicator.className).toContain('pointer-events-none')
+    expect(indicator.className).toContain('minis-motion-indicator')
+    expect(nav.firstElementChild).toBe(indicator)
+
+    nav.getBoundingClientRect = () => new DOMRect(0, 0, 300, 60)
+    const homeIcon = view.container.querySelectorAll('[data-slot="tabbar-icon"]')[0] as HTMLElement
+    const inboxIcon = view.container.querySelectorAll('[data-slot="tabbar-icon"]')[1] as HTMLElement
+    homeIcon.getBoundingClientRect = () => new DOMRect(20, 8, 24, 24)
+    inboxIcon.getBoundingClientRect = () => new DOMRect(80, 8, 24, 24)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(indicator.style.transform).toContain('20px')
+    expect(indicator.style.width).toBe('24px')
+    expect(indicator.style.height).toBe('24px')
+
+    fireEvent.click(view.getByRole('button', { name: /Inbox/ }))
+    expect(indicator.style.transform).toContain('80px')
+    view.unmount()
+
+    const rtl = render(<Tabbar dir="rtl" items={items} defaultValue="home" value="inbox" />)
+    const rtlNav = rtl.container.querySelector('[data-slot="tabbar"]') as HTMLElement
+    const rtlIndicator = rtl.container.querySelector('[data-slot="tabbar-indicator"]') as HTMLElement
+    rtlNav.getBoundingClientRect = () => new DOMRect(0, 0, 300, 60)
+    const rtlIcon = rtl.container.querySelectorAll('[data-slot="tabbar-icon"]')[1] as HTMLElement
+    rtlIcon.getBoundingClientRect = () => new DOMRect(256, 8, 24, 24)
+    act(() => {
+      window.dispatchEvent(new Event('resize'))
+    })
+    expect(rtlIndicator.style.transform).toContain('-20px')
   })
 
   it('selects an item and reports the value', () => {

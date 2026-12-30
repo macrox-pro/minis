@@ -32,9 +32,9 @@ const buttonVariants = tv({
         'bg-[linear-gradient(var(--minis-button-gradient-deg,135deg),var(--minis-button-gradient-from,var(--minis-primary)),var(--minis-button-gradient-to,var(--minis-accent)))] text-[color:var(--minis-button-foreground,var(--minis-primary-foreground))]',
     },
     size: {
-      sm: 'h-control-sm gap-gap-control-sm px-padding-control-sm text-size-subheadline-2 leading-subheadline-2 [&_svg]:size-icon-sm',
-      md: 'h-control-md gap-gap-control-md px-padding-control-md text-size-subheadline-1 leading-subheadline-1 [&_svg]:size-icon-md',
-      lg: 'h-control-lg gap-gap-control-lg px-padding-control-lg text-size-body leading-text [&_svg]:size-icon-lg',
+      sm: 'min-h-control-sm gap-gap-control-sm px-padding-control-sm text-size-subheadline-2 leading-subheadline-2 [&_svg]:size-icon-sm',
+      md: 'min-h-control-md gap-gap-control-md px-padding-control-md text-size-subheadline-1 leading-subheadline-1 [&_svg]:size-icon-md',
+      lg: 'min-h-control-lg gap-gap-control-lg px-padding-control-lg text-size-body leading-text [&_svg]:size-icon-lg',
     },
     stretched: {
       true: 'flex w-full',

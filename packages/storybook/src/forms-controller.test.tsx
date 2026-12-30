@@ -1,10 +1,11 @@
-import { act, fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { Field, PinInput, SegmentedControl, Slider, Switch } from '@macrox-pro/minis'
+import { Field, MultiSelect, PinInput, SegmentedControl, Select, Slider, Switch } from '@macrox-pro/minis'
+import type { SelectOption } from '@macrox-pro/minis'
 
 type FormValues = {
   alerts: boolean
@@ -187,5 +188,191 @@ describe('Forms Controller wiring', () => {
     expect(form.getValues()).toEqual({ alerts: false, volume: 70, price: [10, 90], period: 'a', code: '99' })
 
     unmount()
+  })
+})
+
+type SelectFormValues = { city: string | null }
+
+const selectOptions: SelectOption[] = [
+  { value: 'msk', label: 'Moscow' },
+  { value: 'spb', label: 'Petersburg' },
+]
+
+function SelectFormDemo({ formRef }: { formRef: { current: UseFormReturn<SelectFormValues> | null } }) {
+  const form = useForm<SelectFormValues>({
+    defaultValues: { city: null },
+    mode: 'onBlur',
+    shouldFocusError: true,
+  })
+  useEffect(() => {
+    formRef.current = form
+  }, [form, formRef])
+  return (
+    <form>
+      <Controller
+        name="city"
+        control={form.control}
+        rules={{ required: 'City is required' }}
+        render={({ field, fieldState }) => (
+          <Field label="Destination" error={fieldState.error?.message}>
+            <Select
+              options={selectOptions}
+              name={field.name}
+              ref={field.ref}
+              value={field.value ?? null}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              placeholder="Choose a city"
+              editable
+            />
+          </Field>
+        )}
+      />
+    </form>
+  )
+}
+
+describe('Select Controller wiring', () => {
+  it('reflects value, hidden input, reset, error and single composite blur', async () => {
+    const handle: { current: UseFormReturn<SelectFormValues> | null } = { current: null }
+    const view = render(<SelectFormDemo formRef={handle} />)
+    const form = handle.current as UseFormReturn<SelectFormValues>
+    const trigger = view.container.querySelector<HTMLInputElement>('[data-slot="select"]') as HTMLInputElement
+    expect(trigger).toHaveAttribute('placeholder', 'Choose a city')
+    expect(view.container.querySelector('input[type="hidden"]')).toBeNull()
+
+    trigger.focus()
+    const option = await view.findByRole('option', { name: 'Moscow' })
+    fireEvent.click(option)
+    expect(form.getValues('city')).toBe('msk')
+    expect(view.container.querySelector<HTMLInputElement>('input[data-slot="select-value"]')?.value).toBe('msk')
+    await waitFor(() => expect(trigger).toHaveValue('Moscow'))
+
+    act(() => {
+      form.setError('city', { message: 'Required' })
+    })
+    expect(view.getByText('Required')).toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+
+    act(() => {
+      form.reset({ city: 'spb' })
+    })
+    expect(trigger).toHaveValue('Petersburg')
+    expect(view.queryByText('Required')).toBeNull()
+    expect(trigger).not.toHaveAttribute('aria-invalid', 'true')
+
+    act(() => {
+      form.reset({ city: null })
+    })
+    expect(trigger).toHaveValue('')
+    trigger.focus()
+    fireEvent.blur(trigger, { relatedTarget: document.body })
+    await waitFor(() => expect(form.formState.touchedFields.city).toBe(true))
+
+    fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(view.getByText('City is required')).toBeInTheDocument())
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    view.unmount()
+  })
+})
+
+type MultiSelectFormValues = { cities: string[] }
+
+const multiOptions: SelectOption[] = [
+  { value: 'msk', label: 'Moscow' },
+  { value: 'spb', label: 'Petersburg' },
+  { value: 'ekb', label: 'Yekaterinburg' },
+]
+
+function MultiSelectFormDemo({ formRef }: { formRef: { current: UseFormReturn<MultiSelectFormValues> | null } }) {
+  const form = useForm<MultiSelectFormValues>({
+    defaultValues: { cities: ['msk'] },
+    mode: 'onBlur',
+    shouldFocusError: true,
+  })
+  useEffect(() => {
+    formRef.current = form
+  }, [form, formRef])
+  return (
+    <form>
+      <Controller
+        name="cities"
+        control={form.control}
+        rules={{ validate: (value) => value.length > 0 || 'Choose at least one city' }}
+        render={({ field, fieldState }) => (
+          <Field label="Cities" error={fieldState.error?.message}>
+            <MultiSelect
+              options={multiOptions}
+              name={field.name}
+              ref={field.ref}
+              value={field.value ?? []}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              placeholder="Choose cities"
+              clearable
+              editable
+              chipsPlacement="below"
+            />
+          </Field>
+        )}
+      />
+    </form>
+  )
+}
+
+describe('MultiSelect Controller wiring', () => {
+  it('reflects value, hidden inputs, reset, error, focus and composite blur', async () => {
+    const handle: { current: UseFormReturn<MultiSelectFormValues> | null } = { current: null }
+    const view = render(<MultiSelectFormDemo formRef={handle} />)
+    const form = handle.current as UseFormReturn<MultiSelectFormValues>
+    const trigger = view.container.querySelector<HTMLInputElement>(
+      '[data-slot="multi-select-input"]',
+    ) as HTMLInputElement
+    expect(view.container.querySelector('[data-slot="multi-select-chip"]')).toHaveTextContent('Moscow')
+    const hiddenValues = () =>
+      [...view.container.querySelectorAll<HTMLInputElement>('input[data-slot="multi-select-value"]')].map(
+        (input) => input.value,
+      )
+    expect(hiddenValues()).toEqual(['msk'])
+
+    trigger.focus()
+    fireEvent.click(await view.findByRole('option', { name: 'Petersburg' }))
+    expect(form.getValues('cities')).toEqual(['msk', 'spb'])
+    expect(hiddenValues()).toEqual(['msk', 'spb'])
+    expect(view.container.querySelectorAll('[data-slot="multi-select-chip"]')).toHaveLength(2)
+    expect(trigger).toHaveFocus()
+    const chipRemove = view.container.querySelector<HTMLButtonElement>('[data-slot="multi-select-remove"]')!
+    chipRemove.focus()
+    fireEvent.blur(trigger, { relatedTarget: chipRemove })
+    expect(form.formState.touchedFields.cities).toBeFalsy()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(document.querySelector('[data-slot="popover"], [data-slot="sheet"]')).toBeNull())
+
+    act(() => {
+      form.setError('cities', { message: 'Too many cities' })
+    })
+    expect(view.getByText('Too many cities')).toBeInTheDocument()
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+
+    act(() => {
+      form.reset({ cities: ['spb'] })
+    })
+    expect(view.container.querySelector('[data-slot="multi-select-chip"]')).toHaveTextContent('Petersburg')
+    expect(hiddenValues()).toEqual(['spb'])
+    expect(view.queryByText('Too many cities')).toBeNull()
+    expect(trigger.getAttribute('aria-invalid')).not.toBe('true')
+
+    act(() => {
+      form.reset({ cities: [] })
+    })
+    trigger.focus()
+    fireEvent.blur(trigger, { relatedTarget: document.body })
+    await waitFor(() => expect(form.formState.touchedFields.cities).toBe(true))
+    fireEvent.submit(view.container.querySelector('form') as HTMLFormElement)
+    await waitFor(() => expect(view.getByText('Choose at least one city')).toBeInTheDocument())
+    expect(trigger.getAttribute('aria-invalid')).toBe('true')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    view.unmount()
   })
 })

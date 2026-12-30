@@ -6,15 +6,16 @@ import {
   Input,
   Modal,
   Section,
-  Select,
+  NativeSelect,
   Stack,
+  Surface,
   Subheadline,
   Switch,
   Tag,
   Text,
   tv,
 } from '@macrox-pro/minis'
-import type { DialogState, FeatureName, PendingDialog } from '@unibridge/core'
+import type { DialogState, FeatureName, PendingDialog, StorageFeature, StorageLimits } from '@unibridge/core'
 import {
   ControlSlot,
   useBridgeState,
@@ -118,6 +119,28 @@ function describeError(error: unknown): string {
 
 type FeatureState = 'pending' | 'native' | 'mock' | 'browser-fallback' | 'control-fallback' | 'unavailable'
 
+function resolveFeatureState({
+  available,
+  ready,
+  platform,
+  hostMode,
+  hasControlFallback = false,
+}: {
+  available: boolean
+  ready: boolean
+  platform: string | undefined
+  hostMode: 'auto' | 'browser' | 'telegram' | 'vk' | 'ok' | 'max'
+  hasControlFallback?: boolean
+}): FeatureState {
+  if (!ready) return 'pending'
+  if (available) {
+    if (platform === 'browser') return 'browser-fallback'
+    if (hostMode !== 'auto') return 'mock'
+    return 'native'
+  }
+  return hasControlFallback ? 'control-fallback' : 'unavailable'
+}
+
 function FeatureRow({
   item,
   ready,
@@ -135,13 +158,13 @@ function FeatureRow({
   const hasControlFallback =
     (item.name === 'backButton' && backControl.mode === 'fallback') ||
     (item.name === 'dialog' && dialogControl.mode === 'fallback')
-  let state: FeatureState
-  if (!ready) state = 'pending'
-  else if (feature) {
-    if (platform === 'browser') state = 'browser-fallback'
-    else if (hostMode !== 'auto') state = 'mock'
-    else state = 'native'
-  } else state = hasControlFallback ? 'control-fallback' : 'unavailable'
+  const state = resolveFeatureState({
+    available: feature != null,
+    ready,
+    platform,
+    hostMode,
+    hasControlFallback,
+  })
   return (
     <Tag
       size="sm"
@@ -637,36 +660,102 @@ function DeviceActionsDemo() {
   )
 }
 
+type StorageScope = 'storage' | 'cloudStorage' | 'secureStorage'
+
+type StorageOutcome = {
+  kind: 'idle' | 'pending' | 'success' | 'declined' | 'unsupported' | 'failed'
+  message: string
+}
+
+const STORAGE_SCOPES: readonly { value: StorageScope; label: string; description: string }[] = [
+  { value: 'storage', label: 'Device storage', description: 'Local device value store.' },
+  {
+    value: 'cloudStorage',
+    label: 'Cloud storage',
+    description: 'Follows the signed-in account on hosts that expose it.',
+  },
+  {
+    value: 'secureStorage',
+    label: 'Secure storage',
+    description: 'Encrypted on the device; host-defined availability.',
+  },
+]
+
+function formatStorageLimits(limits: StorageLimits): string {
+  const parts: string[] = []
+  if (limits.maxKeyLength !== undefined) parts.push(`key length ≤ ${limits.maxKeyLength}`)
+  if (limits.keyPattern) parts.push(`key pattern /${limits.keyPattern.source}/`)
+  if (limits.maxValueSize !== undefined) parts.push(`value ≤ ${limits.maxValueSize} ${limits.valueUnit ?? 'chars'}`)
+  if (limits.maxKeys !== undefined) parts.push(`max ${limits.maxKeys} keys (host-enforced)`)
+  if (limits.maxTotalBytes !== undefined) parts.push(`max ${limits.maxTotalBytes} bytes total (host-enforced)`)
+  if (limits.emptyValueIsAbsent) parts.push('empty value reads as absent')
+  return parts.length ? parts.join(' · ') : 'No documented limits (host-enforced)'
+}
+
+function classifyStorageError(error: unknown): StorageOutcome['kind'] {
+  const code =
+    error != null && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+      ? error.code
+      : undefined
+  if (code === 'user_declined' || code === 'declined' || code === 'cancelled') return 'declined'
+  if (code === 'unsupported_feature' || code === 'not_supported') return 'unsupported'
+  return 'failed'
+}
+
 function StorageDemo() {
+  const bridgeState = useBridgeState()
+  const { hostMode } = usePlaygroundTheme()
   const storage = useFeature('storage')
   const cloudStorage = useFeature('cloudStorage')
   const secureStorage = useFeature('secureStorage')
-  const [scope, setScope] = useState<'storage' | 'cloudStorage' | 'secureStorage'>('storage')
+  const ready = bridgeState.status === 'ready'
+  const [scope, setScope] = useState<StorageScope>('storage')
   const [key, setKey] = useState('minis-playground-note')
   const [value, setValue] = useState('Hello from the Minis playground')
-  const [status, setStatus] = useState('No storage action yet.')
-  const feature = scope === 'cloudStorage' ? cloudStorage : scope === 'secureStorage' ? secureStorage : storage
+  const [outcome, setOutcome] = useState<StorageOutcome>({ kind: 'idle', message: 'No storage action yet.' })
+  const features: Record<StorageScope, StorageFeature | undefined> = {
+    storage,
+    cloudStorage,
+    secureStorage,
+  }
+  const feature = features[scope]
   const available = feature != null
+  const scopeLabel = STORAGE_SCOPES.find((item) => item.value === scope)?.label ?? scope
 
   const runStorage = (action: 'save' | 'read' | 'remove') => {
     if (!feature) {
-      setStatus(`${scope} is unavailable on this host.`)
+      setOutcome({ kind: 'unsupported', message: `${scope} is unavailable on this host.` })
       return
     }
+    setOutcome({
+      kind: 'pending',
+      message: `${action === 'save' ? 'Saving' : action === 'read' ? 'Reading' : 'Removing'} "${key}" in ${scope}…`,
+    })
     void (async () => {
       try {
         if (action === 'save') {
           await feature.set(key, value)
-          setStatus(`Saved "${key}" in ${scope}.`)
+          // Unibridge 0.4.2 has no key enumeration; confirm the known key by reading it back.
+          const stored = await feature.get(key)
+          setOutcome({
+            kind: 'success',
+            message:
+              stored === value
+                ? `Saved "${key}" in ${scope}; read-after-write matched.`
+                : `Saved "${key}" in ${scope}, but read-after-write returned ${stored == null ? 'no value' : `"${stored}"`}.`,
+          })
         } else if (action === 'read') {
           const stored = await feature.get(key)
-          setStatus(stored == null ? `"${key}" is not set in ${scope}.` : `Read "${key}": ${stored}`)
+          setOutcome({
+            kind: 'success',
+            message: stored == null ? `"${key}" is not set in ${scope}.` : `Read "${key}": ${stored}`,
+          })
         } else {
           await feature.remove(key)
-          setStatus(`Removed "${key}" from ${scope}.`)
+          setOutcome({ kind: 'success', message: `Removed "${key}" from ${scope}.` })
         }
       } catch (error: unknown) {
-        setStatus(`${scope}: ${describeError(error)}`)
+        setOutcome({ kind: classifyStorageError(error), message: `${scope}: ${describeError(error)}` })
       }
     })()
   }
@@ -677,32 +766,83 @@ function StorageDemo() {
         Storage
       </Subheadline>
       <Text className="text-muted-foreground">
-        Device, cloud and secure storage share one value contract. Pick a scope and exercise save, read and remove.
+        Device, cloud and secure storage share one key-value contract but expose separate features, sources and limits.
+        Unibridge 0.4.2 has no key-listing API: this panel acts on known keys only and confirms saves with a read-back.
       </Text>
+      <div className="grid gap-space-2 sm:grid-cols-3">
+        {STORAGE_SCOPES.map((item) => {
+          const itemFeature = features[item.value]
+          const state = resolveFeatureState({
+            available: itemFeature != null,
+            ready,
+            platform: bridgeState.platform,
+            hostMode,
+          })
+          return (
+            <Surface
+              key={item.value}
+              variant={scope === item.value ? 'surface' : 'subtle'}
+              className="flex flex-col gap-space-1 p-space-2"
+              data-testid={`storage-scope-${item.value}`}
+              data-source={state}
+              data-available={itemFeature != null ? 'true' : 'false'}
+            >
+              <Text weight="2">{item.label}</Text>
+              <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">{item.description}</Text>
+              <Text
+                className="text-size-caption-1 leading-caption-1 text-foreground"
+                data-testid={`storage-source-${item.value}`}
+              >
+                Source: {state} · {itemFeature != null ? 'available' : 'unavailable'}
+              </Text>
+              <Text
+                className="text-size-caption-1 leading-caption-1 text-muted-foreground"
+                data-testid={`storage-limits-${item.value}`}
+              >
+                Limits: {itemFeature ? formatStorageLimits(itemFeature.limits) : 'not exposed while unavailable'}
+              </Text>
+            </Surface>
+          )
+        })}
+      </div>
       <Field
         label="Storage scope"
-        description={available ? `${scope} is available on this host.` : `${scope} is unavailable on this host.`}
+        description={
+          available
+            ? `${scopeLabel} is available on this host (${resolveFeatureState({
+                available,
+                ready,
+                platform: bridgeState.platform,
+                hostMode,
+              })}).`
+            : `${scopeLabel} is unavailable on this host.`
+        }
       >
-        <Select
+        <NativeSelect
           size="sm"
           before={<IconDeviceFloppy aria-hidden="true" />}
           value={scope}
           onChange={(event) => {
-            const next = event.target.value as 'storage' | 'cloudStorage' | 'secureStorage'
+            const next = event.target.value as StorageScope
+            const nextFeature = features[next]
             setScope(next)
-            setStatus(`Selected ${next}.`)
+            setOutcome(
+              nextFeature
+                ? { kind: 'idle', message: `Selected ${next}; known-key actions are ready.` }
+                : { kind: 'unsupported', message: `${next} is unavailable on this host.` },
+            )
           }}
         >
           <option value="storage">Device storage</option>
           <option value="cloudStorage">Cloud storage</option>
           <option value="secureStorage">Secure storage</option>
-        </Select>
+        </NativeSelect>
       </Field>
       <div className={styles.row()}>
-        <Field label="Storage key">
+        <Field label="Storage key" description="Known key; no persisted key list is available.">
           <Input size="sm" value={key} onChange={(event) => setKey(event.target.value)} />
         </Field>
-        <Field label="Storage value">
+        <Field label="Storage value" description="Saved value; read back immediately after write.">
           <Input size="sm" value={value} onChange={(event) => setValue(event.target.value)} />
         </Field>
       </div>
@@ -710,7 +850,7 @@ function StorageDemo() {
         <Button
           variant="secondary"
           size="sm"
-          disabled={!available}
+          disabled={!available || !ready}
           before={<IconUpload aria-hidden="true" />}
           onClick={() => runStorage('save')}
         >
@@ -719,7 +859,7 @@ function StorageDemo() {
         <Button
           variant="secondary"
           size="sm"
-          disabled={!available}
+          disabled={!available || !ready}
           before={<IconDownload aria-hidden="true" />}
           onClick={() => runStorage('read')}
         >
@@ -728,15 +868,24 @@ function StorageDemo() {
         <Button
           variant="secondary"
           size="sm"
-          disabled={!available}
+          disabled={!available || !ready}
           before={<IconTrash aria-hidden="true" />}
           onClick={() => runStorage('remove')}
         >
           Remove
         </Button>
       </Stack>
-      <Text className={styles.status()} data-testid="storage-status" role="status">
-        {status}
+      <Text
+        className={
+          outcome.kind === 'failed' || outcome.kind === 'declined'
+            ? 'm-0 text-size-caption-1 leading-caption-1 text-destructive'
+            : styles.status()
+        }
+        data-testid="storage-status"
+        data-outcome={outcome.kind}
+        role="status"
+      >
+        {outcome.message}
       </Text>
     </Stack>
   )

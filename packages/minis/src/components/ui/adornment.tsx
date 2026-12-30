@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 
@@ -7,8 +7,8 @@ type ControlSize = 'sm' | 'md' | 'lg'
 const adornedRecipe = defineVariants({
   slots: {
     field: '',
-    before: '',
-    after: '',
+    before: 'inline-flex items-center',
+    after: 'inline-flex items-center',
     pad: '',
   },
   variants: {
@@ -58,30 +58,34 @@ const adornedRecipe = defineVariants({
       true: {},
       false: {},
     },
+    padEndDouble: {
+      true: {},
+      false: {},
+    },
   },
   compoundVariants: [
     {
       layout: 'inset',
       size: 'sm',
       class: {
-        before: 'left-padding-control-sm',
-        after: 'right-padding-control-sm',
+        before: 'start-padding-control-sm',
+        after: 'end-padding-control-sm',
       },
     },
     {
       layout: 'inset',
       size: 'md',
       class: {
-        before: 'left-padding-control-md',
-        after: 'right-padding-control-md',
+        before: 'start-padding-control-md',
+        after: 'end-padding-control-md',
       },
     },
     {
       layout: 'inset',
       size: 'lg',
       class: {
-        before: 'left-padding-control-lg',
-        after: 'right-padding-control-lg',
+        before: 'start-padding-control-lg',
+        after: 'end-padding-control-lg',
       },
     },
     {
@@ -157,6 +161,27 @@ const adornedRecipe = defineVariants({
         pad: 'pe-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg))]',
       },
     },
+    {
+      padEndDouble: true,
+      size: 'sm',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-sm)+var(--minis-size-icon-sm)+var(--minis-size-icon-sm)+var(--minis-gap-control-sm)+var(--minis-gap-control-sm))]',
+      },
+    },
+    {
+      padEndDouble: true,
+      size: 'md',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-md)+var(--minis-size-icon-md)+var(--minis-size-icon-md)+var(--minis-gap-control-md)+var(--minis-gap-control-md))]',
+      },
+    },
+    {
+      padEndDouble: true,
+      size: 'lg',
+      class: {
+        pad: 'pe-[calc(var(--minis-padding-control-lg)+var(--minis-size-icon-lg)+var(--minis-size-icon-lg)+var(--minis-gap-control-lg)+var(--minis-gap-control-lg))]',
+      },
+    },
   ],
   defaultVariants: {
     layout: 'inset',
@@ -166,6 +191,7 @@ const adornedRecipe = defineVariants({
     interactive: false,
     padStart: false,
     padEnd: false,
+    padEndDouble: false,
   },
 })
 
@@ -175,11 +201,12 @@ function resolveSize(size: ControlSize | null | undefined): ControlSize {
   return size ?? adornedRecipe.defaultVariants.size
 }
 
-function adornedPad(size: ControlSize | null | undefined, before: boolean, after: boolean) {
+function adornedPad(size: ControlSize | null | undefined, before: boolean, after: boolean, doubleEnd = false) {
   return adornedVariants({
     size: resolveSize(size),
     padStart: before,
     padEnd: after,
+    padEndDouble: after && doubleEnd,
   }).pad()
 }
 
@@ -192,6 +219,10 @@ interface AdornedProps {
   after?: ReactNode
   align?: 'center' | 'start'
   className?: string
+  /** Element used for the field wrapper; defaults to a span. */
+  fieldElement?: 'span' | 'div'
+  /** Extra attributes forwarded to the field wrapper. */
+  fieldProps?: Omit<ComponentProps<'div'>, 'className' | 'children' | 'data-slot'>
   children: ReactNode
 }
 
@@ -201,17 +232,26 @@ interface AdornedProps {
  * the control full-width with absolutely positioned adornments over its padding;
  * `inline` lays the control out in a row between the two slots. The wrapper stays mounted across decoration changes.
  */
-function Adorned({ slot, fieldSlot, layout, size, before, after, align, className, children }: AdornedProps) {
+function Adorned({
+  slot,
+  fieldSlot,
+  layout,
+  size,
+  before,
+  after,
+  align,
+  className,
+  fieldElement = 'span',
+  fieldProps,
+  children,
+}: AdornedProps) {
   const options = { layout, size: resolveSize(size), align: align ?? 'center' }
   const fieldSlots = adornedVariants(options)
   const beforeSlots = adornedVariants({ ...options, side: 'before', interactive: false })
   const afterSlots = adornedVariants({ ...options, side: 'after', interactive: layout === 'inset' })
-
-  return (
-    <span
-      data-slot={fieldSlot ?? `${slot}-field`}
-      className={fieldSlots.field({ className: layout === 'inline' ? className : undefined })}
-    >
+  const fieldClassName = fieldSlots.field({ className })
+  const content = (
+    <>
       {before != null ? (
         <span data-slot={`${slot}-before`} className={beforeSlots.before()}>
           {before}
@@ -223,6 +263,19 @@ function Adorned({ slot, fieldSlot, layout, size, before, after, align, classNam
           {after}
         </span>
       ) : null}
+    </>
+  )
+
+  if (fieldElement === 'div') {
+    return (
+      <div {...fieldProps} data-slot={fieldSlot ?? `${slot}-field`} className={fieldClassName}>
+        {content}
+      </div>
+    )
+  }
+  return (
+    <span data-slot={fieldSlot ?? `${slot}-field`} className={fieldClassName}>
+      {content}
     </span>
   )
 }
