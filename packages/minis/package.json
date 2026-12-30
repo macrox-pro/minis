@@ -1,6 +1,6 @@
 {
   "name": "@macrox-pro/minis",
-  "version": "0.0.1",
+  "version": "0.1.3",
   "description": "TypeScript + React UI Kit for Mini Apps with optional @unibridge integration.",
   "type": "module",
   "license": "MIT",
