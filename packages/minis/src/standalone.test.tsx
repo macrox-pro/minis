@@ -182,6 +182,12 @@ describe('standalone root package', () => {
         }
         mkdirSync(join(nodeModules, '@floating-ui'), { recursive: true })
         symlinkSync(join(repoNodeModules, '@floating-ui/react'), join(nodeModules, '@floating-ui/react'), 'dir')
+        mkdirSync(join(nodeModules, '@tanstack'), { recursive: true })
+        symlinkSync(
+          join(repoNodeModules, '@tanstack/react-virtual'),
+          join(nodeModules, '@tanstack/react-virtual'),
+          'dir',
+        )
         mkdirSync(join(nodeModules, '@types'), { recursive: true })
         for (const types of ['react', 'react-dom']) {
           symlinkSync(join(repoNodeModules, '@types', types), join(nodeModules, '@types', types), 'dir')

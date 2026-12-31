@@ -1,5 +1,6 @@
 import type { FocusEvent, KeyboardEvent, ReactNode, Ref } from 'react'
 import { useEffect, useMemo, useRef } from 'react'
+import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 
 import { defineVariants, tv } from '../../lib/cn'
 import type { SelectOption } from '../../lib/select-options'
@@ -46,8 +47,8 @@ const optionPopupRecipe = defineVariants({
       false: {},
     },
     disabled: {
-      true: 'cursor-not-allowed opacity-disabled',
-      false: '',
+      true: { option: 'cursor-not-allowed text-muted-foreground opacity-disabled' },
+      false: { option: '' },
     },
     size: {
       sm: {},
@@ -81,7 +82,12 @@ type OptionPopupProps = {
   query: string
   createQuery?: string
   activeId?: string
+  /** Reports whether the active row is mounted for an external combobox. */
+  onMountedActiveIdChange?: (id: string | null) => void
+  activeIndex?: number
   createActive?: boolean
+  /** Virtualizes when omitted and the option plus Create rows exceed 50. */
+  virtual?: boolean
   onQueryChange: (query: string) => void
   onActiveOptionChange: (option: SelectOption) => void
   onCreateActive: () => void
@@ -117,7 +123,10 @@ function OptionPopup({
   query,
   createQuery,
   activeId,
+  onMountedActiveIdChange,
+  activeIndex = -1,
   createActive = false,
+  virtual,
   onQueryChange,
   onActiveOptionChange,
   onCreateActive,
@@ -150,12 +159,73 @@ function OptionPopup({
   const createId = `${listboxId}-create`
   const customOptionCount = customOptions?.length ?? 0
   const hasCustomOptionIcon = customOptions.some((option) => option.icon != null)
+  const itemCount = options.length + (createQuery == null ? 0 : 1)
+  const isVirtual = virtual ?? itemCount > 50
+  const activeVirtualIndex = createActive ? options.length : activeIndex
+  const estimatedRowSize = 48
+  const rowGap = 2
+  // TanStack Virtual returns mutable instance methods; React Compiler skips this component.
+  // oxlint-disable-next-line react/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: isVirtual ? itemCount : 0,
+    getScrollElement: () => listboxRef.current,
+    estimateSize: () => estimatedRowSize,
+    initialRect: { width: 0, height: 288 },
+    overscan: 4,
+    gap: rowGap,
+    enabled: isVirtual,
+    getItemKey: (index) =>
+      index === options.length && createQuery != null ? createId : `${options[index]?.value ?? 'option'}-${index}`,
+    rangeExtractor: (range) => {
+      const rangeIndices = defaultRangeExtractor(range)
+      if (
+        !open ||
+        activeVirtualIndex < 0 ||
+        activeVirtualIndex >= itemCount ||
+        rangeIndices.includes(activeVirtualIndex)
+      ) {
+        return rangeIndices
+      }
+      return [...rangeIndices, activeVirtualIndex].toSorted((left, right) => left - right)
+    },
+  })
+  const measuredVirtualItems = isVirtual ? virtualizer.getVirtualItems() : []
+  const virtualItems =
+    isVirtual && measuredVirtualItems.length === 0 && itemCount > 0
+      ? Array.from(
+          new Set([
+            ...Array.from({ length: Math.min(10, itemCount) }, (_, index) => index),
+            ...(open && activeVirtualIndex >= 0 && activeVirtualIndex < itemCount ? [activeVirtualIndex] : []),
+          ]),
+        )
+          .toSorted((left, right) => left - right)
+          .map((index) => ({
+            index,
+            key:
+              index === options.length && createQuery != null
+                ? createId
+                : `${options[index]?.value ?? 'option'}-${index}`,
+            start: index * (estimatedRowSize + rowGap),
+          }))
+      : measuredVirtualItems
+
+  const activeRowRef = useMemo(
+    () => (element: HTMLDivElement | null) => {
+      if (isVirtual) virtualizer.measureElement(element)
+      onMountedActiveIdChange?.(element?.id ?? null)
+    },
+    [isVirtual, onMountedActiveIdChange, virtualizer],
+  )
 
   useEffect(() => {
     if (!open || activeId == null) return
+    if (isVirtual) {
+      if (activeVirtualIndex >= 0) virtualizer.scrollToIndex(activeVirtualIndex, { align: 'auto', behavior: 'instant' })
+      return
+    }
     const listbox = listboxRef.current
-    const option = document.getElementById(activeId)
-    if (!listbox || !option || !listbox.contains(option)) return
+    const option = listbox?.querySelector<HTMLElement>(`[id="${activeId}"]`)
+    if (!listbox || !option) return
     const box = listbox.getBoundingClientRect()
     const row = option.getBoundingClientRect()
     if (row.top < box.top) {
@@ -163,7 +233,7 @@ function OptionPopup({
     } else if (row.bottom > box.bottom) {
       listbox.scrollTop = Math.max(0, listbox.scrollTop + row.bottom - box.bottom)
     }
-  }, [open, activeId])
+  }, [open, activeId, activeVirtualIndex, isVirtual, virtualizer])
 
   useEffect(() => {
     if (!manageOptions || customOptionCount === 0) return
@@ -177,6 +247,93 @@ function OptionPopup({
       manageDoneRef.current
     target?.focus({ preventScroll: true })
   }, [customOptionCount, manageOptions, slot])
+
+  function renderOptionRow(option: SelectOption, index: number, item?: (typeof virtualItems)[number]) {
+    const isSelected = selectedSet.has(option.value)
+    const isActive = activeId === `${listboxId}-option-${index}`
+    const isDisabled = option.disabled === true
+    return (
+      <div
+        key={item?.key ?? `${option.value}-${index}`}
+        ref={isActive ? activeRowRef : item == null ? undefined : virtualizer.measureElement}
+        data-index={item == null ? undefined : index}
+        style={
+          item == null
+            ? undefined
+            : { position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${item.start}px)` }
+        }
+        id={`${listboxId}-option-${index}`}
+        data-slot={`${slot}-option`}
+        data-disabled={isDisabled ? 'true' : undefined}
+        role="option"
+        aria-selected={isSelected}
+        aria-disabled={isDisabled ? 'true' : undefined}
+        aria-posinset={index + 1}
+        aria-setsize={itemCount}
+        className={slots.option({ active: isActive, selected: isSelected, disabled: isDisabled })}
+        onMouseDown={(event) => event.preventDefault()}
+        onMouseMove={() => onActiveOptionChange(option)}
+        onClick={() => {
+          if (!isDisabled) onSelect(option)
+        }}
+      >
+        {renderOption ? (
+          renderOption(option, { selected: isSelected, active: isActive, disabled: isDisabled })
+        ) : (
+          <>
+            {option.icon != null ? (
+              <span data-slot={`${slot}-option-icon`} aria-hidden="true" className={slots.icon()}>
+                {option.icon}
+              </span>
+            ) : null}
+            <span className={slots.content()}>
+              <span data-slot={`${slot}-option-label`} className={slots.label()}>
+                {option.label}
+              </span>
+              {option.description != null ? (
+                <span data-slot={`${slot}-option-description`} className={slots.description()}>
+                  {option.description}
+                </span>
+              ) : null}
+            </span>
+            {isSelected ? (
+              <span data-slot={`${slot}-option-check`} aria-hidden="true" className={slots.check()}>
+                <CheckIcon />
+              </span>
+            ) : null}
+          </>
+        )}
+      </div>
+    )
+  }
+
+  function renderCreateRow(item?: (typeof virtualItems)[number]) {
+    if (createQuery == null) return null
+    return (
+      <div
+        key={item?.key ?? createId}
+        ref={createActive ? activeRowRef : item == null ? undefined : virtualizer.measureElement}
+        data-index={item == null ? undefined : options.length}
+        style={
+          item == null
+            ? undefined
+            : { position: 'absolute', top: 0, left: 0, width: '100%', transform: `translateY(${item.start}px)` }
+        }
+        id={createId}
+        data-slot={`${slot}-create-option`}
+        role="option"
+        aria-selected="false"
+        aria-posinset={options.length + 1}
+        aria-setsize={itemCount}
+        className={slots.option({ active: createActive, selected: false, disabled: false })}
+        onMouseDown={(event) => event.preventDefault()}
+        onMouseMove={onCreateActive}
+        onClick={onCreate}
+      >
+        Create {createQuery}
+      </div>
+    )
+  }
 
   function handleNativeTabExit() {
     onTabOut?.()
@@ -305,6 +462,9 @@ function OptionPopup({
             aria-activedescendant={hasPopupSearch || externalCombobox ? undefined : activeId}
             tabIndex={-1}
             className={slots.listbox()}
+            style={
+              isVirtual && itemCount > 0 ? { position: 'relative', height: virtualizer.getTotalSize() } : undefined
+            }
             onKeyDown={hasPopupSearch || externalCombobox ? undefined : (event) => onKeyDown(event, 'listbox')}
           >
             {options.length === 0 && createQuery == null ? (
@@ -312,68 +472,14 @@ function OptionPopup({
                 {empty ?? 'No options'}
               </div>
             ) : null}
-            {options.map((option, index) => {
-              const isSelected = selectedSet.has(option.value)
-              const isActive = activeId === `${listboxId}-option-${index}`
-              const isDisabled = option.disabled === true
-              return (
-                <div
-                  key={`${option.value}-${index}`}
-                  id={`${listboxId}-option-${index}`}
-                  data-slot={`${slot}-option`}
-                  role="option"
-                  aria-selected={isSelected}
-                  aria-disabled={isDisabled ? 'true' : undefined}
-                  className={slots.option({ active: isActive, selected: isSelected, disabled: isDisabled })}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onMouseMove={() => onActiveOptionChange(option)}
-                  onClick={() => {
-                    if (!isDisabled) onSelect(option)
-                  }}
-                >
-                  {renderOption ? (
-                    renderOption(option, { selected: isSelected, active: isActive, disabled: isDisabled })
-                  ) : (
-                    <>
-                      {option.icon != null ? (
-                        <span data-slot={`${slot}-option-icon`} aria-hidden="true" className={slots.icon()}>
-                          {option.icon}
-                        </span>
-                      ) : null}
-                      <span className={slots.content()}>
-                        <span data-slot={`${slot}-option-label`} className={slots.label()}>
-                          {option.label}
-                        </span>
-                        {option.description != null ? (
-                          <span data-slot={`${slot}-option-description`} className={slots.description()}>
-                            {option.description}
-                          </span>
-                        ) : null}
-                      </span>
-                      {isSelected ? (
-                        <span data-slot={`${slot}-option-check`} aria-hidden="true" className={slots.check()}>
-                          <CheckIcon />
-                        </span>
-                      ) : null}
-                    </>
-                  )}
-                </div>
-              )
-            })}
-            {createQuery != null ? (
-              <div
-                id={createId}
-                data-slot={`${slot}-create-option`}
-                role="option"
-                aria-selected="false"
-                className={slots.option({ active: createActive, selected: false, disabled: false })}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseMove={onCreateActive}
-                onClick={onCreate}
-              >
-                Create {createQuery}
-              </div>
-            ) : null}
+            {isVirtual
+              ? virtualItems.map((item) =>
+                  item.index < options.length
+                    ? renderOptionRow(options[item.index]!, item.index, item)
+                    : renderCreateRow(item),
+                )
+              : options.map((option, index) => renderOptionRow(option, index))}
+            {!isVirtual ? renderCreateRow() : null}
           </div>
           {onEditOptions != null && customOptions.length > 0 ? (
             <div data-slot={`${slot}-popup-actions`} className="flex justify-end border-t border-border pt-space-2">

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Button, Divider, Popover, Subheadline } from '@macrox-pro/minis'
 import { desc, placementControl } from '../src/story'
@@ -8,7 +9,7 @@ const meta: Meta<typeof Popover> = {
     docs: {
       description: {
         component:
-          'Popover is a click-open surface following the Floating UI popover recipe: it opens on trigger press, closes on Escape and an outside press, and traps focus non-modally. `placement` defaults to `bottom-start`, and the content animates inside the positioned element.',
+          'Popover is a click-open surface following the Floating UI popover recipe: it opens on trigger press, closes on Escape and an outside press, and traps focus non-modally. Set `dismissible={false}` to block Escape, outside press, focus-out, and host Back. `placement` defaults to `bottom-start`.',
       },
     },
   },
@@ -19,6 +20,7 @@ const meta: Meta<typeof Popover> = {
     placement: placementControl,
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    dismissible: { control: 'boolean' },
   },
 }
 
@@ -75,4 +77,32 @@ export const Placements: Story = {
   parameters: desc(
     'All twelve placements. The popover anchors to the named side of its trigger; near a viewport edge `flip` moves it and `shift` keeps it inside.',
   ),
+}
+
+export const ImportantForm: Story = {
+  render: function ImportantFormStory() {
+    const [open, setOpen] = useState(false)
+    return (
+      <Popover
+        trigger={<Button variant="outline">Edit access</Button>}
+        open={open}
+        onOpenChange={setOpen}
+        dismissible={false}
+      >
+        <div className="flex flex-col gap-space-2">
+          <Subheadline Component="p">Review these access changes before leaving.</Subheadline>
+          <Divider />
+          <div className="flex justify-end gap-space-2">
+            <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button size="sm" onClick={() => setOpen(false)}>
+              Save
+            </Button>
+          </div>
+        </div>
+      </Popover>
+    )
+  },
+  parameters: desc('Escape, outside press, focus-out, and host Back are blocked; Save and Cancel close explicitly.'),
 }

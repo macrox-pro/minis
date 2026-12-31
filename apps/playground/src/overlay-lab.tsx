@@ -2,6 +2,7 @@ import {
   ActionSheet,
   Button,
   Divider,
+  Dropdown,
   Field,
   Input,
   Modal,
@@ -29,6 +30,7 @@ import { useState } from 'react'
 
 export function OverlayLab() {
   const [modalOpen, setModalOpen] = useState(false)
+  const [protectedOpen, setProtectedOpen] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [actionsOpen, setActionsOpen] = useState(false)
   const [snackbarOpen, setSnackbarOpen] = useState(false)
@@ -40,12 +42,31 @@ export function OverlayLab() {
         <Button before={<IconWindowMaximize aria-hidden="true" />} onClick={() => setModalOpen(true)}>
           Open modal
         </Button>
+        <Button
+          variant="outline"
+          before={<IconWindowMaximize aria-hidden="true" />}
+          onClick={() => setProtectedOpen(true)}
+        >
+          Open protected form
+        </Button>
         <Button variant="secondary" before={<IconDeviceMobile aria-hidden="true" />} onClick={() => setSheetOpen(true)}>
           Open sheet
         </Button>
         <Button variant="secondary" before={<IconList aria-hidden="true" />} onClick={() => setActionsOpen(true)}>
           Open action sheet
         </Button>
+        <Dropdown
+          trigger={
+            <Button variant="outline" before={<IconList aria-hidden="true" />}>
+              Quick actions
+            </Button>
+          }
+          items={[
+            { id: 'share', label: 'Share', icon: <IconShare aria-hidden="true" /> },
+            { id: 'delete', label: 'Delete', icon: <IconTrash aria-hidden="true" />, disabled: true },
+          ]}
+          onAction={(id) => setLastAction(`Dropdown: ${id}`)}
+        />
         <Popover
           trigger={
             <Button variant="outline" before={<IconClick aria-hidden="true" />}>
@@ -109,11 +130,33 @@ export function OverlayLab() {
         </Stack>
       </Modal>
 
+      <Modal open={protectedOpen} onOpenChange={setProtectedOpen} title="Protected form" dismissible={false}>
+        <Stack gap="sm">
+          <Text>
+            This important form ignores backdrop, Escape and host Back. Use an explicit action to save or cancel.
+          </Text>
+          <Stack direction="row" gap="sm" align="center" className="flex-wrap">
+            <Button
+              before={<IconCheck aria-hidden="true" />}
+              onClick={() => {
+                setLastAction('Protected form saved')
+                setProtectedOpen(false)
+              }}
+            >
+              Save changes
+            </Button>
+            <Button variant="ghost" before={<IconX aria-hidden="true" />} onClick={() => setProtectedOpen(false)}>
+              Cancel
+            </Button>
+          </Stack>
+        </Stack>
+      </Modal>
+
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title="Sheet overlay">
         <Stack gap="md">
           <Text>The bottom sheet keeps full width and adds the bottom safe-area inset to its padding.</Text>
           <Field label="Display name" description="Editable while the sheet is open.">
-            <Input defaultValue="Minis sandbox" />
+            <Input defaultValue="MINIS sandbox" />
           </Field>
           <Stack direction="row" gap="sm" align="center" className="flex-wrap">
             <Button

@@ -6,6 +6,7 @@ import { storySource } from '../src/story-source.ts'
 export default defineMain({
   stories: ['./*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
+  staticDirs: [{ from: resolve(import.meta.dirname, '../../../assets/brand'), to: '/' }],
   // The sidebar follows the locked catalog order; titles outside the order
   // sort alphabetically through the `*` wildcard.
   storySorts: [
@@ -64,7 +65,7 @@ export default defineMain({
           '*',
         ],
         'Feedback',
-        ['Spinner', 'Progress', 'Skeleton', 'Snackbar', 'Empty', 'Placeholder', '*'],
+        ['Spinner', 'Progress', 'Skeleton', 'Snackbar', 'Placeholder', '*'],
         'Overlays',
         ['Modal', 'Sheet', 'ActionSheet', 'Popover', 'Tooltip', '*'],
         'Navigation',

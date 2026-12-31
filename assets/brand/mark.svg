@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 288" role="img" aria-labelledby="title description">
+  <title id="title">MINIS mark</title>
+  <desc id="description">Two offset open geometric frames around a shared center.</desc>
+  <g fill="none" stroke="#161616" stroke-linecap="square" stroke-linejoin="miter" stroke-width="28">
+    <path d="M193 69V25H31V169H143" />
+    <path d="M145 119H257V263H95V219" />
+  </g>
+</svg>

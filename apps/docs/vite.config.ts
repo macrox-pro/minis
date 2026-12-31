@@ -32,6 +32,7 @@ export default defineConfig(({ command }) => {
 
   return {
     base,
+    publicDir: resolve(import.meta.dirname, '../../assets/brand'),
     plugins: [react(), tailwindcss(), spaFallbackPlugin(outDir)],
     server: { allowedHosts: true },
     preview: { allowedHosts: true },

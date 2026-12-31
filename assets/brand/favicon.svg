@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">MINIS</title>
+  <defs>
+    <linearGradient id="background" x1="64" y1="32" x2="448" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#13233E" />
+      <stop offset="1" stop-color="#070C16" />
+    </linearGradient>
+    <linearGradient id="blue" x1="129" y1="122" x2="311" y2="284" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B8CFF" />
+      <stop offset="1" stop-color="#086CE8" />
+    </linearGradient>
+    <linearGradient id="green" x1="201" y1="228" x2="383" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A2E62B" />
+      <stop offset="1" stop-color="#78C40F" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#background)" />
+  <rect x="1" y="1" width="510" height="510" rx="111" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2" />
+  <g fill="none" stroke-linecap="square" stroke-linejoin="miter" stroke-width="32">
+    <path stroke="url(#blue)" d="M311 172V122H129V284H255" />
+    <path stroke="url(#green)" d="M257 228H383V390H201V340" />
+  </g>
+</svg>

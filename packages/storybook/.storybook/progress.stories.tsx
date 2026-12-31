@@ -1,14 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Progress } from '@macrox-pro/minis'
+import { Progress, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
+
+const VALUE_COLORS = [
+  { value: 40, color: '#16a34a' },
+  { value: 100, color: '#dc2626' },
+] as const
 
 const meta: Meta<typeof Progress> = {
   parameters: {
     docs: {
       description: {
         component:
-          'Progress renders a determinate bar with a `value` out of `max`, or a row of step segments. The value is clamped to the range, the fill turns success on completion, and the element is a progressbar region named by the caller.',
+          'Progress renders a determinate bar with a `value` out of `max`, or a row of step segments. The value is clamped to the range, the fill turns success on completion, and the element is a progressbar region named by the caller. `gradient` paints a caller CSS gradient across the bar; `valueColors` maps value-unit stops to the bar or completed steps with `color-mix(in oklab)` and a lower-stop fallback; both are mutually exclusive and override the legacy completion `color` when valid.',
       },
     },
   },
@@ -20,6 +25,8 @@ const meta: Meta<typeof Progress> = {
     value: { control: { type: 'range', min: 0, max: 100, step: 1 } },
     max: { control: 'number' },
     color: { control: 'color' },
+    gradient: { control: 'text' },
+    valueColors: { control: false },
   },
 }
 
@@ -46,6 +53,39 @@ export const Complete: Story = {
 export const CompleteColor: Story = {
   args: { value: 100, color: '#15803d' },
   parameters: desc('`color` overrides the completion color; it applies only once the value reaches the maximum.'),
+}
+
+export const ColorModes: Story = {
+  render: () => (
+    <Stack className="w-full max-w-sm" gap="lg">
+      <Stack gap="sm">
+        <Text>Gradient bar</Text>
+        <Progress aria-label="Gradient" gradient="linear-gradient(90deg, #16a34a, #2563eb, #dc2626)" value={65} />
+      </Stack>
+      <Stack gap="sm">
+        <Text>Value colors: green through 40, red at 100</Text>
+        {[0, 20, 40, 55, 70, 85, 100].map((value) => (
+          <Progress key={value} aria-label={`${value} of 100`} value={value} valueColors={VALUE_COLORS} />
+        ))}
+      </Stack>
+      <Stack gap="sm">
+        <Text>Value colors on completed steps</Text>
+        <Progress
+          aria-label="Steps"
+          max={4}
+          value={3}
+          variant="steps"
+          valueColors={[
+            { value: 2, color: '#16a34a' },
+            { value: 4, color: '#dc2626' },
+          ]}
+        />
+      </Stack>
+    </Stack>
+  ),
+  parameters: desc(
+    'Both color modes computed from the current value. The gradient paints across the bar fill. The value colors stay solid green through 40, blend evenly between 40 and 100 (70 is halfway), and stay solid red at 100, using `color-mix(in oklab)` with the lower stop as the fallback where unsupported. Completed steps share the current interpolated color while remaining steps keep the border color; the numeric ARIA value remains the accessible source of truth.',
+  ),
 }
 
 export const Clamped: Story = {

@@ -4,7 +4,7 @@ import { Controller, useForm } from 'react-hook-form'
 import type { UseFormReturn } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
-import { Field, MultiSelect, PinInput, SegmentedControl, Select, Slider, Switch } from '@macrox-pro/minis'
+import { ColorPicker, Field, MultiSelect, PinInput, SegmentedControl, Select, Slider, Switch } from '@macrox-pro/minis'
 import type { SelectOption } from '@macrox-pro/minis'
 
 type FormValues = {
@@ -374,5 +374,97 @@ describe('MultiSelect Controller wiring', () => {
     expect(trigger.getAttribute('aria-invalid')).toBe('true')
     await waitFor(() => expect(trigger).toHaveFocus())
     view.unmount()
+  })
+})
+
+type ColorFormValues = { accent: string }
+
+function ColorPickerFormDemo({
+  formRef,
+  onChangeCount,
+}: {
+  formRef: { current: UseFormReturn<ColorFormValues> | null }
+  onChangeCount: { current: number }
+}) {
+  const form = useForm<ColorFormValues>({ defaultValues: { accent: '#2563EB' } })
+  useEffect(() => {
+    formRef.current = form
+  }, [form, formRef])
+  return (
+    <form>
+      <Controller
+        name="accent"
+        control={form.control}
+        render={({ field }) => (
+          <Field label="Accent color">
+            <ColorPicker
+              name={field.name}
+              ref={field.ref}
+              value={field.value}
+              onValueChange={(value) => {
+                onChangeCount.current += 1
+                field.onChange(value)
+              }}
+              onBlur={field.onBlur}
+            />
+          </Field>
+        )}
+      />
+    </form>
+  )
+}
+
+describe('ColorPicker Controller wiring', () => {
+  it('commits uppercase edits once, ignores invalid drafts and resets canonically', async () => {
+    const handle: { current: UseFormReturn<ColorFormValues> | null } = { current: null }
+    const onChangeCount = { current: 0 }
+    const view = render(<ColorPickerFormDemo formRef={handle} onChangeCount={onChangeCount} />)
+    const form = handle.current as UseFormReturn<ColorFormValues>
+    const trigger = view.container.querySelector<HTMLButtonElement>('[data-slot="color-picker"]') as HTMLButtonElement
+    const hidden = view.container.querySelector<HTMLInputElement>(
+      'input[data-slot="color-picker-input"]',
+    ) as HTMLInputElement
+    const formDataValue = () => new FormData(view.container.querySelector('form') as HTMLFormElement).get('accent')
+    expect(form.getValues('accent')).toBe('#2563EB')
+    expect(hidden).toHaveValue('#2563EB')
+    expect(formDataValue()).toBe('#2563EB')
+
+    fireEvent.click(trigger)
+    const dialog = await view.findByRole('dialog', { name: 'Choose color' })
+    const hex = view.getByRole('textbox', { name: 'Hex' })
+    fireEvent.change(hex, { target: { value: '00ff00' } })
+    expect(onChangeCount.current).toBe(1)
+    expect(form.getValues('accent')).toBe('#00FF00')
+    expect(hidden).toHaveValue('#00FF00')
+    expect(trigger).toHaveTextContent('#00FF00')
+    expect(formDataValue()).toBe('#00FF00')
+
+    act(() => {
+      form.reset()
+    })
+    expect(form.getValues('accent')).toBe('#2563EB')
+    expect(hidden).toHaveValue('#2563EB')
+    expect(trigger).toHaveTextContent('#2563EB')
+    expect(hex).toHaveValue('#2563EB')
+    expect(formDataValue()).toBe('#2563EB')
+    expect(onChangeCount.current).toBe(1)
+
+    fireEvent.change(hex, { target: { value: '#12' } })
+    expect(hex).toHaveValue('#12')
+    expect(hex).toHaveAttribute('aria-invalid', 'true')
+    expect(form.getValues('accent')).toBe('#2563EB')
+    expect(hidden).toHaveValue('#2563EB')
+    expect(formDataValue()).toBe('#2563EB')
+    expect(onChangeCount.current).toBe(1)
+
+    fireEvent.blur(hex)
+    expect(hex).toHaveValue('#2563EB')
+    expect(hex).not.toHaveAttribute('aria-invalid')
+    expect(document.querySelector('[data-slot="field-error"]')).toBeNull()
+    expect(form.getValues('accent')).toBe('#2563EB')
+    expect(hidden).toHaveValue('#2563EB')
+    expect(onChangeCount.current).toBe(1)
+    view.unmount()
+    expect(dialog).toBeDefined()
   })
 })

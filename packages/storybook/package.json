@@ -9,8 +9,8 @@
   },
   "dependencies": {
     "@macrox-pro/minis": "workspace:^",
-    "@unibridge/core": "^0.4.2",
-    "@unibridge/react": "^0.4.2",
+    "@unibridge/core": "^0.4.4",
+    "@unibridge/react": "^0.4.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

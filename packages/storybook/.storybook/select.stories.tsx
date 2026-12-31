@@ -20,7 +20,7 @@ const meta: Meta<typeof Select> = {
     docs: {
       description: {
         component:
-          'Select is a custom single select with a field button by default and an inline input combobox when `editable` is true. Options support icons, descriptions, custom rows (`renderOption`), a custom button value (`renderValue`), search (`searchable`, off by default), and controlled queries. Custom options can be deleted from Manage options in the editable popup. Non-editable mode uses a non-modal desktop Popover and a mobile Sheet; editable mode always uses an anchored non-modal popup. Value is `string | null` through `value`/`defaultValue`/`onValueChange`; wire forms with `Controller`.',
+          'Select is a custom single select with a field button by default and an inline input combobox when `editable` is true. Options support icons, descriptions, custom rows (`renderOption`), a custom button value (`renderValue`), search (`searchable`, off by default), and controlled queries. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Custom options can be deleted from Manage options in the editable popup. Non-editable mode uses a non-modal desktop Popover and a mobile Sheet; editable mode always uses an anchored non-modal popup. Value is `string | null` through `value`/`defaultValue`/`onValueChange`; wire forms with `Controller`.',
       },
     },
   },
@@ -120,11 +120,11 @@ export const Icons: Story = {
 export const OptionIcons: Story = {
   render: () => (
     <div className="w-full max-w-sm">
-      <Select aria-label="City" options={cities} defaultValue="msk" />
+      <Select aria-label="City" options={cities} defaultValue="kzn" defaultOpen />
     </div>
   ),
   parameters: desc(
-    'Options carry icons and descriptions; the selected option shows its icon in the trigger and a check in the row. The disabled Kazan option is skipped by keyboard navigation and cannot be picked.',
+    'Options carry icons and descriptions. The selected disabled Kazan row stays visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.',
   ),
 }
 
@@ -262,7 +262,7 @@ export const EditableUncontrolled: Story = {
     </div>
   ),
   parameters: desc(
-    'Without a `createOption` factory the explicit Create action uses the trimmed query as both the value and label and marks it custom. Use `Edit options` to remove locally created values; option edits stay local until the control remounts.',
+    'Without a `createOption` factory the explicit Create action uses the trimmed query as both the value and label and marks it custom. Use `Edit options` to remove locally created values; option edits stay local until the control remounts. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.',
   ),
 }
 
@@ -280,19 +280,26 @@ export const EditableNarrow: Story = {
 
 export const ManyOptions: Story = {
   render: () => {
-    const many: SelectOption[] = Array.from({ length: 60 }, (_, index) => ({
+    const many: SelectOption[] = Array.from({ length: 1_000 }, (_, index) => ({
       value: `option-${index + 1}`,
       label: `Option ${index + 1}`,
       description: index % 10 === 0 ? 'A longer description line' : undefined,
     }))
     return (
       <div className="w-full max-w-sm">
-        <Select aria-label="Option" options={many} searchable placeholder="Search 60 options" />
+        <Select
+          aria-label="Option"
+          options={many}
+          searchable
+          defaultOpen
+          defaultValue="option-1000"
+          placeholder="Search 1,000 options"
+        />
       </div>
     )
   },
   parameters: desc(
-    'Long lists scroll inside the popup; the popup height stays bounded by the available viewport space.',
+    'The popup opens at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.',
   ),
 }
 

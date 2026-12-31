@@ -54,9 +54,11 @@ describe('docs app shell', () => {
   it('renders the exact package version once, in the NavBar only', () => {
     render(<App />)
     expect(MINIS_VERSION).toBe(minisPackage.version)
+    expect(document.title).toBe(content.title)
     const badge = screen.getByTestId('minis-version')
     expect(badge).toHaveTextContent(`v${MINIS_VERSION}`)
     expect(badge.closest('header')).not.toBeNull()
+    expect(badge.closest('header')?.querySelector('img[src="/logo.svg"]')).toHaveAttribute('alt', '')
     expect(screen.getAllByText(`v${MINIS_VERSION}`)).toHaveLength(1)
     const nav = screen.getByRole('navigation', { name: 'Documentation' })
     expect(nav).not.toHaveTextContent(`v${MINIS_VERSION}`)
@@ -90,8 +92,10 @@ describe('docs app shell', () => {
     visit('/getting-started/')
     render(<App />)
     expect(screen.getByRole('link', { name: 'Getting started' })).toHaveAttribute('aria-current', 'page')
+    expect(document.title).toBe('Getting started — MINIS')
     fireEvent.click(screen.getAllByRole('link', { name: 'Theming and tokens' })[0]!)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Theming and tokens')
+    expect(document.title).toBe('Theming and tokens — MINIS')
     expect(screen.getAllByRole('link', { name: 'Theming and tokens' })[0]!).toHaveAttribute('aria-current', 'page')
   })
 
@@ -149,7 +153,7 @@ describe('docs app shell', () => {
     render(<App />)
     const themeButton = screen.getByRole('button', { name: 'Color scheme: Auto' })
     const header = themeButton.closest('header')!
-    const brandLink = within(header).getByRole('link', { name: /^Minis/ })
+    const brandLink = within(header).getByRole('link', { name: /^MINIS/ })
     within(header).getByRole('link', { name: content.links.storybook }).parentElement!.style.display = 'none'
     within(header).getByRole('link', { name: content.links.playground }).parentElement!.style.display = 'none'
     themeButton.focus()
@@ -286,6 +290,7 @@ describe('docs app shell', () => {
     visit('/components/button/')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Button')
+    expect(document.title).toBe('Button — MINIS')
     expect(screen.getByRole('link', { name: content.ui.storybookLinkLabel })).toHaveAttribute(
       'href',
       'https://macrox-pro.github.io/minis/storybook/?path=/docs/actions-button--docs',
@@ -406,6 +411,7 @@ describe('docs app shell', () => {
     visit('/missing-page/')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(content.ui.pageNotFound)
+    expect(document.title).toBe('Page not found — MINIS')
     expect(screen.queryByRole('complementary', { name: content.ui.onThisPage })).not.toBeInTheDocument()
     expect(document.querySelectorAll('[data-doc-heading]')).toHaveLength(0)
   })

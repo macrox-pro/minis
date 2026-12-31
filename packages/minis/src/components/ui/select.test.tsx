@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { renderWithHostBack } from '../../testing/host-back'
@@ -64,6 +66,20 @@ async function findAnchoredPopup(slot: 'popover' | 'sheet'): Promise<HTMLElement
   return popup
 }
 
+async function mountedActiveOption(input: HTMLInputElement): Promise<HTMLElement> {
+  let active: HTMLElement | null = null
+  await waitFor(() => {
+    const id = input.getAttribute('aria-activedescendant')
+    expect(id).toBeTruthy()
+    active = id == null ? null : document.getElementById(id)
+    expect(active).toHaveAttribute('role', 'option')
+    const listboxId = input.getAttribute('aria-controls')
+    expect(listboxId).toBeTruthy()
+    expect(document.getElementById(listboxId!)?.contains(active)).toBe(true)
+  })
+  return active!
+}
+
 beforeEach(() => {
   stubMatchMedia({ md: true, reducedMotion: false })
 })
@@ -73,6 +89,41 @@ afterEach(() => {
 })
 
 describe('Select', () => {
+  it('keeps editable active descendants mounted through server rendering and hydration', async () => {
+    const many: SelectOption[] = Array.from({ length: 80 }, (_, index) => ({
+      value: `option-${index + 1}`,
+      label: `Option ${index + 1}`,
+    }))
+    const element = <Select aria-label="City" options={many} defaultValue="option-80" editable defaultOpen />
+    const html = renderToString(element)
+    expect(html).not.toContain('aria-activedescendant=')
+    expect(html).not.toContain('role="option"')
+
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.append(container)
+    const recoverableErrors: unknown[] = []
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, element, { onRecoverableError: (error) => recoverableErrors.push(error) })
+      })
+      const input = container.querySelector<HTMLInputElement>('[data-slot="select"]')!
+      await waitFor(() => {
+        const activeId = input.getAttribute('aria-activedescendant')
+        expect(activeId).toBeTruthy()
+        const active = document.getElementById(activeId!)
+        expect(active).toHaveAttribute('role', 'option')
+        expect(active).toHaveAttribute('aria-posinset', '80')
+        expect(document.getElementById(input.getAttribute('aria-controls')!)?.contains(active)).toBe(true)
+      })
+      expect(recoverableErrors).toEqual([])
+    } finally {
+      if (root) await act(async () => root?.unmount())
+      container.remove()
+    }
+  })
+
   describe('trigger and value', () => {
     it('keeps trigger ARIA, slots, ref and focus across decoration changes', () => {
       const ref = { current: null as HTMLButtonElement | null }
@@ -220,6 +271,45 @@ describe('Select', () => {
       expect(onValueChange).toHaveBeenCalledWith('ekb')
       await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
       await waitFor(() => expect(triggerOf(view.container)).toHaveFocus())
+    })
+
+    it('keeps selected disabled options unavailable while exposing their selected state', async () => {
+      const view = render(<Select options={options} defaultValue="kzn" defaultOpen />)
+      await findAnchoredPopup('popover')
+      const disabled = listboxOf().querySelector<HTMLElement>('[data-slot="select-option"][aria-disabled="true"]')!
+
+      expect(disabled).toHaveAttribute('data-disabled', 'true')
+      expect(disabled).toHaveClass('text-muted-foreground')
+      expect(disabled).toHaveAttribute('aria-selected', 'true')
+      expect(disabled.querySelector('[data-slot="select-option-check"]')).not.toBeNull()
+      expect(activeOption()).not.toBe(disabled)
+      expect(disabled).toHaveAttribute('aria-posinset', '3')
+      expect(disabled).toHaveAttribute('aria-setsize', '4')
+      view.unmount()
+    })
+
+    it('virtualizes long lists and keeps distant active rows mounted for keyboard navigation', async () => {
+      const many: SelectOption[] = Array.from({ length: 5_000 }, (_, index) => ({
+        value: `option-${index + 1}`,
+        label: `Option ${index + 1}`,
+      }))
+      const view = render(<Select options={many} defaultValue="option-5000" defaultOpen />)
+      await findAnchoredPopup('popover')
+      const listbox = listboxOf()
+
+      await waitFor(() => expect(activeOption()).toHaveAttribute('aria-posinset', '5000'))
+      expect(activeOption()).toHaveAttribute('aria-setsize', '5000')
+      expect(listbox.querySelectorAll('[data-slot="select-option"]').length).toBeLessThan(30)
+
+      fireEvent.keyDown(listbox, { key: 'Home' })
+      await waitFor(() => expect(activeOption()).toHaveAttribute('aria-posinset', '1'))
+      expect(listbox.querySelectorAll('[data-slot="select-option"]').length).toBeLessThan(30)
+      view.unmount()
+
+      const unvirtualized = render(<Select options={many.slice(0, 55)} defaultOpen virtual={false} />)
+      await findAnchoredPopup('popover')
+      expect(listboxOf().querySelectorAll('[data-slot="select-option"]')).toHaveLength(55)
+      unvirtualized.unmount()
     })
 
     it('selects with pointer click and Space, ignores disabled options and closes single select', async () => {
@@ -472,6 +562,46 @@ describe('Select', () => {
   })
 
   describe('editable options and forms', () => {
+    it('publishes only mounted active rows while filtering, reopening and rendering without virtualization', async () => {
+      const view = render(<Select options={options} editable virtual={false} />)
+      const input = await focusEditable(view.container)
+      const first = await mountedActiveOption(input)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      const next = await mountedActiveOption(input)
+      expect(next).not.toBe(first)
+
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      expect(await mountedActiveOption(input)).toHaveTextContent('Petersburg')
+
+      fireEvent.change(input, { target: { value: 'no matching city' } })
+      expect(await mountedActiveOption(input)).toHaveAttribute('data-slot', 'select-create-option')
+
+      view.rerender(<Select options={[]} editable virtual={false} />)
+      fireEvent.change(input, { target: { value: '' } })
+      await waitFor(() => expect(input).not.toHaveAttribute('aria-activedescendant'))
+      expect(document.querySelector('[data-slot="select-empty"]')).toBeInTheDocument()
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      expect(input).not.toHaveAttribute('aria-activedescendant')
+      view.rerender(<Select options={options} editable virtual={false} />)
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      await findAnchoredPopup('popover')
+      expect(await mountedActiveOption(input)).toHaveTextContent('Petersburg')
+    })
+
+    it('points the editable active descendant at a mounted Create row', async () => {
+      const view = render(
+        <Select options={options} editable createOption={(query) => ({ value: query, label: query })} />,
+      )
+      const input = await focusEditable(view.container)
+      fireEvent.change(input, { target: { value: 'New place' } })
+      const active = await mountedActiveOption(input)
+      expect(active).toHaveAttribute('data-slot', 'select-create-option')
+      expect(active).toHaveTextContent('Create New place')
+    })
+
     it('seeds and text-selects the committed label and restores it on Escape', async () => {
       stubMatchMedia({ md: false, reducedMotion: false })
       const onBlur = vi.fn()
@@ -512,6 +642,84 @@ describe('Select', () => {
       expect(input).toHaveValue('Moscow')
       expect(input).toHaveFocus()
       expect(onBlur).not.toHaveBeenCalled()
+    })
+
+    it('reopens a closed editable popup with the exact draft and keeps the committed form value', async () => {
+      const onValueChange = vi.fn()
+      const view = render(
+        <form>
+          <Select options={options} defaultValue="msk" name="city" editable onValueChange={onValueChange} />
+        </form>,
+      )
+      const input = await focusEditable(view.container)
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      expect(input).toHaveValue('Moscow')
+
+      fireEvent.change(input, { target: { value: '' } })
+      await findAnchoredPopup('popover')
+      expect(input).toHaveValue('')
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(new FormData(view.container.querySelector('form')!).get('city')).toBe('msk')
+    })
+
+    it('repeats open requests when a controlled closed popup refuses editable drafts', () => {
+      const onOpenChange = vi.fn()
+      const onSearchChange = vi.fn()
+      const onValueChange = vi.fn()
+      const view = render(
+        <form>
+          <Select
+            options={options}
+            value="msk"
+            name="city"
+            open={false}
+            editable
+            onOpenChange={onOpenChange}
+            onSearchChange={onSearchChange}
+            onValueChange={onValueChange}
+          />
+        </form>,
+      )
+      const input = inputOf(view.container)
+      input.focus()
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      fireEvent.change(input, { target: { value: '' } })
+
+      expect(onOpenChange.mock.calls.map(([next]) => next)).toEqual([true, true, true])
+      expect(onSearchChange.mock.calls.map(([query]) => query)).toEqual(['Moscow', 'Petersburg', ''])
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(input).toHaveValue('Moscow')
+      expect(new FormData(view.container.querySelector('form')!).get('city')).toBe('msk')
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+    })
+
+    it('forwards pasted and IME input drafts while the controlled popup stays closed', () => {
+      const onSearchChange = vi.fn()
+      const onOpenChange = vi.fn()
+      const view = render(
+        <Select
+          options={options}
+          value="msk"
+          open={false}
+          editable
+          onOpenChange={onOpenChange}
+          onSearchChange={onSearchChange}
+        />,
+      )
+      const input = inputOf(view.container)
+      input.focus()
+
+      fireEvent.paste(input)
+      fireEvent.input(input, { target: { value: 'Kyoto' } })
+      fireEvent.compositionStart(input)
+      fireEvent.input(input, { target: { value: '京都' } })
+      fireEvent.compositionEnd(input, { data: '京都' })
+
+      expect(onSearchChange.mock.calls.map(([query]) => query)).toEqual(['Moscow', 'Kyoto', '京都'])
+      expect(onOpenChange.mock.calls.map(([next]) => next)).toEqual([true, true, true])
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
     })
 
     it('creates a factory option only on Enter with trimmed input and keeps drafts out of form submission', async () => {

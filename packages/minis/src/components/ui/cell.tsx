@@ -4,14 +4,14 @@ import { defineVariants, tv } from '../../lib/cn'
 import { Caption } from './caption'
 
 const cellVariants = tv({
-  base: 'flex min-h-control-lg w-full items-center gap-space-2 rounded-control px-space-4 text-left text-size-body leading-text',
+  base: 'flex min-h-control-lg w-full items-center gap-space-4 rounded-control px-space-4 text-left text-size-body leading-text aria-disabled:opacity-disabled',
   variants: {
     selected: {
       true: 'bg-secondary',
       false: '',
     },
     pressable: {
-      true: 'cursor-pointer hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed',
+      true: 'not-aria-disabled:cursor-pointer not-aria-disabled:hover:bg-secondary not-aria-disabled:focus-visible:ring-2 not-aria-disabled:focus-visible:ring-ring not-aria-disabled:active:brightness-pressed aria-disabled:cursor-not-allowed',
       false: '',
     },
   },
@@ -20,10 +20,10 @@ const cellVariants = tv({
 
 const cellRecipe = defineVariants({
   slots: {
-    before: 'shrink-0',
+    before: 'flex shrink-0 items-center justify-center',
     content: 'flex min-w-0 flex-1 flex-col',
-    after: 'shrink-0',
-    subtitle: 'text-muted-foreground',
+    after: 'flex shrink-0 items-center justify-center',
+    subtitle: 'text-size-caption-1 leading-caption-1 text-muted-foreground',
   },
 })
 
@@ -37,6 +37,11 @@ type CellProps = ComponentProps<'div'> & {
   after?: ReactNode
   subtitle?: ReactNode
   selected?: boolean
+  /**
+   * Disables the row visually and semantically. `aria-disabled` describes the
+   * whole subtree, so callers must also disable any nested controls.
+   */
+  disabled?: boolean
 }
 
 function Cell({
@@ -44,6 +49,8 @@ function Cell({
   after,
   subtitle,
   selected = false,
+  disabled = false,
+  'aria-disabled': ariaDisabled,
   className,
   children,
   onClick,
@@ -51,19 +58,23 @@ function Cell({
   ...props
 }: CellProps) {
   const pressable = onClick != null
+  const isDisabled = disabled === true || ariaDisabled === true || ariaDisabled === 'true'
+  const ariaDisabledValue = isDisabled ? true : ariaDisabled
   const slots = cellSlotVariants()
 
   return (
     <div
       data-slot="cell"
       role={pressable ? 'button' : undefined}
-      tabIndex={pressable ? 0 : undefined}
+      tabIndex={pressable ? (isDisabled ? -1 : 0) : undefined}
       aria-pressed={pressable ? selected : undefined}
       className={cellVariants({ selected, pressable, className })}
       {...props}
+      aria-disabled={ariaDisabledValue}
       onClick={
         pressable
           ? (event) => {
+              if (isDisabled) return
               const target = event.target
               if (target instanceof Element && target !== event.currentTarget) {
                 const nested = target.closest(
@@ -77,8 +88,7 @@ function Cell({
       }
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
         onKeyDown?.(event)
-        if (event.defaultPrevented) return
-        if (!pressable) return
+        if (event.defaultPrevented || !pressable || isDisabled) return
         if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
           event.preventDefault()
           event.currentTarget.click()
@@ -93,8 +103,8 @@ function Cell({
       <span data-slot="cell-content" className={slots.content()}>
         <span data-slot="cell-title">{children}</span>
         {subtitle != null ? (
-          <span data-slot="cell-subtitle">
-            <Caption className={slots.subtitle()}>{subtitle}</Caption>
+          <span data-slot="cell-subtitle" className={slots.subtitle()}>
+            <Caption>{subtitle}</Caption>
           </span>
         ) : null}
       </span>

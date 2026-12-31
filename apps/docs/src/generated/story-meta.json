@@ -51,6 +51,11 @@
         "name": "InitiallyOpen",
         "description": "`defaultOpen` opens the action sheet on mount with no owner state. Escape or the backdrop closes it.",
         "hidden": true
+      },
+      {
+        "name": "RequiredChoice",
+        "description": "The user chooses Save to files or Cancel; implicit dismissal stays blocked.",
+        "hidden": false
       }
     ]
   },
@@ -364,7 +369,12 @@
       },
       {
         "name": "IconOnly",
-        "description": "Icon-only buttons form a toolbar segment. Label each button with `aria-label` and the group with `aria-label` on `ButtonGroup`.",
+        "description": "Controlled single-selection icon-only toolbar segments with literal `size-control-md p-0` square hit targets and one caller icon each. Label each button with `aria-label` and the group with `aria-label`; the pressed segment reports `aria-pressed` and clicking it again clears the selection.",
+        "hidden": false
+      },
+      {
+        "name": "Multiple",
+        "description": "Controlled `mode=\"multiple\"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.",
         "hidden": false
       },
       {
@@ -490,6 +500,11 @@
       {
         "name": "GradientAnchor",
         "description": "`variant=\"gradient\"`, contrasting `gradient` stops, `gradient.hover`, `hover`, `foreground`, `autoContrast`, and `effect` all work on `Component=\"a\"`: explicit stops keep the gradient and the `flow` animation (with its derived highlight middle stop) visible in the default light theme, hover swaps to the custom hover stops, and the anchor keeps the same label, before/after slots, radius, pointer cursor, and disabled contract with the content above decorative layers. The demo `onClick` calls `event.preventDefault()` so clicking the link does not change the Storybook URL hash.",
+        "hidden": false
+      },
+      {
+        "name": "Toggle",
+        "description": "A standalone native toggle: supplying `onPressedChange` opts a Button into toggle mode with `aria-pressed` and a persistent selected inset outline plus fill shift that stay distinct from the focus ring. The label stays constant; the state is carried by pressed styling and `aria-pressed`. Anchors and custom roots remain ordinary actions; a managed ButtonGroup owns the state inside its group.",
         "hidden": false
       }
     ]
@@ -819,12 +834,17 @@
       },
       {
         "name": "WithIcons",
-        "description": "`before` and `after` frame the title. Both slots keep their width, so titles stay aligned across rows with different slots.",
+        "description": "Leading and trailing media stay centered at their own size: a 20px icon, a 24px small Avatar, a 40px medium Avatar with a photo or initials, and a 48px large Avatar. The 16px gap keeps title and subtitle aligned beside them.",
         "hidden": false
       },
       {
         "name": "WithBadge",
         "description": "The `after` slot takes any node: here a count Badge clamped to `99+`.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "Disabled rows dim with the disabled opacity and expose `aria-disabled`. Static disabled rows keep no role or tab stop; pressable disabled rows keep their selected state but leave the tab order and ignore click, Enter and Space. Callers must disable nested controls separately.",
         "hidden": false
       },
       {
@@ -869,6 +889,26 @@
       }
     ]
   },
+  "circular-progress": {
+    "title": "Feedback/CircularProgress",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "The medium ring at 60 of 100. The arc starts at the top and advances clockwise in the primary text color; the track uses the border token. There is no animation or live announcement.",
+        "hidden": false
+      },
+      {
+        "name": "States",
+        "description": "Sizes `sm`, `md` and `lg` with centered content: a percentage at small and medium and a decorative check icon at full progress. The centered content is hidden from assistive technology; the caller-provided `aria-label` names each progressbar.",
+        "hidden": false
+      },
+      {
+        "name": "CustomMax",
+        "description": "`max` other than 100 scales both the arc and the announced range; five of eight is 62.5%.",
+        "hidden": false
+      }
+    ]
+  },
   "code": {
     "title": "Typography/Code",
     "stories": [
@@ -885,6 +925,16 @@
       {
         "name": "LongCode",
         "description": "A long fragment wraps with the sentence like any inline text.",
+        "hidden": false
+      }
+    ]
+  },
+  "color-picker": {
+    "title": "Forms/ColorPicker",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "One consolidated example: a controlled default with live swatch and hex; a Field with an outer error so the trigger is marked `aria-invalid` while the editor controls stay independent; a disabled field; and a React Hook Form Controller form with the hidden named input. Open the editor, try the native Pick color shortcut, the three RGB sliders, valid and invalid hex drafts (the invalid draft keeps `aria-invalid` with its hint/error and is discarded on blur or close), and Done; focused controls and the popup follow the shared FieldPopup focus-return contract.",
         "hidden": false
       }
     ]
@@ -1054,37 +1104,22 @@
       }
     ]
   },
-  "empty": {
-    "title": "Feedback/Empty",
+  "dropdown": {
+    "title": "Overlays/Dropdown",
     "stories": [
       {
-        "name": "Default",
-        "description": "Title, description, and action without an icon: the smallest complete empty state.",
+        "name": "Commands",
+        "description": "Open with the trigger or ArrowDown. Arrow keys, Home, End and typeahead navigate all commands, including the disabled Archive item.",
         "hidden": false
       },
       {
-        "name": "WithIcon",
-        "description": "The `before` slot holds the icon; it is sized to the large icon token and drawn in the muted color.",
+        "name": "Controlled",
+        "description": "The parent owns the open state through `open` and `onOpenChange`. Command activation reports the item id and asks the parent to close.",
         "hidden": false
       },
       {
-        "name": "TitleOnly",
-        "description": "A title alone: no icon, no description, and no action.",
-        "hidden": false
-      },
-      {
-        "name": "WithoutAction",
-        "description": "An icon with title and description but no action, for states the user cannot fix from here.",
-        "hidden": false
-      },
-      {
-        "name": "WithChildren",
-        "description": "Children render between the description and the action for an extra line or node.",
-        "hidden": false
-      },
-      {
-        "name": "AllStates",
-        "description": "Every state in one place: title only, title with description, with an icon, and the full set with an action. The rounded surface is the story canvas.",
+        "name": "Blocked",
+        "description": "A disabled Dropdown keeps its trigger visibly disabled and ignores requests to open.",
         "hidden": false
       }
     ]
@@ -1551,6 +1586,11 @@
         "name": "LongContent",
         "description": "Content longer than the viewport scrolls inside the overlay; the dialog width stays capped at 24rem.",
         "hidden": false
+      },
+      {
+        "name": "ImportantForm",
+        "description": "`dismissible={false}` blocks implicit dismissal paths while explicit Cancel and Save buttons remain available.",
+        "hidden": false
       }
     ]
   },
@@ -1565,6 +1605,11 @@
       {
         "name": "Searchable",
         "description": "Searchable is the default. Typing filters the listbox and moves the active option; Enter toggles the active option, Escape closes and returns focus to the trigger.",
+        "hidden": false
+      },
+      {
+        "name": "ManyOptions",
+        "description": "A 1,000-option list virtualizes automatically and starts at a distant selected row. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.",
         "hidden": false
       },
       {
@@ -1594,7 +1639,7 @@
       },
       {
         "name": "EditableUncontrolled",
-        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount.",
+        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.",
         "hidden": false
       },
       {
@@ -1609,7 +1654,7 @@
       },
       {
         "name": "EditableDisabledSelection",
-        "description": "Kazan is selected and disabled. Its chip Remove button is disabled, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.",
+        "description": "Kazan is selected and disabled in both the chip row and open listbox. Its chip Remove button is disabled, the option row is muted with a selected check, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.",
         "hidden": false
       },
       {
@@ -1699,12 +1744,12 @@
       },
       {
         "name": "NativeHost",
-        "description": "A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.",
+        "description": "A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing MINIS `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.",
         "hidden": false
       },
       {
         "name": "FallbackHost",
-        "description": "Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.",
+        "description": "Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing MINIS `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.",
         "hidden": false
       },
       {
@@ -1896,6 +1941,11 @@
         "name": "Placements",
         "description": "All twelve placements. The popover anchors to the named side of its trigger; near a viewport edge `flip` moves it and `shift` keeps it inside.",
         "hidden": false
+      },
+      {
+        "name": "ImportantForm",
+        "description": "Escape, outside press, focus-out, and host Back are blocked; Save and Cancel close explicitly.",
+        "hidden": false
       }
     ]
   },
@@ -1920,6 +1970,11 @@
       {
         "name": "CompleteColor",
         "description": "`color` overrides the completion color; it applies only once the value reaches the maximum.",
+        "hidden": false
+      },
+      {
+        "name": "ColorModes",
+        "description": "Both color modes computed from the current value. The gradient paints across the bar fill. The value colors stay solid green through 40, blend evenly between 40 and 100 (70 is halfway), and stay solid red at 100, using `color-mix(in oklab)` with the lower stop as the fallback where unsupported. Completed steps share the current interpolated color while remaining steps keep the border color; the numeric ARIA value remains the accessible source of truth.",
         "hidden": false
       },
       {
@@ -2164,7 +2219,7 @@
       },
       {
         "name": "OptionIcons",
-        "description": "Options carry icons and descriptions; the selected option shows its icon in the trigger and a check in the row. The disabled Kazan option is skipped by keyboard navigation and cannot be picked.",
+        "description": "Options carry icons and descriptions. The selected disabled Kazan row stays visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.",
         "hidden": false
       },
       {
@@ -2194,7 +2249,7 @@
       },
       {
         "name": "EditableUncontrolled",
-        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both the value and label and marks it custom. Use `Edit options` to remove locally created values; option edits stay local until the control remounts.",
+        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both the value and label and marks it custom. Use `Edit options` to remove locally created values; option edits stay local until the control remounts. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.",
         "hidden": false
       },
       {
@@ -2204,7 +2259,7 @@
       },
       {
         "name": "ManyOptions",
-        "description": "Long lists scroll inside the popup; the popup height stays bounded by the available viewport space.",
+        "description": "The popup opens at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.",
         "hidden": false
       },
       {
@@ -2235,6 +2290,11 @@
       {
         "name": "MobileViewport",
         "description": "The same sheet on a phone-width viewport. On the Docs page the story renders responsive; open the Canvas tab to see the locked phone viewport.",
+        "hidden": false
+      },
+      {
+        "name": "ImportantForm",
+        "description": "An explicit Cancel or Continue action closes the non-dismissible sheet.",
         "hidden": false
       }
     ]
@@ -2405,6 +2465,11 @@
       {
         "name": "CustomContent",
         "description": "Children replace the built-in ring. Without the default content the automatic Loading label is not set, so pass `aria-label` yourself.",
+        "hidden": false
+      },
+      {
+        "name": "CenterContent",
+        "description": "`center` draws a stationary decorative glyph over the default ring without scaling it to the ring size. The first two spinners keep the default Loading status; the stop composition wraps an `aria-hidden` Spinner in a separately labelled IconButton so the button owns the action name and the spinner adds no live announcement.",
         "hidden": false
       }
     ]
@@ -2663,6 +2728,11 @@
         "hidden": false
       },
       {
+        "name": "PressAnimation",
+        "description": "Opt-in press feedback on the inner item content: `scale-down` shrinks to 0.94 and `scale-up` grows to 1.06 during a native press over 120ms ease-out. The button hit target, selection indicator and `aria-current` geometry stay fixed, the selection indicator keeps its own independent animation, and reduced motion removes the transform and transition.",
+        "hidden": false
+      },
+      {
         "name": "Rtl",
         "description": "In `dir=\"rtl\"` the indicator pill measures from the inline start (the right edge) and keeps its position across selection changes.",
         "hidden": false
@@ -2719,7 +2789,7 @@
       },
       {
         "name": "WithFooter",
-        "description": "A native `tfoot` renders last, under the body. The kit styles caption, th, and td; the footer cells are plain td cells with the usual bottom border.",
+        "description": "A native `tfoot` stays supported with the plain native cell styling. Use `TableFooter` for the styled summary surface used in the interactive stories.",
         "hidden": false
       },
       {
@@ -2728,8 +2798,13 @@
         "hidden": false
       },
       {
+        "name": "SortingAndFiltering",
+        "description": "A controlled, interactive table using the normative caller algorithm: sort buttons cycle none → ascending → descending → none with one `aria-sort`, and each header opens a responsive filter dialog with live edits, a stable `Filter {label}` name and an active check. Empty string/array clear a filter while `false` and `0` remain active; Clear resets only that column and closing never reverts edits. The footer summarizes filtered rows with one polite count and Clear filters preserves sort. A filter with no matches shows Placeholder; Show loading uses Skeleton in a spanning cell and keeps the footer at 0 of 6.",
+        "hidden": false
+      },
+      {
         "name": "TanStack",
-        "description": "Header groups and rows come from `useReactTable` and render through `flexRender` into the same native Table. Nothing in the kit depends on TanStack Table.",
+        "description": "The same normative state algorithm feeding TanStack Table: `data = tableRows(source, state, locale)`, sorting and present filters as `columnFilters`, `manualSorting: true` and `manualFiltering: true` with `getCoreRowModel()`, so TanStack does not transform rows a second time. `getHeaderGroups()` renders through `TableHead`, `getIsSorted()` drives the direction mark, and the header controls update the same controlled state. `autoResetPageIndex: false` (or `manualPagination: true`) is required with this manual recipe because recreating row data each render otherwise triggers TanStack pagination resets in a loop. The source includes two null ties, numeric 2 vs 10, false/0 values and empty choice arrays; nulls sort last in both directions and ties keep source order.",
         "hidden": false
       }
     ]
@@ -2999,7 +3074,7 @@
     "stories": [
       {
         "name": "Default",
-        "description": "A controlled wheel showing `09:30`: the selected hour and minute rows carry the primary fill on the centered row, with the current value shown below and a contrasting primary-foreground inset focus ring on keyboard focus. Click another hour or minute, scroll a column, or tab into a column and use the Arrow keys to move and commit.",
+        "description": "A controlled wheel showing `09:30`: a stationary translucent band spans the centered row across both columns, the selected hour and minute digits use the foreground color, the current value is shown below, and keyboard focus draws a visible inset ring above the band. Click another hour or minute, scroll a column, or tab into a column and use the Arrow keys to move and commit.",
         "hidden": false
       },
       {
@@ -3014,7 +3089,7 @@
       },
       {
         "name": "NullValue",
-        "description": "With `value={null}` both columns center the muted `00` placeholder rows without `aria-selected=\"true\"` or a primary fill. The first tap, key or scroll settle commits a real value: selecting `00` commits `00:00` rather than staying empty.",
+        "description": "With `value={null}` both columns center the muted `00` placeholder rows without `aria-selected=\"true\"` or selected foreground styling; the stationary band still marks the center row. The first tap, key or scroll settle commits a real value: selecting `00` commits `00:00` rather than staying empty.",
         "hidden": false
       },
       {
@@ -3034,12 +3109,12 @@
       },
       {
         "name": "Accent",
-        "description": "The accent preset changes the selected option fill and the contained focus ring: primary-foreground on the selected row, ring-ring on unselected rows.",
+        "description": "The accent preset changes the visible inset focus ring (`ring-ring`) drawn above the translucent selection band; selected digits follow the foreground token.",
         "hidden": false
       },
       {
         "name": "Narrow",
-        "description": "A true 320px phone viewport: the two fixed-width wheel columns fit centered inside the narrow container without horizontal overflow or visible scrollbars.",
+        "description": "A true 320px phone viewport: the two fixed-width wheel columns and the stationary selection band fit centered inside the narrow container without horizontal overflow or visible scrollbars.",
         "hidden": false
       },
       {
@@ -3169,7 +3244,7 @@
       },
       {
         "name": "Placements",
-        "description": "All twelve placements. Each tooltip points at its trigger from the named side; near a viewport edge the `flip` middleware moves it to the opposite side and `shift` keeps it inside.",
+        "description": "All twelve placements. The decorative arrow points at the trigger from the final side; near a viewport edge `flip` changes sides and `shift` keeps the surface inside.",
         "hidden": false
       },
       {
@@ -3181,6 +3256,16 @@
         "name": "Controlled",
         "description": "With `open` set the tooltip stays controlled: interactions report through `onOpenChange` and the owner decides. This one is pinned open.",
         "hidden": true
+      }
+    ]
+  },
+  "tree-view": {
+    "title": "Collections/TreeView",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A nested hierarchy with folder and file icons, a selected visible row (`Readme`), a disabled leaf (`Beta plan`), a disabled collapsed branch with hidden descendants (`Archive`), and a long wrapping label (`Quarterly reports…`). Icons are decorative caller content; every row is named by its own label span. Try the disclosure versus the label with pointer, touch or keyboard, and the local scroll inside the 18rem-tall tree.",
+        "hidden": false
       }
     ]
   },

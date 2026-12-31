@@ -28,11 +28,13 @@ const exportedNames = [
   'NativeSelect',
   'Select',
   'MultiSelect',
+  'ColorPicker',
   'Slider',
   'Switch',
   'Textarea',
   'Accordion',
   'Cell',
+  'TreeView',
   'List',
   'Section',
   'AspectRatio',
@@ -41,9 +43,9 @@ const exportedNames = [
   'Badge',
   'Image',
   'Tag',
-  'Empty',
   'Placeholder',
   'Progress',
+  'CircularProgress',
   'Steps',
   'Skeleton',
   'Snackbar',
@@ -51,6 +53,7 @@ const exportedNames = [
   'ActionSheet',
   'Modal',
   'Popover',
+  'Dropdown',
   'Sheet',
   'Tooltip',
   'Breadcrumbs',
@@ -73,6 +76,8 @@ const exportedNames = [
   'Surface',
   'Banner',
   'Table',
+  'TableHead',
+  'TableFooter',
   'Stack',
   'FixedBar',
   'NavBar',
@@ -100,11 +105,13 @@ const exportedNames = [
   'nativeSelectVariants',
   'selectVariants',
   'multiSelectVariants',
+  'colorPickerVariants',
   'sliderVariants',
   'switchVariants',
   'textareaVariants',
   'accordionVariants',
   'cellVariants',
+  'treeViewVariants',
   'listVariants',
   'sectionVariants',
   'aspectRatioVariants',
@@ -113,9 +120,9 @@ const exportedNames = [
   'badgeVariants',
   'imageVariants',
   'tagVariants',
-  'emptyVariants',
   'placeholderVariants',
   'progressVariants',
+  'circularProgressVariants',
   'stepsVariants',
   'skeletonVariants',
   'snackbarVariants',
@@ -123,6 +130,7 @@ const exportedNames = [
   'actionSheetVariants',
   'modalVariants',
   'popoverVariants',
+  'dropdownVariants',
   'sheetVariants',
   'tooltipVariants',
   'breadcrumbsVariants',
@@ -144,6 +152,8 @@ const exportedNames = [
   'surfaceVariants',
   'bannerVariants',
   'tableVariants',
+  'tableHeadVariants',
+  'tableFooterVariants',
   'stackVariants',
   'fixedBarVariants',
   'navBarVariants',
@@ -155,6 +165,16 @@ describe('ui barrel root exports', () => {
     const packageExportMap = new Map(Object.entries(packageExports))
     for (const name of exportedNames) {
       expect(typeof packageExportMap.get(name), name).toBe('function')
+    }
+  })
+
+  it('removes the Empty component and all of its former exports', () => {
+    expect(packageExports).not.toHaveProperty('Empty')
+    expect(packageExports).not.toHaveProperty('emptyVariants')
+    const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
+    for (const path of ['src/index.ts', 'src/components/ui/index.ts']) {
+      const barrel = readFileSync(join(packageRoot, path), 'utf8')
+      expect(barrel, path).not.toMatch(/\b(?:Empty|EmptyProps|emptyVariants)\b/)
     }
   })
 })

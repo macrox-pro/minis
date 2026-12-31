@@ -1533,8 +1533,8 @@ __metadata:
     "@tabler/icons-react": "npm:3.60.0"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-router": "npm:^1.171.0"
-    "@unibridge/core": "npm:^0.4.2"
-    "@unibridge/react": "npm:^0.4.2"
+    "@unibridge/core": "npm:^0.4.4"
+    "@unibridge/react": "npm:^0.4.4"
     "@vitejs/plugin-react": "npm:^6.3.1"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
@@ -1556,8 +1556,8 @@ __metadata:
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-table": "npm:8.21.3"
     "@types/react": "npm:^19.3.4"
-    "@unibridge/core": "npm:^0.4.2"
-    "@unibridge/react": "npm:^0.4.2"
+    "@unibridge/core": "npm:^0.4.4"
+    "@unibridge/react": "npm:^0.4.4"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     react-hook-form: "npm:7.94.0"
@@ -1573,14 +1573,15 @@ __metadata:
   resolution: "@macrox-pro/minis@workspace:packages/minis"
   dependencies:
     "@floating-ui/react": "npm:^0.27.20"
+    "@tanstack/react-virtual": "npm:^3.15.5"
     cn: "npm:^0.5.2"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     tailwind-variants: "npm:^4.1.0"
   peerDependencies:
     "@tanstack/react-router": ^1.0.0
-    "@unibridge/core": ^0.4.2
-    "@unibridge/react": ^0.4.2
+    "@unibridge/core": ^0.4.4
+    "@unibridge/react": ^0.4.4
     react: ^19.0.0
     react-dom: ^19.0.0
   peerDependenciesMeta:
@@ -2848,6 +2849,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/react-virtual@npm:^3.15.5":
+  version: 3.15.5
+  resolution: "@tanstack/react-virtual@npm:3.15.5"
+  dependencies:
+    "@tanstack/virtual-core": "npm:3.22.3"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/4f49edccb3554469e19c59a852f8149cafd2427d740d1e7acd405824489bf6ae1867f5f94bd8d7c94dbc695095cd6c5e49521e1884be4a9cc71baceb9bdb58e9
+  languageName: node
+  linkType: hard
+
 "@tanstack/router-core@npm:1.172.0":
   version: 1.172.0
   resolution: "@tanstack/router-core@npm:1.172.0"
@@ -2871,6 +2884,13 @@ __metadata:
   version: 8.21.3
   resolution: "@tanstack/table-core@npm:8.21.3"
   checksum: 10c0/40e3560e6d55e07cc047024aa7f83bd47a9323d21920d4adabba8071fd2d21230c48460b26cedf392588f8265b9edc133abb1b0d6d0adf4dae0970032900a8c9
+  languageName: node
+  linkType: hard
+
+"@tanstack/virtual-core@npm:3.22.3":
+  version: 3.22.3
+  resolution: "@tanstack/virtual-core@npm:3.22.3"
+  checksum: 10c0/8e2e430d9080157c66cfe056ac9acd1efeaa5439596bba27179f051137e25a0bdd94c3e95a67912e9f3af4c7e572463945a674d417c1fb7b24e31e4036069160
   languageName: node
   linkType: hard
 
@@ -3241,9 +3261,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@unibridge/core@npm:^0.4.2":
-  version: 0.4.2
-  resolution: "@unibridge/core@npm:0.4.2"
+"@unibridge/core@npm:^0.4.4":
+  version: 0.4.4
+  resolution: "@unibridge/core@npm:0.4.4"
   dependencies:
     "@vkontakte/vk-bridge": "npm:^3.1.0"
   peerDependencies:
@@ -3251,17 +3271,17 @@ __metadata:
   peerDependenciesMeta:
     vite:
       optional: true
-  checksum: 10c0/0541b8cd905ef8b88a0dfcbb41efedb1fa69c43dc92f2eed2fe8de79ce4f456585c398e914a43748fa4414c60c3f7599d3207efda591e9e019e30ba874153670
+  checksum: 10c0/3e42b0c22b793aed89649a9309acb14f2bbc6f8be02b98cf4c07aa7d6f8c4f27bd1e65c3e29ae0053b5ad817005e38c42fc6ca4105f29c29b7d311b8fec7419c
   languageName: node
   linkType: hard
 
-"@unibridge/react@npm:^0.4.2":
-  version: 0.4.2
-  resolution: "@unibridge/react@npm:0.4.2"
+"@unibridge/react@npm:^0.4.4":
+  version: 0.4.4
+  resolution: "@unibridge/react@npm:0.4.4"
   peerDependencies:
-    "@unibridge/core": ^0.4.2
+    "@unibridge/core": ^0.4.4
     react: ^19.0.0
-  checksum: 10c0/892260c7693b333afed6fb61016c1d86cb3aa0d2d83bf48a702bbd57dad7328337f983199f56539203876e42cbefe7053baec0034ca859c807ec6145a873bd1a
+  checksum: 10c0/fdc1144db74a3107f749253f57645fc21cf6dec370d747fe113247748665474c2c60a19fcb906ebe667cf89dcc1442e38c4e2c9fcdc5a02d16b9161e562dd0e4
   languageName: node
   linkType: hard
 
@@ -5622,8 +5642,8 @@ __metadata:
     "@types/node": "npm:^26.6.12"
     "@types/react": "npm:^19.3.4"
     "@types/react-dom": "npm:^19.3.0"
-    "@unibridge/core": "npm:^0.4.2"
-    "@unibridge/react": "npm:^0.4.2"
+    "@unibridge/core": "npm:^0.4.4"
+    "@unibridge/react": "npm:^0.4.4"
     "@vitejs/plugin-react": "npm:^6.3.1"
     cn: "npm:^0.5.2"
     jsdom: "npm:^31.3.0"

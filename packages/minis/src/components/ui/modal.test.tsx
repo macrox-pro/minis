@@ -73,6 +73,129 @@ describe('Modal', () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
 
+  it('blocks Escape and backdrop dismissal when dismissible is false', async () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = render(
+      <Modal defaultOpen dismissible={false} onOpenChange={onOpenChange} title="Required form">
+        Body
+      </Modal>,
+    )
+    const backdrop = document.querySelector('[data-slot="modal-backdrop"]') as HTMLElement
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.mouseDown(backdrop)
+
+    expect(getByRole('dialog')).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps explicit close buttons available while dismissible is false', async () => {
+    function Shell() {
+      const [open, setOpen] = useState(true)
+      return (
+        <Modal open={open} onOpenChange={setOpen} dismissible={false} title="Required form">
+          <button type="button" onClick={() => setOpen(false)}>
+            Save
+          </button>
+        </Modal>
+      )
+    }
+    render(<Shell />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('keeps host Back registered while locked and applies live dismissible changes', async () => {
+    const onOpenChange = vi.fn()
+    function Shell() {
+      const [dismissible, setDismissible] = useState(false)
+      return (
+        <Modal defaultOpen dismissible={dismissible} onOpenChange={onOpenChange} title="Required form">
+          <button type="button" onClick={() => setDismissible(true)}>
+            Enable close
+          </button>
+        </Modal>
+      )
+    }
+    const { counts, connect } = renderWithHostBack(<Shell />)
+    await connect()
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enable close' }))
+    fireEvent.click(screen.getByTestId('host-back'))
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+    expect(counts).toEqual({ acquisitions: 1, releases: 1 })
+  })
+
+  it('applies a live dismissible change to Escape', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole, rerender } = render(
+      <Modal open dismissible={false} onOpenChange={onOpenChange} title="Required form">
+        Body
+      </Modal>,
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    rerender(
+      <Modal open dismissible onOpenChange={onOpenChange} title="Required form">
+        Body
+      </Modal>,
+    )
+    fireEvent.keyDown(getByRole('dialog'), { key: 'Escape' })
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+  })
+
+  it('keeps nested host Back in LIFO order when the child is locked', async () => {
+    const routerBack = vi.fn()
+    function Shell() {
+      const [outerOpen, setOuterOpen] = useState(true)
+      const [innerOpen, setInnerOpen] = useState(true)
+      return (
+        <>
+          <MinisBackButtonBridge adapter={{ canGoBack: true, pathname: '/details', back: routerBack }} />
+          <Modal open={outerOpen} onOpenChange={setOuterOpen} title="Outer">
+            Outer
+          </Modal>
+          <Modal open={innerOpen} onOpenChange={setInnerOpen} dismissible={false} title="Inner">
+            <button type="button" onClick={() => setInnerOpen(false)}>
+              Close inner
+            </button>
+          </Modal>
+        </>
+      )
+    }
+    const { counts, connect } = renderWithHostBack(<Shell />)
+    await connect()
+    expect(counts.acquisitions).toBe(3)
+
+    fireEvent.click(await screen.findByTestId('host-back'))
+    expect(counts.releases).toBe(0)
+    const openDialogs = () => document.querySelectorAll('[data-slot="modal"][data-state="open"]')
+    expect(openDialogs()).toHaveLength(2)
+    expect(routerBack).not.toHaveBeenCalled()
+
+    const closeInner = Array.from(document.querySelectorAll('button')).find(
+      (button) => button.textContent === 'Close inner',
+    )
+    expect(closeInner).not.toBeUndefined()
+    fireEvent.click(closeInner as HTMLButtonElement)
+    await waitFor(() => expect(counts.releases).toBe(1))
+    await waitFor(() => expect(openDialogs()).toHaveLength(1))
+    fireEvent.click(screen.getByTestId('host-back'))
+    await waitFor(() => expect(counts.releases).toBe(2))
+    await waitFor(() => expect(openDialogs()).toHaveLength(0))
+    expect(routerBack).not.toHaveBeenCalled()
+  })
+
   it('locks body scroll while open', async () => {
     const { queryByRole, unmount } = render(
       <Modal open title="Confirm">

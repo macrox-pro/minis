@@ -113,3 +113,26 @@ keyboard behavior; Tabbar icon bounce or haptics.
 - Geometry, resize observation and cleanup are tested once at the hook/helper
   layer; component tests cover indicator markup, binding, RTL placement and
   focus scroll.
+
+## Update (2026-12-31): Tabbar press feedback
+
+Owner approval: 2026-12-31 (RC8345B63, T10 v2.2).
+
+`Tabbar` adds `pressAnimation?: 'none' | 'scale-down' | 'scale-up'`, defaulting
+to `none` so existing feedback stays stable. The enabled item's inner content
+scales to 0.94 or 1.06 during native `:active` for 120 ms with ease-out. The
+button hit target and shared selection indicator geometry do not scale. Press
+feedback is independent of the existing `animation` selection indicator prop.
+Reduced motion suppresses the transform and transition while preserving focus,
+selection and existing brightness feedback.
+
+Alternatives rejected: brightness alone has no selectable press variants; a
+JavaScript animation state or Web Animations choreography needs cancellation
+and keyboard/pointer coordination without improving the short press cue. CSS
+`:active` keeps input and cancellation behavior native and adds no timer or
+motion provider. Check press, release, cancellation, keyboard, simultaneous
+indicator motion and reduced motion in a browser. Evidence: the indicator uses
+its own measured geometry in ADR 0020; Material and Apple navigation guidance
+supports subtle selection and press feedback, while
+[`prefers-reduced-motion`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
+must suppress transforms.

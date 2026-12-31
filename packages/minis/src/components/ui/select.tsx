@@ -144,6 +144,8 @@ type SelectCommonProps = {
   defaultOpen?: boolean
   /** Called when the popup requests opening or closing. */
   onOpenChange?: (open: boolean) => void
+  /** Virtualizes filtered popup rows above 50 items by default. Set false to render all rows. */
+  virtual?: boolean
   /** Custom option filter; receives the raw query and replaces the label substring match. */
   filterOption?: (option: SelectOption, query: string) => boolean
   /** Controlled search query. */
@@ -212,6 +214,7 @@ function Select(controlProps: SelectProps) {
     onOpenChange,
     searchable = false,
     filterOption,
+    virtual,
     searchValue,
     onSearchChange,
     empty,
@@ -236,6 +239,7 @@ function Select(controlProps: SelectProps) {
     onChange: onValueChange,
   })
   const [internalQuery, setInternalQuery] = useState('')
+  const [mountedActiveId, setMountedActiveId] = useState<string | null>(null)
   const query = searchValue ?? internalQuery
   const searchablePopup = !isEditable && searchable
   const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useFieldPopup({
@@ -287,17 +291,18 @@ function Select(controlProps: SelectProps) {
     onSearchChange?.(next)
   }
 
-  function requestOpen(next: boolean, closeQuery = selectedDisplay) {
+  function requestOpen(next: boolean, closeQuery = selectedDisplay, preserveQuery = false, forceRequest = false) {
     if (next && suppressTabRestoreFocusRef.current) {
-      return
+      if (!forceRequest) return
+      suppressTabRestoreFocusRef.current = false
     }
     if (next) overlayRef.current?.removeAttribute('inert')
-    if (openRequest.current === next) return
+    if (openRequest.current === next && !forceRequest) return
     if (next) tabOutBlurReportedRef.current = false
     openRequest.current = next
     if (!next) setManageOptions(false)
     if (next) {
-      if (isEditable) handleQueryChange(selectedDisplay)
+      if (isEditable && !preserveQuery) handleQueryChange(selectedDisplay)
     } else if (isEditable) {
       handleQueryChange(closeQuery)
     } else if (searchValue === undefined) {
@@ -522,13 +527,16 @@ function Select(controlProps: SelectProps) {
       aria-haspopup="listbox"
       aria-expanded={isOpen && !manageOptionsOpen}
       aria-controls={isOpen && !manageOptionsOpen ? listboxId : undefined}
-      aria-activedescendant={isOpen && !manageOptionsOpen ? popupState.activeId : undefined}
+      aria-activedescendant={
+        isOpen && !manageOptionsOpen && mountedActiveId === popupState.activeId ? popupState.activeId : undefined
+      }
       value={isOpen ? query : selectedDisplay}
       className={cn(selectEditableInputVariants({ size, after: after != null }), className)}
       onClick={handleInputClick}
       onFocus={handleInputFocus}
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         handleQueryChange(event.target.value)
+        if (!isOpen) requestOpen(true, selectedDisplay, true, true)
         ;(onChange as ComponentProps<'input'>['onChange'])?.(event)
       }}
       onKeyDown={handleInputKeyDown}
@@ -547,7 +555,10 @@ function Select(controlProps: SelectProps) {
       query={query}
       createQuery={popupState.createQuery}
       activeId={popupState.activeId}
+      onMountedActiveIdChange={isEditable ? setMountedActiveId : undefined}
+      activeIndex={popupState.activeIndex}
       createActive={popupState.createActive}
+      virtual={virtual}
       onQueryChange={handleQueryChange}
       onActiveOptionChange={popupState.setActiveOption}
       onCreateActive={popupState.setCreateActive}

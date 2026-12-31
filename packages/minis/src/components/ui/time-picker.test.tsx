@@ -1,8 +1,7 @@
-import { act, fireEvent, render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { TIME_PICKER_SETTLE_DELAY } from '../../lib/time-picker'
 import { Field } from './field'
 import { TimePicker } from './time-picker'
 import type { TimePickerProps } from './time-picker'
@@ -69,7 +68,15 @@ function renderPicker(props: TimePickerProps = {}) {
   return { view, root: rootOf(view.container) }
 }
 
+const scrollEndDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onscrollend')
+
+function dispatchScrollEnd(scroller: HTMLElement) {
+  fireEvent(scroller, new Event('scrollend'))
+}
+
 afterEach(() => {
+  if (scrollEndDescriptor) Object.defineProperty(HTMLElement.prototype, 'onscrollend', scrollEndDescriptor)
+  else Reflect.deleteProperty(HTMLElement.prototype, 'onscrollend')
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -127,6 +134,8 @@ describe('TimePicker', () => {
     const minute00 = optionOf(view.container, 'minutes', '00')
     expect(hour00).toHaveAttribute('data-placeholder', 'true')
     expect(minute00).toHaveAttribute('data-placeholder', 'true')
+    expect(hour00).toHaveClass('text-muted-foreground')
+    expect(hour00).not.toHaveClass('text-foreground')
     expect(document.activeElement).not.toBe(hour00)
 
     fireEvent.click(minute00)
@@ -186,6 +195,10 @@ describe('TimePicker', () => {
     expect(optionOf(view.container, 'hours', '01')).toHaveAttribute('tabindex', '0')
     expect(optionOf(view.container, 'hours', '01')).toHaveAttribute('aria-selected', 'true')
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 48, behavior: 'smooth' })
+    // The programmatic centering scrollend never commits a second time.
+    fireEvent.scroll(hourScroller)
+    dispatchScrollEnd(hourScroller)
+    expect(onValueChange).toHaveBeenCalledTimes(1)
 
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'PageDown' })
     expect(onValueChange).toHaveBeenLastCalledWith('06:00')
@@ -214,7 +227,7 @@ describe('TimePicker', () => {
     expect(freshChange).toHaveBeenLastCalledWith('00:00')
   })
 
-  it('commits once after wheel/scroll frames settle on the centered option', () => {
+  it('commits once on native scrollend after scroll frames settle on the centered option', () => {
     vi.useFakeTimers()
     const onValueChange = vi.fn()
     const { view } = renderPicker({ onValueChange })
@@ -228,13 +241,10 @@ describe('TimePicker', () => {
     fireEvent.scroll(hourScroller)
     hourScroller.scrollTop = 6 * 48
     fireEvent.scroll(hourScroller)
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY - 10)
-    })
+    // No trailing timer is scheduled while the native scroll is in flight.
+    expect(vi.getTimerCount()).toBe(0)
     expect(onValueChange).not.toHaveBeenCalled()
-    act(() => {
-      vi.advanceTimersByTime(10)
-    })
+    dispatchScrollEnd(hourScroller)
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(onValueChange).toHaveBeenLastCalledWith('06:00')
     expect(optionOf(view.container, 'hours', '06')).toHaveAttribute('aria-selected', 'true')
@@ -242,19 +252,34 @@ describe('TimePicker', () => {
     fireEvent.wheel(minuteScroller)
     minuteScroller.scrollTop = 30 * 48
     fireEvent.scroll(minuteScroller)
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY + 10)
-    })
+    dispatchScrollEnd(minuteScroller)
     expect(onValueChange).toHaveBeenLastCalledWith('06:30')
     expect(onValueChange).toHaveBeenCalledTimes(2)
 
     // Settling on the already committed minute emits nothing.
     fireEvent.wheel(minuteScroller)
     fireEvent.scroll(minuteScroller)
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY + 10)
-    })
+    dispatchScrollEnd(minuteScroller)
     expect(onValueChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('renders one stationary decorative band behind the centered row', () => {
+    const { view } = renderPicker({ defaultValue: '09:30' })
+    const root = rootOf(view.container)
+    const bands = view.container.querySelectorAll('[data-slot="time-picker-band"]')
+    expect(bands).toHaveLength(1)
+    const band = bands[0]!
+    expect(band).toHaveAttribute('aria-hidden', 'true')
+    expect(band).toHaveClass('pointer-events-none')
+    expect(band.parentElement).toBe(root)
+    expect(band).toBe(root.firstElementChild)
+    expect(band.querySelectorAll('button, [tabindex]')).toHaveLength(0)
+
+    const selected = optionOf(view.container, 'hours', '09')
+    expect(selected).toHaveAttribute('aria-selected', 'true')
+    expect(selected).toHaveClass('text-foreground')
+    expect(selected).not.toHaveClass('bg-primary')
+    expect(optionOf(view.container, 'hours', '08')).toHaveClass('text-muted-foreground')
   })
 
   it('treats sub-threshold mouse movement as a click and settles a drag once', () => {
@@ -286,9 +311,7 @@ describe('TimePicker', () => {
     fireEvent.pointerUp(hourScroller, { pointerType: 'mouse', pointerId: 2, clientY: 52 })
     fireEvent.click(hour00)
     expect(onValueChange).not.toHaveBeenCalled()
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY + 10)
-    })
+    dispatchScrollEnd(hourScroller)
     expect(onValueChange).toHaveBeenLastCalledWith('01:00')
   })
 

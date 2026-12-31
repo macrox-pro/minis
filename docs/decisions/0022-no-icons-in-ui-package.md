@@ -50,6 +50,14 @@ every consumer to pass an icon for basic use.
   are not present on the root package exports; the package has no icon subpath;
   the internal icon module stays present and private.
 
+## Update (2026-12-31)
+
+`TableHead` adds a private `FilterGlyph` inline SVG for its filter trigger and
+uses the existing private `CheckIcon` to mark an active filter. Its sort state
+indicator is a decorative text arrow. These are component-owned affordances;
+none is re-exported, and content icons still come from caller-provided
+`ReactNode` values.
+
 ## Consequences
 
 - Consumers get working chevrons, checks, close marks, picker icons and a

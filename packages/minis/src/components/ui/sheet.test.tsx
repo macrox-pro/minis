@@ -37,6 +37,23 @@ describe('Sheet', () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
 
+  it('blocks implicit dismissal when dismissible is false', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = render(
+      <Sheet defaultOpen dismissible={false} onOpenChange={onOpenChange} title="Required form">
+        Body
+      </Sheet>,
+    )
+    const backdrop = document.querySelector('[data-slot="sheet-backdrop"]') as HTMLElement
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.mouseDown(backdrop)
+
+    expect(getByRole('dialog')).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(document.body.style.overflow).toBe('hidden')
+  })
+
   it('traps focus inside', async () => {
     const { getByRole, getByText } = render(
       <Sheet defaultOpen title="Filters">

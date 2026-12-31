@@ -10,24 +10,22 @@ import { useFieldControl, useFieldGroup } from './field-context'
 
 const timePickerRecipe = defineVariants({
   slots: {
-    root: 'flex w-full min-w-0 items-center justify-center gap-space-2',
-    column: 'relative w-20 min-w-0 shrink-0',
+    root: 'relative flex w-full min-w-0 items-center justify-center gap-space-2',
+    band: 'pointer-events-none absolute inset-x-0 top-1/2 h-control-lg -translate-y-1/2 rounded-control bg-secondary/80',
+    column: 'relative z-10 w-20 min-w-0 shrink-0',
     scroller:
       'flex h-[calc(var(--minis-size-control-lg)*3)] touch-pan-y snap-y snap-mandatory scrollbar-none flex-col overflow-y-auto overscroll-contain rounded-control select-none',
     spacer: 'h-control-lg w-full shrink-0',
     option:
-      'flex h-control-lg w-full shrink-0 snap-center snap-always items-center justify-center rounded-control text-size-body leading-text text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
-    separator: 'text-size-headline leading-headline font-weight-2 text-muted-foreground select-none',
+      'flex h-control-lg w-full shrink-0 snap-center snap-always items-center justify-center rounded-control text-size-body leading-text text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+    separator: 'relative z-10 text-size-headline leading-headline font-weight-2 text-muted-foreground select-none',
   },
   variants: {
     selected: {
-      // The selected row fills with primary, so its focus ring uses the
-      // contrasting primary-foreground; unselected rows ring with ring-ring.
-      true: {
-        option:
-          'bg-primary text-primary-foreground hover:text-primary-foreground focus-visible:ring-primary-foreground',
-      },
-      false: { option: 'focus-visible:ring-ring' },
+      // The stationary band sits behind the digits; the selected row uses the
+      // foreground color and the shared ring stays visible above the tint.
+      true: { option: 'text-foreground' },
+      false: {},
     },
     disabled: {
       true: { root: 'opacity-disabled' },
@@ -139,17 +137,19 @@ function TimePickerColumn({ column, label, options, selectedValue, disabled, onC
 /**
  * The inline two-column time wheel of the Forms group: hours `00-23` and a
  * minute list sized by `minuteStep`, each a three-row scroll-snap listbox with
- * hidden scrollbars and one centered selection. Tap/click, wheel/touch scroll
- * and drag commit the centered option; a plain press keeps its native click
- * target (pointer capture starts only after a 4px drag), while a drag
- * suppresses its ending click and settles once. The keyboard moves, centers
- * and commits with Arrow/Home/End/PageUp/PageDown, and Enter/Space commits the
- * focused option. With no value both columns center the muted `00` placeholder
- * rows without `aria-selected`; the first interaction commits `HH:mm`
- * (`00:00` for `00`). `mask` orders the columns and shows its literal
- * separator between them while values stay canonical `'HH:mm'`. The contained
- * inset focus ring uses the contrasting primary-foreground on the selected row
- * and ring-ring on the others.
+ * hidden scrollbars and one centered selection. A stationary translucent band
+ * marks the centered `control-lg` row across both columns and the separator.
+ * Tap/click, wheel/touch scroll and drag commit the centered option; native
+ * `scrollend` settles scrolling once (with a quiet fallback only on hosts
+ * without it), a plain press keeps its native click target (pointer capture
+ * starts only after a 4px drag), and a drag suppresses its ending click and
+ * settles once. The keyboard moves, centers and commits with
+ * Arrow/Home/End/PageUp/PageDown, and Enter/Space commits the focused option.
+ * With no value both columns center the muted `00` placeholder rows without
+ * `aria-selected`; the first interaction commits `HH:mm` (`00:00` for `00`).
+ * `mask` orders the columns and shows its literal separator between them while
+ * values stay canonical `'HH:mm'`. Selected digits use the foreground color and
+ * the contained inset ring stays visible above the band.
  */
 function TimePicker(controlProps: TimePickerProps) {
   const {
@@ -223,6 +223,7 @@ function TimePicker(controlProps: TimePickerProps) {
       aria-labelledby={labelledBy}
       className={slots.root({ className })}
     >
+      <span data-slot="time-picker-band" aria-hidden="true" className={slots.band()} />
       {format.order.map((segment, index) => (
         <Fragment key={segment}>
           {index > 0 && separator !== '' ? (

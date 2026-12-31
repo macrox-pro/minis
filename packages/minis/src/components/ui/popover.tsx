@@ -1,7 +1,7 @@
 import type { Placement } from '@floating-ui/react'
 import type { ComponentProps, ReactElement } from 'react'
 
-import { tv } from '../../lib/cn'
+import { cn, tv } from '../../lib/cn'
 import { FloatingSurface } from './floating'
 
 const popoverVariants = tv({
@@ -20,6 +20,8 @@ type PopoverProps = Omit<ComponentProps<'div'>, 'content' | 'role' | 'style'> & 
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Blocks implicit close requests while preserving the trigger and explicit close controls. */
+  dismissible?: boolean
   /** Floating UI placement, default `bottom-start`. */
   placement?: Placement
 }
@@ -32,8 +34,9 @@ function Popover({ className, trigger, placement = 'bottom-start', ...props }: P
       role="dialog"
       slot="popover"
       trigger={trigger}
-      surfaceClassName={popoverVariants({ className })}
+      surfaceClassName={popoverVariants({ className: cn('max-w-full [overflow-wrap:anywhere]', className) })}
       placement={placement}
+      constrainWidth
       {...props}
     />
   )

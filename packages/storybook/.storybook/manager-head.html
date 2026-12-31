@@ -1,0 +1,28 @@
+<style>
+  img[alt='MINIS'] {
+    width: 28px;
+    height: 28px;
+  }
+</style>
+<link rel="icon" href="./favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<script>
+  ;(() => {
+    const brand = 'MINIS Storybook'
+    const updateTitle = () => {
+      const current = document.title
+      if (!current || current === brand) return
+      const next =
+        current === 'Storybook' ? brand : current.replace(/ ⋅ Storybook$/, ` — ${brand}`).replace(' - ', ' · ')
+      if (next !== current) document.title = next
+    }
+    new MutationObserver(updateTitle).observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    })
+    updateTitle()
+  })()
+</script>

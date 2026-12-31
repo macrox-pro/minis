@@ -122,6 +122,12 @@ const navItems = [
   { to: '/details', label: 'Details', icon: <IconInfoCircle aria-hidden="true" /> },
 ] as const
 
+const pageTitles: Record<string, string> = {
+  '/': 'MINIS PLAYGROUND',
+  '/showcase': 'Component showcase — MINIS PLAYGROUND',
+  '/details': 'Details — MINIS PLAYGROUND',
+}
+
 type RouteLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'children'> & {
   to: string
   children: ReactNode
@@ -434,7 +440,7 @@ function HomePage() {
   return (
     <Stack gap="lg">
       <Surface variant="elevated" className={styles.hero()}>
-        <LargeTitle>Minis Playground</LargeTitle>
+        <LargeTitle>MINIS PLAYGROUND</LargeTitle>
         <Text className="text-muted-foreground">
           A living Mini App test harness for @macrox-pro/minis. Open it inside Telegram, VK or MAX, or run it as a
           standalone PWA browser fallback to verify components, host controls and device features.
@@ -573,6 +579,9 @@ function DetailsPage() {
 
 function ShellLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  useEffect(() => {
+    document.title = pageTitles[pathname] ?? 'MINIS PLAYGROUND'
+  }, [pathname])
   const [controlsState, setControlsState] = useState<{ route: string; open: boolean } | null>(null)
   const controlsOpen = controlsState?.route === pathname ? controlsState.open : false
   const isDesktop = useMediaQuery('(min-width: 64rem)', true)
@@ -649,8 +658,16 @@ function ShellLayout() {
         }
         title={
           <span className="flex min-w-0 items-center gap-space-2">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.svg`}
+              alt=""
+              aria-hidden="true"
+              width={24}
+              height={24}
+              className="size-icon-lg shrink-0"
+            />
             <Subheadline Component="span" weight="2" className="truncate">
-              Minis Playground
+              MINIS PLAYGROUND
             </Subheadline>
             <Badge size="sm" className="bg-secondary text-muted-foreground" data-testid="minis-version">
               v{__MINIS_VERSION__}

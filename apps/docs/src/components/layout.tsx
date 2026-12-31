@@ -373,6 +373,14 @@ export function SiteLayout({
       <header className={styles.header()}>
         <div className={styles.headerInner()}>
           <DocsLink to="/" className={styles.brand()}>
+            <img
+              src={`${import.meta.env.BASE_URL}logo.svg`}
+              alt=""
+              aria-hidden="true"
+              width={24}
+              height={24}
+              className="size-icon-lg shrink-0"
+            />
             <span className={styles.brandName()}>{content.siteName}</span>
             <Badge size="sm" className="bg-secondary text-muted-foreground" data-testid="minis-version">
               v{MINIS_VERSION}

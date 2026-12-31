@@ -42,7 +42,7 @@ export const WithList: Story = {
       <p>The kit asks for three things:</p>
       <ProseList>
         <li>A host bridge from Unibridge.</li>
-        <li>The Minis provider at the root.</li>
+        <li>The MINIS provider at the root.</li>
         <li>Tokens loaded once.</li>
       </ProseList>
       <p>Everything else is optional.</p>
@@ -72,7 +72,7 @@ export const LongForm: Story = {
       <Subheadline className="text-muted-foreground">Guide</Subheadline>
       <h1>Width-based adaptivity</h1>
       <p>
-        Minis reads the viewport width, never the platform. A layout switches at a width breakpoint so the same tree
+        MINIS reads the viewport width, never the platform. A layout switches at a width breakpoint so the same tree
         serves a phone and a desktop window.
       </p>
       <h2>Breakpoints</h2>
