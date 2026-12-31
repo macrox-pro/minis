@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconVolume, IconVolumeOff } from '@tabler/icons-react'
+import { IconMinus, IconPlus, IconVolume, IconVolumeOff } from '@tabler/icons-react'
 import type { ComponentType } from 'react'
 import { useState } from 'react'
 
@@ -149,12 +149,14 @@ export const RangeWithIcons: Story = {
         defaultValue={[20, 80]}
         min={0}
         max={100}
-        before={<IconVolumeOff aria-hidden="true" />}
-        after={<IconVolume aria-hidden="true" />}
+        before={<IconMinus aria-hidden="true" />}
+        after={<IconPlus aria-hidden="true" />}
       />
     </div>
   ),
-  parameters: desc('The range mode takes the same `before` and `after` slots around the track.'),
+  parameters: desc(
+    'The range mode takes the same `before` and `after` slots around the track; minus and plus mark the lower and upper ends of the range.',
+  ),
 }
 
 export const SteppedRangeSlider: Story = {

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconTag, IconX } from '@tabler/icons-react'
+import { IconCheck, IconTag, IconX } from '@tabler/icons-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
-import { Tag } from '@macrox-pro/minis'
+import { Button, IconButton, Tag } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Tag> = {
@@ -60,27 +61,76 @@ export const Before: Story = {
 }
 
 export const After: Story = {
-  args: { after: <IconX aria-hidden="true" />, children: 'News' },
-  parameters: desc('The `after` slot holds a trailing icon, useful for a chip the caller makes removable.'),
+  args: { after: <IconCheck aria-hidden="true" />, children: 'News' },
+  parameters: desc(
+    'The `after` slot holds a decorative trailing icon; here a check marks a verified tag. Tag content stays presentational rather than a remove control.',
+  ),
 }
 
 export const BeforeAndAfter: Story = {
-  args: { before: <IconTag aria-hidden="true" />, after: <IconX aria-hidden="true" />, children: 'News' },
-  parameters: desc('Both slots together frame the label.'),
+  args: { before: <IconTag aria-hidden="true" />, after: <IconCheck aria-hidden="true" />, children: 'News' },
+  parameters: desc('Both decorative slots together frame the label: a leading tag icon and a trailing check.'),
+}
+
+function RemovableTagGroup() {
+  const [present, setPresent] = useState(true)
+  const actionRef = useRef<HTMLButtonElement>(null)
+  const pendingFocusRef = useRef<boolean | null>(null)
+
+  useLayoutEffect(() => {
+    if (pendingFocusRef.current !== present) return
+    pendingFocusRef.current = null
+    actionRef.current?.focus()
+  }, [present])
+
+  function removeTopic() {
+    pendingFocusRef.current = false
+    setPresent(false)
+  }
+
+  function restoreTopic() {
+    pendingFocusRef.current = true
+    setPresent(true)
+  }
+
+  return (
+    <div className="flex max-w-sm flex-wrap items-center gap-space-2">
+      <Tag>News</Tag>
+      <Tag size="sm">Draft</Tag>
+      {present ? (
+        <Tag
+          size="sm"
+          before={<IconTag aria-hidden="true" />}
+          after={
+            <span className="-me-space-2">
+              <IconButton
+                ref={actionRef}
+                type="button"
+                size="sm"
+                aria-label="Remove Topic"
+                className="bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
+                onClick={removeTopic}
+              >
+                <IconX aria-hidden="true" />
+              </IconButton>
+            </span>
+          }
+        >
+          Topic
+        </Tag>
+      ) : (
+        <Button ref={actionRef} type="button" size="sm" onClick={restoreTopic}>
+          Restore Topic
+        </Button>
+      )}
+      <Tag size="lg">Long label that keeps the chip height</Tag>
+    </div>
+  )
 }
 
 export const Group: Story = {
-  render: () => (
-    <div className="flex max-w-sm flex-wrap gap-space-2">
-      <Tag>News</Tag>
-      <Tag size="sm">Draft</Tag>
-      <Tag before={<IconTag aria-hidden="true" />} after={<IconX aria-hidden="true" />}>
-        Removable
-      </Tag>
-      <Tag size="lg">Long label that keeps the chip height</Tag>
-    </div>
-  ),
+  render: () => <RemovableTagGroup />,
   parameters: desc(
-    'Several tags in a wrapping row: mixed sizes, an adorned chip, and a long label that widens the chip without changing its height.',
+    'Several tags in a wrapping row: mixed sizes, an adorned chip, a long label that keeps the chip height, and a real removable Topic chip. `Tag` stays presentational: the story places a separate 32px IconButton named `Remove Topic` in the `after` slot, then swaps only that chip for a `Restore Topic` Button and returns focus to the new action.',
   ),
 }

@@ -340,6 +340,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
   const lastBelowChipRemoveRef = useRef<HTMLButtonElement>(null)
   const manageOptionsButtonRef = useRef<HTMLButtonElement>(null)
   const suppressTabRestoreFocusRef = useRef(false)
+  const restoringActionFocusRef = useRef(false)
   const tabOutBlurReportedRef = useRef(false)
   const mergedButtonRef = useMergeRefs([buttonRef, ref as Ref<HTMLButtonElement> | undefined])
   const mergedInputRef = useMergeRefs([inputRef, ref as Ref<HTMLInputElement> | undefined])
@@ -397,8 +398,14 @@ function MultiSelect(controlProps: MultiSelectProps) {
   }
 
   function focusControl() {
-    if (isEditable) inputRef.current?.focus({ preventScroll: true })
-    else buttonRef.current?.focus({ preventScroll: true })
+    const control = isEditable ? inputRef.current : buttonRef.current
+    if (control == null) return
+    restoringActionFocusRef.current = true
+    try {
+      control.focus({ preventScroll: true })
+    } finally {
+      restoringActionFocusRef.current = false
+    }
   }
 
   function handleSelectOption(option: SelectOption) {
@@ -526,6 +533,27 @@ function MultiSelect(controlProps: MultiSelectProps) {
     if (!disabled && !isOpen) requestOpen(true)
   }
 
+  function isFieldActivation(event: MouseEvent<HTMLElement>) {
+    return !disabled && !event.defaultPrevented && event.button === 0 && event.target === event.currentTarget
+  }
+
+  function handleFieldMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (!isFieldActivation(event)) return
+    event.preventDefault()
+  }
+
+  function handleFieldClick(event: MouseEvent<HTMLDivElement>) {
+    if (!isFieldActivation(event)) return
+    suppressTabRestoreFocusRef.current = false
+    const input = inputRef.current
+    if (input == null) return
+    if (document.activeElement === input) {
+      beginEditing()
+      return
+    }
+    input.focus({ preventScroll: true })
+  }
+
   function handleInputClick(event: MouseEvent<HTMLInputElement>) {
     ;(onClick as MouseEventHandler<HTMLInputElement> | undefined)?.(event)
     if (!event.defaultPrevented) {
@@ -540,6 +568,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
       suppressTabRestoreFocusRef.current = false
       return
     }
+    if (restoringActionFocusRef.current) return
     beginEditing()
   }
 
@@ -613,18 +642,19 @@ function MultiSelect(controlProps: MultiSelectProps) {
         <span data-slot="multi-select-chip-label" className="min-w-0 truncate">
           {content}
         </span>
-        <button
+        <IconButton
           type="button"
+          size="sm"
           data-slot="multi-select-remove"
           aria-label={`Remove ${label}`}
           ref={chipValue === lastEnabledBelowChipValue ? lastBelowChipRemoveRef : undefined}
           disabled={disabled || option?.disabled}
-          className="pointer-events-auto relative z-10 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled [&_svg]:size-icon-sm"
+          className={cn(quietIconButtonVariants(), 'pointer-events-auto relative z-10 -ms-space-1 -me-space-2')}
           onClick={() => handleRemoveChip(chipValue)}
           onKeyDown={chipsPlacement === 'below' ? handleBelowActionKeyDown : undefined}
         >
           <CloseIcon aria-hidden="true" />
-        </button>
+        </IconButton>
       </Tag>
     )
   })
@@ -722,7 +752,9 @@ function MultiSelect(controlProps: MultiSelectProps) {
     </span>
   )
 
-  const fieldProps = isEditable ? undefined : (nativeProps as ComponentProps<'div'>)
+  const fieldProps = isEditable
+    ? { onMouseDown: handleFieldMouseDown, onClick: handleFieldClick }
+    : (nativeProps as ComponentProps<'div'>)
   const popup = (
     <OptionPopup
       slot="multi-select"
