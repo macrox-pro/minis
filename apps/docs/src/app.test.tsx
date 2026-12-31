@@ -286,6 +286,65 @@ describe('docs app shell', () => {
     expect(shellState()).toEqual([null, false])
   })
 
+  it.each([
+    {
+      path: '/components/select/',
+      page: 'Select',
+      storyNames: ['OptionIcons', 'ManyOptions'],
+      controlSelector: 'button[data-slot="select"], input[data-slot="select"]',
+      openStory: 'ManyOptions',
+    },
+    {
+      path: '/components/multi-select/',
+      page: 'MultiSelect',
+      storyNames: ['ManyOptions', 'EditableDisabledSelection'],
+      controlSelector: 'button[data-slot="multi-select"], input[data-slot="multi-select-input"]',
+      openStory: 'ManyOptions',
+    },
+  ])(
+    'loads $page story previews closed and supports explicit open and dismiss',
+    async ({ path, page, storyNames, controlSelector, openStory }) => {
+      visit(path)
+      render(<App />)
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(page)
+
+      await waitFor(() => {
+        for (const storyName of storyNames) {
+          const card = document.querySelector<HTMLElement>(`[data-story="${storyName}"]`)
+          expect(card, `missing ${page} story preview ${storyName}`).not.toBeNull()
+          expect(card?.querySelector(controlSelector), `missing mounted control for ${storyName}`).not.toBeNull()
+        }
+      })
+
+      const controls = storyNames.map((storyName) => {
+        const card = document.querySelector<HTMLElement>(`[data-story="${storyName}"]`)
+        const control = card?.querySelector<HTMLElement>(controlSelector)
+        expect(control).not.toBeNull()
+        return control as HTMLElement
+      })
+      expect(controls.every((control) => control.getAttribute('aria-expanded') !== 'true')).toBe(true)
+      expect(document.querySelector('[role="combobox"][aria-expanded="true"]')).toBeNull()
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(controls).not.toContain(document.activeElement)
+
+      const openCard = document.querySelector<HTMLElement>(`[data-story="${openStory}"]`)
+      const openControl = openCard?.querySelector<HTMLElement>(controlSelector)
+      expect(openControl).not.toBeNull()
+      fireEvent.click(openControl as HTMLElement)
+      await screen.findByRole('listbox')
+      const popup = await screen.findByRole('dialog')
+      await waitFor(() => expect(openControl).toHaveAttribute('aria-expanded', 'true'))
+      const activeElement = document.activeElement
+      expect(activeElement).toBeInstanceOf(HTMLElement)
+      fireEvent.keyDown(activeElement as HTMLElement, { key: 'Escape' })
+      await waitFor(() => {
+        expect(openControl).toHaveAttribute('aria-expanded', 'false')
+        expect(popup).toHaveAttribute('data-state', 'closed')
+      })
+    },
+  )
+
   it('renders a component page with lazy Preview/Code tabs and a Storybook link', async () => {
     visit('/components/button/')
     render(<App />)
