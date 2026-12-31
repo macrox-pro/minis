@@ -5,6 +5,8 @@ import { useButtonContrast } from '../../hooks/use-button-contrast'
 import { useButtonGlow } from '../../hooks/use-button-glow'
 import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useControllableState } from '../../lib/controllable-state'
+import { useButtonGroupContext } from './button-group'
 import { Spinner } from './spinner'
 
 /*
@@ -47,6 +49,10 @@ const buttonVariants = tv({
       darken: '',
       glow: '',
       none: '',
+    },
+    toggled: {
+      true: 'ring-2 ring-current ring-inset',
+      false: '',
     },
   },
   compoundVariants: [
@@ -97,8 +103,38 @@ const buttonVariants = tv({
       class:
         'not-disabled:not-aria-disabled:hover:bg-[linear-gradient(var(--minis-button-gradient-hover-deg,var(--minis-button-gradient-deg,135deg)),var(--minis-button-gradient-hover-from,var(--minis-button-gradient-from,var(--minis-primary))),var(--minis-button-gradient-hover-to,var(--minis-button-gradient-to,var(--minis-accent))))]',
     },
+    {
+      toggled: true,
+      variant: 'primary',
+      class: 'bg-[color-mix(in_oklch,var(--minis-primary),var(--minis-foreground)_15%)]',
+    },
+    {
+      toggled: true,
+      variant: 'secondary',
+      class: 'bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_12%)]',
+    },
+    {
+      toggled: true,
+      variant: 'outline',
+      class: 'bg-secondary',
+    },
+    {
+      toggled: true,
+      variant: 'ghost',
+      class: 'bg-secondary',
+    },
+    {
+      toggled: true,
+      variant: 'destructive',
+      class: 'bg-[color-mix(in_oklch,var(--minis-destructive),var(--minis-foreground)_15%)]',
+    },
+    {
+      toggled: true,
+      variant: 'gradient',
+      class: 'aria-pressed:brightness-[0.92]',
+    },
   ],
-  defaultVariants: { variant: 'primary', size: 'md', stretched: false, hover: 'auto' },
+  defaultVariants: { variant: 'primary', size: 'md', stretched: false, hover: 'auto', toggled: false },
 })
 
 const buttonSlotRecipe = defineVariants({
@@ -198,7 +234,7 @@ type ButtonEffect =
       color?: string
     }
 
-type ButtonVariantProps = Omit<VariantProps<typeof buttonVariants>, 'hover'>
+type ButtonVariantProps = Omit<VariantProps<typeof buttonVariants>, 'hover' | 'toggled'>
 
 type ButtonProps = ComponentProps<'button'> &
   ButtonVariantProps & {
@@ -240,6 +276,18 @@ type ButtonProps = ComponentProps<'button'> &
     autoContrast?: boolean
     /** Decorative CSS-only animation. `flow` requires `variant="gradient"`. */
     effect?: ButtonEffect
+    /**
+     * Controlled pressed state for a standalone native toggle button. Passing
+     * any of `pressed`, `defaultPressed` or `onPressedChange` opts a native
+     * button into toggle mode with `aria-pressed`; anchors and custom roots
+     * stay ordinary. Inside a managed ButtonGroup the group owns the state and
+     * these props are ignored.
+     */
+    pressed?: boolean
+    /** Initial pressed state for an uncontrolled native toggle button; defaults to `false`. */
+    defaultPressed?: boolean
+    /** Called with the next pressed state after `onClick` when the toggle succeeds. */
+    onPressedChange?: (pressed: boolean) => void
   }
 
 type ButtonStyleVars = Partial<Record<`--minis-button-${string}`, string>>
@@ -295,6 +343,9 @@ function Button({
   type,
   disabled,
   loading = false,
+  pressed,
+  defaultPressed,
+  onPressedChange,
   onClick,
   onPointerMove,
   onPointerEnter,
@@ -302,6 +353,7 @@ function Button({
   onPointerCancel,
   onBlur,
   'aria-disabled': ariaDisabled,
+  'aria-pressed': ariaPressed,
   href,
   gradient,
   hover,
@@ -314,7 +366,13 @@ function Button({
 }: ButtonProps) {
   const Root = Component ?? 'button'
   const isButton = Root === 'button'
-  const isDisabled = Boolean(disabled || loading)
+  const group = useButtonGroupContext()
+  const managed = isButton && group != null && typeof props.value === 'string' ? { group, value: props.value } : null
+  const isToggle =
+    isButton &&
+    managed == null &&
+    (pressed !== undefined || defaultPressed !== undefined || onPressedChange !== undefined)
+  const isDisabled = Boolean(disabled || loading || (managed?.group.disabled ?? false))
   // Native disabled and loading take precedence over an explicit aria-disabled.
   const ariaDisabledValue = isDisabled ? true : ariaDisabled
   const isAriaDisabled = ariaDisabledValue === true || ariaDisabledValue === 'true'
@@ -333,6 +391,14 @@ function Button({
     gradient?.to,
   )
   const glow = useButtonGlow(rootNodeRef, hoverMode === 'glow' && !isAriaDisabled)
+  const [uncontrolledPressed, setUncontrolledPressed] = useControllableState<boolean>({
+    value: isToggle ? pressed : undefined,
+    defaultValue: defaultPressed ?? false,
+    onChange: isToggle ? onPressedChange : undefined,
+  })
+  const isPressed = managed != null ? managed.group.isPressed(managed.value) : isToggle ? uncontrolledPressed : false
+  const isToggled = (managed != null || isToggle) && isPressed
+  const ariaPressedValue = managed != null || isToggle ? isPressed : ariaPressed
 
   const setRootRef = useCallback(
     (node: HTMLButtonElement | null) => {
@@ -362,6 +428,9 @@ function Button({
       return
     }
     onClick?.(event)
+    if (event.defaultPrevented || (managed == null && !isToggle) || isDisabled || isAriaDisabled) return
+    if (managed != null) managed.group.toggle(managed.value)
+    else setUncontrolledPressed((previous) => !previous)
   }
 
   return (
@@ -371,9 +440,17 @@ function Button({
       data-effect={resolvedEffect?.kind}
       data-effect-trigger={resolvedEffect && (resolvedEffect.trigger ?? 'always')}
       data-hover={hoverMode}
-      className={buttonVariants({ variant, size, stretched, hover: gradientHover ? 'stops' : hoverMode, className })}
+      className={buttonVariants({
+        variant,
+        size,
+        stretched,
+        hover: gradientHover ? 'stops' : hoverMode,
+        toggled: isToggled,
+        className,
+      })}
       {...(isButton ? { type: type ?? 'button', disabled: isDisabled } : href === undefined ? {} : { href })}
       {...(ariaDisabledValue !== undefined ? { 'aria-disabled': ariaDisabledValue } : {})}
+      {...(ariaPressedValue !== undefined ? { 'aria-pressed': ariaPressedValue } : {})}
       {...(loading ? { 'aria-busy': true } : {})}
       onClick={handleClick}
       onPointerMove={withGlow(onPointerMove, glow.track)}

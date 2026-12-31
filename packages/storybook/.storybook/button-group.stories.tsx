@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconAlignCenter, IconAlignLeft, IconAlignRight, IconCheck, IconX } from '@tabler/icons-react'
+import { useState } from 'react'
 
 import { Button, ButtonGroup } from '@macrox-pro/minis'
 import { desc } from '../src/story'
@@ -9,7 +10,7 @@ const meta: Meta<typeof ButtonGroup> = {
     docs: {
       description: {
         component:
-          'ButtonGroup joins Buttons into one control with shared corners, separators, and a focused z-lift. Orientation is horizontal or vertical.',
+          'ButtonGroup joins Buttons into one control with shared corners, separators, and a focused z-lift. Orientation is horizontal or vertical. `mode="single"` or `mode="multiple"` opts into managed toggle buttons with unique string values, `value`/`defaultValue`/`onValueChange`, and `aria-pressed`; ordinary groups remain layout-only.',
       },
     },
   },
@@ -67,21 +68,46 @@ export const WithIcons: Story = {
 }
 
 export const IconOnly: Story = {
-  render: (args) => (
-    <ButtonGroup {...args} aria-label="Text alignment">
-      <Button aria-label="Align left">
-        <IconAlignLeft aria-hidden="true" />
-      </Button>
-      <Button aria-label="Align center">
-        <IconAlignCenter aria-hidden="true" />
-      </Button>
-      <Button aria-label="Align right">
-        <IconAlignRight aria-hidden="true" />
-      </Button>
-    </ButtonGroup>
-  ),
+  render: function IconOnlyGroup() {
+    const [value, setValue] = useState<string | null>('left')
+    return (
+      <ButtonGroup mode="single" value={value} onValueChange={setValue} aria-label="Text alignment">
+        <Button value="left" aria-label="Align left" variant="secondary" className="size-control-md p-0">
+          <IconAlignLeft aria-hidden="true" />
+        </Button>
+        <Button value="center" aria-label="Align center" variant="secondary" className="size-control-md p-0">
+          <IconAlignCenter aria-hidden="true" />
+        </Button>
+        <Button value="right" aria-label="Align right" variant="secondary" className="size-control-md p-0">
+          <IconAlignRight aria-hidden="true" />
+        </Button>
+      </ButtonGroup>
+    )
+  },
   parameters: desc(
-    'Icon-only buttons form a toolbar segment. Label each button with `aria-label` and the group with `aria-label` on `ButtonGroup`.',
+    'Controlled single-selection icon-only toolbar segments with literal `size-control-md p-0` square hit targets and one caller icon each. Label each button with `aria-label` and the group with `aria-label`; the pressed segment reports `aria-pressed` and clicking it again clears the selection.',
+  ),
+}
+
+export const Multiple: Story = {
+  render: function MultipleGroup() {
+    const [value, setValue] = useState<readonly string[]>(['bold'])
+    return (
+      <ButtonGroup mode="multiple" value={value} onValueChange={setValue} aria-label="Formatting">
+        <Button value="bold" variant="secondary">
+          Bold
+        </Button>
+        <Button value="italic" variant="secondary">
+          Italic
+        </Button>
+        <Button value="underline" variant="secondary" disabled>
+          Underline
+        </Button>
+      </ButtonGroup>
+    )
+  },
+  parameters: desc(
+    'Controlled `mode="multiple"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.',
   ),
 }
 

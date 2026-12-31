@@ -1,7 +1,9 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { createContext, useContext } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { useControllableState } from '../../lib/controllable-state'
 
 const buttonGroupVariants = tv({
   base: 'isolate inline-flex [&>*]:relative [&>*]:rounded-none [&>*:focus-visible]:z-10',
@@ -20,21 +22,159 @@ const buttonGroupVariants = tv({
   defaultVariants: { orientation: 'horizontal', stretched: false },
 })
 
-/**
- * Groups Buttons into one joined control with shared corners and separators.
- */
-type ButtonGroupProps = ComponentProps<'div'> & VariantProps<typeof buttonGroupVariants>
+type ButtonGroupContextValue = {
+  disabled: boolean
+  isPressed: (value: string) => boolean
+  toggle: (value: string) => void
+}
 
-function ButtonGroup({ orientation, stretched, className, ...props }: ButtonGroupProps) {
+const ButtonGroupContext = createContext<ButtonGroupContextValue | null>(null)
+
+function useButtonGroupContext() {
+  return useContext(ButtonGroupContext)
+}
+
+type ButtonGroupCommonProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> &
+  VariantProps<typeof buttonGroupVariants> & {
+    children?: ReactNode
+  }
+
+type ButtonGroupSingleProps = ButtonGroupCommonProps & {
+  mode: 'single'
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (value: string | null) => void
+  disabled?: boolean
+}
+
+type ButtonGroupMultipleProps = ButtonGroupCommonProps & {
+  mode: 'multiple'
+  value?: readonly string[]
+  defaultValue?: readonly string[]
+  onValueChange?: (value: readonly string[]) => void
+  disabled?: boolean
+}
+
+type ButtonGroupUnmanagedProps = ButtonGroupCommonProps & {
+  mode?: undefined
+  disabled?: never
+}
+
+type ButtonGroupProps = ButtonGroupSingleProps | ButtonGroupMultipleProps | ButtonGroupUnmanagedProps
+
+function ButtonGroupSurface({
+  context,
+  disabled: _disabled,
+  orientation,
+  stretched,
+  className,
+  children,
+  ...props
+}: ButtonGroupCommonProps & { context: ButtonGroupContextValue | null; disabled?: boolean }) {
   return (
-    <div
-      role="group"
-      data-slot="button-group"
-      className={buttonGroupVariants({ orientation, stretched, className })}
-      {...props}
-    />
+    <ButtonGroupContext.Provider value={context}>
+      <div
+        role="group"
+        data-slot="button-group"
+        className={buttonGroupVariants({ orientation, stretched, className })}
+        {...props}
+      >
+        {children}
+      </div>
+    </ButtonGroupContext.Provider>
   )
 }
 
-export { ButtonGroup, buttonGroupVariants }
-export type { ButtonGroupProps }
+function ButtonGroupSingle({
+  value,
+  defaultValue,
+  onValueChange,
+  disabled = false,
+  orientation,
+  stretched,
+  className,
+  children,
+  ...props
+}: Omit<ButtonGroupSingleProps, 'mode'>) {
+  const [current, setCurrent] = useControllableState<string | null>({
+    value,
+    defaultValue: defaultValue ?? null,
+    onChange: onValueChange,
+  })
+  const context: ButtonGroupContextValue = {
+    disabled,
+    isPressed: (item) => current === item,
+    toggle: (item) => setCurrent((previous) => (previous === item ? null : item)),
+  }
+  return (
+    <ButtonGroupSurface
+      context={context}
+      disabled={disabled}
+      orientation={orientation}
+      stretched={stretched}
+      className={className}
+      {...props}
+    >
+      {children}
+    </ButtonGroupSurface>
+  )
+}
+
+function ButtonGroupMultiple({
+  value,
+  defaultValue,
+  onValueChange,
+  disabled = false,
+  orientation,
+  stretched,
+  className,
+  children,
+  ...props
+}: Omit<ButtonGroupMultipleProps, 'mode'>) {
+  const [current, setCurrent] = useControllableState<readonly string[]>({
+    value,
+    defaultValue: defaultValue ?? [],
+    onChange: onValueChange,
+  })
+  const selected = new Set(current)
+  const context: ButtonGroupContextValue = {
+    disabled,
+    isPressed: (item) => selected.has(item),
+    toggle: (item) =>
+      setCurrent((previous) =>
+        previous.includes(item) ? previous.filter((entry) => entry !== item) : [...previous, item],
+      ),
+  }
+  return (
+    <ButtonGroupSurface
+      context={context}
+      disabled={disabled}
+      orientation={orientation}
+      stretched={stretched}
+      className={className}
+      {...props}
+    >
+      {children}
+    </ButtonGroupSurface>
+  )
+}
+
+/**
+ * Groups Buttons into one joined control with shared corners and separators.
+ * With `mode`, managed native Buttons with unique string `value`s share a
+ * single or multiple pressed selection through the nearest group context.
+ */
+function ButtonGroup(props: ButtonGroupProps) {
+  if (props.mode === 'single') {
+    const { mode: _mode, ...singleProps } = props
+    return <ButtonGroupSingle {...singleProps} />
+  }
+  if (props.mode === 'multiple') {
+    const { mode: _mode, ...multipleProps } = props
+    return <ButtonGroupMultiple {...multipleProps} />
+  }
+  return <ButtonGroupSurface context={null} {...props} />
+}
+
+export { ButtonGroup, buttonGroupVariants, useButtonGroupContext }
+export type { ButtonGroupContextValue, ButtonGroupProps }

@@ -46,7 +46,7 @@ const meta: Meta<typeof Tabbar> = {
     docs: {
       description: {
         component:
-          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name. A sliding pill indicator sits behind the selected item icon with the shared motion contract (220ms by default, `animation` false or `{ duration, easing }`, reduced-motion safe).',
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name. A sliding pill indicator sits behind the selected item icon with the shared motion contract (220ms by default, `animation` false or `{ duration, easing }`, reduced-motion safe). `pressAnimation` optionally scales the inner item content on native `:active` (`none` default, `scale-down` 0.94, `scale-up` 1.06, 120ms ease-out) without moving the hit target or indicator and is suppressed under reduced motion.',
       },
     },
   },
@@ -96,6 +96,26 @@ export const CustomAnimation: Story = {
   },
   parameters: desc(
     "`animation={{ duration: 120, easing: 'linear' }}` configures the indicator pill transition; invalid values fall back to the 220ms default curve.",
+  ),
+}
+
+export const PressAnimation: Story = {
+  render: function PressAnimationTabbar() {
+    const [down, setDown] = useState('home')
+    const [up, setUp] = useState('home')
+    return (
+      <div className="flex flex-col gap-space-4">
+        <Frame title="Scale down">
+          <Tabbar items={items} value={down} onValueChange={setDown} pressAnimation="scale-down" />
+        </Frame>
+        <Frame title="Scale up">
+          <Tabbar items={items} value={up} onValueChange={setUp} pressAnimation="scale-up" />
+        </Frame>
+      </div>
+    )
+  },
+  parameters: desc(
+    'Opt-in press feedback on the inner item content: `scale-down` shrinks to 0.94 and `scale-up` grows to 1.06 during a native press over 120ms ease-out. The button hit target, selection indicator and `aria-current` geometry stay fixed, the selection indicator keeps its own independent animation, and reduced motion removes the transform and transition.',
   ),
 }
 

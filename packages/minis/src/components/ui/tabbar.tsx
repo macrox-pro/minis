@@ -9,7 +9,8 @@ import { useSelection } from '../../lib/use-selection'
 const tabbarRecipe = defineVariants({
   slots: {
     base: 'relative flex w-full border-t border-border bg-bottom-bar shadow-bar',
-    item: 'relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center gap-space-1 px-space-2 focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
+    item: 'group relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center px-space-2 focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
+    content: 'flex flex-col items-center justify-center gap-space-1',
     icon: 'relative inline-flex size-icon-lg items-center justify-center [&_svg]:size-icon-lg',
     label: 'max-w-full truncate text-size-caption-2 leading-caption-2 font-weight-2',
     placeholder: 'size-icon-lg shrink-0 rounded-full bg-current opacity-disabled',
@@ -24,8 +25,19 @@ const tabbarRecipe = defineVariants({
       true: {},
       false: { label: 'sr-only' },
     },
+    pressAnimation: {
+      none: {},
+      'scale-down': {
+        content:
+          'motion-safe:transition-transform motion-safe:duration-[120ms] motion-safe:ease-out motion-safe:group-active:scale-[0.94]',
+      },
+      'scale-up': {
+        content:
+          'motion-safe:transition-transform motion-safe:duration-[120ms] motion-safe:ease-out motion-safe:group-active:scale-[1.06]',
+      },
+    },
   },
-  defaultVariants: { selected: false, showLabels: true },
+  defaultVariants: { selected: false, showLabels: true, pressAnimation: 'none' },
 })
 
 const tabbarVariants = tv(tabbarRecipe)
@@ -58,6 +70,13 @@ type TabbarProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> & {
   showLabels?: boolean
   /** Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`. */
   animation?: boolean | { duration?: number; easing?: string }
+  /**
+   * Opt-in press feedback on the item's inner content: `scale-down` (0.94) or
+   * `scale-up` (1.06) during native `:active` over 120ms ease-out. Independent
+   * of the indicator `animation`, disabled under reduced motion and never
+   * applied to the hit target or indicator.
+   */
+  pressAnimation?: 'none' | 'scale-down' | 'scale-up'
 }
 
 function Tabbar({
@@ -67,6 +86,7 @@ function Tabbar({
   onValueChange,
   showLabels = true,
   animation,
+  pressAnimation = 'none',
   className,
   children,
   'aria-label': ariaLabel = 'Tabs',
@@ -112,7 +132,7 @@ function Tabbar({
       ) : null}
       {items?.map((item) => {
         const selected = item.value === selection.selected
-        const itemSlots = tabbarVariants({ selected, showLabels })
+        const itemSlots = tabbarVariants({ selected, showLabels, pressAnimation })
         const showPlaceholder = !showLabels && item.icon == null
         return (
           <button
@@ -129,22 +149,24 @@ function Tabbar({
             className={itemSlots.item()}
             onClick={() => selection.setCurrent(item.value)}
           >
-            {item.icon != null ? (
-              <span data-slot="tabbar-icon" className={itemSlots.icon()}>
-                {item.icon}
-                {item.badge != null ? (
-                  <span data-slot="tabbar-badge" className={itemSlots.badge()}>
-                    {item.badge}
-                  </span>
-                ) : null}
+            <span data-slot="tabbar-content" className={itemSlots.content()}>
+              {item.icon != null ? (
+                <span data-slot="tabbar-icon" className={itemSlots.icon()}>
+                  {item.icon}
+                  {item.badge != null ? (
+                    <span data-slot="tabbar-badge" className={itemSlots.badge()}>
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </span>
+              ) : showPlaceholder ? (
+                <span data-slot="tabbar-icon" className={itemSlots.icon()}>
+                  <TabbarPlaceholder />
+                </span>
+              ) : null}
+              <span data-slot="tabbar-label" className={itemSlots.label()}>
+                {item.label}
               </span>
-            ) : showPlaceholder ? (
-              <span data-slot="tabbar-icon" className={itemSlots.icon()}>
-                <TabbarPlaceholder />
-              </span>
-            ) : null}
-            <span data-slot="tabbar-label" className={itemSlots.label()}>
-              {item.label}
             </span>
           </button>
         )

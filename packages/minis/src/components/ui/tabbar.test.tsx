@@ -132,4 +132,31 @@ describe('Tabbar', () => {
     expect(buttons[2]).toHaveFocus()
     expect(buttons[2]).toHaveAttribute('aria-current', 'page')
   })
+
+  it('applies opt-in press animation to the inner content only and gates it on motion preference', () => {
+    const { container, rerender } = render(<Tabbar items={items} defaultValue="home" />)
+    const item = container.querySelector('[data-slot="tabbar-item"]') as HTMLElement
+    const content = container.querySelector('[data-slot="tabbar-content"]') as HTMLElement
+    const indicator = container.querySelector('[data-slot="tabbar-indicator"]') as HTMLElement
+    expect(content).not.toBeNull()
+    expect(content.querySelector('[data-slot="tabbar-icon"]')).not.toBeNull()
+    expect(content.querySelector('[data-slot="tabbar-label"]')).toHaveTextContent('Home')
+    expect(content).not.toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(indicator).not.toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(item).toHaveAttribute('aria-current', 'page')
+
+    rerender(<Tabbar items={items} defaultValue="home" pressAnimation="scale-down" />)
+    const downContent = container.querySelector('[data-slot="tabbar-content"]') as HTMLElement
+    expect(downContent).toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(item).not.toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(indicator).not.toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(item).toHaveAttribute('aria-current', 'page')
+
+    rerender(<Tabbar items={items} defaultValue="home" pressAnimation="scale-up" animation={false} />)
+    const upContent = container.querySelector('[data-slot="tabbar-content"]') as HTMLElement
+    expect(upContent).toHaveClass('motion-safe:group-active:scale-[1.06]')
+    expect(upContent).not.toHaveClass('motion-safe:group-active:scale-[0.94]')
+    expect(indicator).not.toHaveClass('motion-safe:group-active:scale-[1.06]')
+    expect(item).toHaveAttribute('aria-current', 'page')
+  })
 })
