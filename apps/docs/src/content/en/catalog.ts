@@ -172,6 +172,14 @@ export const components: ComponentContent[] = [
       'Editable mode uses an HTMLInputElement combobox and non-modal anchored popup at every width; Edit options opens a custom-only manager with a named Delete button per row, chips retain their own remove buttons, and the listbox is aria-multiselectable. chipsPlacement can keep chips inside the field or move them to a wrapping row below with an overridable summary in non-editable mode. Wire forms through Controller.',
   },
   {
+    name: 'ColorPicker',
+    group: 'forms',
+    storyFile: 'color-picker',
+    summary: 'Responsive opaque hex color field with native color shortcut, RGB sliders and a hex editor.',
+    accessibility:
+      'A named button opens a responsive dialog with labeled Red, Green and Blue sliders and a hex input; its hidden input submits the canonical value.',
+  },
+  {
     name: 'Slider',
     group: 'forms',
     storyFile: 'slider',
@@ -276,7 +284,15 @@ export const components: ComponentContent[] = [
     storyFile: 'cell',
     summary: 'Rounded row with leading, subtitle and trailing slots.',
     accessibility:
-      'Clickable rows are keyboard pressable with Enter and Space; clicks from nested controls do not trigger the row.',
+      'Pressable rows use Enter and Space; disabled rows expose aria-disabled, skip hover and activation, and leave nested control disabling to the caller.',
+  },
+  {
+    name: 'TreeView',
+    group: 'collections',
+    storyFile: 'tree-view',
+    summary: 'Nested tree with controlled or uncontrolled expansion and single selection.',
+    accessibility:
+      'Uses tree, treeitem and group semantics with roving focus, Arrow keys, Home/End and typeahead; disabled branches stay collapsed and out of keyboard navigation.',
   },
   {
     name: 'Section',
@@ -385,6 +401,23 @@ export const components: ComponentContent[] = [
     summary: 'Styled native table for header and row composition.',
     accessibility: 'Renders a native table; include a caption and scope attributes in composed markup.',
   },
+  {
+    name: 'TableHead',
+    group: 'display',
+    storyFile: 'table',
+    partOf: 'Table',
+    summary: 'Native table header cell with controlled sort and filter controls.',
+    accessibility:
+      'Sort direction is exposed with aria-sort; the filter button names its dialog, reports active state and keeps focus in a responsive Popover or Sheet.',
+  },
+  {
+    name: 'TableFooter',
+    group: 'display',
+    storyFile: 'table',
+    partOf: 'Table',
+    summary: 'Styled native table footer for totals and summary rows.',
+    accessibility: 'Compose native th scope="row" and td cells inside the tfoot.',
+  },
 
   // Feedback
   {
@@ -403,6 +436,14 @@ export const components: ComponentContent[] = [
       'Exposes progressbar semantics with aria-valuemin, aria-valuemax and aria-valuenow; pass aria-label to describe the task.',
   },
   {
+    name: 'CircularProgress',
+    group: 'feedback',
+    storyFile: 'circular-progress',
+    summary: 'Determinate circular progress ring with optional centered content.',
+    accessibility:
+      'Exposes progressbar semantics and current value; centered decorative content is hidden from assistive technology.',
+  },
+  {
     name: 'Skeleton',
     group: 'feedback',
     storyFile: 'skeleton',
@@ -415,13 +456,6 @@ export const components: ComponentContent[] = [
     storyFile: 'snackbar',
     summary: 'Transient status toast rendered through the portal with a peek stack.',
     accessibility: 'Status region with a Close icon button; duration={0} keeps it open until dismissed.',
-  },
-  {
-    name: 'Empty',
-    group: 'feedback',
-    storyFile: 'empty',
-    summary: 'Empty-state block with visual, title, description and action slots.',
-    accessibility: 'Provide meaningful text; decorative icon slots should be aria-hidden.',
   },
   {
     name: 'Placeholder',
@@ -467,8 +501,17 @@ export const components: ComponentContent[] = [
     name: 'Tooltip',
     group: 'overlays',
     storyFile: 'tooltip',
-    summary: 'Hover and focus tooltip connected through aria-describedby.',
-    accessibility: 'Opens on mouse hover and keyboard focus, ignores touch; content is announced via aria-describedby.',
+    summary: 'Hover and focus tooltip with a positioned arrow, connected through aria-describedby.',
+    accessibility:
+      'Opens on mouse hover and keyboard focus, ignores touch; the arrow is aria-hidden and bubble text is linked through aria-describedby.',
+  },
+  {
+    name: 'Dropdown',
+    group: 'overlays',
+    storyFile: 'dropdown',
+    summary: 'Anchored action menu for commands, separate from value selection.',
+    accessibility:
+      'Menu button and menuitem semantics support arrows, Home/End, typeahead, Escape and normal Tab exit; disabled commands remain focusable and inert.',
   },
 
   // Navigation

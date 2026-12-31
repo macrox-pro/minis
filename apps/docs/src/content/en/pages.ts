@@ -8,7 +8,7 @@ export const pages: Record<string, DocPageContent> = {
     blocks: [
       {
         type: 'paragraph',
-        text: 'Minis ships typed React 19 components, semantic design tokens, overlays with optional host-back integration, date and time inputs, and a router-agnostic navigation contract. Use the standalone package entry with no bridge requirement, or add the optional `@macrox-pro/minis/unibridge` entry for Telegram, VK, MAX and browser hosts.',
+        text: 'MINIS ships typed React 19 components, semantic design tokens, overlays with optional host-back integration, date and time inputs, and a router-agnostic navigation contract. Use the standalone package entry with no bridge requirement, or add the optional `@macrox-pro/minis/unibridge` entry for Telegram, VK, MAX and browser hosts.',
       },
       {
         type: 'code',
@@ -42,7 +42,7 @@ export const pages: Record<string, DocPageContent> = {
     blocks: [
       {
         type: 'paragraph',
-        text: 'Minis targets React 19 and Tailwind CSS v4. The package is ESM-only and requires Node 22.12 or newer for the workspace tooling.',
+        text: 'MINIS targets React 19 and Tailwind CSS v4. The package is ESM-only and requires Node 22.12 or newer for the workspace tooling.',
       },
       { type: 'heading', id: 'installation', text: 'Installation' },
       {
@@ -86,7 +86,7 @@ export const pages: Record<string, DocPageContent> = {
         type: 'code',
         language: 'tsx',
         title: 'src/app.tsx',
-        code: 'import { Button, Card, Headline, Stack, Text } from \'@macrox-pro/minis\'\n\nexport function App() {\n  return (\n    <Card className="max-w-sm">\n      <Stack gap="sm">\n        <Headline>Welcome to Minis</Headline>\n        <Text>Components compose from the kit tokens and own their keyboard behavior.</Text>\n        <Button>Get started</Button>\n      </Stack>\n    </Card>\n  )\n}',
+        code: 'import { Button, Card, Headline, Stack, Text } from \'@macrox-pro/minis\'\n\nexport function App() {\n  return (\n    <Card className="max-w-sm">\n      <Stack gap="sm">\n        <Headline>Welcome to MINIS</Headline>\n        <Text>Components compose from the kit tokens and own their keyboard behavior.</Text>\n        <Button>Get started</Button>\n      </Stack>\n    </Card>\n  )\n}',
       },
       {
         type: 'callout',
@@ -111,21 +111,21 @@ export const pages: Record<string, DocPageContent> = {
     blocks: [
       {
         type: 'paragraph',
-        text: 'Minis exposes one semantic token layer mapped into Tailwind CSS v4 through `@theme inline`. Components consume named kit utilities instead of raw palette values, so a theme override updates every surface, control and overlay together.',
+        text: 'MINIS exposes one semantic token layer mapped into Tailwind CSS v4 through `@theme inline`. Components consume named kit utilities instead of raw palette values, so a theme override updates every surface, control and overlay together.',
       },
       { type: 'heading', id: 'precedence', text: 'Color token precedence' },
       {
         type: 'list',
         ordered: true,
         items: [
-          'Explicit Minis overrides written by `<MinisProvider theme={...} accent={...} />` as `--minis-override-*`. Theme keys win over the accent shorthand.',
+          'Explicit MINIS overrides written by `<MinisProvider theme={...} accent={...} />` as `--minis-override-*`. Theme keys win over the accent shorthand.',
           'Host dynamic palette slots written by an integration as `--ub-theme-*`.',
-          'Minis light or dark fallback defaults under `--minis-default-*`.',
+          'MINIS light or dark fallback defaults under `--minis-default-*`.',
         ],
       },
       {
         type: 'paragraph',
-        text: 'A forced `colorScheme` selects only the light or dark Minis defaults. Radius, size, typography, spacing and control-state tokens resolve between overrides and defaults with no host tier; elevation has light and dark defaults.',
+        text: 'A forced `colorScheme` selects only the light or dark MINIS defaults. Radius, size, typography, spacing and control-state tokens resolve between overrides and defaults with no host tier; elevation has light and dark defaults.',
       },
       { type: 'heading', id: 'semantic-roles', text: 'Semantic roles' },
       {
@@ -302,7 +302,7 @@ export const pages: Record<string, DocPageContent> = {
       { type: 'heading', id: 'host-integration', text: 'Optional host integration' },
       {
         type: 'paragraph',
-        text: 'Install `@unibridge/core` and `@unibridge/react` 0.4.2 or newer and import the provider from the optional subpath. It mirrors host color scheme and theme colors, forwards safe-area and viewport CSS variables, and supplies the guarded host Back binder used by overlays and router bridges.',
+        text: 'Install `@unibridge/core` and `@unibridge/react` 0.4.4 or newer and import the provider from the optional subpath. It mirrors host color scheme and theme colors, forwards safe-area and viewport CSS variables, and supplies the guarded host Back binder used by overlays and router bridges.',
       },
       {
         type: 'code',
@@ -313,7 +313,7 @@ export const pages: Record<string, DocPageContent> = {
       {
         type: 'list',
         items: [
-          'Compose existing Minis components and layout primitives instead of duplicating their behavior.',
+          'Compose existing MINIS components and layout primitives instead of duplicating their behavior.',
           'Use `className` for caller adjustments; recipes merge classes through `cn` and `tv`.',
           'Reuse semantic token utilities (`bg-surface`, `text-muted-foreground`, `gap-space-3`) so dark mode and accents follow automatically.',
           'Check the [Catalog](/components/) for live examples and generated props tables before writing custom wrappers.',

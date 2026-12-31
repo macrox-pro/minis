@@ -54,7 +54,7 @@ export const PLAYGROUND_PRESETS: readonly PlaygroundPreset[] = [
   {
     key: 'host',
     label: 'Host defaults',
-    description: 'No overrides; host palette and Minis defaults.',
+    description: 'No overrides; host palette and MINIS defaults.',
   },
   { key: 'violet', label: 'Accent: Violet', description: 'Structured accent override #7c3aed.', accent: '#7c3aed' },
   { key: 'emerald', label: 'Accent: Emerald', description: 'Structured accent override #059669.', accent: '#059669' },
@@ -62,13 +62,13 @@ export const PLAYGROUND_PRESETS: readonly PlaygroundPreset[] = [
   {
     key: 'telegram-day',
     label: 'Telegram Day ThemeParams',
-    description: 'Telegram ThemeParams mapped to Minis overrides.',
+    description: 'Telegram ThemeParams mapped to MINIS overrides.',
     theme: TELEGRAM_DAY_THEME,
   },
   {
     key: 'telegram-night',
     label: 'Telegram Night ThemeParams',
-    description: 'Telegram ThemeParams mapped to Minis overrides.',
+    description: 'Telegram ThemeParams mapped to MINIS overrides.',
     theme: TELEGRAM_NIGHT_THEME,
   },
   {

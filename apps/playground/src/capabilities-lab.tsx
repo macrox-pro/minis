@@ -186,7 +186,7 @@ function FeatureSupport() {
     <Stack gap="sm">
       <Text className="text-muted-foreground">
         Runtime feature availability from <Code>useFeature</Code>: native host features, mock preview features, browser
-        adapter fallbacks, Minis control fallbacks, pending and unavailable are labelled separately. Browser adapter
+        adapter fallbacks, MINIS control fallbacks, pending and unavailable are labelled separately. Browser adapter
         features are never shown as native host support.
       </Text>
       <div className={styles.featureList()}>
@@ -219,7 +219,7 @@ function HostControlsDemo() {
       <Field
         orientation="horizontal"
         label="Acquire host main and secondary buttons"
-        description="Native hosts render their own buttons; fallback hosts render Minis Buttons through ControlSlot."
+        description="Native hosts render their own buttons; fallback hosts render MINIS Buttons through ControlSlot."
       >
         <Switch checked={active} onCheckedChange={setActive} />
       </Field>
@@ -338,7 +338,7 @@ function DialogDemo() {
 
   const runAlert = () => {
     void dialog
-      .alert('Minis alert from useDialog.')
+      .alert('MINIS alert from useDialog.')
       .then(() => setResult('Alert acknowledged'))
       .catch((error: unknown) => setResult(`Alert failed: ${describeError(error)}`))
   }
@@ -368,7 +368,7 @@ function DialogDemo() {
         Dialogs
       </Subheadline>
       <Text className="text-muted-foreground">
-        <Code>useDialog</Code> uses native host dialogs when present and the Minis Modal fallback otherwise. Dialog
+        <Code>useDialog</Code> uses native host dialogs when present and the MINIS Modal fallback otherwise. Dialog
         control mode: <Code>{dialogControl.mode}</Code>.
       </Text>
       <Stack direction="row" gap="sm" align="center" className="flex-wrap">
@@ -578,7 +578,7 @@ function DeviceActionsDemo() {
             if (!share) return
             setShareStatus('Sharing…')
             void share
-              .share({ link: PLAYGROUND_URL, text: 'Minis Playground' })
+              .share({ link: PLAYGROUND_URL, text: 'MINIS PLAYGROUND' })
               .then(() => setShareStatus('Share completed'))
               .catch((error: unknown) => setShareStatus(`Share: ${describeError(error)}`))
           }}
@@ -711,7 +711,7 @@ function StorageDemo() {
   const ready = bridgeState.status === 'ready'
   const [scope, setScope] = useState<StorageScope>('storage')
   const [key, setKey] = useState('minis-playground-note')
-  const [value, setValue] = useState('Hello from the Minis playground')
+  const [value, setValue] = useState('Hello from the MINIS PLAYGROUND')
   const [outcome, setOutcome] = useState<StorageOutcome>({ kind: 'idle', message: 'No storage action yet.' })
   const features: Record<StorageScope, StorageFeature | undefined> = {
     storage,
@@ -735,7 +735,7 @@ function StorageDemo() {
       try {
         if (action === 'save') {
           await feature.set(key, value)
-          // Unibridge 0.4.2 has no key enumeration; confirm the known key by reading it back.
+          // Confirm writes through the read API using the same key.
           const stored = await feature.get(key)
           setOutcome({
             kind: 'success',
@@ -767,7 +767,7 @@ function StorageDemo() {
       </Subheadline>
       <Text className="text-muted-foreground">
         Device, cloud and secure storage share one key-value contract but expose separate features, sources and limits.
-        Unibridge 0.4.2 has no key-listing API: this panel acts on known keys only and confirms saves with a read-back.
+        This panel works with known keys and confirms writes by reading the same key back.
       </Text>
       <div className="grid gap-space-2 sm:grid-cols-3">
         {STORAGE_SCOPES.map((item) => {
@@ -899,7 +899,7 @@ export function CapabilitiesLab() {
         <div id={panelId} className={styles.stack()}>
           <Text className="text-muted-foreground">
             Live host capabilities from <Code>@unibridge/react</Code>. Supported features invoke the current host;
-            unavailable actions stay disabled, while controls keep Minis fallbacks.
+            unavailable actions stay disabled, while controls keep MINIS fallbacks.
           </Text>
           <FeatureSupport />
         </div>

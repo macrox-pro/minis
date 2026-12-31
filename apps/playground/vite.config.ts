@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
 import { unibridge } from '@unibridge/core/vite'
@@ -25,6 +26,7 @@ export default defineConfig(({ command }) => {
 
   return {
     base,
+    publicDir: resolve(import.meta.dirname, '../../assets/brand'),
     define: {
       __MINIS_VERSION__: JSON.stringify(minisManifest.version),
     },
@@ -50,7 +52,14 @@ export default defineConfig(({ command }) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg'],
+        includeAssets: [
+          'favicon.ico',
+          'favicon.svg',
+          'favicon-32x32.png',
+          'apple-touch-icon.png',
+          'icon-192.png',
+          'logo.png',
+        ],
         devOptions: { enabled: false },
         workbox: {
           cleanupOutdatedCaches: true,
@@ -58,9 +67,9 @@ export default defineConfig(({ command }) => {
           skipWaiting: true,
         },
         manifest: {
-          name: '@macrox-pro/minis Playground',
-          short_name: 'Minis',
-          description: 'Mobile Mini App and desktop verification sandbox for @macrox-pro/minis',
+          name: 'MINIS PLAYGROUND',
+          short_name: 'MINIS',
+          description: 'Mini App and desktop verification sandbox for MINIS',
           display: 'standalone',
           start_url: base,
           scope: base,
@@ -71,7 +80,19 @@ export default defineConfig(({ command }) => {
               src: 'favicon.svg',
               sizes: 'any',
               type: 'image/svg+xml',
-              purpose: 'any maskable',
+              purpose: 'any',
+            },
+            {
+              src: 'icon-192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any',
+            },
+            {
+              src: 'logo.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any',
             },
           ],
         },

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from 'react'
 
 import { SiteLayout } from './components/layout'
 import { renderPage } from './components/pages'
+import { documentTitleForRoute } from './content'
 import { locationHashId, useLocationSnapshot, useRoutePath } from './router'
 import { readStoredScheme, THEME_STORAGE_KEY } from './theme'
 
@@ -20,6 +21,10 @@ export function App() {
       // Storage can be unavailable in restricted webviews.
     }
   }
+
+  useEffect(() => {
+    document.title = documentTitleForRoute(route)
+  }, [route])
 
   useEffect(() => {
     const id = locationHashId(locationKey)

@@ -16,6 +16,19 @@ export function catalogGroups(): SiteContent['groups'] {
   return content.groups
 }
 
+export function documentTitleForRoute(route: string): string {
+  if (route === '/') return content.title
+  for (const page of Object.values(content.pages)) {
+    if (page.slug && route === `/${page.slug}/`) return `${page.title} — ${content.siteName}`
+  }
+  const componentMatch = route.match(/^\/components\/([^/]+)\/$/)
+  if (componentMatch?.[1]) {
+    const entry = componentBySlug(decodeURIComponent(componentMatch[1]))
+    if (entry) return `${entry.name} — ${content.siteName}`
+  }
+  return `${content.ui.pageNotFound} — ${content.siteName}`
+}
+
 export function componentByName(name: string): SiteContent['components'][number] | undefined {
   return content.components.find((component) => component.name === name)
 }

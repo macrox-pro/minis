@@ -64,7 +64,7 @@ const preview: Preview = {
   tags: ['autodocs'],
   globalTypes: {
     colorScheme: {
-      description: 'Minis color scheme',
+      description: 'MINIS color scheme',
       toolbar: {
         title: 'Theme',
         icon: 'mirror',
@@ -77,7 +77,7 @@ const preview: Preview = {
       },
     },
     accentPreset: {
-      description: 'Minis accent / Telegram ThemeParams preset',
+      description: 'MINIS accent / Telegram ThemeParams preset',
       toolbar: {
         title: 'Accent',
         icon: 'paintbrush',

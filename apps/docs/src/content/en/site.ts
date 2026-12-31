@@ -4,8 +4,8 @@ import { pages } from './pages'
 
 export const en: SiteContent = {
   locale: 'en',
-  siteName: 'Minis',
-  title: '@macrox-pro/minis Documentation',
+  siteName: 'MINIS',
+  title: 'MINIS — UI kit for Mini Apps',
   tagline: 'Developer documentation for the TypeScript + React UI kit for Mini Apps.',
   repositoryUrl: 'https://github.com/macrox-pro/minis',
   storybookUrl: 'https://macrox-pro.github.io/minis/storybook/',

@@ -130,7 +130,7 @@ const meta: Meta<typeof NavBar> = {
     docs: {
       description: {
         component:
-          'NavBar is the adaptive top bar in Layout. It composes FixedBar at the top edge with caller-owned leading, title, and actions slots. Width is the only layout input: CSS md (48rem) media queries keep one DOM, one alignment, and one UX. Host fallback back controls stay app-owned: compose @unibridge/react ControlSlot with the existing Minis IconButton in leading.',
+          'NavBar is the adaptive top bar in Layout. It composes FixedBar at the top edge with caller-owned leading, title, and actions slots. Width is the only layout input: CSS md (48rem) media queries keep one DOM, one alignment, and one UX. Host fallback back controls stay app-owned: compose @unibridge/react ControlSlot with the existing MINIS IconButton in leading.',
       },
     },
   },
@@ -205,7 +205,7 @@ export const NativeHost: Story = {
     </MockHost>
   ),
   parameters: desc(
-    'A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.',
+    'A nested Telegram native mock with an active `MinisBackButtonBridge`. The app-owned leading slot uses `@unibridge/react` `ControlSlot` with the existing MINIS `IconButton` and Tabler chevron; in `native` mode it renders `null`, so there is no duplicate in-app back control.',
   ),
 }
 
@@ -237,7 +237,7 @@ export const FallbackHost: Story = {
     )
   },
   parameters: desc(
-    'Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing Minis `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.',
+    'Uses a nested UnibridgeProvider with a browser mock bridge in fallback mode because the preview decorator is a Telegram native mock. The caller composes `@unibridge/react` `ControlSlot` with the existing MINIS `IconButton` and Tabler chevron in `leading`; pressing it calls the router bridge handler.',
   ),
 }
 

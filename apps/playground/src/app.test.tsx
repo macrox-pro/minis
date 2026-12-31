@@ -39,8 +39,10 @@ afterEach(() => {
 describe('playground sandbox', () => {
   it('updates scheme, preset and custom accent through MinisProvider', async () => {
     render(<App />)
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Minis Playground')
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('MINIS PLAYGROUND')
+    expect(document.title).toBe('MINIS PLAYGROUND')
     expect(screen.getByTestId('minis-version')).toHaveTextContent(`v${minisPackage.version}`)
+    expect(document.querySelector('img[src="/logo.svg"]')).toHaveAttribute('alt', '')
     fireEvent.click(screen.getByRole('radio', { name: 'Dark' }))
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-minis-theme', 'dark'))
     expect(screen.getByTestId('resolved-scheme')).toHaveTextContent('dark')
@@ -84,17 +86,34 @@ describe('playground sandbox', () => {
     // The fallback host Back control is inert behind the modal overlay; pressing it models a host back event.
     fireEvent.click(screen.getByRole('button', { name: 'Back', hidden: true }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Modal overlay' })).not.toBeInTheDocument())
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Minis Playground')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('MINIS PLAYGROUND')
     fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    expect(document.title).toBe('Details — MINIS PLAYGROUND')
     fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Minis Playground'))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('MINIS PLAYGROUND'))
+  })
+
+  it('keeps the protected form open through implicit dismissal until an explicit action', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Open protected form' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Protected form' })
+
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    expect(dialog).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back', hidden: true }))
+    expect(dialog).toBeInTheDocument()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Protected form' })).not.toBeInTheDocument())
   })
 
   it('renders the lazy showcase with a Select and MultiSelect form scenario', async () => {
     render(<App />)
     fireEvent.click(await screen.findByRole('link', { name: 'Showcase' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Component showcase' })).toBeInTheDocument()
+    expect(document.title).toBe('Component showcase — MINIS PLAYGROUND')
     expect(screen.getByRole('link', { name: 'Showcase' })).toHaveAttribute('aria-current', 'page')
     const starting = screen.getByLabelText('Starting screen')
     await chooseSelect('Starting screen', /Details/)
@@ -148,7 +167,7 @@ describe('playground sandbox', () => {
     expect(storageStatus()).toHaveTextContent('Saved "minis-playground-note" in storage; read-after-write matched.')
     fireEvent.click(screen.getByRole('button', { name: 'Read' }))
     await waitFor(() =>
-      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the Minis playground'),
+      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the MINIS PLAYGROUND'),
     )
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     await waitFor(() => expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from storage.'))
@@ -287,7 +306,7 @@ describe('playground sandbox', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Read' }))
     await waitFor(() =>
-      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the Minis playground'),
+      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the MINIS PLAYGROUND'),
     )
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
     await waitFor(() => expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from cloudStorage.'))

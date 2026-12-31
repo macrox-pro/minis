@@ -12,9 +12,10 @@ import {
   Card,
   Cell,
   Checkbox,
+  CircularProgress,
   Code,
+  ColorPicker,
   Divider,
-  Empty,
   Field,
   Headline,
   IconButton,
@@ -27,6 +28,7 @@ import {
   SegmentedControl,
   MultiSelect,
   NativeSelect,
+  Placeholder,
   Select,
   Skeleton,
   Slider,
@@ -37,12 +39,15 @@ import {
   Surface,
   Switch,
   Table,
+  TableFooter,
+  TableHead,
   Tabs,
   Tag,
   Text,
   Textarea,
   Timeline,
   Title,
+  TreeView,
   tv,
 } from '@macrox-pro/minis'
 import {
@@ -161,7 +166,7 @@ function TypographySection() {
         <Text>
           Inline <Code>Code</Code> and a <Link href="#showcase">Link</Link> compose inside body copy.
         </Text>
-        <Blockquote cite="Minis typography">Each type role owns a font size and line height pair.</Blockquote>
+        <Blockquote cite="MINIS typography">Each type role owns a font size and line height pair.</Blockquote>
       </Stack>
     </Section>
   )
@@ -270,6 +275,9 @@ function FormsSection() {
               <option value="comfortable">Comfortable</option>
               <option value="compact">Compact</option>
             </NativeSelect>
+          </Field>
+          <Field label="Accent color" description="Responsive color editor with a canonical hex value.">
+            <ColorPicker name="accent-color" defaultValue="#2563EB" />
           </Field>
           <Field
             label="Showcase filters"
@@ -415,6 +423,22 @@ function CollectionsSection() {
             { title: 'Theme selected', description: 'Accent and scheme updated', time: '09:10' },
           ]}
         />
+        <TreeView
+          aria-label="Settings tree"
+          defaultExpanded={['workspace']}
+          defaultValue="theme"
+          items={[
+            {
+              id: 'workspace',
+              label: 'Workspace',
+              children: [
+                { id: 'theme', label: 'Theme' },
+                { id: 'members', label: 'Members' },
+              ],
+            },
+            { id: 'archive', label: 'Archive', disabled: true },
+          ]}
+        />
       </Stack>
     </Section>
   )
@@ -467,9 +491,9 @@ function DisplaySection() {
             <caption>Surface and Table composition</caption>
             <thead>
               <tr>
-                <th scope="col">Component</th>
-                <th scope="col">Group</th>
-                <th scope="col">Status</th>
+                <TableHead>Component</TableHead>
+                <TableHead>Group</TableHead>
+                <TableHead>Status</TableHead>
               </tr>
             </thead>
             <tbody>
@@ -484,6 +508,12 @@ function DisplaySection() {
                 <td>Ready</td>
               </tr>
             </tbody>
+            <TableFooter>
+              <tr>
+                <th scope="row">Shown</th>
+                <td colSpan={2}>2 components</td>
+              </tr>
+            </TableFooter>
           </Table>
         </Surface>
       </Stack>
@@ -505,7 +535,10 @@ function FeedbackSection() {
           <Spinner color="accent" aria-label="Accent spinner" />
           <Skeleton className="h-control-md w-40" />
         </Stack>
-        <Empty title="Nothing here yet" description="Empty states keep an action slot available." />
+        <CircularProgress value={64} aria-label="Upload progress">
+          64%
+        </CircularProgress>
+        <Placeholder header="Nothing here yet" description="Empty states keep an action slot available." />
       </Stack>
     </Section>
   )

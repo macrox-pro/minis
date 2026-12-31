@@ -101,13 +101,34 @@
         "required": false,
         "description": "Decorative CSS-only animation. `flow` requires `variant=\"gradient\"`.",
         "kind": "prop"
+      },
+      {
+        "name": "pressed",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled pressed state for a standalone native toggle button. Passing any of `pressed`, `defaultPressed` or `onPressedChange` opts a native button into toggle mode with `aria-pressed`; anchors and custom roots stay ordinary. Inside a managed ButtonGroup the group owns the state and these props are ignored.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultPressed",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial pressed state for an uncontrolled native toggle button; defaults to `false`.",
+        "kind": "prop"
+      },
+      {
+        "name": "onPressedChange",
+        "type": "(pressed: boolean) => void",
+        "required": false,
+        "description": "Called with the next pressed state after `onClick` when the toggle succeeds.",
+        "kind": "prop"
       }
     ]
   },
   "ButtonGroup": {
     "component": "ButtonGroup",
     "propsType": "ButtonGroupProps",
-    "inherits": "ComponentProps<'div'>",
+    "inherits": "Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>",
     "sourceFile": "packages/minis/src/components/ui/button-group.tsx",
     "props": [
       {
@@ -125,6 +146,48 @@
         "description": "Recipe variant (boolean).",
         "defaultValue": "false",
         "kind": "variant"
+      },
+      {
+        "name": "mode",
+        "type": "'single' | 'multiple' | undefined",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string | null | readonly string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null | readonly string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: string | null) => void) | ((value: readonly string[]) => void)",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean | never",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
       }
     ]
   },
@@ -801,6 +864,13 @@
         "kind": "prop"
       },
       {
+        "name": "virtual",
+        "type": "boolean",
+        "required": false,
+        "description": "Virtualizes filtered popup rows above 50 items by default. Set false to render all rows.",
+        "kind": "prop"
+      },
+      {
         "name": "filterOption",
         "type": "(option: SelectOption, query: string) => boolean",
         "required": false,
@@ -984,6 +1054,13 @@
         "kind": "prop"
       },
       {
+        "name": "virtual",
+        "type": "boolean",
+        "required": false,
+        "description": "Virtualizes filtered popup rows above 50 items by default. Set false to render all rows.",
+        "kind": "prop"
+      },
+      {
         "name": "filterOption",
         "type": "(option: SelectOption, query: string) => boolean",
         "required": false,
@@ -1037,6 +1114,77 @@
         "type": "(options: SelectOption[]) => void",
         "required": false,
         "description": "Controlled option editing; called with the next array after a create or removal.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "ColorPicker": {
+    "component": "ColorPicker",
+    "propsType": "ColorPickerProps",
+    "inherits": "Omit< ComponentProps<'button'>, 'value' | 'defaultValue' | 'onChange' | 'name' | 'type' | 'children' >",
+    "sourceFile": "packages/minis/src/components/ui/color-picker.tsx",
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Controlled canonical value; `#RRGGBB` is accepted case-insensitively and malformed input falls back to black.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "Initial value when uncontrolled; defaults to black.",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "required": false,
+        "description": "Called once per valid change with the canonical uppercase `#RRGGBB` value.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "Controlled overlay open state.",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Initial overlay open state when uncontrolled.",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "Called when the overlay requests opening or closing.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the trigger, closes an open editor and excludes the hidden input from submission.",
+        "kind": "prop"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Hidden input name submitting the canonical uppercase value unless disabled.",
+        "kind": "prop"
+      },
+      {
+        "name": "dialogLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the picker dialog. Defaults to `Choose color`.",
         "kind": "prop"
       }
     ]
@@ -1243,6 +1391,14 @@
         "description": "",
         "defaultValue": "false",
         "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables the row visually and semantically. `aria-disabled` describes the whole subtree, so callers must also disable any nested controls.",
+        "defaultValue": "false",
+        "kind": "prop"
       }
     ]
   },
@@ -1252,6 +1408,63 @@
     "inherits": "ComponentProps<'ul'>",
     "sourceFile": "packages/minis/src/components/ui/list.tsx",
     "props": []
+  },
+  "TreeView": {
+    "component": "TreeView",
+    "propsType": "TreeViewProps",
+    "inherits": "Omit<ComponentProps<'ul'>, 'children' | 'defaultValue' | 'onChange'>",
+    "sourceFile": "packages/minis/src/components/ui/tree-view.tsx",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly TreeViewItem[]",
+        "required": true,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "expanded",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultExpanded",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onExpandedChange",
+        "type": "(expanded: readonly string[]) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
   },
   "Section": {
     "component": "Section",
@@ -1459,42 +1672,6 @@
       }
     ]
   },
-  "Empty": {
-    "component": "Empty",
-    "propsType": "EmptyProps",
-    "inherits": "Omit<ComponentProps<'div'>, 'title'>",
-    "sourceFile": "packages/minis/src/components/ui/empty.tsx",
-    "props": [
-      {
-        "name": "before",
-        "type": "ReactNode",
-        "required": false,
-        "description": "",
-        "kind": "prop"
-      },
-      {
-        "name": "title",
-        "type": "ReactNode",
-        "required": false,
-        "description": "",
-        "kind": "prop"
-      },
-      {
-        "name": "description",
-        "type": "ReactNode",
-        "required": false,
-        "description": "",
-        "kind": "prop"
-      },
-      {
-        "name": "action",
-        "type": "ReactNode",
-        "required": false,
-        "description": "",
-        "kind": "prop"
-      }
-    ]
-  },
   "Placeholder": {
     "component": "Placeholder",
     "propsType": "PlaceholderProps",
@@ -1527,7 +1704,7 @@
   "Progress": {
     "component": "Progress",
     "propsType": "ProgressProps",
-    "inherits": "Omit<ComponentProps<'div'>, 'children' | 'color'>",
+    "inherits": "Omit<ComponentProps<'div'>, 'children' | 'color'> & ( | | )",
     "sourceFile": "packages/minis/src/components/ui/progress.tsx",
     "props": [
       {
@@ -1574,7 +1751,59 @@
         "name": "color",
         "type": "string",
         "required": false,
-        "description": "",
+        "description": "Legacy completion color applied when the bar reaches `max`.",
+        "kind": "prop"
+      },
+      {
+        "name": "gradient",
+        "type": "string | never",
+        "required": false,
+        "description": "CSS `linear-gradient(...)` painted across the bar fill (bar variant only). Mutually exclusive with `valueColors`; a valid mode overrides the legacy completion color.",
+        "kind": "prop"
+      },
+      {
+        "name": "valueColors",
+        "type": "never | readonly { value: number; color: string }[]",
+        "required": false,
+        "description": "Value-unit color stops used for the bar or completed steps. Interpolates with CSS `color-mix(in oklab)` between bracketing stops and falls back to the lower stop color where `color-mix` is unsupported. Mutually exclusive with `gradient`; a valid `valueColors` takes precedence over `gradient` and overrides the legacy completion color.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "CircularProgress": {
+    "component": "CircularProgress",
+    "propsType": "CircularProgressProps",
+    "inherits": "Omit<ComponentProps<'div'>, 'children'>",
+    "sourceFile": "packages/minis/src/components/ui/circular-progress.tsx",
+    "props": [
+      {
+        "name": "size",
+        "type": "'sm' | 'md' | 'lg'",
+        "required": false,
+        "description": "Recipe variant ('sm' | 'md' | 'lg').",
+        "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "Current value, clamped to `0…max`.",
+        "kind": "prop"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "Upper bound of the value range; defaults to `100`.",
+        "defaultValue": "100",
+        "kind": "prop"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Decorative content centered inside the ring (for example a value or icon).",
         "kind": "prop"
       }
     ]
@@ -1712,6 +1941,13 @@
         "description": "Recipe variant ('accent' | 'primary' | 'muted' | 'destructive' | 'success').",
         "defaultValue": "'accent'",
         "kind": "variant"
+      },
+      {
+        "name": "center",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Decorative content centered over the default ring (for example an icon or glyph). `children` replace the ring and take precedence when both are supplied.",
+        "kind": "prop"
       }
     ]
   },
@@ -1740,6 +1976,13 @@
         "type": "(open: boolean) => void",
         "required": false,
         "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "required": false,
+        "description": "Blocks implicit close requests while preserving explicit close controls.",
         "kind": "prop"
       },
       {
@@ -1776,6 +2019,13 @@
         "type": "(open: boolean) => void",
         "required": false,
         "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "required": false,
+        "description": "Blocks implicit close requests while preserving explicit close controls.",
         "kind": "prop"
       },
       {
@@ -1822,10 +2072,84 @@
         "kind": "prop"
       },
       {
+        "name": "dismissible",
+        "type": "boolean",
+        "required": false,
+        "description": "Blocks implicit close requests while preserving the trigger and explicit close controls.",
+        "kind": "prop"
+      },
+      {
         "name": "placement",
         "type": "Placement",
         "required": false,
         "description": "Floating UI placement, default `bottom-start`.",
+        "defaultValue": "'bottom-start'",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Dropdown": {
+    "component": "Dropdown",
+    "propsType": "DropdownProps",
+    "inherits": "Omit< ComponentProps<'div'>, | 'children' | 'content' | 'id' | 'role' | 'style' | 'aria-controls' | 'aria-expanded' | 'aria-haspopup' | 'aria-label' | 'aria-labelledby' >",
+    "sourceFile": "packages/minis/src/components/ui/dropdown.tsx",
+    "props": [
+      {
+        "name": "trigger",
+        "type": "ReactElement",
+        "required": true,
+        "description": "The native-button-like element that opens the action menu.",
+        "kind": "prop"
+      },
+      {
+        "name": "items",
+        "type": "readonly DropdownItem[]",
+        "required": true,
+        "description": "Flat command items. Disabled items remain keyboard-focusable.",
+        "kind": "prop"
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Runs once for an enabled command.",
+        "kind": "prop"
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "placement",
+        "type": "Placement",
+        "required": false,
+        "description": "",
         "defaultValue": "'bottom-start'",
         "kind": "prop"
       }
@@ -1856,6 +2180,13 @@
         "type": "(open: boolean) => void",
         "required": false,
         "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "dismissible",
+        "type": "boolean",
+        "required": false,
+        "description": "Blocks implicit close requests while preserving explicit close controls.",
         "kind": "prop"
       },
       {
@@ -2201,6 +2532,14 @@
         "type": "boolean | { duration?: number; easing?: string }",
         "required": false,
         "description": "Selection indicator motion: omitted/`true` (220ms), `false`/0 instant, or `{ duration, easing }`.",
+        "kind": "prop"
+      },
+      {
+        "name": "pressAnimation",
+        "type": "'none' | 'scale-down' | 'scale-up'",
+        "required": false,
+        "description": "Opt-in press feedback on the item's inner content: `scale-down` (0.94) or `scale-up` (1.06) during native `:active` over 120ms ease-out. Independent of the indicator `animation`, disabled under reduced motion and never applied to the hit target or indicator.",
+        "defaultValue": "'none'",
         "kind": "prop"
       }
     ]
@@ -3090,6 +3429,50 @@
     "propsType": "TableProps",
     "inherits": "ComponentProps<'table'>",
     "sourceFile": "packages/minis/src/components/ui/table.tsx",
+    "props": []
+  },
+  "TableHead": {
+    "component": "TableHead",
+    "propsType": "TableHeadProps",
+    "inherits": "ComponentProps<'th'>",
+    "sourceFile": "packages/minis/src/components/ui/table-head.tsx",
+    "props": [
+      {
+        "name": "sortDirection",
+        "type": "SortDirection",
+        "required": false,
+        "description": "Current sort direction for this column; omit when unsorted.",
+        "kind": "prop"
+      },
+      {
+        "name": "onSort",
+        "type": "(next: SortDirection | undefined) => void",
+        "required": false,
+        "description": "Renders the full-height sort button and calls back with the next direction (none → ascending → descending → none). Callers replace the previous sorted column.",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Disables both header controls and closes an open filter without clearing state.",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "filter",
+        "type": "{ /** Column name used for the `Filter {label}` trigger name, heading and description. */ label: string /** Active state adds the visible check, hidden description and `data-active`. */ active: boolean /** Filter editor controls. */ children: ReactNode /** Clears only this column's filter. */ onClear: () => void }",
+        "required": false,
+        "description": "Renders the filter trigger and a responsive filter dialog (Popover at wide widths, Sheet below 48rem). Controls update caller state live; Clear resets only this column and closing does not roll edits back.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "TableFooter": {
+    "component": "TableFooter",
+    "propsType": "TableFooterProps",
+    "inherits": "ComponentProps<'tfoot'>",
+    "sourceFile": "packages/minis/src/components/ui/table-footer.tsx",
     "props": []
   },
   "Stack": {
