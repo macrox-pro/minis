@@ -47,6 +47,7 @@ Follow [scope checks and retry limits](docs/agents/harness.md). Implementation r
 - Inline a simple calculation only when it has one call site. Reuse a local constant when the same result is needed more than once in one scope.
 - Share a helper when multiple callers need the same calculation or rule, even if it is a single expression. Check callers first. Keep single-use functions when they isolate a distinct algorithm or require stable callback identity.
 - Bound repeated lookups, DOM measurements, and allocations by rendered items; support optimization claims with a call count or reproducible measurement.
+- **No Unnecessary Delays.** Do not add debounce/settle timers, artificial waits or timed gates unless required or justified by business behavior. Every intentional delay must be overridable by callers and its default defined in one shared place, never duplicated across files. Tests assert event/state transitions without sleeps.
 - Test distinct approved behavior at its owning layer. Never keep obsolete code to satisfy tests. See [test economy](docs/agents/stories-and-tests.md).
 
 ## Naming
