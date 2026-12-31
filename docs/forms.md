@@ -33,14 +33,14 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
    reflected in the UI and `getValues()` diverges from what is rendered.
    Switch, Slider (single and range), SegmentedControl, PinInput, CalendarStrip,
    Calendar, CalendarRange, DatePicker, DateInput, TimeInput, TimePicker,
-   Select, and MultiSelect are wired through `Controller` with their value-first
+   Select, MultiSelect, and ColorPicker are wired through `Controller` with their value-first
    callback.
 4. `Controller` wires `value={field.value}`, the value-first callback as
    `field.onChange`, plus `onBlur={field.onBlur}`, `name={field.name}`,
    `ref={field.ref}`. Place `Field` inside `render` (not around `Controller`):
    `Field` associates its label with the control child, and `Controller`
    forwards nothing it wraps.
-5. Select family (ADR 0019 and ADR 0023): `NativeSelect` is the native
+5. Select family (ADR 0019, ADR 0023 and ADR 0024): `NativeSelect` is the native
    `<select>` and works with `register()`, ref, `name` and native constraint
    validation. `Select` (value `string | null`) and `MultiSelect` (value
    `string[]`) are Controller controls. With `editable` omitted or `false`,
@@ -68,6 +68,7 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 | `NativeSelect`     | `select`                                 | yes          | optional          | `onChange` event                                               |
 | `Select`           | button trigger + hidden input (`name`)   | no           | required          | `string \| null` (value accepts `string \| null`)              |
 | `MultiSelect`      | field button + hidden inputs (`name`)    | no           | required          | `string[]` (value accepts `string[]`)                          |
+| `ColorPicker`      | button trigger + hidden input (`name`)   | no           | required          | `#RRGGBB` through `onValueChange`                              |
 | `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                               |
 | `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                               |
 | `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                      |
@@ -89,7 +90,8 @@ hidden input. `DateInput` and `TimeInput` submit their displayed masked string
 under `name`; the optional picker button is `type="button"` and never submits.
 `Select` submits one hidden value under `name` when non-null and enabled;
 `MultiSelect` submits one hidden entry per selected value in order when
-enabled. Hidden inputs are omitted when disabled and provide no constraint
+enabled. `ColorPicker` submits its canonical uppercase `#RRGGBB` value through
+one hidden input when named and enabled. Hidden inputs are omitted when disabled and provide no constraint
 validation (`required`, `pattern`, custom messages); validate through the
 form library or the caller and reflect the error with `Field`/`aria-invalid`.
 
@@ -97,7 +99,7 @@ form library or the caller and reflect the error with `Field`/`aria-invalid`.
 
 `NativeSelect` keeps the platform menu and native form contract. `Select`
 (single, `string | null`) and `MultiSelect` (`string[]`) share one accessible
-listbox popup core (ADR 0019 and ADR 0023):
+listbox popup core (ADR 0019, ADR 0023 and ADR 0024):
 
 - Non-editable mode uses a native button with `aria-haspopup="listbox"`,
   `aria-expanded` and `aria-controls`; it opens a non-modal `Popover` at or
@@ -126,6 +128,12 @@ listbox popup core (ADR 0019 and ADR 0023):
   `empty`, `open`/`defaultOpen`/`onOpenChange`, controlled
   `searchValue`/`onSearchChange` and `before`/`after` adornments follow the
   approved API. There is no `animation`, `max` or `renderTag` prop.
+- Long option lists use windowed rendering automatically above 50 filtered
+  rows, including a Create row. `virtual={true}` always windows the list and
+  `virtual={false}` renders every row for assistive-technology browsing. The
+  active option stays mounted and visible for `aria-activedescendant`; rendered
+  rows expose their position and total size. Row heights can vary, and keyboard
+  movement scrolls to the active option immediately.
 - `createOption` is available only with `editable={true}`. Its factory receives
   an outer-trimmed, non-empty query only when the user activates `Create
 <query>` with Enter or click. Without a factory the trimmed query is both
@@ -172,6 +180,18 @@ listbox popup core (ADR 0019 and ADR 0023):
   the last enabled real control in the field composite, closes and inerts the
   popup, then lets the browser perform its native Tab navigation. Radio-group,
   positive-tabindex and end-of-page behavior follows the browser's order.
+
+## ColorPicker
+
+`ColorPicker` is a controlled or uncontrolled field button with a canonical
+opaque `#RRGGBB` value. It opens a responsive editor as a `Popover` at wide
+widths and a bottom `Sheet` on narrow screens. The editor combines a native
+color input shortcut, labeled Red/Green/Blue `Slider`s, a hex `Input`, and a
+Done action. `onValueChange` reports uppercase hex values; malformed external
+values fall back to black. When `name` is present, one hidden input submits the
+canonical value unless the control is disabled. `Field` names the trigger and
+the editor dialog uses `dialogLabel` (default `Choose color`). Use
+`Controller`, not `register()`, for form state.
 
 ## Recipes
 
@@ -463,9 +483,12 @@ immediately (no Done/Cancel step), keeps canonical `'HH:mm'` values while
 `mask` only reorders the columns and shows its separator, and centers muted
 `00` placeholder rows until the first interaction commits `00:00`. A plain
 mouse press stays clickable (pointer capture starts only after a 4px drag,
-whose ending click is suppressed and settles once), and the contained inset
-focus ring contrasts on both rows: `primary-foreground` on the selected
-primary fill, `ring-ring` on unselected options.
+whose ending click is suppressed and settles once). The stationary translucent
+`bg-secondary/80` center band marks the selected row, selected row text uses
+`text-foreground`, and every option has the contained inset
+`focus-visible:ring-ring` focus ring. Scrolling commits on native `scrollend`,
+with a feature-detected 150ms quiet fallback only when the element lacks
+`onscrollend`.
 
 ### Live today, masks, and strip animation
 
