@@ -120,11 +120,11 @@ export const Icons: Story = {
 export const OptionIcons: Story = {
   render: () => (
     <div className="w-full max-w-sm">
-      <Select aria-label="City" options={cities} defaultValue="kzn" defaultOpen />
+      <Select aria-label="City" options={cities} defaultValue="kzn" />
     </div>
   ),
   parameters: desc(
-    'Options carry icons and descriptions. The selected disabled Kazan row stays visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.',
+    'Options carry icons and descriptions. Open the field to see the selected disabled Kazan row stay visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.',
   ),
 }
 
@@ -291,7 +291,6 @@ export const ManyOptions: Story = {
           aria-label="Option"
           options={many}
           searchable
-          defaultOpen
           defaultValue="option-1000"
           placeholder="Search 1,000 options"
         />
@@ -299,7 +298,7 @@ export const ManyOptions: Story = {
     )
   },
   parameters: desc(
-    'The popup opens at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.',
+    'Open the field to see the popup at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.',
   ),
 }
 

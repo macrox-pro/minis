@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconCheck, IconLoader2, IconX } from '@tabler/icons-react'
+import { useState } from 'react'
+import { IconLoader2, IconUpload } from '@tabler/icons-react'
 
-import { IconButton, Spinner, Stack } from '@macrox-pro/minis'
+import { Button, Spinner, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Spinner> = {
@@ -9,7 +10,7 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'Spinner is an indeterminate activity indicator with control sizes and five colors. It renders a status region named Loading and spins a ring drawn with the current text color; children replace the ring, while `center` places decorative, non-focusable content over the default ring.',
+          'Spinner is an indeterminate activity indicator with control sizes and five colors. The no-center ring stays icon-sized; `center` expands the ring to the full control box and keeps caller content decorative and independently sized. Children replace the ring and take precedence.',
       },
     },
   },
@@ -41,7 +42,7 @@ export const Sizes: Story = {
     </Stack>
   ),
   parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. The box follows the control sizes; the ring is the small icon on `sm` and the large icon on `md` and `lg`.',
+    'Three sizes: `sm`, `md` (default), and `lg`. The control boxes are 32/40/48px; no-center rings are 16/24/24px, while rings with `center` fill their control boxes.',
   ),
 }
 
@@ -82,16 +83,34 @@ export const CustomContent: Story = {
 }
 
 export const CenterContent: Story = {
-  render: () => (
-    <Stack direction="row" align="center" gap="lg">
-      <Spinner size="sm" center={<IconCheck aria-hidden="true" className="size-icon-sm" />} />
-      <Spinner size="md" center={<IconCheck aria-hidden="true" className="size-icon-md" />} />
-      <IconButton aria-label="Stop loading">
-        <Spinner size="md" aria-hidden="true" center={<IconX aria-hidden="true" className="size-icon-md" />} />
-      </IconButton>
-    </Stack>
-  ),
+  render: () => {
+    const [cancelled, setCancelled] = useState(false)
+
+    return (
+      <Stack direction="column" gap="lg">
+        <Stack direction="row" align="center" gap="lg">
+          <Spinner size="sm" color="muted" center={<IconUpload aria-hidden="true" className="size-icon-sm" />} />
+          <Spinner size="md" color="muted" center={<IconUpload aria-hidden="true" className="size-icon-md" />} />
+          <Spinner size="lg" color="muted" center={<IconUpload aria-hidden="true" className="size-icon-lg" />} />
+        </Stack>
+        <div className="flex flex-wrap items-center gap-space-3">
+          <Spinner
+            size="md"
+            color="muted"
+            aria-hidden="true"
+            center={<IconUpload aria-hidden="true" className="size-icon-md" />}
+          />
+          <span role="status" aria-live="polite">
+            {cancelled ? 'Upload cancelled' : 'Uploading…'}
+          </span>
+          <Button type="button" variant="secondary" size="md" onClick={() => setCancelled((value) => !value)}>
+            {cancelled ? 'Retry' : 'Cancel'}
+          </Button>
+        </div>
+      </Stack>
+    )
+  },
   parameters: desc(
-    '`center` draws a stationary decorative glyph over the default ring without scaling it to the ring size. The first two spinners keep the default Loading status; the stop composition wraps an `aria-hidden` Spinner in a separately labelled IconButton so the button owns the action name and the spinner adds no live announcement.',
+    'Centered Upload glyphs keep their 16/20/24px icon size while each ring fills its 32/40/48px control. The lower wrapping row pairs one decorative `aria-hidden` Spinner with one persistent polite status and a sibling Cancel/Retry Button; the local toggle has no timer or network work, and the same Button stays mounted and focused.',
   ),
 }

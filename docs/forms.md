@@ -61,28 +61,28 @@ Set `orientation="horizontal"` for a checkbox, radio or switch with a regular-we
 
 ## Control matrix
 
-| Control            | Native element                           | `register()` | `Controller`      | Callback payload                                               |
-| ------------------ | ---------------------------------------- | ------------ | ----------------- | -------------------------------------------------------------- |
-| `Input`            | `input`                                  | yes          | optional          | `onChange` event                                               |
-| `Textarea`         | `textarea`                               | yes          | optional          | `onChange` event                                               |
-| `NativeSelect`     | `select`                                 | yes          | optional          | `onChange` event                                               |
-| `Select`           | button trigger + hidden input (`name`)   | no           | required          | `string \| null` (value accepts `string \| null`)              |
-| `MultiSelect`      | field button + hidden inputs (`name`)    | no           | required          | `string[]` (value accepts `string[]`)                          |
-| `ColorPicker`      | button trigger + hidden input (`name`)   | no           | required          | `#RRGGBB` through `onValueChange`                              |
-| `Checkbox`         | `input type=checkbox`                    | yes          | optional          | `onChange` event                                               |
-| `Radio`            | `input type=radio`                       | yes          | optional          | `onChange` event                                               |
-| `Switch`           | hidden `input type=checkbox role=switch` | no           | `onCheckedChange` | `boolean`                                                      |
-| `Slider` single    | `input type=range`                       | no           | `onValueChange`   | number through `onValueChange`, event through `onChange`       |
-| `Slider` range     | two thumbs sharing `name`                | no           | `onValueChange`   | `[number, number]`                                             |
-| `SegmentedControl` | one radio per item under one `name`      | no           | `onValueChange`   | `string`                                                       |
-| `PinInput`         | digit cells                              | no           | `onValueChange`   | `string`                                                       |
-| `CalendarStrip`    | buttons                                  | no           | `date`/`onChange` | `Date`                                                         |
-| `Calendar`         | buttons                                  | no           | `onValueChange`   | `Date` (value accepts `Date \| null`)                          |
-| `CalendarRange`    | buttons                                  | no           | `onValueChange`   | `{ from: Date; to?: Date }` (value accepts `null`)             |
-| `DatePicker`       | button trigger                           | no           | `onValueChange`   | `Date` (value accepts `Date \| null`; open via `onOpenChange`) |
-| `DateInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `Date \| null` (value accepts `Date \| null`)                  |
-| `TimeInput`        | `input` (optional picker button)         | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
-| `TimePicker`       | two wheel listbox columns                | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
+| Control            | Native element                                  | `register()` | `Controller`      | Callback payload                                               |
+| ------------------ | ----------------------------------------------- | ------------ | ----------------- | -------------------------------------------------------------- |
+| `Input`            | `input`                                         | yes          | optional          | `onChange` event                                               |
+| `Textarea`         | `textarea`                                      | yes          | optional          | `onChange` event                                               |
+| `NativeSelect`     | `select`                                        | yes          | optional          | `onChange` event                                               |
+| `Select`           | button or inline input + hidden input (`name`)  | no           | required          | `string \| null` (value accepts `string \| null`)              |
+| `MultiSelect`      | button or inline input + hidden inputs (`name`) | no           | required          | `string[]` (value accepts `string[]`)                          |
+| `ColorPicker`      | button trigger + hidden input (`name`)          | no           | required          | `#RRGGBB` through `onValueChange`                              |
+| `Checkbox`         | `input type=checkbox`                           | yes          | optional          | `onChange` event                                               |
+| `Radio`            | `input type=radio`                              | yes          | optional          | `onChange` event                                               |
+| `Switch`           | hidden `input type=checkbox role=switch`        | no           | `onCheckedChange` | `boolean`                                                      |
+| `Slider` single    | `input type=range`                              | no           | `onValueChange`   | number through `onValueChange`, event through `onChange`       |
+| `Slider` range     | two thumbs sharing `name`                       | no           | `onValueChange`   | `[number, number]`                                             |
+| `SegmentedControl` | one radio per item under one `name`             | no           | `onValueChange`   | `string`                                                       |
+| `PinInput`         | digit cells                                     | no           | `onValueChange`   | `string`                                                       |
+| `CalendarStrip`    | buttons                                         | no           | `date`/`onChange` | `Date`                                                         |
+| `Calendar`         | buttons                                         | no           | `onValueChange`   | `Date` (value accepts `Date \| null`)                          |
+| `CalendarRange`    | buttons                                         | no           | `onValueChange`   | `{ from: Date; to?: Date }` (value accepts `null`)             |
+| `DatePicker`       | button trigger                                  | no           | `onValueChange`   | `Date` (value accepts `Date \| null`; open via `onOpenChange`) |
+| `DateInput`        | `input` (optional picker button)                | no           | `onValueChange`   | `Date \| null` (value accepts `Date \| null`)                  |
+| `TimeInput`        | `input` (optional picker button)                | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
+| `TimePicker`       | two wheel listbox columns                       | no           | `onValueChange`   | `'HH:mm' \| null` (value accepts `'HH:mm' \| null`)            |
 
 Native form submission: `Switch`, `SegmentedControl`, and range `Slider` submit
 under one `name` (the range submits two entries). `PinInput` submits through its
@@ -113,6 +113,13 @@ listbox popup core (ADR 0019, ADR 0023 and ADR 0024):
   shared non-modal anchored popup at every width; the popup has no Sheet or
   dialog wrapper and opening keeps focus in the input. `Field` labels and
   descriptions attach to this input. A `Controller` ref works in either mode.
+- In editable `MultiSelect`, a primary click directly on the enabled field's
+  passive surface focuses the inline input and begins editing synchronously.
+  The passive mousedown does not move focus to the wrapper. Disabled fields,
+  interactive adornments or nested targets, prevented events and non-primary
+  clicks do not activate the field. Caller event handlers keep their
+  cancellation behavior. This passive-surface activation contract applies only
+  to editable `MultiSelect`; `Select` adds no field-level activation handlers.
 - Non-searchable popups focus the listbox, which owns `aria-activedescendant`;
   searchable popups (`Select` default off, `MultiSelect` default on) focus the
   search input combobox, which owns `aria-controls` and `aria-activedescendant`.
@@ -176,6 +183,13 @@ listbox popup core (ADR 0019, ADR 0023 and ADR 0024):
 - Composite `onBlur` fires once when focus leaves the field plus popup, so
   `field.onBlur` works directly. Hidden inputs submit with `FormData` but do not
   provide constraint validation.
+- Removing one chip affects only its value. Clear removes enabled and raw
+  selected values while preserving disabled selections. When an editable
+  popup is closed, chip Remove and Clear restore focus to the inline input
+  without reopening the popup; a controlled `open` prop still owns whether the
+  popup opens. A standalone `Tag` is display content. `MultiSelect` supplies a
+  separate named Remove action for each chip, so the Tag content itself is not
+  the removal control.
 - Forward Tab from the editable popup's `Edit options` or `Done` footer focuses
   the last enabled real control in the field composite, closes and inerts the
   popup, then lets the browser perform its native Tab navigation. Radio-group,

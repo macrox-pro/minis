@@ -25,14 +25,14 @@ Add an additive `center?: ReactNode` prop to `Spinner`. The public trio stays `S
 ### UX map
 
 - **Loading**: the ring spins; optional centered glyph remains stationary and visually centered at every `size` (`sm`, `md`, `lg`) and `color` variant.
-- **Stop/cancel composition**: a separate labelled `IconButton` (or `Button`) owns the action and accessible name (for example "Stop"), containing an `aria-hidden` `Spinner` and a caller-supplied cross/stop glyph in `center`. Pressing the button invokes the stop action. `Spinner` itself never becomes a button and adds no nested live announcement.
+- **Stop/cancel composition**: keep a persistent status row with a decorative `Spinner` (`aria-hidden="true"`) and one polite live status message. A sibling native `Button` owns the Cancel or Retry action and its accessible name. `Spinner` itself is not the action button.
 - **Custom ring**: existing `children` content renders exactly as before; no center overlay is shown.
 
 ### Accessibility
 
 - `center` is `aria-hidden` and non-focusable, so decorative icons/glyphs are never announced or added to the tab order.
-- The Spinner status name remains `Loading` by default, overridable by the caller; when the Spinner is decorative inside a labelled action button, the caller sets `aria-hidden="true"` on the Spinner and the button carries the accessible name.
-- No interactive controls belong inside `center`; actions stay in the surrounding labelled button. `Spinner` does not add a second live region or trap focus.
+- The Spinner status name remains `Loading` by default, overridable by the caller. When a separate polite status message carries the announcement, the caller may set `aria-hidden="true"` on a decorative Spinner; the sibling action button keeps its own accessible name.
+- No interactive controls belong inside `center`; action controls are siblings of the status row. Keep one live region for the operation status. `Spinner` does not trap focus.
 - The reduced-motion rule disables ring rotation; the center content is already stationary.
 
 ### Reuse and boundaries
@@ -50,5 +50,30 @@ Add an additive `center?: ReactNode` prop to `Spinner`. The public trio stays `S
 ## Consequences
 
 - `Spinner` gains one optional prop and one internal centered part; all existing behavior (custom `children` replacement, status naming, sizes, colors, reduced motion) is preserved.
-- Callers can place a decorative icon or glyph inside the default ring; stop controls are composed as an externally labelled button around an `aria-hidden` Spinner and caller glyph.
-- Verification: tests cover the default ring, custom `children` replacing the ring and winning over `center`, centered content in a stationary `aria-hidden` non-focusable span, ring-only SVG sizing not resizing a nested caller icon, unchanged and overridable status semantics, reduced-motion behavior, and an accessible stop-button example without nested focusable/live content. Extend the existing replacement/size story with centered content and the stop composition; verify icon dimensions, centering and nested SVG sizing in Storybook/browser at narrow and wide widths.
+- Callers can place decorative content inside the default ring. The stop example uses a persistent polite status row and a sibling action button; the optional `center` API and caller-selected content remain unchanged.
+- Verification: tests cover the default ring, custom `children` replacing the ring and winning over `center`, centered content in a stationary `aria-hidden` non-focusable span, ring-only SVG sizing not resizing a nested caller icon, unchanged and overridable status semantics, reduced-motion behavior, and a persistent polite status row with a sibling Cancel/Retry button. Verify caller-selected glyph sizing and centering in Storybook/browser at narrow and wide widths.
+
+## Update (2026-12-31): centered ring geometry
+
+The default ring keeps its existing icon-scale geometry when `center` is absent:
+16px at `sm`, 24px at `md`, and 24px at `lg`, using the `r=9` / `M21` ring
+path. When `center` is present, the ring fills the full control box: 32px,
+40px, and 48px, using the `r=10` / `M22` path. A private centered-ring recipe
+choice supplies these dimensions; the public API and `spinnerVariants` root
+recipe do not change. Callers may choose icon-scale glyphs of 16px, 20px, and
+24px as visual examples; Spinner does not size caller content. Existing
+`children` precedence, status naming, decorative center semantics, and
+reduced-motion behavior remain as documented above.
+
+## Update (2026-12-31): persistent stop status composition
+
+This update supersedes the earlier stop/cancel example and verification wording
+above wherever they placed the Spinner inside the action button. The approved
+composition keeps a persistent status row with a decorative, `aria-hidden`
+Spinner and one polite live status message, then places a native `Button` named
+Cancel or Retry beside it as a sibling. The status stays mounted as local demo
+state changes; the example uses no timer or network request.
+
+This composition does not change the general Spinner API: `center` remains an
+optional caller-provided decorative slot, `children` still replace the default
+ring, and the caller controls the dimensions of centered content.

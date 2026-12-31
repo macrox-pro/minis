@@ -28,10 +28,10 @@ The 15 sized components default to `md`. The step selects a value within a famil
 | Button label font size   |  15 |  16 |  17 |
 
 - `Button`, `Input`, `NativeSelect`, `Select`, `MultiSelect`, `DateInput`, `TimeInput` and `DatePicker` use the control size as a minimum-height floor and share horizontal padding where they are fields. Fields keep 17px text at all three sizes. An adornment reserves its icon width and gap on the corresponding side. MultiSelect's `chipsPlacement="below"` keeps the field on that floor and lets the chip row add only the height its wrapped content needs.
-- `IconButton` and `PinInput` cells keep square control sizes and do not shrink inside flex layouts. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
+- `IconButton` and `PinInput` cells keep square control sizes and do not shrink inside flex layouts. `MultiSelect` chip Remove actions use a 32px square `IconButton` with a 16px glyph at every field size. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
 - `Avatar` and `AvatarStack` use the avatar scale. The stack overlap is one fifth of the avatar size.
-- `Tag` uses control height, small control padding and Caption level 1. `Badge` counts use icon heights, while dots have their own diameters.
-- `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` scales the box and uses the large icon size for both medium and large rings; `CircularProgress` uses the control scale for its ring box.
+- `Tag` uses control height, small control padding and Caption level 1; standalone Tag content has no built-in remove action. `Badge` counts use icon heights, while dots have their own diameters.
+- `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` keeps its no-center ring at 16/24/24px for `sm`/`md`/`lg`; with `center`, the ring fills the 32/40/48px control box with 16/20/24px glyphs as caller-selected visual examples; Spinner does not size caller content. `CircularProgress` uses the control scale for its ring box.
 - `Cell` uses a 16px `gap-space-4` between the leading content, copy and trailing content. Its subtitle uses Caption 1 at 13px with a 20px line height; the copy stays grouped when the leading icon or media wraps.
 - `Textarea` uses native `rows`, a minimum height of one large control, medium horizontal padding and small vertical padding.
 

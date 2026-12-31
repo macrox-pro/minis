@@ -651,6 +651,202 @@ describe('MultiSelect', () => {
       expect(document.querySelector('[data-slot="popover"]')).toBeNull()
     })
 
+    it('activates the editable field from passive mousedown and click, opening once and preserving the focused draft', async () => {
+      const onFocus = vi.fn()
+      const onBlur = vi.fn()
+      const onOpenChange = vi.fn()
+      const view = render(
+        <>
+          <MultiSelect
+            options={options}
+            defaultValue={['msk']}
+            editable
+            onFocus={onFocus}
+            onBlur={onBlur}
+            onOpenChange={onOpenChange}
+          />
+          <button type="button" data-testid="outside">
+            Outside
+          </button>
+        </>,
+      )
+      const field = fieldOf(view.container)
+      const input = editableInputOf(view.container)
+
+      expect(fireEvent.mouseDown(field, { button: 0 })).toBe(false)
+      expect(input).not.toHaveFocus()
+      fireEvent.click(field, { button: 0 })
+      await findListbox()
+      expect(input).toHaveFocus()
+      expect(onFocus).toHaveBeenCalledTimes(1)
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(onBlur).not.toHaveBeenCalled()
+
+      fireEvent.change(input, { target: { value: 'Peters' } })
+      input.setSelectionRange(2, 2)
+      expect(fireEvent.mouseDown(field, { button: 0 })).toBe(false)
+      fireEvent.click(field, { button: 0 })
+      expect(input).toHaveValue('Peters')
+      expect(input.selectionStart).toBe(2)
+      expect(input.selectionEnd).toBe(2)
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(onFocus).toHaveBeenCalledTimes(1)
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      expect(input).toHaveFocus()
+      fireEvent.click(field, { button: 0 })
+      await findListbox()
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false, true])
+      expect(onFocus).toHaveBeenCalledTimes(1)
+      expect(onBlur).not.toHaveBeenCalled()
+
+      screen.getByTestId('outside').focus()
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      expect(onBlur).toHaveBeenCalledTimes(1)
+      view.unmount()
+
+      const refusedOpenChange = vi.fn()
+      const refusedFocus = vi.fn()
+      const refused = render(
+        <form>
+          <MultiSelect
+            options={options}
+            value={['msk']}
+            name="cities"
+            editable
+            open={false}
+            onOpenChange={refusedOpenChange}
+            onFocus={refusedFocus}
+          />
+        </form>,
+      )
+      const refusedField = fieldOf(refused.container)
+      const refusedInput = editableInputOf(refused.container)
+      fireEvent.click(refusedField, { button: 0 })
+      expect(refusedInput).toHaveFocus()
+      expect(refusedFocus).toHaveBeenCalledTimes(1)
+      expect(refusedOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+      fireEvent.click(refusedField, { button: 0 })
+      expect(refusedOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(refusedInput).toHaveValue('')
+      expect(chipsOf(refused.container)).toHaveLength(1)
+      expect(new FormData(refused.container.querySelector('form')!).getAll('cities')).toEqual(['msk'])
+    })
+
+    it('removes a closed chip and clears without reopening, restoring focus and retaining disabled values', async () => {
+      const onValueChange = vi.fn()
+      const onOpenChange = vi.fn()
+      const onFocus = vi.fn()
+      const view = render(
+        <form>
+          <MultiSelect
+            options={options}
+            defaultValue={['spb', 'kzn', 'msk']}
+            name="cities"
+            editable
+            clearable
+            onValueChange={onValueChange}
+            onOpenChange={onOpenChange}
+            onFocus={onFocus}
+          />
+        </form>,
+      )
+      const form = view.container.querySelector('form') as HTMLFormElement
+      const field = fieldOf(view.container)
+      const input = editableInputOf(view.container)
+      expect(new FormData(form).getAll('cities')).toEqual(['spb', 'kzn', 'msk'])
+
+      const removeMoscow = screen.getByRole('button', { name: 'Remove Moscow' })
+      removeMoscow.focus()
+      expect(removeMoscow).toHaveFocus()
+      fireEvent.click(removeMoscow)
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(['spb', 'kzn'])
+      expect(chipsOf(view.container).map((chip) => chip.textContent)).toEqual(['Petersburg', 'Kazan'])
+      expect(input).toHaveFocus()
+      expect(onFocus).toHaveBeenCalledTimes(1)
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+      expect(new FormData(form).getAll('cities')).toEqual(['spb', 'kzn'])
+
+      const clear = screen.getByRole('button', { name: 'Clear selection' })
+      clear.focus()
+      fireEvent.click(clear)
+      expect(onValueChange).toHaveBeenCalledTimes(2)
+      expect(onValueChange).toHaveBeenLastCalledWith(['kzn'])
+      expect(chipsOf(view.container).map((chip) => chip.textContent)).toEqual(['Kazan'])
+      expect(input).toHaveFocus()
+      expect(onFocus).toHaveBeenCalledTimes(2)
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+      expect(new FormData(form).getAll('cities')).toEqual(['kzn'])
+      expect(screen.getByRole('button', { name: 'Remove Kazan' })).toBeDisabled()
+      expect(view.container.querySelector('[data-slot="multi-select-clear"]')).toBeNull()
+
+      fireEvent.click(field, { button: 0 })
+      await findListbox()
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(input).toHaveFocus()
+    })
+
+    it('keeps custom after actions, native input clicks and disabled or non-primary surfaces separate from field activation', async () => {
+      const onInputClick = vi.fn()
+      const onAfterClick = vi.fn()
+      const onOpenChange = vi.fn()
+      const view = render(
+        <MultiSelect
+          options={options}
+          defaultValue={['msk']}
+          editable
+          onClick={onInputClick}
+          onOpenChange={onOpenChange}
+          after={
+            <button type="button" data-testid="after-action" onClick={onAfterClick}>
+              After
+            </button>
+          }
+        />,
+      )
+      const field = fieldOf(view.container)
+      const input = editableInputOf(view.container)
+      const afterAction = screen.getByTestId('after-action')
+
+      expect(fireEvent.mouseDown(field, { button: 1 })).toBe(true)
+      fireEvent.click(field, { button: 1 })
+      expect(input).not.toHaveFocus()
+      expect(onOpenChange).not.toHaveBeenCalled()
+
+      expect(fireEvent.mouseDown(afterAction, { button: 0 })).toBe(true)
+      fireEvent.click(afterAction)
+      expect(onAfterClick).toHaveBeenCalledTimes(1)
+      expect(input).not.toHaveFocus()
+      expect(onInputClick).not.toHaveBeenCalled()
+      expect(onOpenChange).not.toHaveBeenCalled()
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+
+      expect(fireEvent.mouseDown(input, { button: 0 })).toBe(true)
+      input.focus()
+      fireEvent.click(input)
+      await findListbox()
+      expect(onInputClick).toHaveBeenCalledTimes(1)
+      expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true])
+      expect(input).toHaveFocus()
+      view.unmount()
+
+      const disabledOpenChange = vi.fn()
+      const disabled = render(
+        <MultiSelect options={options} defaultValue={['msk']} editable disabled onOpenChange={disabledOpenChange} />,
+      )
+      const disabledField = fieldOf(disabled.container)
+      const disabledInput = editableInputOf(disabled.container)
+      expect(fireEvent.mouseDown(disabledField, { button: 0 })).toBe(true)
+      fireEvent.click(disabledField, { button: 0 })
+      expect(disabledInput).not.toHaveFocus()
+      expect(disabledOpenChange).not.toHaveBeenCalled()
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+    })
+
     it('creates once on explicit Enter, clears the draft, and keeps empty-query Backspace for the last chip', async () => {
       const createOption = vi.fn((input: string) => ({ value: `id:${input}`, label: `City ${input}` }))
       const onOptionsChange = vi.fn()

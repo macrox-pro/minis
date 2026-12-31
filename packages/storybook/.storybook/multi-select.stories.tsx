@@ -84,14 +84,13 @@ export const ManyOptions: Story = {
           options={many}
           defaultValue={['option-1000']}
           searchable={false}
-          defaultOpen
           placeholder="1,000 options"
         />
       </div>
     )
   },
   parameters: desc(
-    'A 1,000-option list virtualizes automatically and starts at a distant selected row. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.',
+    'Open the field to see a 1,000-option list that virtualizes automatically. Disabled Option 1000 remains selected, and the list starts at the first enabled row, Option 1. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.',
   ),
 }
 
@@ -207,11 +206,17 @@ export const Editable: Story = {
 export const EditableUncontrolled: Story = {
   render: () => (
     <div className="w-full">
-      <MultiSelect aria-label="Cities" options={cities} defaultValue={['msk']} editable />
+      <MultiSelect
+        aria-label="Cities"
+        options={cities}
+        defaultValue={['msk']}
+        before={<IconMapPin aria-hidden="true" />}
+        editable
+      />
     </div>
   ),
   parameters: desc(
-    'Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.',
+    'Editable without a `createOption` factory, with an `IconMapPin` `before` adornment: the explicit Create action uses the trimmed query as both value and label and marks it custom. Click the passive field surface around the input to focus it and open the listbox. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.',
   ),
 }
 
@@ -281,11 +286,11 @@ export const EditableManageOptions: Story = {
 export const EditableDisabledSelection: Story = {
   render: () => (
     <div className="w-full">
-      <MultiSelect aria-label="Cities" options={cities} defaultValue={['msk', 'kzn']} editable clearable defaultOpen />
+      <MultiSelect aria-label="Cities" options={cities} defaultValue={['msk', 'kzn']} editable clearable />
     </div>
   ),
   parameters: desc(
-    'Kazan is selected and disabled in both the chip row and open listbox. Its chip Remove button is disabled, the option row is muted with a selected check, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.',
+    'Kazan is selected and disabled in the chip row; open the field to see its muted, selected listbox row with a check. Its chip Remove button is disabled, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.',
   ),
 }
 

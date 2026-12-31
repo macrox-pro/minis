@@ -1609,7 +1609,7 @@
       },
       {
         "name": "ManyOptions",
-        "description": "A 1,000-option list virtualizes automatically and starts at a distant selected row. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.",
+        "description": "Open the field to see a 1,000-option list that virtualizes automatically. Disabled Option 1000 remains selected, and the list starts at the first enabled row, Option 1. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.",
         "hidden": false
       },
       {
@@ -1639,7 +1639,7 @@
       },
       {
         "name": "EditableUncontrolled",
-        "description": "Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.",
+        "description": "Editable without a `createOption` factory, with an `IconMapPin` `before` adornment: the explicit Create action uses the trimmed query as both value and label and marks it custom. Click the passive field surface around the input to focus it and open the listbox. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.",
         "hidden": false
       },
       {
@@ -1654,7 +1654,7 @@
       },
       {
         "name": "EditableDisabledSelection",
-        "description": "Kazan is selected and disabled in both the chip row and open listbox. Its chip Remove button is disabled, the option row is muted with a selected check, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.",
+        "description": "Kazan is selected and disabled in the chip row; open the field to see its muted, selected listbox row with a check. Its chip Remove button is disabled, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.",
         "hidden": false
       },
       {
@@ -2219,7 +2219,7 @@
       },
       {
         "name": "OptionIcons",
-        "description": "Options carry icons and descriptions. The selected disabled Kazan row stays visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.",
+        "description": "Options carry icons and descriptions. Open the field to see the selected disabled Kazan row stay visible with a muted treatment and check; it is unavailable to pointer and keyboard selection.",
         "hidden": false
       },
       {
@@ -2259,7 +2259,7 @@
       },
       {
         "name": "ManyOptions",
-        "description": "The popup opens at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.",
+        "description": "Open the field to see the popup at a selected distant row in a 1,000-option list. Rows are measured and virtualized automatically; the active descendant stays mounted while keyboard navigation moves through the list.",
         "hidden": false
       },
       {
@@ -2384,7 +2384,7 @@
       },
       {
         "name": "RangeWithIcons",
-        "description": "The range mode takes the same `before` and `after` slots around the track.",
+        "description": "The range mode takes the same `before` and `after` slots around the track; minus and plus mark the lower and upper ends of the range.",
         "hidden": false
       },
       {
@@ -2444,7 +2444,7 @@
       },
       {
         "name": "Sizes",
-        "description": "Three sizes: `sm`, `md` (default), and `lg`. The box follows the control sizes; the ring is the small icon on `sm` and the large icon on `md` and `lg`.",
+        "description": "Three sizes: `sm`, `md` (default), and `lg`. The control boxes are 32/40/48px; no-center rings are 16/24/24px, while rings with `center` fill their control boxes.",
         "hidden": false
       },
       {
@@ -2469,7 +2469,7 @@
       },
       {
         "name": "CenterContent",
-        "description": "`center` draws a stationary decorative glyph over the default ring without scaling it to the ring size. The first two spinners keep the default Loading status; the stop composition wraps an `aria-hidden` Spinner in a separately labelled IconButton so the button owns the action name and the spinner adds no live announcement.",
+        "description": "Centered Upload glyphs keep their 16/20/24px icon size while each ring fills its 32/40/48px control. The lower wrapping row pairs one decorative `aria-hidden` Spinner with one persistent polite status and a sibling Cancel/Retry Button; the local toggle has no timer or network work, and the same Button stays mounted and focused.",
         "hidden": false
       }
     ]
@@ -2894,17 +2894,17 @@
       },
       {
         "name": "After",
-        "description": "The `after` slot holds a trailing icon, useful for a chip the caller makes removable.",
+        "description": "The `after` slot holds a decorative trailing icon; here a check marks a verified tag. Tag content stays presentational rather than a remove control.",
         "hidden": false
       },
       {
         "name": "BeforeAndAfter",
-        "description": "Both slots together frame the label.",
+        "description": "Both decorative slots together frame the label: a leading tag icon and a trailing check.",
         "hidden": false
       },
       {
         "name": "Group",
-        "description": "Several tags in a wrapping row: mixed sizes, an adorned chip, and a long label that widens the chip without changing its height.",
+        "description": "Several tags in a wrapping row: mixed sizes, an adorned chip, a long label that keeps the chip height, and a real removable Topic chip. `Tag` stays presentational: the story places a separate 32px IconButton named `Remove Topic` in the `after` slot, then swaps only that chip for a `Restore Topic` Button and returns focus to the new action.",
         "hidden": false
       }
     ]

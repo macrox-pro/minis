@@ -92,3 +92,26 @@ reopening only on arrow keys leaves ordinary typing, paste and IME edits broken.
 The draft-only contract preserves the form-value rules above and gives a direct
 keyboard edit path. Regression checks cover open and closed popup states,
 `FormData`, callbacks, paste/IME, controlled refusal and dismissal restoration.
+
+## Update (2026-12-31): editable field activation and action focus
+
+Owner approval: 2026-12-31 (T4 addendum #33–36/#40).
+
+In editable `MultiSelect`, an enabled field's passive surface is an activation
+target. A primary click directly on that surface focuses the inline input and
+begins editing synchronously; the passive mousedown does not move focus to the
+wrapper. A disabled field, an interactive adornment or nested target, a
+prevented event, or a non-primary click does not activate the field. Caller
+handlers retain their normal cancellation behavior. This contract is specific
+to editable `MultiSelect`; `Select` adds no field-level activation handlers.
+
+Chip removal and Clear remain separate actions from field activation. Removing
+a chip affects only that chip; Clear removes enabled and raw selected values
+while preserving disabled selected values. When the popup is closed, either
+action restores focus to the editable input without reopening the popup. A
+controlled parent may refuse an open request, so restoring focus does not
+change the controlled popup state.
+
+Standalone `Tag` remains caller-provided display content. `MultiSelect` owns a
+separate named Remove action for each chip; callers do not turn the `Tag`
+content itself into the removal control.

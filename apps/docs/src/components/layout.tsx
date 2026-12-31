@@ -39,7 +39,7 @@ const layoutVariants = tv({
     sidebarRevealInner: 'max-h-full min-h-0',
     sidebar:
       'max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] min-h-0 w-full overflow-y-auto overscroll-contain p-space-2 md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)]',
-    main: 'min-w-0 flex-1',
+    main: 'isolate min-w-0 flex-1',
     navSection: 'flex flex-col gap-space-2',
     navList: 'm-0 flex list-none flex-col gap-space-1 p-0',
     navLink:
