@@ -424,8 +424,10 @@ export const components: ComponentContent[] = [
     name: 'Spinner',
     group: 'feedback',
     storyFile: 'spinner',
-    summary: 'Indeterminate activity indicator in three sizes and five semantic colors.',
-    accessibility: 'Announces role=status with aria-label Loading unless children provide content.',
+    summary:
+      'Indeterminate activity indicator in three sizes and five semantic colors. The no-center ring is 16/24/24px; with center content it fills the 32/40/48px control while caller glyphs keep their own size.',
+    accessibility:
+      'Announces a polite status named Loading with the default ring. Centered content is decorative; children replace the ring and remove the default Loading name.',
   },
   {
     name: 'Progress',

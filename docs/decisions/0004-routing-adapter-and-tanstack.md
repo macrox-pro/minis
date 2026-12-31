@@ -62,3 +62,35 @@ and Back/Back-swipe traversal stops replaying motion.
   desktop browser or jsdom tests; that device check stays unverified unless run
   on a real device. Synthetic history traversals, `popstate`-style location
   changes and the Playground browser check cover the transition skip logic.
+
+## Update (2026-12-31): Playground-only Back transition policy
+
+The Playground adds an application-local exception to the shared default that
+backward traversal skips View Transitions. It does not change the adapter API or
+shared runtime. The Playground enables transitions only when
+`document.startViewTransition` is callable and
+`CSS.supports("selector(:active-view-transition-type(a))")` is true. This
+capability check avoids TanStack's untyped View Transition fallback in browsers
+that expose `startViewTransition` without typed transitions, including Safari
+18.0 and 18.1. If either capability is missing, the Playground skips app
+transitions.
+
+Only an explicit in-app Back button may request a reverse animation. The app
+uses its router-scoped history subscription to admit `router.history.go(-1)`
+only for a one-time request from the current entry to its exact preceding
+entry, matched by distinct entry keys and finite indices. The request is guarded
+against duplicate dispatch and cleared by the next history notification; the
+transition resolver uses the pop type only for that matching request and uses
+the default resolver otherwise. It never calls `window.history.go(-1)`. Native
+or browser Back/swipe traversal has no app-origin ticket and skips the View
+Transition; canceled native swipes do nothing. Host/system Back remains direct
+through the existing adapter and overlay-first LIFO behavior. Forward navigation
+keeps the shared push behavior.
+
+The Playground enables TanStack `scrollRestoration: true`. On a committed path
+change it resets stale mobile menu state so a route does not reopen a menu. If
+a route match is pending when transition types are resolved, it consumes any
+Back request and returns `false` synchronously; it does not wait for loading or
+use timers. Existing pending UI remains visible. This policy adds no shared API,
+dependency, gesture recognizer or history stack. Physical iOS Safari and host
+WebView behavior still requires owner verification after release.
