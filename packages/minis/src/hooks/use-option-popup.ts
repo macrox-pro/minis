@@ -163,6 +163,7 @@ function useOptionPopup({
   return {
     visibleOptions,
     createQuery,
+    activeIndex,
     activeOption,
     activeId,
     createActive,

@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -54,6 +56,20 @@ async function focusEditable(container: HTMLElement): Promise<HTMLInputElement> 
   return input
 }
 
+async function mountedActiveOption(input: HTMLInputElement): Promise<HTMLElement> {
+  let active: HTMLElement | null = null
+  await waitFor(() => {
+    const id = input.getAttribute('aria-activedescendant')
+    expect(id).toBeTruthy()
+    active = id == null ? null : document.getElementById(id)
+    expect(active).toHaveAttribute('role', 'option')
+    const listboxId = input.getAttribute('aria-controls')
+    expect(listboxId).toBeTruthy()
+    expect(document.getElementById(listboxId!)?.contains(active)).toBe(true)
+  })
+  return active!
+}
+
 beforeEach(() => {
   stubMatchMedia({ md: true, reducedMotion: false })
 })
@@ -63,6 +79,41 @@ afterEach(() => {
 })
 
 describe('MultiSelect', () => {
+  it('keeps editable active descendants mounted through server rendering and hydration', async () => {
+    const many: SelectOption[] = Array.from({ length: 80 }, (_, index) => ({
+      value: `option-${index + 1}`,
+      label: `Option ${index + 1}`,
+    }))
+    const element = <MultiSelect aria-label="Cities" options={many} defaultValue={['option-80']} editable defaultOpen />
+    const html = renderToString(element)
+    expect(html).not.toContain('aria-activedescendant=')
+    expect(html).not.toContain('role="option"')
+
+    const container = document.createElement('div')
+    container.innerHTML = html
+    document.body.append(container)
+    const recoverableErrors: unknown[] = []
+    let root: ReturnType<typeof hydrateRoot> | undefined
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, element, { onRecoverableError: (error) => recoverableErrors.push(error) })
+      })
+      const input = container.querySelector<HTMLInputElement>('[data-slot="multi-select-input"]')!
+      await waitFor(() => {
+        const activeId = input.getAttribute('aria-activedescendant')
+        expect(activeId).toBeTruthy()
+        const active = document.getElementById(activeId!)
+        expect(active).toHaveAttribute('role', 'option')
+        expect(active).toHaveAttribute('aria-posinset', '80')
+        expect(document.getElementById(input.getAttribute('aria-controls')!)?.contains(active)).toBe(true)
+      })
+      expect(recoverableErrors).toEqual([])
+    } finally {
+      if (root) await act(async () => root?.unmount())
+      container.remove()
+    }
+  })
+
   describe('field, chips and value', () => {
     it('wires Field, slots, trigger ARIA and ref and hides the placeholder when filled', () => {
       const ref = { current: null as HTMLButtonElement | null }
@@ -272,6 +323,44 @@ describe('MultiSelect', () => {
       expect(document.querySelector('[data-slot="popover"]')).not.toBeNull()
     })
 
+    it('virtualizes long lists while keeping a distant selected option active and mounted', async () => {
+      const many: SelectOption[] = Array.from({ length: 5_000 }, (_, index) => ({
+        value: `option-${index + 1}`,
+        label: `Option ${index + 1}`,
+      }))
+      render(<MultiSelect options={many} defaultValue={['option-5000']} searchable={false} defaultOpen />)
+      await findPopup('popover')
+      const listbox = listboxOf()
+      await waitFor(() => expect(listbox).toHaveFocus())
+
+      const activeId = listbox.getAttribute('aria-activedescendant')!
+      const active = document.getElementById(activeId)!
+      expect(active).toHaveAttribute('aria-posinset', '5000')
+      expect(active).toHaveAttribute('aria-setsize', '5000')
+      expect(listbox.contains(active)).toBe(true)
+      expect(listbox.querySelectorAll('[data-slot="multi-select-option"]').length).toBeLessThan(30)
+
+      fireEvent.keyDown(listbox, { key: 'Home' })
+      await waitFor(() => {
+        const next = document.getElementById(listbox.getAttribute('aria-activedescendant')!)
+        expect(next).toHaveAttribute('aria-posinset', '1')
+      })
+      expect(listbox.querySelectorAll('[data-slot="multi-select-option"]').length).toBeLessThan(30)
+    })
+
+    it('keeps a selected disabled option unavailable while preserving its selected state', async () => {
+      render(<MultiSelect options={options} defaultValue={['kzn']} searchable={false} defaultOpen />)
+      await findPopup('popover')
+      const listbox = listboxOf()
+      const disabled = listbox.querySelector<HTMLElement>('[data-slot="multi-select-option"][aria-disabled="true"]')!
+
+      expect(disabled).toHaveAttribute('data-disabled', 'true')
+      expect(disabled).toHaveClass('text-muted-foreground')
+      expect(disabled).toHaveAttribute('aria-selected', 'true')
+      expect(disabled.querySelector('[data-slot="multi-select-option-check"]')).not.toBeNull()
+      expect(document.getElementById(listbox.getAttribute('aria-activedescendant')!)).not.toBe(disabled)
+    })
+
     it('closes on Escape, returns focus to the trigger and keeps one host Back owner at both widths', async () => {
       for (const wide of [true, false]) {
         stubMatchMedia({ md: wide, reducedMotion: false })
@@ -471,6 +560,97 @@ describe('MultiSelect', () => {
   })
 
   describe('editable options, forms and layout', () => {
+    it('publishes only mounted active rows while filtering, reopening and rendering without virtualization', async () => {
+      const view = render(<MultiSelect options={options} editable virtual={false} />)
+      const input = await focusEditable(view.container)
+      const first = await mountedActiveOption(input)
+
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      const next = await mountedActiveOption(input)
+      expect(next).not.toBe(first)
+
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      expect(await mountedActiveOption(input)).toHaveTextContent('Petersburg')
+
+      fireEvent.change(input, { target: { value: 'no matching city' } })
+      expect(await mountedActiveOption(input)).toHaveAttribute('data-slot', 'multi-select-create-option')
+
+      view.rerender(<MultiSelect options={[]} editable virtual={false} />)
+      fireEvent.change(input, { target: { value: '' } })
+      await waitFor(() => expect(input).not.toHaveAttribute('aria-activedescendant'))
+      expect(document.querySelector('[data-slot="multi-select-empty"]')).toBeInTheDocument()
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      expect(input).not.toHaveAttribute('aria-activedescendant')
+      view.rerender(<MultiSelect options={options} editable virtual={false} />)
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      await waitFor(() => expect(popupOf('popover')).not.toBeNull())
+      expect(await mountedActiveOption(input)).toHaveTextContent('Petersburg')
+    })
+
+    it('points the editable active descendant at a mounted Create row', async () => {
+      const view = render(
+        <MultiSelect options={options} editable createOption={(query) => ({ value: query, label: query })} />,
+      )
+      const input = await focusEditable(view.container)
+      fireEvent.change(input, { target: { value: 'New place' } })
+      const active = await mountedActiveOption(input)
+      expect(active).toHaveAttribute('data-slot', 'multi-select-create-option')
+      expect(active).toHaveTextContent('Create New place')
+    })
+
+    it('reopens after Escape with the newly typed draft and keeps selected values submitted', async () => {
+      const onValueChange = vi.fn()
+      const view = render(
+        <form>
+          <MultiSelect options={options} defaultValue={['msk']} name="cities" editable onValueChange={onValueChange} />
+        </form>,
+      )
+      const input = await focusEditable(view.container)
+
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).not.toBeNull())
+
+      expect(input).toHaveValue('Petersburg')
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(new FormData(view.container.querySelector('form')!).getAll('cities')).toEqual(['msk'])
+    })
+
+    it('repeats open requests for a controlled closed editable popup without changing committed values', () => {
+      const onOpenChange = vi.fn()
+      const onSearchChange = vi.fn()
+      const onValueChange = vi.fn()
+      const view = render(
+        <form>
+          <MultiSelect
+            options={options}
+            value={['msk']}
+            name="cities"
+            open={false}
+            editable
+            onOpenChange={onOpenChange}
+            onSearchChange={onSearchChange}
+            onValueChange={onValueChange}
+          />
+        </form>,
+      )
+      const input = editableInputOf(view.container)
+      input.focus()
+      fireEvent.change(input, { target: { value: 'Petersburg' } })
+      fireEvent.change(input, { target: { value: '' } })
+
+      expect(onOpenChange.mock.calls.map(([next]) => next)).toEqual([true, true, true])
+      expect(onSearchChange.mock.calls.map(([query]) => query)).toEqual(['Petersburg', ''])
+      expect(onValueChange).not.toHaveBeenCalled()
+      expect(input).toHaveValue('')
+      expect(chipsOf(view.container)).toHaveLength(1)
+      expect(new FormData(view.container.querySelector('form')!).getAll('cities')).toEqual(['msk'])
+      expect(document.querySelector('[data-slot="popover"]')).toBeNull()
+    })
+
     it('creates once on explicit Enter, clears the draft, and keeps empty-query Backspace for the last chip', async () => {
       const createOption = vi.fn((input: string) => ({ value: `id:${input}`, label: `City ${input}` }))
       const onOptionsChange = vi.fn()

@@ -20,7 +20,7 @@ const meta: Meta<typeof MultiSelect> = {
     docs: {
       description: {
         component:
-          'MultiSelect shares the accessible listbox popup core with Select. Selected values render as removable `Tag` chips inside the field by default or in a wrapping row below with `chipsPlacement="below"`. Editable mode puts an inline input combobox in the field; custom options are deleted from a separate Manage options list. Search is on by default; Backspace at the start of an empty query removes the last chip only when that option is enabled. Non-editable mode uses a desktop Popover and mobile Sheet; editable mode always uses a non-modal anchored popup.',
+          'MultiSelect shares the accessible listbox popup core with Select. Selected values render as removable `Tag` chips inside the field by default or in a wrapping row below with `chipsPlacement="below"`. Editable mode puts an inline input combobox in the field; custom options are deleted from a separate Manage options list. Search is on by default; Backspace at the start of an empty query removes the last chip only when that option is enabled. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Non-editable mode uses a desktop Popover and mobile Sheet; editable mode always uses a non-modal anchored popup.',
       },
     },
   },
@@ -66,6 +66,32 @@ export const Searchable: Story = {
   ),
   parameters: desc(
     'Searchable is the default. Typing filters the listbox and moves the active option; Enter toggles the active option, Escape closes and returns focus to the trigger.',
+  ),
+}
+
+export const ManyOptions: Story = {
+  render: () => {
+    const many: SelectOption[] = Array.from({ length: 1_000 }, (_, index) => ({
+      value: `option-${index + 1}`,
+      label: `Option ${index + 1}`,
+      description: index % 10 === 0 ? 'A longer description line' : undefined,
+      disabled: index % 37 === 0,
+    }))
+    return (
+      <div className="w-full max-w-sm">
+        <MultiSelect
+          aria-label="Option"
+          options={many}
+          defaultValue={['option-1000']}
+          searchable={false}
+          defaultOpen
+          placeholder="1,000 options"
+        />
+      </div>
+    )
+  },
+  parameters: desc(
+    'A 1,000-option list virtualizes automatically and starts at a distant selected row. The listbox retains its active descendant, one-based row position and full set size while only a window of rows is mounted.',
   ),
 }
 
@@ -185,7 +211,7 @@ export const EditableUncontrolled: Story = {
     </div>
   ),
   parameters: desc(
-    'Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount.',
+    'Without a `createOption` factory the explicit Create action uses the trimmed query as both value and label and marks it custom. Use `Edit options` to remove locally created values; local edits persist across prop identity changes until remount. After Escape closes the popup, typing in the still-focused input reopens it with the new draft.',
   ),
 }
 
@@ -255,11 +281,11 @@ export const EditableManageOptions: Story = {
 export const EditableDisabledSelection: Story = {
   render: () => (
     <div className="w-full">
-      <MultiSelect aria-label="Cities" options={cities} defaultValue={['msk', 'kzn']} editable clearable />
+      <MultiSelect aria-label="Cities" options={cities} defaultValue={['msk', 'kzn']} editable clearable defaultOpen />
     </div>
   ),
   parameters: desc(
-    'Kazan is selected and disabled. Its chip Remove button is disabled, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.',
+    'Kazan is selected and disabled in both the chip row and open listbox. Its chip Remove button is disabled, the option row is muted with a selected check, empty-query Backspace keeps it selected, and Clear selection removes enabled values while retaining Kazan.',
   ),
 }
 
