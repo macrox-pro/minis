@@ -4,25 +4,25 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { prefersReducedMotion } from '../lib/reduced-motion'
 import {
   nextWheelIndex,
-  TIME_PICKER_SETTLE_DELAY,
+  TIME_PICKER_SCROLL_END_FALLBACK_DELAY,
   wheelIndexForScrollTop,
   wheelRowHeight,
   wheelScrollTopForIndex,
 } from '../lib/time-picker'
 
-type IgnoreScrollRef = { current: boolean }
+type ProgrammaticScrollRef = { current: number | null }
 
 /** Center the option at `index`; smooth unless reduced motion or the first paint. */
 function scrollColumnToIndex(
   scroller: HTMLDivElement,
   index: number,
   animated: boolean,
-  ignoreScrollRef: IgnoreScrollRef,
+  programmaticScrollRef: ProgrammaticScrollRef,
 ) {
   const rowHeight = wheelRowHeight(scroller.clientHeight)
   const top = wheelScrollTopForIndex(index, rowHeight)
   if (Math.abs(scroller.scrollTop - top) < 0.5) return
-  ignoreScrollRef.current = true
+  programmaticScrollRef.current = top
   if (animated && !prefersReducedMotion() && typeof scroller.scrollTo === 'function') {
     scroller.scrollTo({ top, behavior: 'smooth' })
   } else {
@@ -54,19 +54,20 @@ function clampIndex(index: number, count: number): number {
 }
 
 /**
- * Scroll, debounce and keyboard state of one time-wheel column. The column is
- * a three-row scroll-snap listbox: touch/wheel and mouse drag scroll it
- * natively, a scroll that settles on a row commits that row once, and the
- * keyboard is a single-select listbox where arrows/Home/End/PageUp/PageDown
- * move, center and commit the active option immediately; Enter/Space commits
- * the focused option too. Programmatic centering (mount, external value
- * changes, keyboard moves) never double-commits through a settle.
+ * Scroll, settle and keyboard state of one time-wheel column. The column is a
+ * three-row scroll-snap listbox: touch/wheel and mouse drag scroll it natively,
+ * the native `scrollend` event commits the snapped row once, and a quiet timer
+ * runs only on hosts without Element `scrollend`. The keyboard is a
+ * single-select listbox where arrows/Home/End/PageUp/PageDown move, center and
+ * commit the active option immediately; Enter/Space commits the focused option
+ * too. Programmatic centering (mount, external value changes, keyboard moves)
+ * never double-commits through a settle.
  */
 function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: UseWheelColumnOptions) {
   const scrollerRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null)
   const [focusState, setFocusState] = useState<FocusState>({ activeIndex, index: activeIndex })
-  const ignoreScrollRef = useRef(false)
-  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const programmaticScrollRef = useRef<number | null>(null)
+  const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const dragRef = useRef<{ pointerId: number; startY: number; startTop: number; captured: boolean } | null>(null)
   const draggedRef = useRef(false)
   const mountedRef = useRef(false)
@@ -88,44 +89,71 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
     setFocusState({ activeIndex, index: focusedIndex })
   }
 
+  const clearFallback = useCallback(() => {
+    if (fallbackTimerRef.current == null) return
+    clearTimeout(fallbackTimerRef.current)
+    fallbackTimerRef.current = null
+  }, [])
+
+  /** A user gesture supersedes any pending programmatic scroll or fallback settle. */
+  const markUserScroll = useCallback(() => {
+    programmaticScrollRef.current = null
+    clearFallback()
+  }, [clearFallback])
+
   // Center the committed option: instant on the first paint, smooth afterwards.
   useLayoutEffect(() => {
     const scroller = scrollerRef.current
     if (scroller == null) return
     const animated = mountedRef.current
     mountedRef.current = true
-    scrollColumnToIndex(scroller, clampIndex(activeIndex, optionCount), animated, ignoreScrollRef)
+    scrollColumnToIndex(scroller, clampIndex(activeIndex, optionCount), animated, programmaticScrollRef)
   }, [activeIndex, optionCount])
 
-  const clearSettle = useCallback(() => {
-    if (settleTimerRef.current == null) return
-    clearTimeout(settleTimerRef.current)
-    settleTimerRef.current = null
-  }, [])
+  const settle = useCallback(() => {
+    clearFallback()
+    const scroller = scrollerRef.current
+    if (scroller == null) return
+    const programmaticTop = programmaticScrollRef.current
+    programmaticScrollRef.current = null
+    if (disabledRef.current) return
+    if (programmaticTop != null && Math.abs(scroller.scrollTop - programmaticTop) < 0.5) return
+    const index = wheelIndexForScrollTop(scroller.scrollTop, wheelRowHeight(scroller.clientHeight), optionCount)
+    const nextFocus = { activeIndex: activeIndexRef.current, index }
+    setFocusState((previous) =>
+      previous.activeIndex === nextFocus.activeIndex && previous.index === nextFocus.index ? previous : nextFocus,
+    )
+    commitRef.current(index)
+  }, [clearFallback, optionCount])
 
-  useEffect(() => () => clearSettle(), [clearSettle])
+  // Native scrollend commits the snapped row once; a quiet fallback runs only
+  // when the element genuinely lacks the scrollend event.
+  useEffect(() => {
+    const scroller = scrollerRef.current
+    if (scroller == null || !('onscrollend' in scroller)) return
+    const handleScrollEnd = () => settle()
+    scroller.addEventListener('scrollend', handleScrollEnd)
+    return () => scroller.removeEventListener('scrollend', handleScrollEnd)
+  }, [settle])
+
+  useEffect(() => () => clearFallback(), [clearFallback])
+
+  useEffect(() => {
+    if (!disabled) return
+    programmaticScrollRef.current = null
+    clearFallback()
+  }, [clearFallback, disabled])
 
   const handleScroll = useCallback(
-    (_event: UIEvent<HTMLDivElement>) => {
-      clearSettle()
-      settleTimerRef.current = setTimeout(() => {
-        settleTimerRef.current = null
-        if (disabledRef.current) return
-        if (ignoreScrollRef.current) {
-          ignoreScrollRef.current = false
-          return
-        }
-        const scroller = scrollerRef.current
-        if (scroller == null) return
-        const index = wheelIndexForScrollTop(scroller.scrollTop, wheelRowHeight(scroller.clientHeight), optionCount)
-        const nextFocus = { activeIndex: activeIndexRef.current, index }
-        setFocusState((previous) =>
-          previous.activeIndex === nextFocus.activeIndex && previous.index === nextFocus.index ? previous : nextFocus,
-        )
-        commitRef.current(index)
-      }, TIME_PICKER_SETTLE_DELAY)
+    (event: UIEvent<HTMLDivElement>) => {
+      clearFallback()
+      if ('onscrollend' in event.currentTarget) return
+      fallbackTimerRef.current = setTimeout(() => {
+        fallbackTimerRef.current = null
+        settle()
+      }, TIME_PICKER_SCROLL_END_FALLBACK_DELAY)
     },
-    [clearSettle, optionCount],
+    [clearFallback, settle],
   )
 
   /** Focus and center an option (keyboard navigation handles the commit). */
@@ -139,7 +167,7 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
     )
     const option = scroller.querySelector<HTMLButtonElement>(`[data-index="${index}"]`)
     option?.focus({ preventScroll: true })
-    scrollColumnToIndex(scroller, index, true, ignoreScrollRef)
+    scrollColumnToIndex(scroller, index, true, programmaticScrollRef)
   }, [])
 
   const handleKeyDown = useCallback(
@@ -148,18 +176,20 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
       const current = clampIndex(focusedIndex, optionCount)
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
+        markUserScroll()
         commitRef.current(current)
         return
       }
       const next = nextWheelIndex(current, event.key, optionCount)
       if (next == null) return
       event.preventDefault()
+      markUserScroll()
       if (next === current) return
       focusOption(next)
       // Single-select listbox: moving the active option commits it immediately.
       commitRef.current(next)
     },
-    [focusOption, focusedIndex, optionCount],
+    [focusOption, focusedIndex, markUserScroll, optionCount],
   )
 
   const handleFocusIndex = useCallback((index: number) => {
@@ -170,22 +200,25 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
     )
   }, [])
 
-  const handlePointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    ignoreScrollRef.current = false
-    draggedRef.current = false
-    if (disabledRef.current || event.pointerType !== 'mouse' || event.button !== 0) return
-    const scroller = scrollerRef.current
-    if (scroller == null) return
-    // No pointer capture yet: capturing on pointerdown would retarget the
-    // browser's click from the pressed option to the scroller and kill plain
-    // mouse clicks. Capture starts only after the drag threshold below.
-    dragRef.current = {
-      pointerId: event.pointerId,
-      startY: event.clientY,
-      startTop: scroller.scrollTop,
-      captured: false,
-    }
-  }, [])
+  const handlePointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      markUserScroll()
+      draggedRef.current = false
+      if (disabledRef.current || event.pointerType !== 'mouse' || event.button !== 0) return
+      const scroller = scrollerRef.current
+      if (scroller == null) return
+      // No pointer capture yet: capturing on pointerdown would retarget the
+      // browser's click from the pressed option to the scroller and kill plain
+      // mouse clicks. Capture starts only after the drag threshold below.
+      dragRef.current = {
+        pointerId: event.pointerId,
+        startY: event.clientY,
+        startTop: scroller.scrollTop,
+        captured: false,
+      }
+    },
+    [markUserScroll],
+  )
 
   const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current
@@ -215,12 +248,12 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
   }, [])
 
   const handleWheel = useCallback(() => {
-    ignoreScrollRef.current = false
-  }, [])
+    markUserScroll()
+  }, [markUserScroll])
 
   const handleTouchStart = useCallback(() => {
-    ignoreScrollRef.current = false
-  }, [])
+    markUserScroll()
+  }, [markUserScroll])
 
   /** Suppress the click that follows a mouse drag on an option. */
   const consumeDragClick = useCallback(() => {

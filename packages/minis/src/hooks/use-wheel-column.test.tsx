@@ -1,8 +1,18 @@
 import { act, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { TIME_PICKER_SETTLE_DELAY } from '../lib/time-picker'
+import { TIME_PICKER_SCROLL_END_FALLBACK_DELAY } from '../lib/time-picker'
 import { useWheelColumn } from './use-wheel-column'
+
+const scrollEndDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onscrollend')
+
+function disableScrollEnd() {
+  Reflect.deleteProperty(HTMLElement.prototype, 'onscrollend')
+}
+
+function dispatchScrollEnd(scroller: HTMLElement) {
+  fireEvent(scroller, new Event('scrollend'))
+}
 
 type WheelHarnessProps = {
   optionCount?: number
@@ -90,33 +100,71 @@ describe('useWheelColumn', () => {
   })
 
   afterEach(() => {
+    if (scrollEndDescriptor) Object.defineProperty(HTMLElement.prototype, 'onscrollend', scrollEndDescriptor)
+    else Reflect.deleteProperty(HTMLElement.prototype, 'onscrollend')
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
 
-  it('debounces scroll settles once and suppresses programmatic scroll settles', () => {
+  it('commits once on native scrollend and ignores a programmatic recenter', () => {
     const onCommit = vi.fn()
     const { container, rerender } = render(<WheelHarness activeIndex={0} onCommit={onCommit} />)
     const scroller = scrollerOf(container)
     const scrollTo = mockGeometry(scroller)
 
-    // Programmatic centering scrolls smoothly and its settle never commits.
+    // Programmatic centering scrolls smoothly and its scrollend never commits.
     rerender(<WheelHarness activeIndex={2} onCommit={onCommit} />)
     expect(scrollTo).toHaveBeenCalledWith({ top: 96, behavior: 'smooth' })
     fireEvent.scroll(scroller)
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY + 10)
-    })
+    dispatchScrollEnd(scroller)
     expect(onCommit).not.toHaveBeenCalled()
 
-    // User wheel intent re-enables settles; frames restart the timer.
+    // User wheel intent clears the programmatic target; scrollend commits once.
     fireEvent.wheel(scroller)
     scroller.scrollTop = 48
     fireEvent.scroll(scroller)
     scroller.scrollTop = 144
     fireEvent.scroll(scroller)
+    expect(vi.getTimerCount()).toBe(0)
+    expect(onCommit).not.toHaveBeenCalled()
+    dispatchScrollEnd(scroller)
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit).toHaveBeenCalledWith(3)
+    // The settled option becomes the roving tab stop.
+    expect(optionOf(container, 3)).toHaveAttribute('tabindex', '0')
+    expect(optionOf(container, 0)).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('commits an interrupted programmatic scroll at its new position', () => {
+    const onCommit = vi.fn()
+    const { container, rerender } = render(<WheelHarness activeIndex={0} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+    rerender(<WheelHarness activeIndex={2} onCommit={onCommit} />)
+    expect(scroller.scrollTop).toBe(96)
+
+    // A user touch interrupts the smooth recenter before its scrollend arrives.
+    fireEvent.touchStart(scroller)
+    scroller.scrollTop = 144
+    fireEvent.scroll(scroller)
+    dispatchScrollEnd(scroller)
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit).toHaveBeenCalledWith(3)
+  })
+
+  it('uses a quiet fallback only when scrollend is unsupported', () => {
+    disableScrollEnd()
+    const onCommit = vi.fn()
+    const { container } = render(<WheelHarness activeIndex={0} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+
+    scroller.scrollTop = 48
+    fireEvent.scroll(scroller)
+    scroller.scrollTop = 144
+    fireEvent.scroll(scroller)
     act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY - 10)
+      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY - 10)
     })
     expect(onCommit).not.toHaveBeenCalled()
     act(() => {
@@ -124,9 +172,52 @@ describe('useWheelColumn', () => {
     })
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onCommit).toHaveBeenCalledWith(3)
-    // The settled option becomes the roving tab stop.
-    expect(optionOf(container, 3)).toHaveAttribute('tabindex', '0')
-    expect(optionOf(container, 0)).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('ignores a programmatic recenter under the fallback', () => {
+    disableScrollEnd()
+    const onCommit = vi.fn()
+    const { container, rerender } = render(<WheelHarness activeIndex={0} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+
+    rerender(<WheelHarness activeIndex={2} onCommit={onCommit} />)
+    expect(scroller.scrollTop).toBe(96)
+    fireEvent.scroll(scroller)
+    act(() => {
+      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY + 10)
+    })
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
+  it('cancels the fallback on movement, disable and unmount', () => {
+    disableScrollEnd()
+    const onCommit = vi.fn()
+    const { container, rerender, unmount } = render(<WheelHarness activeIndex={0} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+
+    scroller.scrollTop = 48
+    fireEvent.scroll(scroller)
+    expect(vi.getTimerCount()).toBe(1)
+    fireEvent.wheel(scroller)
+    expect(vi.getTimerCount()).toBe(0)
+    act(() => {
+      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY + 10)
+    })
+    expect(onCommit).not.toHaveBeenCalled()
+
+    fireEvent.scroll(scroller)
+    expect(vi.getTimerCount()).toBe(1)
+    rerender(<WheelHarness activeIndex={0} disabled onCommit={onCommit} />)
+    expect(vi.getTimerCount()).toBe(0)
+
+    rerender(<WheelHarness activeIndex={0} onCommit={onCommit} />)
+    fireEvent.scroll(scroller)
+    expect(vi.getTimerCount()).toBe(1)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+    expect(onCommit).not.toHaveBeenCalled()
   })
 
   it('captures the pointer only after the drag threshold and releases it on up or cancel', () => {
@@ -182,23 +273,8 @@ describe('useWheelColumn', () => {
     fireEvent.wheel(scroller)
     scroller.scrollTop = 96
     fireEvent.scroll(scroller)
-    act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SETTLE_DELAY + 10)
-    })
+    dispatchScrollEnd(scroller)
     fireEvent.keyDown(optionOf(container, 0), { key: 'ArrowDown' })
-    expect(onCommit).not.toHaveBeenCalled()
-  })
-
-  it('clears a pending settle timer on unmount', () => {
-    const onCommit = vi.fn()
-    const { container, unmount } = render(<WheelHarness onCommit={onCommit} />)
-    const scroller = scrollerOf(container)
-    mockGeometry(scroller)
-    scroller.scrollTop = 48
-    fireEvent.scroll(scroller)
-    expect(vi.getTimerCount()).toBe(1)
-    unmount()
-    expect(vi.getTimerCount()).toBe(0)
     expect(onCommit).not.toHaveBeenCalled()
   })
 })

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconLoader2 } from '@tabler/icons-react'
+import { IconCheck, IconLoader2, IconX } from '@tabler/icons-react'
 
-import { Spinner, Stack } from '@macrox-pro/minis'
+import { IconButton, Spinner, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Spinner> = {
@@ -9,7 +9,7 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'Spinner is an indeterminate activity indicator with control sizes and five colors. It renders a status region named Loading and spins a ring drawn with the current text color; children replace the ring.',
+          'Spinner is an indeterminate activity indicator with control sizes and five colors. It renders a status region named Loading and spins a ring drawn with the current text color; children replace the ring, while `center` places decorative, non-focusable content over the default ring.',
       },
     },
   },
@@ -18,6 +18,7 @@ const meta: Meta<typeof Spinner> = {
   argTypes: {
     size: sizeControl,
     color: { control: 'inline-radio', options: ['accent', 'primary', 'muted', 'destructive', 'success'] },
+    center: { control: false },
   },
 }
 
@@ -77,5 +78,20 @@ export const CustomContent: Story = {
   ),
   parameters: desc(
     'Children replace the built-in ring. Without the default content the automatic Loading label is not set, so pass `aria-label` yourself.',
+  ),
+}
+
+export const CenterContent: Story = {
+  render: () => (
+    <Stack direction="row" align="center" gap="lg">
+      <Spinner size="sm" center={<IconCheck aria-hidden="true" className="size-icon-sm" />} />
+      <Spinner size="md" center={<IconCheck aria-hidden="true" className="size-icon-md" />} />
+      <IconButton aria-label="Stop loading">
+        <Spinner size="md" aria-hidden="true" center={<IconX aria-hidden="true" className="size-icon-md" />} />
+      </IconButton>
+    </Stack>
+  ),
+  parameters: desc(
+    '`center` draws a stationary decorative glyph over the default ring without scaling it to the ring size. The first two spinners keep the default Loading status; the stop composition wraps an `aria-hidden` Spinner in a separately labelled IconButton so the button owns the action name and the spinner adds no live announcement.',
   ),
 }

@@ -25,7 +25,7 @@ const meta: Meta<typeof TimePicker> = {
     docs: {
       description: {
         component:
-          'TimePicker is the inline two-column wheel picker of the Forms group. Each column is a three-row scroll-snap listbox with hidden scrollbars: tap or click an option to center and commit it (a plain press stays clickable; pointer capture starts only after a 4px mouse drag, whose ending click is suppressed), scroll with wheel or touch to commit the row that settles, drag with a mouse, or use the keyboard (ArrowUp/Down, Home/End, PageUp/PageDown move, center and commit immediately; Enter/Space commits the focused option). The value is canonical 24-hour `HH:mm` or `null`; with no value both columns center muted `00` placeholder rows and the first interaction commits. `minuteStep` (integer 1-60, default 1) sizes the minute list and keeps an off-step current minute visible; `mask` reorders the columns and shows its literal separator while values stay canonical; `disabled` dims the wheel and blocks selection, clicks, keyboard navigation and commit callbacks; native wheel scrolling can still move a column visually without committing.',
+          'TimePicker is the inline two-column wheel picker of the Forms group. Each column is a three-row scroll-snap listbox with hidden scrollbars; a stationary translucent selection band marks the centered row across both columns and the separator. Tap or click an option to center and commit it (a plain press stays clickable; pointer capture starts only after a 4px mouse drag, whose ending click is suppressed), scroll with wheel or touch to commit the row when the native `scrollend` event fires (a quiet fallback runs only on hosts without it), drag with a mouse, or use the keyboard (ArrowUp/Down, Home/End, PageUp/PageDown move, center and commit immediately; Enter/Space commits the focused option). The value is canonical 24-hour `HH:mm` or `null`; with no value both columns center muted `00` placeholder rows and the first interaction commits. `minuteStep` (integer 1-60, default 1) sizes the minute list and keeps an off-step current minute visible; `mask` reorders the columns and shows its literal separator while values stay canonical; `disabled` dims the wheel and blocks selection, clicks, keyboard navigation and commit callbacks; native wheel scrolling can still move a column visually without committing.',
       },
     },
   },
@@ -41,7 +41,7 @@ type Story = StoryObj<typeof TimePicker>
 export const Default: Story = {
   render: () => <TimePickerDemo />,
   parameters: desc(
-    'A controlled wheel showing `09:30`: the selected hour and minute rows carry the primary fill on the centered row, with the current value shown below and a contrasting primary-foreground inset focus ring on keyboard focus. Click another hour or minute, scroll a column, or tab into a column and use the Arrow keys to move and commit.',
+    'A controlled wheel showing `09:30`: a stationary translucent band spans the centered row across both columns, the selected hour and minute digits use the foreground color, the current value is shown below, and keyboard focus draws a visible inset ring above the band. Click another hour or minute, scroll a column, or tab into a column and use the Arrow keys to move and commit.',
   ),
 }
 
@@ -73,7 +73,7 @@ export const CustomMask: Story = {
 export const NullValue: Story = {
   render: () => <TimePickerDemo initial={null} />,
   parameters: desc(
-    'With `value={null}` both columns center the muted `00` placeholder rows without `aria-selected="true"` or a primary fill. The first tap, key or scroll settle commits a real value: selecting `00` commits `00:00` rather than staying empty.',
+    'With `value={null}` both columns center the muted `00` placeholder rows without `aria-selected="true"` or selected foreground styling; the stationary band still marks the center row. The first tap, key or scroll settle commits a real value: selecting `00` commits `00:00` rather than staying empty.',
   ),
 }
 
@@ -102,7 +102,7 @@ export const Accent: Story = {
   globals: { accentPreset: 'violet' },
   render: () => <TimePickerDemo minuteStep={15} />,
   parameters: desc(
-    'The accent preset changes the selected option fill and the contained focus ring: primary-foreground on the selected row, ring-ring on unselected rows.',
+    'The accent preset changes the visible inset focus ring (`ring-ring`) drawn above the translucent selection band; selected digits follow the foreground token.',
   ),
 }
 
@@ -114,7 +114,7 @@ export const Narrow: Story = {
     </div>
   ),
   parameters: desc(
-    'A true 320px phone viewport: the two fixed-width wheel columns fit centered inside the narrow container without horizontal overflow or visible scrollbars.',
+    'A true 320px phone viewport: the two fixed-width wheel columns and the stationary selection band fit centered inside the narrow container without horizontal overflow or visible scrollbars.',
   ),
 }
 
