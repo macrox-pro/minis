@@ -77,6 +77,7 @@ import { useMediaQuery } from './hooks/use-media-query'
 import { CapabilitiesLab } from './capabilities-lab'
 import { OverlayLab } from './overlay-lab'
 import { routeHref } from './routes'
+import { StorageKeyRegistryProvider } from './storage-registry'
 import { HOST_PREVIEW_OPTIONS, PLAYGROUND_PRESETS, PlaygroundThemeProvider, usePlaygroundTheme } from './theme'
 import type { PlaygroundHostMode } from './theme'
 
@@ -216,6 +217,8 @@ const playgroundVariants = tv({
     page: 'flex flex-col gap-space-4',
     pageHeader: 'flex flex-col gap-space-2',
     hero: 'flex flex-col gap-space-3 p-space-4',
+    overlaySection:
+      'scroll-mt-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))]',
   },
   variants: {
     controlsOpen: {
@@ -402,16 +405,29 @@ function BridgePanel() {
   const { hostMode, selectHost } = usePlaygroundTheme()
   const hostOption = HOST_PREVIEW_OPTIONS.find((option) => option.value === hostMode) ?? HOST_PREVIEW_OPTIONS[0]!
   const launch = bridgeState.launch
-  const ready = bridgeState.status === 'ready'
+  const bridgeStatus = bridgeState.status
+  const ready = bridgeStatus === 'ready'
+  const pending = bridgeStatus === 'idle' || bridgeStatus === 'connecting'
   const previewMode = hostMode === 'auto' ? 'real host / browser detection' : `mock preview — ${hostOption.label}`
-  const adapterSource = !ready
-    ? 'pending'
-    : bridgeState.platform === 'browser'
-      ? 'browser-fallback'
-      : hostMode !== 'auto'
-        ? 'mock preview'
-        : 'native host'
-  const fullscreenState = fullscreen ? (fullscreen.fullscreen ? 'on' : 'off') : ready ? 'unavailable' : 'pending'
+  const adapterSource =
+    bridgeStatus === 'error'
+      ? 'failed'
+      : pending
+        ? 'pending'
+        : bridgeState.platform === 'browser'
+          ? 'browser-fallback'
+          : hostMode !== 'auto'
+            ? 'mock preview'
+            : 'native host'
+  const fullscreenState = fullscreen
+    ? fullscreen.fullscreen
+      ? 'on'
+      : 'off'
+    : ready
+      ? 'unavailable'
+      : pending
+        ? 'pending'
+        : 'unavailable'
 
   return (
     <Section header="Bridge state" className={styles.sidebarSection()} data-testid="bridge-state">
@@ -497,9 +513,11 @@ function BridgePanel() {
         >
           {fullscreen
             ? `Fullscreen ${fullscreen.fullscreen ? 'on' : 'off'} · scope ${fullscreen.scope} (read-only)`
-            : fullscreenState === 'pending'
+            : pending
               ? 'Fullscreen pending · waiting for a host snapshot (read-only)'
-              : 'Fullscreen unknown · this host exposes no snapshot (read-only)'}
+              : bridgeStatus === 'error'
+                ? 'Fullscreen unavailable · bridge connection failed (read-only)'
+                : 'Fullscreen unknown · this host exposes no snapshot (read-only)'}
         </Text>
         <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground" data-testid="controls-state">
           Controls: back {backControl.mode}
@@ -604,24 +622,6 @@ function HomePage() {
             Choose a mock host preview in the sidebar to exercise native features and controls without leaving the
             browser.
           </Text>
-          <Stack direction="row" gap="sm" align="center" className="flex-wrap">
-            <Button
-              variant="secondary"
-              size="sm"
-              before={<IconArrowRight aria-hidden="true" />}
-              onClick={() => navigate({ to: '/details' })}
-            >
-              Try host back on Details
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              before={<IconLayoutGrid aria-hidden="true" />}
-              onClick={() => navigate({ to: '/showcase' })}
-            >
-              Browse the showcase
-            </Button>
-          </Stack>
         </Stack>
       </Section>
 
@@ -629,7 +629,7 @@ function HomePage() {
 
       <SafeAreaPreview />
 
-      <Section header="Overlay and host-back lab">
+      <Section id="overlay-lab" tabIndex={-1} header="Overlay and host-back lab" className={styles.overlaySection()}>
         <Stack gap="sm">
           <Text>
             Open a Modal, Sheet, ActionSheet or Popover. On a host device the hardware Back button dismisses the open
@@ -874,7 +874,9 @@ function ShellLayout() {
             </div>
           </div>
           <main className="min-w-0 flex-1 pb-space-6">
-            <Outlet />
+            <StorageKeyRegistryProvider>
+              <Outlet />
+            </StorageKeyRegistryProvider>
           </main>
         </div>
       </div>

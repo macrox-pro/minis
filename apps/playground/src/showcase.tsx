@@ -69,9 +69,9 @@ import {
   IconStack2,
   IconTypography,
 } from '@tabler/icons-react'
+import { useNavigate } from '@tanstack/react-router'
 import { useId, useState } from 'react'
 
-import { OverlayLab } from './overlay-lab'
 import { routeHref } from './routes'
 
 const showcaseVariants = tv({
@@ -188,15 +188,7 @@ function ActionsSection() {
         <Stack direction="row" gap="sm" align="center" className="flex-wrap">
           <Button size="sm">Small</Button>
           <Button size="lg">Large</Button>
-          <Button
-            loading={loading}
-            onClick={() => {
-              setLoading(true)
-              window.setTimeout(() => setLoading(false), 900)
-            }}
-          >
-            {loading ? 'Saving' : 'Tap to load'}
-          </Button>
+          <Button loading={loading}>{loading ? 'Saving' : 'Tap to load'}</Button>
           <IconButton aria-label="Add item">
             <IconPlus aria-hidden="true" />
           </IconButton>
@@ -215,6 +207,13 @@ function ActionsSection() {
             </Button>
           </ButtonGroup>
         </Stack>
+        <Field
+          orientation="horizontal"
+          label="Show sample button loading"
+          description="Explicit switch controls the sample button loading state without a timer."
+        >
+          <Switch checked={loading} onCheckedChange={setLoading} />
+        </Field>
       </Stack>
     </Section>
   )
@@ -617,6 +616,26 @@ function LayoutSection() {
   )
 }
 
+function OverlayLabLink() {
+  const navigate = useNavigate()
+  return (
+    <Link
+      href={`${routeHref('/')}#overlay-lab`}
+      before={<IconStack2 aria-hidden="true" />}
+      onClick={(event) => {
+        if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+        if (event.currentTarget.target && event.currentTarget.target !== '_self') return
+        event.preventDefault()
+        void navigate({ to: '/', hash: 'overlay-lab' }).then(() => {
+          document.getElementById('overlay-lab')?.focus({ preventScroll: true })
+        })
+      }}
+    >
+      Open the overlay and host-Back lab on Home
+    </Link>
+  )
+}
+
 export function ShowcasePage() {
   return (
     <Stack gap="lg">
@@ -637,7 +656,13 @@ export function ShowcasePage() {
       <DisplaySection />
       <FeedbackSection />
       <Section id="overlays" header="Overlays" className={styles.section()}>
-        <OverlayLab />
+        <Stack gap="sm">
+          <Text className="text-muted-foreground">
+            Modal, protected form, sheet, action sheet, dropdown, popover, tooltip and snackbar live in the canonical
+            overlay and host-Back lab on Home. That lab verifies host Back closes overlays before route navigation.
+          </Text>
+          <OverlayLabLink />
+        </Stack>
       </Section>
       <NavigationSection />
       <LayoutSection />

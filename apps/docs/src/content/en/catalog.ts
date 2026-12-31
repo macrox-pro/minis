@@ -425,9 +425,9 @@ export const components: ComponentContent[] = [
     group: 'feedback',
     storyFile: 'spinner',
     summary:
-      'Indeterminate activity indicator in three sizes and five semantic colors. The no-center ring is 16/24/24px; with center content it fills the 32/40/48px control while caller glyphs keep their own size.',
+      'Caller-controlled loading, success, and error feedback in three sizes and five semantic colors. Loading rings are 16/24/24px without center content and fill the 32/40/48px control with it; completion glyphs are static and caller-overridable.',
     accessibility:
-      'Announces a polite status named Loading with the default ring. Centered content is decorative; children replace the ring and remove the default Loading name.',
+      'Announces a polite Loading, Success, or Error status when children are absent. Center content appears only during loading; completion glyphs are decorative. Children replace built-in content and require a caller-provided accessible name.',
   },
   {
     name: 'Progress',

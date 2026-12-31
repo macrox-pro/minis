@@ -1943,10 +1943,25 @@
         "kind": "variant"
       },
       {
+        "name": "state",
+        "type": "'loading' | 'success' | 'error'",
+        "required": false,
+        "description": "The caller-controlled presentation state. Defaults to `loading`.",
+        "defaultValue": "'loading'",
+        "kind": "prop"
+      },
+      {
+        "name": "stateIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Decorative glyph for success or error, rendered in an `aria-hidden` 16/24/24px wrapper. Size it with `size-full` and inherit `currentColor`; it is ignored while loading.",
+        "kind": "prop"
+      },
+      {
         "name": "center",
         "type": "ReactNode",
         "required": false,
-        "description": "Decorative content centered over the default ring (for example an icon or glyph). `children` replace the ring and take precedence when both are supplied.",
+        "description": "Decorative content centered over the default ring (for example an icon or glyph). It is shown only while loading. `children` replace built-in content and take precedence over the ring, center, or state icon.",
         "kind": "prop"
       }
     ]

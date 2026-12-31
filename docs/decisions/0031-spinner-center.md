@@ -77,3 +77,39 @@ state changes; the example uses no timer or network request.
 This composition does not change the general Spinner API: `center` remains an
 optional caller-provided decorative slot, `children` still replace the default
 ring, and the caller controls the dimensions of centered content.
+
+## Update (2026-12-31): caller-owned completion states
+
+Add caller-controlled presentation states to `Spinner` without changing its
+existing exports: `state?: 'loading' | 'success' | 'error'` defaults to
+`loading`. Spinner does not own transitions, add timers, or expose a new
+component, type, variant, token, dependency, or package subpath.
+
+- With no `children`, the root remains `role="status"` and
+  `aria-live="polite"`, and its generated accessible name follows the state:
+  `Loading`, `Success`, or `Error`. Native span props are spread last so caller
+  values such as `aria-label`, `aria-hidden`, `role`, `aria-live`, and `ref`
+  remain overridable. When `children` are supplied, they replace all built-in
+  status content, take precedence over `center` and `stateIcon`, and suppress
+  the generated label.
+- Loading keeps the existing reduced-motion-safe ring and optional decorative
+  `center`. Success and error are static, ignore `center`, and default to the
+  private `CheckIcon` and `CloseIcon` from `icons.tsx` (ADR 0022). The state
+  colors default to accent, success, and destructive for loading, success, and
+  error; an explicit `color` wins for every state.
+- `stateIcon?: ReactNode` decoratively overrides the default glyph for success
+  and error and is ignored while loading. The glyph sits inside a stationary,
+  pointer-events-none, `aria-hidden` inline-flex wrapper sized 16/24/24px for
+  `sm`/`md`/`lg`. The default private glyph uses `size-full` and `currentColor`.
+  Caller-provided icons should be decorative, non-interactive, sized with
+  `size-full`, and inherit `currentColor`; Spinner does not resize descendants.
+- The loading demo begins idle without a Spinner, then uses sibling Minis
+  Buttons for Start, Succeed/Fail, and Retry. One Spinner supplies the polite
+  status for each active state. Transitions are local and caller-owned, there
+  are no timers or network work, and keyboard focus follows the primary action
+  across each transition.
+
+This update supersedes earlier Loading-only label and stop/cancel demo wording
+where it conflicts with the state-aware accessible name and button-driven
+loading/success/error flow. It does not change the earlier centered-ring
+geometry or custom-children replacement contracts.

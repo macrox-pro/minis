@@ -51,6 +51,7 @@ function stubTypedViewTransitions(selectorSupport = true, available = true, supp
 }
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {}
   visit('/')
 })
 
@@ -306,6 +307,31 @@ describe('playground sandbox', () => {
     expect(document.querySelectorAll('[data-slot="multi-select-chip"]')).toHaveLength(0)
   })
 
+  it('keeps Home as the canonical overlay lab with one CTA per destination and explicit showcase loading', async () => {
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+    expect(screen.getByRole('button', { name: 'Open component showcase' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Push details route' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Browse the showcase' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Try host back on Details' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open modal' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Showcase' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Component showcase' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Open modal' })).not.toBeInTheDocument()
+    const loadingSwitch = screen.getByRole('switch', { name: 'Show sample button loading' })
+    fireEvent.click(loadingSwitch)
+    const loadingButton = screen.getByRole('button', { name: 'Saving' })
+    expect(loadingButton).toBeDisabled()
+    expect(loadingButton).toHaveAttribute('aria-busy', 'true')
+    fireEvent.click(loadingSwitch)
+    expect(screen.getByRole('button', { name: 'Tap to load' })).toBeEnabled()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Open the overlay and host-Back lab on Home' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => expect(document.getElementById('overlay-lab')).toHaveFocus())
+  })
+
   it('reports fallback capabilities and storage outcomes including invalid keys and unavailable scopes', async () => {
     render(<App />)
     expect(await screen.findByTestId('capabilities-lab')).toBeInTheDocument()
@@ -331,30 +357,65 @@ describe('playground sandbox', () => {
     expect(screen.getByRole('switch', { name: 'Request closing confirmation' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Lifecycle ready' }))
     expect(screen.getByTestId('lifecycle-status')).toHaveTextContent('Lifecycle ready() called')
-    expect(screen.getByTestId('storage-scope-storage')).toHaveAttribute('data-source', 'browser-fallback')
-    expect(screen.getByTestId('storage-source-storage')).toHaveTextContent('Source: browser-fallback · available')
-    expect(screen.getByTestId('storage-limits-storage')).toHaveTextContent('Limits: No documented limits')
-    expect(screen.getByTestId('storage-scope-cloudStorage')).toHaveAttribute('data-available', 'false')
-    expect(screen.getByTestId('storage-source-secureStorage')).toHaveTextContent('unavailable')
+    expect(document.querySelectorAll('[data-testid^="storage-scope-"]')).toHaveLength(0)
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-scope', 'storage')
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-source', 'browser-fallback')
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-available', 'true')
+    expect(screen.getByTestId('storage-detail')).toHaveTextContent('Device storage')
+    expect(screen.getByTestId('storage-source')).toHaveTextContent('browser-fallback')
+    expect(screen.getByTestId('storage-limits')).toHaveTextContent('Limits: No documented limits (host-enforced)')
+    await waitFor(() => expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent'))
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('Not set in Device storage.')
+    expect(screen.getByTestId('storage-known-keys-empty')).toHaveTextContent('No keys recorded for this scope yet.')
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(storageStatus()).toHaveAttribute('data-outcome', 'success'))
-    expect(storageStatus()).toHaveTextContent('Saved "minis-playground-note" in storage; read-after-write matched.')
+    expect(storageStatus()).toHaveTextContent(
+      'Saved "minis-playground-note" in Device storage; read-after-write matched.',
+    )
+    expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'present')
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('"Hello from the MINIS PLAYGROUND"')
+    expect(await screen.findByRole('button', { name: 'minis-playground-note' })).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Read' }))
+    await waitFor(() => expect(storageStatus()).toHaveAttribute('data-outcome', 'success'))
+    expect(storageStatus()).toHaveTextContent(
+      'Read "minis-playground-note" from Device storage: "Hello from the MINIS PLAYGROUND".',
+    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await waitFor(() => expect(storageStatus()).toHaveAttribute('data-outcome', 'success'))
+    expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from Device storage; now not set.')
+    expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent')
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('Not set in Device storage.')
+    expect(screen.getByRole('button', { name: 'minis-playground-note' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Read' }))
     await waitFor(() =>
-      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the MINIS PLAYGROUND'),
+      expect(storageStatus()).toHaveTextContent('"minis-playground-note" is not set in Device storage.'),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
-    await waitFor(() => expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from storage.'))
-    fireEvent.click(screen.getByRole('button', { name: 'Read' }))
-    await waitFor(() => expect(storageStatus()).toHaveTextContent('"minis-playground-note" is not set in storage.'))
     fireEvent.change(screen.getByLabelText('Storage key'), { target: { value: '' } })
+    expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'unknown')
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('Enter a storage key to check the stored value.')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(storageStatus()).toHaveAttribute('data-outcome', 'failed'))
     expect(storageStatus()).toHaveTextContent('Storage key must be a non-empty string')
+    expect(screen.getByTestId('storage-known-keys')).not.toHaveTextContent('""')
     fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'cloudStorage' } })
     await waitFor(() => expect(storageStatus()).toHaveAttribute('data-outcome', 'unsupported'))
-    expect(screen.getByText('cloudStorage is unavailable on this host.')).toBeInTheDocument()
+    expect(storageStatus()).toHaveTextContent('Cloud storage is unavailable on this host.')
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-scope', 'cloudStorage')
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-source', 'unavailable')
+    expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-available', 'false')
+    expect(screen.getByTestId('storage-source')).toHaveTextContent('unavailable')
+    expect(screen.getByTestId('storage-limits')).toHaveTextContent('Limits: not exposed while unavailable')
+    expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'unavailable')
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('Not available in Cloud storage.')
+    expect(screen.getByTestId('storage-known-keys-empty')).toBeInTheDocument()
     for (const name of ['Save', 'Read', 'Remove']) expect(screen.getByRole('button', { name })).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'storage' } })
+    await waitFor(() => expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-scope', 'storage'))
+    expect(await screen.findByRole('button', { name: 'minis-playground-note' })).toBeEnabled()
   })
 
   it('runs alert, confirm and choice dialog outcomes through fallback dialogs', async () => {
@@ -535,28 +596,45 @@ describe('playground sandbox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ask confirmation' }))
     await waitFor(() => expect(screen.getByTestId('dialog-result')).toHaveTextContent('Confirm returned true'))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-source', 'mock'))
+    await waitFor(() => expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent'))
     fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'cloudStorage' } })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    await waitFor(() => expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-scope', 'cloudStorage'))
+    await waitFor(() => expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
       expect(storageStatus()).toHaveTextContent(
-        'Saved "minis-playground-note" in cloudStorage; read-after-write matched.',
+        'Saved "minis-playground-note" in Cloud storage; read-after-write matched.',
       ),
     )
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('"Hello from the MINIS PLAYGROUND"')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Read' }))
     await waitFor(() =>
-      expect(storageStatus()).toHaveTextContent('Read "minis-playground-note": Hello from the MINIS PLAYGROUND'),
+      expect(storageStatus()).toHaveTextContent(
+        'Read "minis-playground-note" from Cloud storage: "Hello from the MINIS PLAYGROUND".',
+      ),
     )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
-    await waitFor(() => expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from cloudStorage.'))
+    await waitFor(() =>
+      expect(storageStatus()).toHaveTextContent('Removed "minis-playground-note" from Cloud storage; now not set.'),
+    )
+    expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent')
+    await waitFor(() => expect(screen.getByLabelText('Storage scope')).toBeEnabled())
     fireEvent.change(screen.getByLabelText('Storage scope'), { target: { value: 'secureStorage' } })
-    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
+    await waitFor(() => expect(screen.getByTestId('storage-detail')).toHaveAttribute('data-scope', 'secureStorage'))
+    await waitFor(() => expect(screen.getByTestId('storage-current')).toHaveAttribute('data-state', 'absent'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled())
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() =>
       expect(storageStatus()).toHaveTextContent(
-        'Saved "minis-playground-note" in secureStorage; read-after-write matched.',
+        'Saved "minis-playground-note" in Secure storage; read-after-write matched.',
       ),
     )
+    expect(screen.getByTestId('storage-current')).toHaveTextContent('"Hello from the MINIS PLAYGROUND"')
+    await waitFor(() => expect(screen.getByLabelText('Storage scope')).toBeEnabled())
     await chooseSelect('Host preview', /Mock VK/)
     await waitFor(() => expect(screen.getByTestId('bridge-platform')).toHaveTextContent('vk'))
     expect(screen.getByTestId('fullscreen')).toHaveAttribute('data-state', 'off')

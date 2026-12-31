@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { CheckIcon, CloseIcon } from './icons'
 
 const spinnerVariants = tv({
   base: 'relative inline-flex items-center justify-center',
@@ -46,21 +47,43 @@ const spinnerCenteredRingVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
+const spinnerStateIconVariants = tv({
+  base: 'pointer-events-none inline-flex items-center justify-center',
+  variants: {
+    size: {
+      sm: 'size-icon-sm',
+      md: 'size-icon-lg',
+      lg: 'size-icon-lg',
+    },
+  },
+  defaultVariants: { size: 'md' },
+})
+
 /**
- * An indeterminate activity indicator sized to the control steps.
+ * A caller-controlled status indicator with loading, success, and error states.
  */
 type SpinnerProps = ComponentProps<'span'> &
   VariantProps<typeof spinnerVariants> & {
+    /** The caller-controlled presentation state. Defaults to `loading`. */
+    state?: 'loading' | 'success' | 'error'
+    /**
+     * Decorative glyph for success or error, rendered in an `aria-hidden`
+     * 16/24/24px wrapper. Size it with `size-full` and inherit `currentColor`;
+     * it is ignored while loading.
+     */
+    stateIcon?: ReactNode
     /**
      * Decorative content centered over the default ring (for example an icon or
-     * glyph). `children` replace the ring and take precedence when both are
-     * supplied.
+     * glyph). It is shown only while loading. `children` replace built-in
+     * content and take precedence over the ring, center, or state icon.
      */
     center?: ReactNode
   }
 
-function Spinner({ size, color, className, children, center, ...props }: SpinnerProps) {
+function Spinner({ size, color, className, children, center, state = 'loading', stateIcon, ...props }: SpinnerProps) {
   const centered = center != null
+  const resolvedColor = color ?? (state === 'success' ? 'success' : state === 'error' ? 'destructive' : 'accent')
+  const statusLabel = state === 'success' ? 'Success' : state === 'error' ? 'Error' : 'Loading'
   const ring = (
     <svg
       aria-hidden="true"
@@ -82,14 +105,14 @@ function Spinner({ size, color, className, children, center, ...props }: Spinner
     <span
       role="status"
       aria-live="polite"
-      aria-label={children == null ? 'Loading' : undefined}
+      aria-label={children == null ? statusLabel : undefined}
       data-slot="spinner"
-      className={spinnerVariants({ size, color, className })}
+      className={spinnerVariants({ size, color: resolvedColor, className })}
       {...props}
     >
       {children != null ? (
         children
-      ) : (
+      ) : state === 'loading' ? (
         <>
           {ring}
           {centered ? (
@@ -102,6 +125,11 @@ function Spinner({ size, color, className, children, center, ...props }: Spinner
             </span>
           ) : null}
         </>
+      ) : (
+        <span data-slot="spinner-state-icon" aria-hidden="true" className={spinnerStateIconVariants({ size })}>
+          {stateIcon ??
+            (state === 'success' ? <CheckIcon className="size-full" /> : <CloseIcon className="size-full" />)}
+        </span>
       )}
     </span>
   )
