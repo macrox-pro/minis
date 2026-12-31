@@ -34,6 +34,18 @@ const spinnerRingVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
+const spinnerCenteredRingVariants = tv({
+  base: 'animate-spin motion-reduce:animate-none',
+  variants: {
+    size: {
+      sm: 'size-control-sm',
+      md: 'size-control-md',
+      lg: 'size-control-lg',
+    },
+  },
+  defaultVariants: { size: 'md' },
+})
+
 /**
  * An indeterminate activity indicator sized to the control steps.
  */
@@ -48,10 +60,21 @@ type SpinnerProps = ComponentProps<'span'> &
   }
 
 function Spinner({ size, color, className, children, center, ...props }: SpinnerProps) {
+  const centered = center != null
   const ring = (
-    <svg aria-hidden="true" data-slot="spinner-ring" className={spinnerRingVariants({ size })} viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
-      <path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" strokeWidth="2" />
+    <svg
+      aria-hidden="true"
+      data-slot="spinner-ring"
+      className={centered ? spinnerCenteredRingVariants({ size }) : spinnerRingVariants({ size })}
+      viewBox="0 0 24 24"
+    >
+      <circle cx="12" cy="12" r={centered ? 10 : 9} fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
+      <path
+        d={centered ? 'M22 12a10 10 0 0 0-10-10' : 'M21 12a9 9 0 0 0-9-9'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
     </svg>
   )
 
@@ -69,7 +92,7 @@ function Spinner({ size, color, className, children, center, ...props }: Spinner
       ) : (
         <>
           {ring}
-          {center != null ? (
+          {centered ? (
             <span
               data-slot="spinner-center"
               aria-hidden="true"
