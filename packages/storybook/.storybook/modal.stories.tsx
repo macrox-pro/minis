@@ -9,7 +9,7 @@ const meta: Meta<typeof Modal> = {
     docs: {
       description: {
         component:
-          'Modal is the centered dialog with the overlay elevation. It shares one DialogSurface: the backdrop closes on a direct mousedown, Escape closes exactly once, focus is trapped and returned, and body scroll is locked while open.',
+          'Modal is the centered dialog with the overlay elevation. It shares one DialogSurface: the backdrop closes on a direct mousedown, Escape closes exactly once, focus is trapped and returned, and body scroll is locked while open. Set `dismissible={false}` to block backdrop, Escape, and host Back while keeping explicit close actions available.',
       },
     },
   },
@@ -18,6 +18,7 @@ const meta: Meta<typeof Modal> = {
   argTypes: {
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    dismissible: { control: 'boolean' },
     title: { control: 'text' },
   },
 }
@@ -98,5 +99,28 @@ export const LongContent: Story = {
   },
   parameters: desc(
     'Content longer than the viewport scrolls inside the overlay; the dialog width stays capped at 24rem.',
+  ),
+}
+
+export const ImportantForm: Story = {
+  render: function ImportantFormStory() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open required form</Button>
+        <Modal open={open} onOpenChange={setOpen} dismissible={false} title="Confirm changes">
+          <p>Use an explicit action to leave this form. Backdrop press, Escape, and host Back keep it open.</p>
+          <div className="flex justify-end gap-space-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Save</Button>
+          </div>
+        </Modal>
+      </>
+    )
+  },
+  parameters: desc(
+    '`dismissible={false}` blocks implicit dismissal paths while explicit Cancel and Save buttons remain available.',
   ),
 }

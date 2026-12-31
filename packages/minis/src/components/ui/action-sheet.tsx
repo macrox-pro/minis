@@ -12,6 +12,8 @@ type ActionSheetProps = Omit<ComponentProps<'div'>, 'title'> & {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Blocks implicit close requests while preserving explicit close controls. */
+  dismissible?: boolean
   title?: ReactNode
 }
 

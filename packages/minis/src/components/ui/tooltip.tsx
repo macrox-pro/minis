@@ -39,6 +39,7 @@ function Tooltip({ className, trigger, content, placement = 'top', delay = 0, ch
       surfaceClassName={tooltipVariants({ className })}
       placement={placement}
       delay={delay}
+      showArrow
       {...props}
     >
       {content ?? children}

@@ -37,6 +37,22 @@ describe('ActionSheet', () => {
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
 
+  it('blocks implicit dismissal when dismissible is false', () => {
+    const onOpenChange = vi.fn()
+    const { getByRole } = render(
+      <ActionSheet defaultOpen dismissible={false} onOpenChange={onOpenChange} title="Required action">
+        Copy
+      </ActionSheet>,
+    )
+    const backdrop = document.querySelector('[data-slot="action-sheet-backdrop"]') as HTMLElement
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.mouseDown(backdrop)
+
+    expect(getByRole('dialog')).toBeInTheDocument()
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
   it('includes safe area in the final surface padding', () => {
     const { getByRole } = render(<ActionSheet open title="Actions" />)
     expect(getByRole('dialog')).toHaveClass('pb-[calc(var(--minis-space-4)+var(--minis-safe-bottom))]')

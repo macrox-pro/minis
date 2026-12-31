@@ -9,7 +9,7 @@ const meta: Meta<typeof ActionSheet> = {
     docs: {
       description: {
         component:
-          'ActionSheet is a bottom action sheet for a short list of choices. It renders one shared DialogSurface with a scroll-locked backdrop, a modal focus trap, the overlay elevation, and Escape closing exactly once; wire it through `open` and `onOpenChange`.',
+          'ActionSheet is a bottom action sheet for a short list of choices. It renders one shared DialogSurface with a scroll-locked backdrop, a modal focus trap, and the overlay elevation. Set `dismissible={false}` to require an explicit action.',
       },
     },
   },
@@ -18,6 +18,7 @@ const meta: Meta<typeof ActionSheet> = {
   argTypes: {
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    dismissible: { control: 'boolean' },
     title: { control: 'text' },
   },
 }
@@ -97,4 +98,24 @@ export const InitiallyOpen: Story = {
   parameters: desc(
     '`defaultOpen` opens the action sheet on mount with no owner state. Escape or the backdrop closes it.',
   ),
+}
+
+export const RequiredChoice: Story = {
+  render: function RequiredChoiceStory() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Choose an action</Button>
+        <ActionSheet open={open} onOpenChange={setOpen} dismissible={false} title="Select destination">
+          <Button variant="secondary" onClick={() => setOpen(false)}>
+            Save to files
+          </Button>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+        </ActionSheet>
+      </>
+    )
+  },
+  parameters: desc('The user chooses Save to files or Cancel; implicit dismissal stays blocked.'),
 }

@@ -54,6 +54,7 @@ interface DialogSurfaceProps extends Omit<ComponentProps<'div'>, 'title'> {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
+  dismissible?: boolean
   title?: ReactNode
   /** `center` renders the centered dialog, `bottom` the full-width sheet. */
   placement: 'center' | 'bottom'
@@ -65,6 +66,7 @@ function DialogSurface({
   open,
   defaultOpen = false,
   onOpenChange,
+  dismissible = true,
   title,
   placement,
   surfaceClassName,
@@ -81,7 +83,9 @@ function DialogSurface({
     onChange: onOpenChange,
   })
   const { mounted, state } = usePresence(isOpen)
-  const backButton = useHostBackButton(() => setIsOpen(false), isOpen)
+  const backButton = useHostBackButton(() => {
+    if (dismissible) setIsOpen(false)
+  }, isOpen)
   const titleId = useId()
   const { refs, context } = useFloating({
     open: isOpen,
@@ -89,7 +93,7 @@ function DialogSurface({
       if (!event?.defaultPrevented) setIsOpen(next)
     },
   })
-  const dismiss = useDismiss(context, { escapeKey: true, outsidePress: false })
+  const dismiss = useDismiss(context, { escapeKey: dismissible, outsidePress: false })
   const { getFloatingProps } = useInteractions([dismiss])
   const dialogRef = useMergeRefs([refs.setFloating, ref])
   const slots = dialogSlotVariants({ placement })
@@ -106,7 +110,7 @@ function DialogSurface({
           data-state={state}
           className={cn(backdropVariants(), slots.backdrop())}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false)
+            if (dismissible && event.target === event.currentTarget) setIsOpen(false)
           }}
         >
           <FloatingFocusManager context={context} modal>

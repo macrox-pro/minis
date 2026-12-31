@@ -1,6 +1,8 @@
 import {
   FloatingFocusManager,
+  FloatingArrow,
   autoUpdate,
+  arrow,
   flip,
   offset,
   shift,
@@ -11,12 +13,14 @@ import {
   useFocus,
   useHover,
   useInteractions,
+  useListNavigation,
   useMergeRefs,
   useRole,
+  useTypeahead,
 } from '@floating-ui/react'
-import type { Placement, ReferenceType } from '@floating-ui/react'
-import type { ComponentProps, CSSProperties, ReactElement, Ref, MouseEventHandler } from 'react'
-import { cloneElement, useCallback, useMemo, useState } from 'react'
+import type { OpenChangeReason, Placement, ReferenceType } from '@floating-ui/react'
+import type { ComponentProps, CSSProperties, MutableRefObject, ReactElement, Ref, MouseEventHandler } from 'react'
+import { Children, cloneElement, isValidElement, useCallback, useMemo, useRef, useState } from 'react'
 
 import { useHostBackButton } from '../../hooks/use-host-back-button'
 import { cn } from '../../lib/cn'
@@ -24,7 +28,20 @@ import { useControllableState } from '../../lib/controllable-state'
 import { usePresence } from '../../lib/presence'
 import { MinisFloatingPortal } from '../../primitives/portal'
 
-const floatMiddleware = [offset(8), flip(), shift({ padding: 8 })]
+const gutter = 8
+const floatMiddleware = [offset(gutter), flip(), shift({ padding: gutter })]
+
+type FloatingMenuCloseReason = OpenChangeReason | 'host-back'
+
+interface FloatingMenuOptions {
+  /** Ordered DOM elements used for real roving focus. */
+  elementsRef: MutableRefObject<Array<HTMLElement | null>>
+  /** Ordered labels used for typeahead. */
+  labelsRef: MutableRefObject<Array<string | null>>
+  activeIndex: number | null
+  onNavigate: (index: number | null) => void
+  onCloseRequest: (reason: FloatingMenuCloseReason | undefined, event?: Event) => void
+}
 
 /**
  * The shared popover and tooltip surface. The outer floating element owns the
@@ -42,7 +59,7 @@ interface FloatingSurfaceProps extends Omit<ComponentProps<'div'>, 'title' | 'co
   onOpenChange?: (open: boolean) => void
   /** `hover` follows the tooltip recipe, `click` the popover recipe. */
   mode: 'hover' | 'click' | 'manual'
-  role?: 'dialog' | 'tooltip'
+  role?: 'dialog' | 'tooltip' | 'menu'
   placement: Placement
   /** Hover open/close delay in milliseconds; `0` opens immediately. */
   delay?: number | { open?: number; close?: number }
@@ -51,10 +68,18 @@ interface FloatingSurfaceProps extends Omit<ComponentProps<'div'>, 'title' | 'co
   style?: CSSProperties
   /** Exposes the reference width and available height as CSS variables for matching popups. */
   matchTriggerWidth?: boolean
+  /** Constrains the outer floating surface to its available viewport width. */
+  constrainWidth?: boolean
   /** Returns true when an outside press target belongs to the control and must keep the surface open. */
   ignoreOutsidePress?: (target: EventTarget | null) => boolean
   /** Leaves focus on the reference instead of moving it into the floating surface. */
   manageFocus?: boolean
+  /** Adds the decorative Tooltip arrow; private to the shared Tooltip path. */
+  showArrow?: boolean
+  /** Blocks outside, Escape, focus-out, and host Back close requests. */
+  dismissible?: boolean
+  /** Adds the internal menu navigation and dismissal contract. */
+  menu?: FloatingMenuOptions
 }
 
 function FloatingSurface({
@@ -73,8 +98,12 @@ function FloatingSurface({
   style,
   ref,
   matchTriggerWidth = false,
+  constrainWidth = false,
   ignoreOutsidePress,
   manageFocus = true,
+  showArrow = false,
+  dismissible = true,
+  menu,
   ...props
 }: FloatingSurfaceProps) {
   const [isOpen, setIsOpen] = useControllableState({
@@ -84,12 +113,32 @@ function FloatingSurface({
   })
   const [strategy, setStrategy] = useState<'absolute' | 'fixed'>('absolute')
   const { mounted, state } = usePresence(isOpen)
-  const backButton = useHostBackButton(() => setIsOpen(false), mode !== 'hover' && isOpen)
+  const requestOpenChange = useCallback(
+    (next: boolean, event?: Event, reason?: OpenChangeReason | 'host-back') => {
+      // List navigation prevents arrow-key defaults to suppress page scrolling
+      // before asking the surface to open. Other caller-cancelled requests stay
+      // cancelled.
+      if (event?.defaultPrevented && reason !== 'list-navigation') return
+      if (!next) menu?.onCloseRequest(reason, event)
+      setIsOpen(next)
+    },
+    [menu, setIsOpen],
+  )
+  const backButton = useHostBackButton(
+    () => {
+      if (dismissible) requestOpenChange(false, undefined, 'host-back')
+    },
+    mode !== 'hover' && isOpen,
+  )
+  const [arrowElement, setArrowElement] = useState<SVGSVGElement | null>(null)
+  const emptyElementsRef = useRef<Array<HTMLElement | null>>([])
+  const emptyLabelsRef = useRef<Array<string | null>>([])
   const middleware = useMemo(
-    () =>
-      matchTriggerWidth
+    () => [
+      ...floatMiddleware,
+      ...(showArrow && arrowElement ? [arrow({ element: arrowElement, padding: 8 })] : []),
+      ...(matchTriggerWidth
         ? [
-            ...floatMiddleware,
             size({
               apply({ rects, elements, availableHeight }) {
                 elements.floating.style.setProperty('--minis-floating-reference-width', `${rects.reference.width}px`)
@@ -97,12 +146,23 @@ function FloatingSurface({
               },
             }),
           ]
-        : floatMiddleware,
-    [matchTriggerWidth],
+        : []),
+      ...(constrainWidth
+        ? [
+            size({
+              padding: gutter,
+              apply({ availableWidth, elements }) {
+                elements.floating.style.maxWidth = `${Math.max(0, availableWidth)}px`
+              },
+            }),
+          ]
+        : []),
+    ],
+    [arrowElement, constrainWidth, matchTriggerWidth, showArrow],
   )
   const { refs, floatingStyles, context } = useFloating({
     open: isOpen,
-    onOpenChange: setIsOpen,
+    onOpenChange: requestOpenChange,
     placement,
     strategy,
     whileElementsMounted: autoUpdate,
@@ -126,23 +186,56 @@ function FloatingSurface({
   const click = useClick(context, { enabled: mode === 'click' })
   const hover = useHover(context, { enabled: mode === 'hover', move: false, mouseOnly: true, delay })
   const focus = useFocus(context, { enabled: mode === 'hover' })
+  const listNavigation = useListNavigation(context, {
+    listRef: menu?.elementsRef ?? emptyElementsRef,
+    activeIndex: menu?.activeIndex ?? null,
+    onNavigate: menu?.onNavigate,
+    enabled: menu !== undefined,
+    focusItemOnOpen: true,
+    openOnArrowKeyDown: true,
+    disabledIndices: [],
+    loop: true,
+  })
+  const typeahead = useTypeahead(context, {
+    listRef: menu?.labelsRef ?? emptyLabelsRef,
+    activeIndex: menu?.activeIndex ?? null,
+    onMatch: menu?.onNavigate,
+    enabled: menu !== undefined,
+  })
   const dismiss = useDismiss(
     context,
     mode === 'hover'
-      ? { referencePress: true, referencePressEvent: 'click' }
-      : { outsidePress: (event) => !(ignoreOutsidePress?.(event.target) ?? false) },
+      ? { escapeKey: dismissible, referencePress: true, referencePressEvent: 'click' }
+      : {
+          escapeKey: dismissible,
+          outsidePress: dismissible ? (event) => !(ignoreOutsidePress?.(event.target) ?? false) : false,
+        },
   )
   const roleProps = useRole(context, { role: role ?? 'dialog', enabled: role !== undefined })
-  const { getReferenceProps, getFloatingProps } = useInteractions([click, hover, focus, dismiss, roleProps])
+  const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions([
+    click,
+    hover,
+    focus,
+    dismiss,
+    roleProps,
+    listNavigation,
+    typeahead,
+  ])
 
-  const triggerProps = trigger.props as Record<string, unknown> & { ref?: Ref<unknown>; onClick?: MouseEventHandler }
+  const triggerProps = trigger.props as Record<string, unknown> & {
+    ref?: Ref<unknown>
+    onClick?: MouseEventHandler
+    onKeyDown?: ComponentProps<'button'>['onKeyDown']
+  }
   const mergedTriggerRef = useMergeRefs([refs.setReference, triggerProps.ref, detectStrategy])
   const mergedFloatingRef = useMergeRefs([refs.setFloating, ref])
-  const { onClick, ...rest } = triggerProps
+  const { onClick, onKeyDown, ...rest } = triggerProps
   const referenceProps = getReferenceProps({ ...rest, ref: mergedTriggerRef })
   // An explicit trigger contract (a listbox button instead of a dialog button) wins over useRole defaults.
-  for (const key of ['aria-haspopup', 'aria-controls'] as const) {
-    if (triggerProps[key] !== undefined) referenceProps[key] = triggerProps[key]
+  if (role !== 'menu') {
+    for (const key of ['aria-haspopup', 'aria-controls'] as const) {
+      if (triggerProps[key] !== undefined) referenceProps[key] = triggerProps[key]
+    }
   }
   if (typeof onClick === 'function') {
     const activate = referenceProps.onClick as MouseEventHandler | undefined
@@ -151,11 +244,25 @@ function FloatingSurface({
       if (!event.defaultPrevented) activate?.(event)
     }) satisfies MouseEventHandler
   }
+  if (typeof onKeyDown === 'function') {
+    const handleKeyDown = referenceProps.onKeyDown as ComponentProps<'button'>['onKeyDown']
+    referenceProps.onKeyDown = ((event) => {
+      onKeyDown(event)
+      if (!event.defaultPrevented) handleKeyDown?.(event)
+    }) satisfies NonNullable<ComponentProps<'button'>['onKeyDown']>
+  }
   const tooltipId = roleProps.reference?.['aria-describedby']
   if (tooltipId && triggerProps['aria-describedby']) {
     referenceProps['aria-describedby'] = `${triggerProps['aria-describedby']} ${tooltipId}`
   }
   const triggerNode = cloneElement(trigger, referenceProps)
+  const surfaceChildren = menu
+    ? Children.map(children, (child) => {
+        if (!isValidElement(child)) return child
+        const childProps = getItemProps(child.props as ComponentProps<'button'>) as Partial<ComponentProps<'button'>>
+        return cloneElement(child as ReactElement<ComponentProps<'button'>>, childProps)
+      })
+    : children
 
   const floating = (
     <div
@@ -167,12 +274,24 @@ function FloatingSurface({
       style={{ ...floatingStyles, ...style }}
       {...getFloatingProps(props)}
     >
+      {showArrow ? (
+        <FloatingArrow
+          ref={setArrowElement}
+          context={context}
+          aria-hidden="true"
+          data-slot={`${slot}-arrow`}
+          className="text-foreground"
+          fill="currentColor"
+          width={12}
+          height={6}
+        />
+      ) : null}
       <div
         data-slot={`${slot}-content`}
         data-state={state}
         className={cn('minis-motion-float', surfaceClassName, className)}
       >
-        {children}
+        {surfaceChildren}
       </div>
     </div>
   )
@@ -184,7 +303,13 @@ function FloatingSurface({
       {mounted ? (
         <MinisFloatingPortal>
           {mode !== 'hover' && manageFocus ? (
-            <FloatingFocusManager context={context} modal={false}>
+            <FloatingFocusManager
+              context={context}
+              modal={false}
+              initialFocus={menu ? -1 : 0}
+              closeOnFocusOut={menu !== undefined || dismissible}
+              returnFocus={menu === undefined}
+            >
               {floating}
             </FloatingFocusManager>
           ) : (
@@ -197,4 +322,4 @@ function FloatingSurface({
 }
 
 export { FloatingSurface, floatMiddleware }
-export type { FloatingSurfaceProps }
+export type { FloatingMenuCloseReason, FloatingSurfaceProps }

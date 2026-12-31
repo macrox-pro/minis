@@ -108,6 +108,17 @@ describe('Tooltip', () => {
     expect(tooltip).toHaveAttribute('data-placement', 'bottom')
   })
 
+  it('renders a decorative arrow hidden from assistive technology', async () => {
+    const { getByTestId } = renderTooltip({ placement: 'bottom' })
+    const tooltip = await openTooltip(getByTestId('trigger'))
+    const arrow = tooltip.querySelector('[data-slot="tooltip-arrow"]')
+
+    expect(arrow).toBeInTheDocument()
+    expect(arrow).toHaveAttribute('aria-hidden', 'true')
+    expect(arrow).toHaveAttribute('data-slot', 'tooltip-arrow')
+    expect(tooltip).toHaveAttribute('data-placement', 'bottom')
+  })
+
   it('links the tooltip with aria-describedby while preserving an existing description', async () => {
     const { getByRole } = renderTooltip({
       trigger: (

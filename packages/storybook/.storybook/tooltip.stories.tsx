@@ -8,7 +8,7 @@ const meta: Meta<typeof Tooltip> = {
     docs: {
       description: {
         component:
-          'Tooltip follows the Floating UI tooltip recipe: it opens on mouse hover and keyboard focus, ignores touch, and closes on trigger click, Escape, and an outside press. `placement` defaults to `top`, `delay` to `0`, and the trigger gains `aria-describedby`.',
+          'Tooltip follows the Floating UI tooltip recipe: it opens on mouse hover and keyboard focus, ignores touch, and closes on trigger click, Escape, and an outside press. A decorative arrow follows the final Floating UI placement. `placement` defaults to `top`, `delay` to `0`, and the trigger gains `aria-describedby`.',
       },
     },
   },
@@ -59,7 +59,7 @@ export const Placements: Story = {
     </div>
   ),
   parameters: desc(
-    'All twelve placements. Each tooltip points at its trigger from the named side; near a viewport edge the `flip` middleware moves it to the opposite side and `shift` keeps it inside.',
+    'All twelve placements. The decorative arrow points at the trigger from the final side; near a viewport edge `flip` changes sides and `shift` keeps the surface inside.',
   ),
 }
 

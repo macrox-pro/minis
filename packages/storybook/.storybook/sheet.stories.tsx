@@ -9,7 +9,7 @@ const meta: Meta<typeof Sheet> = {
     docs: {
       description: {
         component:
-          'Sheet is the bottom sheet with the overlay elevation and the shared modal DialogSurface behavior: backdrop press, single Escape, focus trap and return, and scroll lock.',
+          'Sheet is the bottom sheet with the overlay elevation and the shared modal DialogSurface behavior: backdrop press, single Escape, focus trap and return, and scroll lock. Set `dismissible={false}` to keep an important task open until an explicit action.',
       },
     },
   },
@@ -18,6 +18,7 @@ const meta: Meta<typeof Sheet> = {
   argTypes: {
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
+    dismissible: { control: 'boolean' },
     title: { control: 'text' },
   },
 }
@@ -85,4 +86,25 @@ export const MobileViewport: Story = {
   parameters: desc(
     'The same sheet on a phone-width viewport. On the Docs page the story renders responsive; open the Canvas tab to see the locked phone viewport.',
   ),
+}
+
+export const ImportantForm: Story = {
+  render: function ImportantFormStory() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open required form</Button>
+        <Sheet open={open} onOpenChange={setOpen} dismissible={false} title="Payment details">
+          <p>Finish the form or choose Cancel. Backdrop, Escape, and host Back do not dismiss it.</p>
+          <div className="flex justify-end gap-space-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => setOpen(false)}>Continue</Button>
+          </div>
+        </Sheet>
+      </>
+    )
+  },
+  parameters: desc('An explicit Cancel or Continue action closes the non-dismissible sheet.'),
 }
