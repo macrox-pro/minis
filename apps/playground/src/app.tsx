@@ -28,6 +28,7 @@ import {
   Field,
   IconButton,
   Input,
+  MinisBackButtonBridge,
   LargeTitle,
   Link,
   NavBar,
@@ -47,7 +48,7 @@ import type { MinisColorScheme } from '@macrox-pro/minis'
 import {
   createMinisHistory,
   createMinisViewTransition,
-  TanStackBackButtonBridge,
+  useTanStackNavigationAdapter,
 } from '@macrox-pro/minis/router-tanstack'
 import {
   IconAdjustments,
@@ -69,7 +70,7 @@ import {
   IconSunMoon,
   IconX,
 } from '@tabler/icons-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 
 import { useMediaQuery } from './hooks/use-media-query'
@@ -78,6 +79,128 @@ import { OverlayLab } from './overlay-lab'
 import { routeHref } from './routes'
 import { HOST_PREVIEW_OPTIONS, PLAYGROUND_PRESETS, PlaygroundThemeProvider, usePlaygroundTheme } from './theme'
 import type { PlaygroundHostMode } from './theme'
+
+type HistoryEntry = { key: string; index: number }
+type PlaygroundHistory = ReturnType<typeof createMinisHistory>
+
+type PlaygroundBackTransitionGate = {
+  attach: () => void
+  dispose: () => void
+  request: () => boolean
+  consume: (fromLocation: { state?: unknown } | undefined, toLocation: { state?: unknown } | undefined) => boolean
+}
+
+const playgroundBackTransitionGates = new WeakMap<object, PlaygroundBackTransitionGate>()
+
+function readHistoryEntry(location: { state?: unknown } | undefined): HistoryEntry | undefined {
+  const state = location?.state as { __TSR_key?: unknown; __TSR_index?: unknown } | undefined
+  if (typeof state?.__TSR_key !== 'string' || !state.__TSR_key) return undefined
+  if (typeof state.__TSR_index !== 'number' || !Number.isFinite(state.__TSR_index)) return undefined
+  return { key: state.__TSR_key, index: state.__TSR_index }
+}
+
+export function createPlaygroundBackTransitionGate(history: PlaygroundHistory): PlaygroundBackTransitionGate {
+  let currentEntry = readHistoryEntry(history.location)
+  let requestedEntry: HistoryEntry | undefined
+  let transitionTicket: { fromKey: string; toKey: string } | undefined
+  let dispatching = false
+  let unsubscribe: (() => void) | undefined
+  let onPageHide: (() => void) | undefined
+
+  const invalidate = () => {
+    requestedEntry = undefined
+    transitionTicket = undefined
+    dispatching = false
+  }
+
+  return {
+    attach() {
+      if (unsubscribe || typeof window === 'undefined') return
+      currentEntry = readHistoryEntry(history.location)
+      unsubscribe = history.subscribe(({ location, action }) => {
+        const previousEntry = currentEntry
+        const requested = requestedEntry
+        requestedEntry = undefined
+        transitionTicket = undefined
+        dispatching = false
+        const nextEntry = readHistoryEntry(location)
+
+        if (
+          requested &&
+          previousEntry &&
+          nextEntry &&
+          requested.key === previousEntry.key &&
+          requested.index === previousEntry.index &&
+          action.type === 'GO' &&
+          action.index === -1 &&
+          previousEntry.index > 0 &&
+          nextEntry.index === previousEntry.index - 1 &&
+          nextEntry.key !== previousEntry.key
+        ) {
+          transitionTicket = { fromKey: previousEntry.key, toKey: nextEntry.key }
+        }
+        currentEntry = nextEntry
+      })
+      onPageHide = invalidate
+      window.addEventListener('pagehide', onPageHide)
+    },
+    dispose() {
+      invalidate()
+      unsubscribe?.()
+      unsubscribe = undefined
+      if (onPageHide && typeof window !== 'undefined') window.removeEventListener('pagehide', onPageHide)
+      onPageHide = undefined
+    },
+    request() {
+      if (dispatching) return true
+      if (!history.canGoBack() || !currentEntry || currentEntry.index <= 0) return false
+      transitionTicket = undefined
+      requestedEntry = currentEntry
+      dispatching = true
+      history.go(-1)
+      return true
+    },
+    consume(fromLocation, toLocation) {
+      const ticket = transitionTicket
+      transitionTicket = undefined
+      const fromEntry = readHistoryEntry(fromLocation)
+      const toEntry = readHistoryEntry(toLocation)
+      return Boolean(
+        ticket && fromEntry?.key === ticket.fromKey && toEntry?.key === ticket.toKey && fromEntry.key !== toEntry.key,
+      )
+    },
+  }
+}
+
+function requestPlaygroundBack(router: object): boolean {
+  return playgroundBackTransitionGates.get(router)?.request() ?? false
+}
+
+export function createPlaygroundViewTransition(
+  backTransitionGate: PlaygroundBackTransitionGate,
+  hasPendingRouteMatch: () => boolean,
+): ReturnType<typeof createMinisViewTransition> {
+  const defaultTransitionTypes = createMinisViewTransition().types
+  const backTransitionTypes = createMinisViewTransition({ backTransition: true }).types
+  return {
+    types: (info) => {
+      const isExplicitBack = backTransitionGate.consume(info.fromLocation, info.toLocation)
+      if (hasPendingRouteMatch()) return false
+      const selectedTypes = isExplicitBack ? backTransitionTypes : defaultTransitionTypes
+      return typeof selectedTypes === 'function' ? selectedTypes(info) : selectedTypes
+    },
+  }
+}
+
+function supportsTypedViewTransitions(): boolean {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false
+  const transitionDocument = document as Document & { startViewTransition?: unknown }
+  return (
+    typeof transitionDocument.startViewTransition === 'function' &&
+    typeof window.CSS?.supports === 'function' &&
+    window.CSS.supports('selector(:active-view-transition-type(a))')
+  )
+}
 
 const playgroundVariants = tv({
   slots: {
@@ -532,17 +655,19 @@ function DetailsPage() {
           Details route
         </Title>
         <Text className="text-muted-foreground">
-          This page is pushed with the TanStack router adapter. Narrow mobile widths use directional horizontal slide
-          push/pop transitions; desktop has no route animation, and reduced motion disables transitions.
+          Narrow layouts use typed directional route transitions when supported and motion is allowed. Desktop,
+          reduced-motion settings and browsers without typed View Transitions skip app animation. Only an explicit
+          in-app Back button may request a matched reverse transition; browser/native swipe Back and host/system Back
+          stay direct.
         </Text>
       </div>
       <Section header="Host back and transitions">
         <Stack gap="sm">
           <Text>
-            Press the fallback Back control in the top bar, the button below, or the host back button. The adapter maps
-            history index changes to minis-push and minis-pop: horizontal slides on narrow mobile, while desktop and
-            reduced motion update without route animation. Back, host Back, edge-swipe and history traversal skip the
-            transition by default.
+            Use the top-bar fallback or the button below for an explicit in-app Back request; a matched prior history
+            entry may use the reverse transition when typed View Transitions are supported. Native/browser swipe Back
+            and host/system Back remain direct. Desktop, reduced motion, unsupported browsers and pending route matches
+            skip app transitions.
           </Text>
           <Text className="text-size-caption-1 leading-caption-1 text-muted-foreground">
             Current route: <Code>/details</Code>
@@ -551,8 +676,7 @@ function DetailsPage() {
             <Button
               before={<IconArrowLeft aria-hidden="true" />}
               onClick={() => {
-                if (canGoBack) router.history.back()
-                else void navigate({ to: '/' })
+                if (!canGoBack || !requestPlaygroundBack(router)) void navigate({ to: '/' })
               }}
             >
               Back to home
@@ -569,8 +693,8 @@ function DetailsPage() {
       </Section>
       <Section header="Back-button precedence">
         <Text>
-          Overlays opened from any page intercept host Back first; once overlays close, the router bridge pops history
-          with the matching pop transition.
+          Overlays opened from any page intercept host Back first. Closing an overlay leaves route history unchanged;
+          host hardware Back then pops the route directly, without an app View Transition.
         </Text>
       </Section>
     </Stack>
@@ -578,7 +702,20 @@ function DetailsPage() {
 }
 
 function ShellLayout() {
+  const router = useRouter()
+  const navigationAdapter = useTanStackNavigationAdapter()
+  const fallbackBackPressRef = useRef(false)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const backButtonAdapter = useMemo(
+    () => ({
+      ...navigationAdapter,
+      back: () => {
+        if (fallbackBackPressRef.current && requestPlaygroundBack(router)) return
+        navigationAdapter.back()
+      },
+    }),
+    [navigationAdapter, router],
+  )
   useEffect(() => {
     document.title = pageTitles[pathname] ?? 'MINIS PLAYGROUND'
   }, [pathname])
@@ -592,6 +729,7 @@ function ShellLayout() {
   const focusInsideControlsRef = useRef(false)
   const pendingFocusRestoreRef = useRef(false)
   const controlsWereVisibleRef = useRef(controlsVisible)
+  const previousPathnameRef = useRef(pathname)
 
   const markFocusRestore = () => {
     if (!isDesktop && controlsRef.current?.contains(document.activeElement)) {
@@ -602,6 +740,15 @@ function ShellLayout() {
     markFocusRestore()
     setControlsState({ route: pathname, open: false })
   }
+
+  useEffect(() => {
+    return router.subscribe('onRendered', ({ toLocation }) => {
+      if (toLocation.pathname === previousPathnameRef.current) return
+      previousPathnameRef.current = toLocation.pathname
+      if (controlsState?.open && !isDesktop) pendingFocusRestoreRef.current = true
+      setControlsState(null)
+    })
+  }, [controlsState, isDesktop, router])
 
   useEffect(() => {
     const onFocusIn = (event: FocusEvent) => {
@@ -642,7 +789,7 @@ function ShellLayout() {
 
   return (
     <div className="min-h-dvh bg-background pb-safe-bottom text-foreground">
-      <TanStackBackButtonBridge />
+      <MinisBackButtonBridge adapter={backButtonAdapter} />
       <NavBar
         position="sticky"
         className="[&>[data-slot=nav-bar-row]]:mx-auto [&>[data-slot=nav-bar-row]]:max-w-6xl [&>[data-slot=nav-bar-row]]:px-space-4"
@@ -650,7 +797,18 @@ function ShellLayout() {
           <ControlSlot
             name="backButton"
             render={(state) => (
-              <IconButton aria-label="Back" size="sm" onClick={state.press}>
+              <IconButton
+                aria-label="Back"
+                size="sm"
+                onClick={() => {
+                  fallbackBackPressRef.current = true
+                  try {
+                    state.press()
+                  } finally {
+                    fallbackBackPressRef.current = false
+                  }
+                }}
+              >
                 <IconArrowLeft aria-hidden="true" />
               </IconButton>
             )}
@@ -745,16 +903,33 @@ function resolveRouterBasepath(): string {
 }
 
 function createPlaygroundRouter() {
-  return createRouter({
+  const history = createMinisHistory({ mode: 'browser' })
+  const backTransitionGate = createPlaygroundBackTransitionGate(history)
+  const routerRef: { current?: { state: { matches: Array<{ status: string }> } } } = {}
+  const nextRouter = createRouter({
     routeTree: rootRoute.addChildren([homeRoute, showcaseRoute, detailsRoute]),
     basepath: resolveRouterBasepath(),
-    history: createMinisHistory({ mode: 'browser' }),
-    defaultViewTransition: createMinisViewTransition(),
+    history,
+    scrollRestoration: true,
+    defaultViewTransition: supportsTypedViewTransitions()
+      ? createPlaygroundViewTransition(
+          backTransitionGate,
+          () => routerRef.current?.state.matches.some((match) => match.status === 'pending') ?? false,
+        )
+      : false,
   })
+  routerRef.current = nextRouter
+  playgroundBackTransitionGates.set(nextRouter, backTransitionGate)
+  return nextRouter
 }
 
 export function App() {
   const [router] = useState(createPlaygroundRouter)
+  useEffect(() => {
+    const backTransitionGate = playgroundBackTransitionGates.get(router)
+    backTransitionGate?.attach()
+    return () => backTransitionGate?.dispose()
+  }, [router])
   return (
     <PlaygroundThemeProvider>
       <RouterProvider router={router} />

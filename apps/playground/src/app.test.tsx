@@ -2,8 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import minisPackage from '../../../packages/minis/package.json'
+import { createMinisHistory } from '@macrox-pro/minis/router-tanstack'
+import type { ParsedLocation } from '@tanstack/react-router'
 import { stubMatchMedia } from '../../../packages/minis/src/testing/media'
-import { App } from './app'
+import { App, createPlaygroundBackTransitionGate, createPlaygroundViewTransition } from './app'
 
 function visit(path: string) {
   window.history.replaceState(null, '', path)
@@ -26,12 +28,41 @@ async function chooseSelect(label: string, optionName: RegExp | string) {
 
 const storageStatus = () => screen.getByTestId('storage-status')
 
+type ViewTransitionInput = (() => Promise<void>) | { update: () => Promise<void>; types?: string[] }
+const originalWindowCss = Object.getOwnPropertyDescriptor(window, 'CSS')
+const originalWindowScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY')
+const originalWindowScrollTo = Object.getOwnPropertyDescriptor(window, 'scrollTo')
+
+function stubTypedViewTransitions(selectorSupport = true, available = true, supportsApi = true) {
+  const startViewTransition = vi.fn((input: ViewTransitionInput) => ({
+    updateCallbackDone: Promise.resolve().then(() => (typeof input === 'function' ? input() : input.update())),
+  }))
+  if (available) {
+    Object.defineProperty(document, 'startViewTransition', {
+      configurable: true,
+      value: startViewTransition,
+    })
+  }
+  Object.defineProperty(window, 'CSS', {
+    configurable: true,
+    value: supportsApi ? { supports: vi.fn(() => selectorSupport) } : {},
+  })
+  return startViewTransition
+}
+
 beforeEach(() => {
   visit('/')
 })
 
 afterEach(() => {
   cleanup()
+  Reflect.deleteProperty(document, 'startViewTransition')
+  if (originalWindowCss) Object.defineProperty(window, 'CSS', originalWindowCss)
+  else Reflect.deleteProperty(window, 'CSS')
+  if (originalWindowScrollY) Object.defineProperty(window, 'scrollY', originalWindowScrollY)
+  else Reflect.deleteProperty(window, 'scrollY')
+  if (originalWindowScrollTo) Object.defineProperty(window, 'scrollTo', originalWindowScrollTo)
+  else Reflect.deleteProperty(window, 'scrollTo')
   vi.unstubAllGlobals()
   visit('/')
 })
@@ -92,6 +123,149 @@ describe('playground sandbox', () => {
     expect(document.title).toBe('Details — MINIS PLAYGROUND')
     fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('MINIS PLAYGROUND'))
+  })
+
+  it('animates only typed forward pushes and explicit in-app Back requests', async () => {
+    stubMatchMedia({ md: false })
+    const startViewTransition = stubTypedViewTransitions()
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+    expect(window.history.scrollRestoration).toBe('manual')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(1))
+    expect(startViewTransition).toHaveBeenNthCalledWith(1, expect.objectContaining({ types: ['minis-push'] }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to home' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(2))
+    expect(startViewTransition).toHaveBeenNthCalledWith(2, expect.objectContaining({ types: ['minis-pop'] }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(3))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(4))
+    expect(startViewTransition).toHaveBeenNthCalledWith(4, expect.objectContaining({ types: ['minis-pop'] }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(5))
+    await act(async () => window.history.back())
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    expect(startViewTransition).toHaveBeenCalledTimes(5)
+
+    await act(async () => window.history.forward())
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(6))
+    expect(startViewTransition).toHaveBeenNthCalledWith(6, expect.objectContaining({ types: ['minis-push'] }))
+  })
+
+  it('guards duplicate in-app Back dispatch until the router history notifies', async () => {
+    stubMatchMedia({ md: false })
+    const startViewTransition = stubTypedViewTransitions()
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(1))
+
+    const backButton = screen.getByRole('button', { name: 'Back to home' })
+    fireEvent.click(backButton)
+    fireEvent.click(backButton)
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => expect(startViewTransition).toHaveBeenCalledTimes(2))
+    expect(startViewTransition).toHaveBeenNthCalledWith(2, expect.objectContaining({ types: ['minis-pop'] }))
+  })
+
+  it.each([
+    ['unsupported type selector', false, true, true],
+    ['missing startViewTransition', true, false, true],
+    ['missing CSS.supports', true, true, false],
+  ])('skips app transitions with %s', async (_label, selectorSupport, available, supportsApi) => {
+    stubMatchMedia({ md: false })
+    const startViewTransition = stubTypedViewTransitions(selectorSupport, available, supportsApi)
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+    fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    expect(startViewTransition).not.toHaveBeenCalled()
+  })
+
+  it('lets overlay host Back close the overlay without dispatching a route Back transition', async () => {
+    stubMatchMedia({ md: false })
+    const startViewTransition = stubTypedViewTransitions()
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open modal' }))
+    expect(await screen.findByRole('dialog', { name: 'Modal overlay' })).toBeInTheDocument()
+    startViewTransition.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Back', hidden: true }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Modal overlay' })).not.toBeInTheDocument())
+    expect(screen.getByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    expect(startViewTransition).not.toHaveBeenCalled()
+  })
+
+  it('clears a blocked Back request and admits the next exact router history pop', async () => {
+    const history = createMinisHistory({ mode: 'browser' })
+    const gate = createPlaygroundBackTransitionGate(history)
+    history.push('/details')
+    history.flush()
+    gate.attach()
+    const blockedEntry = history.location
+    const unblock = history.block({ blockerFn: () => true })
+
+    expect(gate.request()).toBe(true)
+    await waitFor(() => expect(history.location.pathname).toBe('/details'))
+    expect(gate.consume(blockedEntry, history.location)).toBe(false)
+
+    unblock()
+    const fromLocation = history.location
+    expect(gate.request()).toBe(true)
+    await waitFor(() => expect(history.location.pathname).toBe('/'))
+    const toLocation = history.location
+    expect(gate.consume(fromLocation, toLocation)).toBe(true)
+    expect(gate.consume(fromLocation, toLocation)).toBe(false)
+    gate.dispose()
+    history.destroy()
+  })
+
+  it('restores the prior route scroll position after explicit in-app Back', async () => {
+    stubMatchMedia({ md: false })
+    stubTypedViewTransitions()
+    const scrollTo = vi.fn()
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 400 })
+    Object.defineProperty(window, 'scrollTo', { configurable: true, value: scrollTo })
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+    expect(window.history.scrollRestoration).toBe('manual')
+    document.dispatchEvent(new Event('scroll'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Push details route' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    scrollTo.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Back to home' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 400, left: 0 })))
+  })
+
+  it('consumes an in-app Back ticket and skips synchronously while a route match is pending', () => {
+    const history = createMinisHistory({ mode: 'memory', initialEntries: ['/', '/details'] })
+    const gate = createPlaygroundBackTransitionGate(history)
+    gate.attach()
+    const fromLocation = history.location as unknown as ParsedLocation
+    expect(gate.request()).toBe(true)
+    const toLocation = history.location as unknown as ParsedLocation
+    const transition = createPlaygroundViewTransition(gate, () => true)
+
+    if (typeof transition.types !== 'function') throw new Error('Expected a types callback')
+    expect(
+      transition.types({ fromLocation, toLocation, pathChanged: true, hrefChanged: true, hashChanged: false }),
+    ).toBe(false)
+    expect(gate.consume(fromLocation, toLocation)).toBe(false)
+    gate.dispose()
   })
 
   it('keeps the protected form open through implicit dismissal until an explicit action', async () => {
@@ -233,6 +407,13 @@ describe('playground sandbox', () => {
       name: 'Showcase',
     })
     showcaseLink.focus()
+    fireEvent.click(showcaseLink, { button: 1 })
+    expect(screen.getByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    fireEvent.click(showcaseLink, { metaKey: true })
+    expect(screen.getByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    showcaseLink.addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true })
+    fireEvent.click(showcaseLink)
+    expect(screen.getByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
     fireEvent.click(showcaseLink)
     expect(await screen.findByRole('heading', { level: 1, name: 'Component showcase' })).toBeInTheDocument()
     expect(shell).toHaveAttribute('aria-hidden', 'true')
@@ -257,6 +438,64 @@ describe('playground sandbox', () => {
     act(() => media.set({ md: true }))
     expect(shell).not.toHaveAttribute('aria-hidden')
     expect(shell).not.toHaveAttribute('inert')
+
+    act(() => media.set({ md: false }))
+    fireEvent.click(toggle)
+    const homeLinkAfterNavigation = within(
+      screen.getByRole('complementary', { name: 'Playground controls' }),
+    ).getByRole('link', { name: 'Home' })
+    homeLinkAfterNavigation.focus()
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    expect(shell).toHaveAttribute('aria-hidden', 'true')
+    expect(shell).toHaveAttribute('inert')
+    expect(toggle).toHaveFocus()
+  })
+
+  it.each([
+    ['browser Back', 'browser'],
+    ['explicit in-app Back', 'in-app'],
+  ] as const)('keeps mobile controls closed after %s returns Home', async (_label, backMethod) => {
+    stubMatchMedia({ md: false })
+    render(<App />)
+    await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })
+
+    const shell = screen.getByTestId('playground-controls-shell')
+    const toggle = screen.getByRole('button', { name: 'Show controls' })
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(shell).not.toHaveAttribute('aria-hidden')
+    expect(shell).not.toHaveAttribute('inert')
+
+    const detailsLink = within(screen.getByRole('complementary', { name: 'Playground controls' })).getByRole('link', {
+      name: 'Details',
+    })
+    detailsLink.focus()
+    fireEvent.click(detailsLink)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Details route' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(toggle).toHaveAccessibleName('Show controls')
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(shell).toHaveAttribute('aria-hidden', 'true')
+      expect(shell).toHaveAttribute('inert')
+      expect(toggle).toHaveFocus()
+    })
+
+    if (backMethod === 'browser') {
+      await act(async () => window.history.back())
+    } else {
+      const backButton = screen.getByRole('button', { name: 'Back to home' })
+      backButton.focus()
+      fireEvent.click(backButton)
+    }
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'MINIS PLAYGROUND' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(toggle).toHaveAccessibleName('Show controls')
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(shell).toHaveAttribute('aria-hidden', 'true')
+      expect(shell).toHaveAttribute('inert')
+    })
   })
 
   it('exercises native features and host controls with mock previews', async () => {
