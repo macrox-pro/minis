@@ -3,8 +3,11 @@ import { IconArchive, IconChevronRight, IconInbox, IconSettings } from '@tabler/
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Badge, Cell, List, Surface } from '@macrox-pro/minis'
+import { Avatar, Badge, Cell, List, Surface } from '@macrox-pro/minis'
+import { portrait } from '../src/portrait'
 import { desc } from '../src/story'
+
+const PHOTO = portrait('#2563eb', '#7c3aed')
 
 /**
  * Cell is a rounded row with no divider of its own. List already separates rows
@@ -20,7 +23,7 @@ const meta: Meta<typeof Cell> = {
     docs: {
       description: {
         component:
-          'Cell is one rounded row of a List: leading and trailing slots around the main copy, an optional subtitle, and selected or pressed states. The row has no divider; List separates rows with a gap. Passing `onClick` makes the row a pressable button. Selected keeps the control radius.',
+          'Cell is one rounded row of a List: leading and trailing slots around the main copy, an optional subtitle, and selected, disabled or pressed states. The row has no divider; List separates rows with a gap. Passing `onClick` makes the row a pressable button. Selected keeps the control radius.',
       },
     },
   },
@@ -31,6 +34,7 @@ const meta: Meta<typeof Cell> = {
     after: { control: false },
     onClick: { control: false },
     selected: { control: 'boolean' },
+    disabled: { control: 'boolean' },
     subtitle: { control: 'text' },
     children: { control: 'text' },
   },
@@ -98,17 +102,41 @@ export const WithSubtitle: Story = {
 export const WithIcons: Story = {
   render: () => (
     <Canvas>
-      <Cell
-        subtitle="Unread"
-        before={<IconInbox aria-hidden="true" className="size-icon-md" />}
-        after={<IconChevronRight aria-hidden="true" className="size-icon-md" />}
-      >
-        Inbox
-      </Cell>
+      <List>
+        <li>
+          <Cell
+            subtitle="Unread"
+            before={<IconInbox aria-hidden="true" className="size-icon-md" />}
+            after={<IconChevronRight aria-hidden="true" className="size-icon-md" />}
+          >
+            Inbox
+          </Cell>
+        </li>
+        <li>
+          <Cell subtitle="Small" before={<Avatar size="sm" fallback="AC" />}>
+            Ada Chen
+          </Cell>
+        </li>
+        <li>
+          <Cell subtitle="Photo" before={<Avatar size="md" src={PHOTO} alt="" />}>
+            Medium photo
+          </Cell>
+        </li>
+        <li>
+          <Cell subtitle="Initials" before={<Avatar size="md" fallback="MD" />}>
+            Medium initials
+          </Cell>
+        </li>
+        <li>
+          <Cell subtitle="Large" before={<Avatar size="lg" fallback="LG" />}>
+            Large avatar
+          </Cell>
+        </li>
+      </List>
     </Canvas>
   ),
   parameters: desc(
-    '`before` and `after` frame the title. Both slots keep their width, so titles stay aligned across rows with different slots.',
+    'Leading and trailing media stay centered at their own size: a 20px icon, a 24px small Avatar, a 40px medium Avatar with a photo or initials, and a 48px large Avatar. The 16px gap keeps title and subtitle aligned beside them.',
   ),
 }
 
@@ -121,6 +149,36 @@ export const WithBadge: Story = {
     </Canvas>
   ),
   parameters: desc('The `after` slot takes any node: here a count Badge clamped to `99+`.'),
+}
+
+export const Disabled: Story = {
+  render: () => (
+    <Canvas>
+      <List>
+        <li>
+          <Cell disabled>Static and disabled</Cell>
+        </li>
+        <li>
+          <Cell disabled onClick={() => {}}>
+            Pressable and disabled
+          </Cell>
+        </li>
+        <li>
+          <Cell disabled selected onClick={() => {}}>
+            Selected and disabled
+          </Cell>
+        </li>
+        <li>
+          <Cell aria-disabled="true" onClick={() => {}}>
+            aria-disabled and pressable
+          </Cell>
+        </li>
+      </List>
+    </Canvas>
+  ),
+  parameters: desc(
+    'Disabled rows dim with the disabled opacity and expose `aria-disabled`. Static disabled rows keep no role or tab stop; pressable disabled rows keep their selected state but leave the tab order and ignore click, Enter and Space. Callers must disable nested controls separately.',
+  ),
 }
 
 export const AllStates: Story = {
