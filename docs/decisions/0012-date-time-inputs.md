@@ -55,3 +55,32 @@ longer part of the picker overlay plumbing; closing releases immediately and sta
 renders without `UnibridgeProvider`/`ControlsContext` are safe no-ops. Dismissal by
 Escape, outside press, backdrop, and host Back still keeps committed values and returns
 focus to the trigger.
+
+## Update (2026-12-31): native TimePicker scroll completion and selection band
+
+Owner approval: 2026-12-31 (RC8345B63, T10 v2.2).
+
+- Remove the 120 ms `TIME_PICKER_SETTLE_DELAY`. Commit the nearest snapped wheel
+  value once from the element's native `scrollend` event. Click and keyboard
+  selection continue to commit directly. Add a quiet-period fallback only when
+  the running browser does not support element `scrollend`; cancel it on new
+  movement, disable and unmount.
+- Keep one stationary, decorative translucent band over the centered
+  `control-lg` row across both wheels. It is `aria-hidden`, does not receive
+  pointer events, and does not animate toward the selected row. The options'
+  selected state, keyboard focus and listbox semantics remain authoritative.
+- Preserve scroll snap, the two named listboxes, roving tab stops, controlled
+  value behavior and reduced-motion behavior. Native inertial scrolling remains
+  in the browser's hands; if a host still has compositor latency, document that
+  measured residual instead of publishing an intermediate value.
+
+Alternatives rejected: a shorter trailing debounce still delays commitment;
+per-frame React state updates add work during momentum and can announce
+transient values; a moving highlight duplicates state and adds motion without
+improving native wheel settling. Verify actual gesture-to-commit timing,
+fallback isolation, interruptions, keyboard behavior and `TimeInput` reuse in a
+browser. Evidence: the prior wheel handler imposed a 120 ms trailing timer; the
+[Element `scrollend` event](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollend_event)
+is the browser completion signal, and the
+[Apple Picker guidance](https://developer.apple.com/design/human-interface-guidelines/pickers)
+supports a clear stationary selection band.

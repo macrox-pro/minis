@@ -66,3 +66,29 @@ The owner selected both placements with inline as the stable default. Inline-onl
 - Creation is explicit, and custom option deletion lives in a separate manager with real row buttons instead of adding controls to listbox options.
 - MultiSelect keeps inline chips familiar by default and lets callers move them below the field when selection density requires more typing width.
 - The public additions are `SelectOption.custom`, MultiSelect `chipsPlacement`, and non-editable MultiSelect `renderSummary`; no runtime dependency or public icon export is added.
+
+## Update (2026-12-31): closed editable draft and list reopening
+
+Owner approval: 2026-12-31 (RC8345B63, T10 v2.2).
+
+When an editable Select or MultiSelect input changes while its option popup is
+closed, the component uses that event's exact draft and requests the popup to
+open without reseeding from the committed label. Further edits continue in the
+open field. For Select, typing changes the displayed draft and opens matching
+options; it does not commit `null`. MultiSelect keeps its selected chips while
+editing its separate query. Typing, paste, composition and deletion follow the
+same draft path; composing Enter does not create an option.
+
+The committed value, hidden form value and value-change callbacks remain
+unchanged until a new option is selected or an existing explicit removal action
+is used. Escape, blur and Tab discard the draft and restore the committed
+display. If a controlled parent keeps the popup closed, the draft still reaches
+the input and open request but the closed rendering contract remains with that
+parent.
+
+Alternatives rejected: committing `null` on the first edit makes typing change
+form submission and cannot distinguish a draft from an intentional removal;
+reopening only on arrow keys leaves ordinary typing, paste and IME edits broken.
+The draft-only contract preserves the form-value rules above and gives a direct
+keyboard edit path. Regression checks cover open and closed popup states,
+`FormData`, callbacks, paste/IME, controlled refusal and dismissal restoration.
