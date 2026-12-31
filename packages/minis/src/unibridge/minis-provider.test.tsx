@@ -210,7 +210,7 @@ describe('MinisProvider (/unibridge integration)', () => {
     expect(connectIgnored).not.toHaveBeenCalled()
   })
 
-  it('forwards controls/fallbacks and viewport (including 0.4.2 host viewport) through unibridge', async () => {
+  it('forwards controls/fallbacks and resolves per-axis viewport overrides', async () => {
     const bridge = createMockBridge({
       platform: 'browser',
       colorScheme: 'light',
