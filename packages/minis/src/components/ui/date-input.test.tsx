@@ -417,7 +417,14 @@ describe('DateInput', () => {
     stubMatchMedia({ md: false, reducedMotion: true })
     const onValueChange = vi.fn()
     const { container } = render(
-      <DateInput mask="DD.MM.YYYY" picker locale="en-US" onValueChange={onValueChange} aria-label="Date" />,
+      <DateInput
+        mask="DD.MM.YYYY"
+        picker
+        today={TODAY}
+        locale="en-US"
+        onValueChange={onValueChange}
+        aria-label="Date"
+      />,
     )
     const input = inputOf(container)
     const sheet = await openPicker(container, 'sheet')
