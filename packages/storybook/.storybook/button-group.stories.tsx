@@ -10,7 +10,7 @@ const meta: Meta<typeof ButtonGroup> = {
     docs: {
       description: {
         component:
-          'ButtonGroup joins Buttons into one control with shared corners, separators, and a focused z-lift. Orientation is horizontal or vertical. `mode="single"` or `mode="multiple"` opts into managed toggle buttons with unique string values, `value`/`defaultValue`/`onValueChange`, and `aria-pressed`; ordinary groups remain layout-only.',
+          'ButtonGroup joins Buttons into one control with shared corners, separators, and a focused z-lift. Orientation is horizontal or vertical. `toggleMode="single"` or `toggleMode="multiple"` opts into managed toggle buttons with unique string values, `value`/`defaultValue`/`onValueChange`, and `aria-pressed`; ordinary groups remain layout-only.',
       },
     },
   },
@@ -71,7 +71,7 @@ export const IconOnly: Story = {
   render: function IconOnlyGroup() {
     const [value, setValue] = useState<string | null>('left')
     return (
-      <ButtonGroup mode="single" value={value} onValueChange={setValue} aria-label="Text alignment">
+      <ButtonGroup toggleMode="single" value={value} onValueChange={setValue} aria-label="Text alignment">
         <Button value="left" aria-label="Align left" variant="secondary" className="size-control-md p-0">
           <IconAlignLeft aria-hidden="true" />
         </Button>
@@ -93,7 +93,7 @@ export const Multiple: Story = {
   render: function MultipleGroup() {
     const [value, setValue] = useState<readonly string[]>(['bold'])
     return (
-      <ButtonGroup mode="multiple" value={value} onValueChange={setValue} aria-label="Formatting">
+      <ButtonGroup toggleMode="multiple" value={value} onValueChange={setValue} aria-label="Formatting">
         <Button value="bold" variant="secondary">
           Bold
         </Button>
@@ -107,7 +107,7 @@ export const Multiple: Story = {
     )
   },
   parameters: desc(
-    'Controlled `mode="multiple"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.',
+    'Controlled `toggleMode="multiple"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.',
   ),
 }
 

@@ -148,10 +148,10 @@
         "kind": "variant"
       },
       {
-        "name": "mode",
+        "name": "toggleMode",
         "type": "'single' | 'multiple' | undefined",
         "required": false,
-        "description": "",
+        "description": "Enables group-managed pressed state for child Buttons; omit for layout-only grouping.",
         "kind": "prop"
       },
       {

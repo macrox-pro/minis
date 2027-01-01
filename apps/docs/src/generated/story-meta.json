@@ -374,7 +374,7 @@
       },
       {
         "name": "Multiple",
-        "description": "Controlled `mode=\"multiple\"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.",
+        "description": "Controlled `toggleMode=\"multiple\"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.",
         "hidden": false
       },
       {

@@ -40,7 +40,8 @@ type ButtonGroupCommonProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onCh
   }
 
 type ButtonGroupSingleProps = ButtonGroupCommonProps & {
-  mode: 'single'
+  /** Enables group-managed pressed state for child Buttons; omit for layout-only grouping. */
+  toggleMode: 'single'
   value?: string | null
   defaultValue?: string | null
   onValueChange?: (value: string | null) => void
@@ -48,7 +49,8 @@ type ButtonGroupSingleProps = ButtonGroupCommonProps & {
 }
 
 type ButtonGroupMultipleProps = ButtonGroupCommonProps & {
-  mode: 'multiple'
+  /** Enables group-managed pressed state for child Buttons; omit for layout-only grouping. */
+  toggleMode: 'multiple'
   value?: readonly string[]
   defaultValue?: readonly string[]
   onValueChange?: (value: readonly string[]) => void
@@ -56,7 +58,7 @@ type ButtonGroupMultipleProps = ButtonGroupCommonProps & {
 }
 
 type ButtonGroupUnmanagedProps = ButtonGroupCommonProps & {
-  mode?: undefined
+  toggleMode?: undefined
   disabled?: never
 }
 
@@ -95,7 +97,7 @@ function ButtonGroupSingle({
   className,
   children,
   ...props
-}: Omit<ButtonGroupSingleProps, 'mode'>) {
+}: Omit<ButtonGroupSingleProps, 'toggleMode'>) {
   const [current, setCurrent] = useControllableState<string | null>({
     value,
     defaultValue: defaultValue ?? null,
@@ -130,7 +132,7 @@ function ButtonGroupMultiple({
   className,
   children,
   ...props
-}: Omit<ButtonGroupMultipleProps, 'mode'>) {
+}: Omit<ButtonGroupMultipleProps, 'toggleMode'>) {
   const [current, setCurrent] = useControllableState<readonly string[]>({
     value,
     defaultValue: defaultValue ?? [],
@@ -161,16 +163,16 @@ function ButtonGroupMultiple({
 
 /**
  * Groups Buttons into one joined control with shared corners and separators.
- * With `mode`, managed native Buttons with unique string `value`s share a
+ * With `toggleMode`, managed native Buttons with unique string `value`s share a
  * single or multiple pressed selection through the nearest group context.
  */
 function ButtonGroup(props: ButtonGroupProps) {
-  if (props.mode === 'single') {
-    const { mode: _mode, ...singleProps } = props
+  if (props.toggleMode === 'single') {
+    const { toggleMode: _toggleMode, ...singleProps } = props
     return <ButtonGroupSingle {...singleProps} />
   }
-  if (props.mode === 'multiple') {
-    const { mode: _mode, ...multipleProps } = props
+  if (props.toggleMode === 'multiple') {
+    const { toggleMode: _toggleMode, ...multipleProps } = props
     return <ButtonGroupMultiple {...multipleProps} />
   }
   return <ButtonGroupSurface context={null} {...props} />

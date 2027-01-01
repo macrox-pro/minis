@@ -10,7 +10,7 @@ describe('ButtonGroup', () => {
     const nestedClick = vi.fn()
     const actionClick = vi.fn()
     const { container, getByRole } = render(
-      <ButtonGroup mode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Outer">
+      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Outer">
         <Button value="a">A</Button>
         <ButtonGroup aria-label="Inner">
           <Button value="a" onClick={nestedClick}>
@@ -37,7 +37,7 @@ describe('ButtonGroup', () => {
   it('manages single selection, clears on reselect, and respects controlled refusal', () => {
     const onValueChange = vi.fn()
     const { getByRole, rerender } = render(
-      <ButtonGroup mode="single" defaultValue="left" onValueChange={onValueChange} aria-label="Align">
+      <ButtonGroup toggleMode="single" defaultValue="left" onValueChange={onValueChange} aria-label="Align">
         <Button value="left">Left</Button>
         <Button value="center">Center</Button>
       </ButtonGroup>,
@@ -62,7 +62,7 @@ describe('ButtonGroup', () => {
 
     const controlledChange = vi.fn()
     rerender(
-      <ButtonGroup mode="single" value="left" onValueChange={controlledChange} aria-label="Align">
+      <ButtonGroup toggleMode="single" value="left" onValueChange={controlledChange} aria-label="Align">
         <Button value="left">Left</Button>
         <Button value="center">Center</Button>
       </ButtonGroup>,
@@ -80,7 +80,7 @@ describe('ButtonGroup', () => {
   it('manages multiple selection in insertion order and honors controlled arrays', () => {
     const onValueChange = vi.fn()
     const { getByRole, rerender } = render(
-      <ButtonGroup mode="multiple" onValueChange={onValueChange} aria-label="Format">
+      <ButtonGroup toggleMode="multiple" onValueChange={onValueChange} aria-label="Format">
         <Button value="bold">Bold</Button>
         <Button value="italic">Italic</Button>
         <Button value="underline">Underline</Button>
@@ -95,7 +95,12 @@ describe('ButtonGroup', () => {
     expect(onValueChange).toHaveBeenCalledTimes(3)
 
     rerender(
-      <ButtonGroup mode="multiple" value={['bold', 'underline']} onValueChange={onValueChange} aria-label="Format">
+      <ButtonGroup
+        toggleMode="multiple"
+        value={['bold', 'underline']}
+        onValueChange={onValueChange}
+        aria-label="Format"
+      >
         <Button value="bold">Bold</Button>
         <Button value="italic">Italic</Button>
         <Button value="underline">Underline</Button>
@@ -114,7 +119,7 @@ describe('ButtonGroup', () => {
       order.push('change')
     })
     const { getByRole } = render(
-      <ButtonGroup mode="single" onValueChange={onValueChange} aria-label="Guards">
+      <ButtonGroup toggleMode="single" onValueChange={onValueChange} aria-label="Guards">
         <Button
           value="click"
           onClick={() => {
@@ -158,7 +163,7 @@ describe('ButtonGroup', () => {
 
     const disabledChange = vi.fn()
     const { getByRole: getDisabledGroupButton } = render(
-      <ButtonGroup mode="single" disabled onValueChange={disabledChange} aria-label="Disabled group">
+      <ButtonGroup toggleMode="single" disabled onValueChange={disabledChange} aria-label="Disabled group">
         <Button value="a">A</Button>
       </ButtonGroup>,
     )
@@ -174,7 +179,7 @@ describe('ButtonGroup', () => {
     const onPressedChange = vi.fn()
     const actionClick = vi.fn()
     const { getByRole } = render(
-      <ButtonGroup mode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Mixed">
+      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Mixed">
         <Button value="a" pressed={false} onPressedChange={onPressedChange}>
           A
         </Button>
@@ -202,7 +207,7 @@ describe('ButtonGroup', () => {
   it('keeps labelled group role and native button semantics without radio or arrow behavior', () => {
     const onValueChange = vi.fn()
     const { getByRole, queryByRole } = render(
-      <ButtonGroup mode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Semantics">
+      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Semantics">
         <Button value="a">A</Button>
         <Button value="b">B</Button>
       </ButtonGroup>,

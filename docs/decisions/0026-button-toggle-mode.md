@@ -10,7 +10,7 @@ Toggle family would duplicate Button styling and names.
 
 Decision: Native Button gains opt-in `pressed`, `defaultPressed` and
 `onPressedChange` props for standalone toggles. ButtonGroup gains opt-in
-`mode="single" | "multiple"` with controlled/uncontrolled `value`,
+`toggleMode="single" | "multiple"` with controlled/uncontrolled `value`,
 `defaultValue` and `onValueChange`. Managed children are native Buttons with
 unique string `value`s; the group owns their pressed state and sets
 `aria-pressed`. Single mode allows no selection and clicking the selected item
@@ -40,3 +40,11 @@ must not also provide standalone pressed state. Keep selected styling
 distinguishable from keyboard focus for every variant. Verify controlled
 rejection, single deselection, multiple toggles, disabled/loading behavior,
 event cancellation, accessible names and ordinary action parity.
+
+## Update (2027-01-01)
+
+The owner approved renaming the public prop from `mode` to `toggleMode` for
+clearer API intent. Values remain `'single' | 'multiple'`; omitting the prop
+continues to render a layout-only group. There is no `'none'` value because
+omission already represents the non-managed behavior. Selection, disabled,
+accessibility and keyboard behavior are unchanged.
