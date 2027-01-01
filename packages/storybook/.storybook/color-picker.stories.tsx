@@ -10,7 +10,7 @@ const meta: Meta<typeof ColorPicker> = {
     docs: {
       description: {
         component:
-          'ColorPicker is an opaque sRGB `#RRGGBB` field in Forms: a named Button trigger with a decorative swatch and canonical uppercase hex, opening a responsive FieldPopup editor (Popover at or above 48rem, bottom Sheet below). The editor offers the native Pick color shortcut, visibly labelled Red/Green/Blue native range Sliders (0-255, step 1), a Hex Input with independent hint/error state, and Done. Valid edits commit immediately once; invalid hex stays as an editable draft with `aria-invalid` and is discarded on blur or close; the editor resets FieldContext so the outer Field id, description and error apply only to the trigger. One hidden named input submits the canonical uppercase value unless disabled.',
+          'ColorPicker is an opaque sRGB `#RRGGBB` field in Forms: a named Button trigger with a decorative swatch and canonical uppercase hex, opening a responsive FieldPopup editor (Popover at or above 48rem, bottom Sheet below). The `dialogTitle` and `labels` props override the trigger, channel, helper, error, and Done strings. The editor offers the native Pick color shortcut, visibly labelled Red/Green/Blue native range Sliders (0-255, step 1), a Hex Input with independent hint/error state, and Done. Valid edits commit immediately once; invalid hex stays as an editable draft with `aria-invalid` and is discarded on blur or close; the editor resets FieldContext so the outer Field id, description and error apply only to the trigger. One hidden named input submits the canonical uppercase value unless disabled.',
       },
     },
   },
@@ -95,4 +95,26 @@ export const Default: Story = {
   parameters: desc(
     'One consolidated example: a controlled default with live swatch and hex; a Field with an outer error so the trigger is marked `aria-invalid` while the editor controls stay independent; a disabled field; and a React Hook Form Controller form with the hidden named input. Open the editor, try the native Pick color shortcut, the three RGB sliders, valid and invalid hex drafts (the invalid draft keeps `aria-invalid` with its hint/error and is discarded on blur or close), and Done; focused controls and the popup follow the shared FieldPopup focus-return contract.',
   ),
+}
+
+export const CustomLabels: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <ColorPicker
+        defaultValue="#2563EB"
+        dialogTitle="Color controls"
+        labels={{
+          pickColor: 'Choose a color',
+          red: 'Red channel',
+          green: 'Green channel',
+          blue: 'Blue channel',
+          hex: 'Hex code',
+          hexDescription: 'Six digits, optional #',
+          hexError: 'Enter six hexadecimal digits',
+          done: 'Finish color editing',
+        }}
+      />
+    </div>
+  ),
+  parameters: desc('The dialog name and editor labels are overridable on an individual ColorPicker.'),
 }

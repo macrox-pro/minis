@@ -1,6 +1,7 @@
 import { fireEvent, render, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { TYPEAHEAD_RESET_MS } from '../../lib/typeahead'
 import { TreeView } from './tree-view'
 import type { TreeViewItem } from './tree-view'
 
@@ -272,6 +273,38 @@ describe('TreeView', () => {
     fireEvent.keyDown(getItem(third.container, 'alpha'), { key: 'r' })
     expect(getItem(third.container, 'alpha')).toHaveFocus()
     third.unmount()
+  })
+
+  it('resets the typeahead buffer after the shared default window', () => {
+    vi.useFakeTimers()
+    try {
+      const items: TreeViewItem[] = [
+        { id: 'alpha', label: 'Alpha' },
+        { id: 'beta', label: 'Beta' },
+        { id: 'banana', label: 'Banana' },
+      ]
+      const merged = render(<TreeView aria-label="Fruit" items={items} />)
+      const alpha = getItem(merged.container, 'alpha')
+      alpha.focus()
+      fireEvent.keyDown(alpha, { key: 'b' })
+      expect(getItem(merged.container, 'beta')).toHaveFocus()
+      vi.advanceTimersByTime(TYPEAHEAD_RESET_MS - 1)
+      fireEvent.keyDown(getItem(merged.container, 'beta'), { key: 'a' })
+      expect(getItem(merged.container, 'banana')).toHaveFocus()
+      merged.unmount()
+
+      const reset = render(<TreeView aria-label="Fruit" items={items} />)
+      const start = getItem(reset.container, 'alpha')
+      start.focus()
+      fireEvent.keyDown(start, { key: 'b' })
+      expect(getItem(reset.container, 'beta')).toHaveFocus()
+      vi.advanceTimersByTime(TYPEAHEAD_RESET_MS)
+      fireEvent.keyDown(getItem(reset.container, 'beta'), { key: 'a' })
+      expect(getItem(reset.container, 'alpha')).toHaveFocus()
+      reset.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps disabled nodes and disclosure inert, including pointer and touch taps', () => {

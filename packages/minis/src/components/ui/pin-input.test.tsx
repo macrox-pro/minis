@@ -50,9 +50,10 @@ describe('PinInput', () => {
   })
 
   it('submits only the visible digits after the length shrinks', () => {
+    const onValueChange = vi.fn()
     const { container, rerender } = render(
       <form>
-        <PinInput name="pin" length={4} defaultValue="1234" />
+        <PinInput name="pin" length={4} defaultValue="1234" onValueChange={onValueChange} />
       </form>,
     )
     const form = container.querySelector('form') as HTMLFormElement
@@ -60,13 +61,74 @@ describe('PinInput', () => {
 
     rerender(
       <form>
-        <PinInput name="pin" length={2} defaultValue="1234" />
+        <PinInput name="pin" length={2} defaultValue="1234" onValueChange={onValueChange} />
       </form>,
     )
 
     const cells = [...container.querySelectorAll('[data-slot="pin-input-cell"]')] as HTMLInputElement[]
     expect(cells.map((cell) => cell.value)).toEqual(['1', '2'])
     expect(Array.from(new FormData(form))).toEqual([['pin', '12']])
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12')
+
+    rerender(
+      <form>
+        <PinInput name="pin" length={4} defaultValue="1234" onValueChange={onValueChange} />
+      </form>,
+    )
+    expect(
+      [...container.querySelectorAll('[data-slot="pin-input-cell"]')].map((cell) => (cell as HTMLInputElement).value),
+    ).toEqual(['1', '2', '', ''])
+    expect(Array.from(new FormData(form))).toEqual([['pin', '12']])
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12')
+  })
+
+  it('notifies controlled callers once with the truncated value and keeps it after the parent adopts it', () => {
+    const onValueChange = vi.fn()
+    const view = render(
+      <form>
+        <PinInput name="pin" length={4} value="1234" onValueChange={onValueChange} />
+      </form>,
+    )
+    expect(onValueChange).not.toHaveBeenCalled()
+
+    view.rerender(
+      <form>
+        <PinInput name="pin" length={2} value="1234" onValueChange={onValueChange} />
+      </form>,
+    )
+    expect(
+      [...view.container.querySelectorAll('[data-slot="pin-input-cell"]')].map(
+        (cell) => (cell as HTMLInputElement).value,
+      ),
+    ).toEqual(['1', '2'])
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12')
+    expect([...new FormData(view.container.querySelector('form') as HTMLFormElement)]).toEqual([['pin', '12']])
+
+    view.rerender(
+      <form>
+        <PinInput name="pin" length={2} value="12" onValueChange={onValueChange} />
+      </form>,
+    )
+    view.rerender(
+      <form>
+        <PinInput name="pin" length={4} value="12" onValueChange={onValueChange} />
+      </form>,
+    )
+    expect(
+      [...view.container.querySelectorAll('[data-slot="pin-input-cell"]')].map(
+        (cell) => (cell as HTMLInputElement).value,
+      ),
+    ).toEqual(['1', '2', '', ''])
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('12')
+  })
+
+  it('uses a per-input accessible label getter without forwarding it to the group', () => {
+    const getDigitLabel = vi.fn((index: number, count: number) => `Code ${index + 1} / ${count}`)
+    const { container, getByLabelText } = render(<PinInput getDigitLabel={getDigitLabel} />)
+
+    expect(getByLabelText('Code 1 / 4')).toBeInTheDocument()
+    expect(getDigitLabel).toHaveBeenCalledWith(0, 4)
+    expect(container.querySelector('[data-slot="pin-input"]')).not.toHaveAttribute('getdigitlabel')
   })
 
   it('keeps the first cell id and callback ref attached until cleanup on unmount', () => {

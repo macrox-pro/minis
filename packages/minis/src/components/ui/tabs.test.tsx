@@ -2,13 +2,14 @@ import { fireEvent, render, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Tabs } from './tabs'
+import type { TabsItem } from './tabs'
 
-const items = [
+const items: TabsItem[] = [
   { value: 'overview', label: 'Overview', content: 'Overview panel' },
   { value: 'activity', label: 'Activity', content: 'Activity panel' },
 ]
 
-const disabledFirst = [
+const disabledFirst: TabsItem[] = [
   { value: 'a', label: 'A', disabled: true },
   { value: 'b', label: 'B', content: 'B panel' },
   { value: 'c', label: 'C', content: 'C panel' },

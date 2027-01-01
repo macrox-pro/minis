@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SelectOption } from '../lib/select-options'
+import { TYPEAHEAD_RESET_MS } from '../lib/typeahead'
 import { useOptionPopup } from './use-option-popup'
 
 describe('useOptionPopup', () => {
@@ -50,5 +51,55 @@ describe('useOptionPopup', () => {
 
     expect(latestCreate).toHaveBeenCalledWith('Custom city')
     expect(firstCreate).not.toHaveBeenCalled()
+  })
+
+  it('merges typeahead keys within the shared reset window and starts over after it', () => {
+    const options: SelectOption[] = [
+      { value: 'alpha', label: 'Alpha' },
+      { value: 'beta', label: 'Beta' },
+      { value: 'banana', label: 'Banana' },
+    ]
+    const run = () =>
+      renderHook(() =>
+        useOptionPopup({
+          listboxId: 'fruit',
+          options,
+          selected: [],
+          query: '',
+          open: true,
+          searchable: false,
+          onSelect: vi.fn(),
+        }),
+      )
+    const key = (letter: string) =>
+      ({
+        key: letter,
+        defaultPrevented: false,
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        preventDefault: vi.fn(),
+        currentTarget: document.createElement('div'),
+      }) as unknown as KeyboardEvent<HTMLElement>
+    const now = vi.spyOn(Date, 'now')
+    try {
+      const merged = run()
+      now.mockReturnValue(1000)
+      act(() => merged.result.current.onKeyDown(key('b'), 'listbox'))
+      now.mockReturnValue(1000 + TYPEAHEAD_RESET_MS)
+      act(() => merged.result.current.onKeyDown(key('a'), 'listbox'))
+      expect(merged.result.current.activeOption?.value).toBe('banana')
+      merged.unmount()
+
+      const reset = run()
+      now.mockReturnValue(2000)
+      act(() => reset.result.current.onKeyDown(key('b'), 'listbox'))
+      now.mockReturnValue(2000 + TYPEAHEAD_RESET_MS + 1)
+      act(() => reset.result.current.onKeyDown(key('a'), 'listbox'))
+      expect(reset.result.current.activeOption?.value).toBe('alpha')
+      reset.unmount()
+    } finally {
+      now.mockRestore()
+    }
   })
 })

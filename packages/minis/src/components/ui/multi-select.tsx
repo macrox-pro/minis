@@ -18,6 +18,7 @@ import { useEditableOptions } from '../../hooks/use-editable-options'
 import { useOptionPopup } from '../../hooks/use-option-popup'
 import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS, formatMultiSelectSummaryLabel, formatRemoveLabel } from '../../lib/labels'
 import {
   findSelectOptionMatch,
   normalizeCreatedSelectOption,
@@ -33,6 +34,7 @@ import { IconButton } from './icon-button'
 import { ChevronDownIcon, CloseIcon } from './icons'
 import { quietIconButtonVariants } from './internal-icon-button'
 import { isInOptionComposite, OptionPopup } from './internal-option-popup'
+import type { OptionPopupLabels } from './internal-option-popup'
 import { Input } from './input'
 import { Tag } from './tag'
 
@@ -218,6 +220,11 @@ type MultiSelectCommonProps = Omit<
   onSearchChange?: (value: string) => void
   /** Content shown when the filtered option list is empty. Defaults to `"No options"`. */
   empty?: ReactNode
+  /** Per-control popup, search, management, create/delete, clear-selection, and chip-removal labels. */
+  labels?: OptionPopupLabels & {
+    clearSelection?: string
+    getRemoveLabel?: (label: string) => string
+  }
   /** Shows a clear button named `Clear selection` while values are selected and enabled. */
   clearable?: boolean
   /** Replaces the default option row content. */
@@ -294,6 +301,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
     searchValue,
     onSearchChange,
     empty,
+    labels,
     clearable = false,
     renderOption,
     renderValue,
@@ -646,7 +654,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
           type="button"
           size="sm"
           data-slot="multi-select-remove"
-          aria-label={`Remove ${label}`}
+          aria-label={labels?.getRemoveLabel?.(label) ?? formatRemoveLabel(label)}
           ref={chipValue === lastEnabledBelowChipValue ? lastBelowChipRemoveRef : undefined}
           disabled={disabled || option?.disabled}
           className={cn(quietIconButtonVariants(), 'pointer-events-auto relative z-10 -ms-space-1 -me-space-2')}
@@ -677,7 +685,6 @@ function MultiSelect(controlProps: MultiSelectProps) {
         multiSelectTriggerVariants({ size }),
         adornedPad(size, before != null, false),
         multiSelectEndVariants({ size, end }),
-        className,
       )}
       onChange={onChange as ComponentProps<'button'>['onChange']}
       onFocus={onFocus as ComponentProps<'button'>['onFocus']}
@@ -690,7 +697,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
         </span>
       ) : chipsPlacement === 'below' && selected.length > 0 ? (
         <span data-slot="multi-select-summary" className="truncate">
-          {renderSummary?.(selected.length) ?? `${selected.length} selected`}
+          {renderSummary?.(selected.length) ?? formatMultiSelectSummaryLabel(selected.length)}
         </span>
       ) : null}
     </button>
@@ -740,7 +747,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
           type="button"
           size="sm"
           data-slot="multi-select-clear"
-          aria-label="Clear selection"
+          aria-label={labels?.clearSelection ?? DEFAULT_LABELS.clearSelection}
           className={quietIconButtonVariants()}
           onClick={handleClear}
           onKeyDown={chipsPlacement === 'below' ? handleBelowActionKeyDown : undefined}
@@ -775,6 +782,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
       onActiveOptionChange={popupState.setActiveOption}
       onCreateActive={popupState.setCreateActive}
       onKeyDown={popupState.onKeyDown}
+      labels={labels}
       empty={empty}
       renderOption={renderOption}
       size={size}
@@ -811,7 +819,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
       onOpenChange={requestOpen}
       overlayId={overlayId}
       overlayRef={overlayRef}
-      label="Select options"
+      label={labels?.dialogTitle ?? DEFAULT_LABELS.selectOptions}
       trigger={isEditable ? inputTrigger : trigger}
       matchTriggerWidth
       ignoreOutsidePress={(target) =>

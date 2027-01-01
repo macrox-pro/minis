@@ -1,13 +1,50 @@
 import { act, fireEvent, render } from '@testing-library/react'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Accordion } from './accordion'
+import type { AccordionItem, AccordionMultipleProps, AccordionProps, AccordionSingleProps } from './accordion'
 
 const items = [
   { value: 'details', title: 'Details', content: 'Body copy' },
   { value: 'more', title: 'More', content: 'More copy' },
 ]
+
+function compileTimeAccordionRejections() {
+  type Props = Parameters<typeof Accordion>[0]
+  const unionValue = 'details' as string | string[]
+  const unionDefault = 'details' as string | string[]
+  const arrayHandler = (value: string[]) => void value
+  const stringHandler = (value: string) => void value
+
+  // @ts-expect-error union value requires a discriminated type
+  const unionValueProps: Props = { items, value: unionValue }
+  // @ts-expect-error union defaultValue requires a discriminated type
+  const unionDefaultProps: Props = { items, defaultValue: unionDefault }
+  // @ts-expect-error single mode value must be a string
+  const singleArrayValue: Props = { items, type: 'single', value: ['details'] }
+  // @ts-expect-error single mode defaultValue must be a string
+  const singleArrayDefault: Props = { items, type: 'single', defaultValue: ['details'] }
+  // @ts-expect-error multiple mode defaultValue must be an array
+  const multipleScalarDefault: Props = { items, type: 'multiple', defaultValue: 'details' }
+  // @ts-expect-error multiple mode value must be an array
+  const multipleScalarValue: Props = { items, type: 'multiple', value: 'details' }
+  // @ts-expect-error single mode onValueChange receives a string
+  const singleArrayCallback: Props = { items, type: 'single', onValueChange: arrayHandler }
+  // @ts-expect-error multiple mode onValueChange receives an array
+  const multipleScalarCallback: Props = { items, type: 'multiple', onValueChange: stringHandler }
+
+  return [
+    unionValueProps,
+    unionDefaultProps,
+    singleArrayValue,
+    singleArrayDefault,
+    multipleScalarDefault,
+    multipleScalarValue,
+    singleArrayCallback,
+    multipleScalarCallback,
+  ]
+}
 
 describe('Accordion', () => {
   it('keeps the panel inert when closed and toggles disclosure from the trigger', () => {
@@ -15,7 +52,7 @@ describe('Accordion', () => {
     const { container, getByRole } = render(
       <Accordion
         items={[{ value: 'one', title: 'One', content: 'First body' }]}
-        defaultValue={[]}
+        defaultValue=""
         onValueChange={onValueChange}
       />,
     )
@@ -48,7 +85,7 @@ describe('Accordion', () => {
       <Accordion
         ref={ref}
         items={items}
-        defaultValue={['details']}
+        defaultValue="details"
         onValueChange={onValueChange}
         onClick={onRootClick}
         data-slot="root"
@@ -68,7 +105,7 @@ describe('Accordion', () => {
       <Accordion
         ref={ref}
         items={items}
-        defaultValue={['details']}
+        defaultValue="details"
         onValueChange={onValueChange}
         onClick={onRootClick}
         data-slot={undefined}
@@ -96,7 +133,7 @@ describe('Accordion', () => {
       <Accordion
         ref={ref}
         items={items}
-        defaultValue={['details']}
+        defaultValue="details"
         onValueChange={onValueChange}
         onClick={onRootClick}
         data-slot={null}
@@ -106,13 +143,7 @@ describe('Accordion', () => {
     expect(el).not.toHaveAttribute('data-slot')
 
     rerender(
-      <Accordion
-        ref={ref}
-        items={items}
-        defaultValue={['details']}
-        onValueChange={onValueChange}
-        onClick={onRootClick}
-      />,
+      <Accordion ref={ref} items={items} defaultValue="details" onValueChange={onValueChange} onClick={onRootClick} />,
     )
     expect(container.firstElementChild).toBe(el)
     expect(el).toHaveAttribute('data-slot', 'accordion')
@@ -175,5 +206,46 @@ describe('Accordion', () => {
     expect(change).toHaveBeenCalledWith('')
     rerender(<Accordion items={items} value="" />)
     expect(getByRole('button', { name: 'Details' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('narrows single and multiple props and reports the matching value shape', () => {
+    const typedItems: AccordionItem[] = items
+    const singleValues: string[] = []
+    const multipleValues: string[][] = []
+    const singleProps: AccordionSingleProps = {
+      items: typedItems,
+      defaultValue: 'details',
+      onValueChange: (value) => singleValues.push(value.toUpperCase()),
+    }
+    const multipleProps: AccordionMultipleProps = {
+      type: 'multiple',
+      items: typedItems,
+      defaultValue: ['details'],
+      onValueChange: (value) => multipleValues.push(value.map((entry) => entry.toUpperCase())),
+    }
+    const propsUnion: AccordionProps = multipleProps
+    expect(propsUnion.type).toBe('multiple')
+
+    const single = render(<Accordion {...singleProps} />)
+    fireEvent.click(single.getByRole('button', { name: 'Details' }))
+    expect(singleValues).toEqual([''])
+    single.unmount()
+
+    const multiple = render(<Accordion {...multipleProps} />)
+    fireEvent.click(multiple.getByRole('button', { name: 'More' }))
+    expect(multipleValues).toEqual([['DETAILS', 'MORE']])
+    multiple.unmount()
+
+    function ControlledAccordion() {
+      const [value, setValue] = useState('details')
+      return <Accordion items={items} value={value} onValueChange={setValue} />
+    }
+    const controlled = render(<ControlledAccordion />)
+    fireEvent.click(controlled.getByRole('button', { name: 'Details' }))
+    expect(controlled.getByRole('button', { name: 'Details' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('rejects mismatched value and callback shapes at compile time', () => {
+    expect(compileTimeAccordionRejections()).toHaveLength(8)
   })
 })

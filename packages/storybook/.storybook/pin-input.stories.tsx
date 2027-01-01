@@ -10,7 +10,7 @@ const meta: Meta<typeof PinInput> = {
     docs: {
       description: {
         component:
-          'PinInput renders native digit cells acting as one field. `id` and `ref` sit on the first cell, `aria-describedby` and `aria-invalid` apply to every cell, the group blurs once, and the value flows through `Controller` with `onValueChange`.',
+          'PinInput renders native digit cells acting as one field. `getDigitLabel` overrides each cell’s accessible name with its zero-based index and total count; shrinking `length` truncates the value and notifies `onValueChange` once. `id` and `ref` sit on the first cell, `aria-describedby` and `aria-invalid` apply to every cell, the group blurs once, and the value flows through `Controller` with `onValueChange`.',
       },
     },
   },
@@ -62,6 +62,19 @@ export const Lengths: Story = {
     </div>
   ),
   parameters: desc('`length` sets the number of cells (at least two): a four-digit code and a six-digit code.'),
+}
+
+export const CustomDigitLabels: Story = {
+  render: () => (
+    <PinInput
+      aria-label="Verification code"
+      defaultValue="12"
+      getDigitLabel={(index, count) => `Code digit ${index + 1} of ${count}`}
+    />
+  ),
+  parameters: desc(
+    '`getDigitLabel(index, count)` supplies each cell’s complete accessible name with a zero-based index and the total cell count.',
+  ),
 }
 
 export const Masked: Story = {

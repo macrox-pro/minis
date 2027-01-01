@@ -90,6 +90,10 @@ type CalendarProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & 
   onValueChange?: (date: Date) => void
   /** BCP 47 locale for the labels and the derived first day of the week. */
   locale?: string
+  /** Accessible name of the previous-month navigation button. */
+  previousMonthLabel?: string
+  /** Accessible name of the next-month navigation button. */
+  nextMonthLabel?: string
   /** First day of the week; derived from the locale when omitted. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   /** Inclusive lower bound. */
@@ -118,6 +122,8 @@ function Calendar(controlProps: CalendarProps) {
     defaultValue,
     onValueChange,
     locale,
+    previousMonthLabel,
+    nextMonthLabel,
     weekStartsOn,
     minDate,
     maxDate,
@@ -214,6 +220,8 @@ function Calendar(controlProps: CalendarProps) {
         titleId={titleId}
         title={formatMonthYear(nav.viewDate, locale)}
         disabled={disabled}
+        previousMonthLabel={previousMonthLabel}
+        nextMonthLabel={nextMonthLabel}
         headerClassName={slots.header()}
         titleClassName={slots.title()}
         onPrevious={() => nav.setViewDate(addMonths(nav.viewDate, -1))}

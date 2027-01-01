@@ -42,6 +42,16 @@ describe('Pagination', () => {
     expect(getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('accepts per-pagination previous and next labels while preserving the navigation name override', () => {
+    const { getByRole } = render(
+      <Pagination pageCount={3} aria-label="Page links" previousLabel="Earlier" nextLabel="Later" />,
+    )
+
+    expect(getByRole('navigation', { name: 'Page links' })).toBeInTheDocument()
+    expect(getByRole('button', { name: 'Earlier' })).toBeInTheDocument()
+    expect(getByRole('button', { name: 'Later' })).toBeInTheDocument()
+  })
+
   it('collapses distant pages behind an ellipsis', () => {
     const { getByRole, queryByRole, container } = render(<Pagination page={1} pageCount={12} />)
     expect(getByRole('button', { name: '1' })).toBeInTheDocument()

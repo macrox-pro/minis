@@ -44,6 +44,15 @@ function ControlledCalendar({
 }
 
 describe('Calendar', () => {
+  it('accepts per-calendar previous and next month labels', () => {
+    const { getByLabelText } = render(
+      <Calendar previousMonthLabel="Earlier month" nextMonthLabel="Later month" locale="en-US" today={TODAY} />,
+    )
+
+    expect(getByLabelText('Earlier month')).toBeInTheDocument()
+    expect(getByLabelText('Later month')).toBeInTheDocument()
+  })
+
   describe('grid and selection', () => {
     it('keeps one tab stop, follows focus and forwards ref and blur', () => {
       const ref = createRef<HTMLDivElement>()

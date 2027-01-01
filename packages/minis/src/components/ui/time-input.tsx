@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { useMaskedInput } from '../../hooks/use-masked-input'
 import type { VariantProps } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import {
   formatTimeForInput,
   formatTimeValue,
@@ -14,6 +15,7 @@ import {
 import { FieldPopupPicker } from './field-popup'
 import { ClockIcon } from './icons'
 import { Input, inputVariants as timeInputVariants } from './input'
+import { Button } from './button'
 import { TimePicker } from './time-picker'
 
 type TimeInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | 'onChange' | 'size' | 'type'> &
@@ -37,6 +39,16 @@ type TimeInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     picker?: boolean
     /** Minute step for the picker column, an integer 1-60; defaults to `1`. */
     minuteStep?: number
+    /** Accessible name of the trailing clock trigger. Defaults to `"Open time picker"`. */
+    openLabel?: string
+    /** Visible title in the narrow Sheet and accessible name of the overlay dialog. */
+    dialogTitle?: string
+    /** Closes the picker without committing another value. Defaults to `"Done"`. */
+    doneLabel?: string
+    /** Accessible name of the hours wheel listbox. */
+    hoursLabel?: string
+    /** Accessible name of the minutes wheel listbox. */
+    minutesLabel?: string
   }
 
 type TimeInputPickerProps = {
@@ -44,6 +56,11 @@ type TimeInputPickerProps = {
   value: string | null
   minuteStep: number
   mask?: string
+  openLabel?: string
+  dialogTitle?: string
+  doneLabel?: string
+  hoursLabel?: string
+  minutesLabel?: string
   onSelect: (value: string) => void
 }
 
@@ -52,26 +69,46 @@ type TimeInputPickerProps = {
  * overlay (Popover at/above 48rem, bottom Sheet below) with the public wheel
  * `TimePicker`. Mounted only when `picker` is enabled.
  */
-function TimeInputPicker({ disabled, value, minuteStep, mask, onSelect }: TimeInputPickerProps) {
+function TimeInputPicker({
+  disabled,
+  value,
+  minuteStep,
+  mask,
+  openLabel = DEFAULT_LABELS.openTimePicker,
+  dialogTitle = DEFAULT_LABELS.chooseTime,
+  doneLabel = DEFAULT_LABELS.done,
+  hoursLabel,
+  minutesLabel,
+  onSelect,
+}: TimeInputPickerProps) {
   return (
     <FieldPopupPicker
       slot="time-input-picker"
-      label="Open time picker"
-      dialogLabel="Choose time"
+      label={openLabel}
+      dialogLabel={dialogTitle}
       disabled={disabled}
       focusSelector='[data-slot="time-picker-option"][tabindex="0"]'
       icon={<ClockIcon />}
     >
-      {() => (
-        <TimePicker
-          value={value}
-          minuteStep={minuteStep}
-          mask={mask}
-          disabled={disabled}
-          onValueChange={(next) => {
-            if (next != null) onSelect(next)
-          }}
-        />
+      {({ close }) => (
+        <div data-slot="time-input-picker-content" className="flex flex-col gap-space-3">
+          <TimePicker
+            value={value}
+            minuteStep={minuteStep}
+            mask={mask}
+            disabled={disabled}
+            hoursLabel={hoursLabel}
+            minutesLabel={minutesLabel}
+            onValueChange={(next) => {
+              if (next != null) onSelect(next)
+            }}
+          />
+          <div data-slot="time-input-picker-footer" className="flex justify-end">
+            <Button type="button" onClick={close}>
+              {doneLabel}
+            </Button>
+          </div>
+        </div>
       )}
     </FieldPopupPicker>
   )
@@ -97,6 +134,11 @@ function TimeInput(controlProps: TimeInputProps) {
     mask,
     picker = false,
     minuteStep,
+    openLabel,
+    dialogTitle,
+    doneLabel,
+    hoursLabel,
+    minutesLabel,
     size,
     disabled = false,
     className,
@@ -133,6 +175,11 @@ function TimeInput(controlProps: TimeInputProps) {
       value={committed}
       minuteStep={step}
       mask={mask}
+      openLabel={openLabel}
+      dialogTitle={dialogTitle}
+      doneLabel={doneLabel}
+      hoursLabel={hoursLabel}
+      minutesLabel={minutesLabel}
       onSelect={(next) => commit(next)}
     />
   ) : undefined

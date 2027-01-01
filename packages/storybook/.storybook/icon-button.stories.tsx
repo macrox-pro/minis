@@ -9,7 +9,7 @@ const meta: Meta<typeof IconButton> = {
     docs: {
       description: {
         component:
-          'IconButton is a square icon-only button with the secondary fill and control sizes. Always pass `aria-label` so the action has an accessible name.',
+          'IconButton is a square icon-only button with the secondary fill, control sizes and pointer cursor. Always pass `aria-label` so the action has an accessible name. It renders a native `button` with `type="button"` by default; pass `href` to render an anchor, or `Component` to choose another root element. Button and anchor roots keep their own native props, events and ref types, and custom `Component` values infer their props.',
       },
     },
   },
@@ -68,4 +68,20 @@ export const Icons: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
   parameters: desc('A disabled icon button uses the disabled opacity token and ignores clicks.'),
+}
+
+export const Link: Story = {
+  render: () => (
+    <div className="flex items-center gap-space-3">
+      <IconButton href="https://example.com" aria-label="Open site">
+        <IconStar aria-hidden="true" />
+      </IconButton>
+      <IconButton Component="a" href="https://example.com" aria-label="Open settings">
+        <IconSettings aria-hidden="true" />
+      </IconButton>
+    </div>
+  ),
+  parameters: desc(
+    '`href` renders an anchor instead of a button, so icon links need no nested button. `Component="a"` selects the same anchor root explicitly; a disabled anchor is marked `aria-disabled` and still blocks activation.',
+  ),
 }

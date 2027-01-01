@@ -43,37 +43,61 @@ type AccordionItem = {
   disabled?: boolean
 }
 
-/**
- * A collapsible set of items; single or multiple expansion through onValueChange.
- */
-type AccordionProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+type AccordionCommonProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
   items?: AccordionItem[]
-  type?: 'single' | 'multiple'
-  value?: string | string[]
-  defaultValue?: string | string[]
-  onValueChange?: (value: string | string[]) => void
 }
+
+/**
+ * Single expansion: the value is one item value, and closing reports an empty
+ * string.
+ */
+type AccordionSingleProps = AccordionCommonProps & {
+  type?: 'single'
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+
+/** Multiple expansion: values stay open together in an array. */
+type AccordionMultipleProps = AccordionCommonProps & {
+  type: 'multiple'
+  value?: string[]
+  defaultValue?: string[]
+  onValueChange?: (value: string[]) => void
+}
+
+/** Discriminated props: `type="multiple"` narrows values and callbacks to arrays. */
+type AccordionProps = AccordionSingleProps | AccordionMultipleProps
 
 function toArray(value: string | string[] | undefined, type: AccordionProps['type']): string[] {
   if (value == null || (type === 'single' && value === '')) return []
   return Array.isArray(value) ? value : [value]
 }
 
-function Accordion({
-  items,
-  type = 'single',
-  value,
-  defaultValue,
-  onValueChange,
-  className,
-  children,
-  ...props
-}: AccordionProps) {
+function notifyValueChange(props: AccordionProps, next: string[]) {
+  if (props.type === 'multiple') props.onValueChange?.(next)
+  else props.onValueChange?.(next[0] ?? '')
+}
+
+/**
+ * A collapsible set of items; single or multiple expansion through onValueChange.
+ */
+function Accordion(rawProps: AccordionProps) {
+  const {
+    items,
+    type = 'single',
+    value,
+    defaultValue,
+    onValueChange: _onValueChange,
+    className,
+    children,
+    ...props
+  } = rawProps
   const baseId = useId()
   const [current, setCurrent] = useControllableState<string[]>({
     value: value !== undefined ? toArray(value, type) : undefined,
     defaultValue: toArray(defaultValue, type),
-    onChange: (next) => onValueChange?.(type === 'single' ? (next[0] ?? '') : next),
+    onChange: (next) => notifyValueChange(rawProps, next),
   })
 
   const expandedValues = new Set(current)
@@ -89,7 +113,9 @@ function Accordion({
   // data-slot reaches props only through spreads, so its presence is read off
   // the runtime object: explicit undefined and null must keep omitting the
   // attribute, as they did on the native div.
-  const slotProps = props as AccordionProps & { 'data-slot'?: string | null }
+  const slotProps = props as Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+    'data-slot'?: string | null
+  }
   const slot = 'data-slot' in slotProps ? (slotProps['data-slot'] ?? null) : 'accordion'
 
   return (
@@ -137,4 +163,4 @@ function Accordion({
 }
 
 export { Accordion, accordionVariants }
-export type { AccordionItem, AccordionProps }
+export type { AccordionItem, AccordionMultipleProps, AccordionProps, AccordionSingleProps }

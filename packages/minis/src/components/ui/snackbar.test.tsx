@@ -46,6 +46,16 @@ describe('Snackbar', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
+  it('accepts a per-snackbar close label', () => {
+    const { getByRole } = render(
+      <Snackbar defaultOpen duration={0} closeLabel="Dismiss message">
+        Saved
+      </Snackbar>,
+    )
+
+    expect(getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument()
+  })
+
   it('puts the newest open snackbar in front and hides the content behind it', () => {
     render(<SnackbarStack count={2} />)
     const [older, newer] = snackbars()

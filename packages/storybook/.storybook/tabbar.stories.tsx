@@ -5,11 +5,9 @@ import type { ReactNode } from 'react'
 
 import { Badge, FixedBar, Tabbar, Text, Title } from '@macrox-pro/minis'
 import { desc } from '../src/story'
-import type { TabbarProps } from '@macrox-pro/minis'
+import type { TabbarItem } from '@macrox-pro/minis'
 
-type Item = NonNullable<TabbarProps['items']>[number]
-
-const items: Item[] = [
+const items: TabbarItem[] = [
   { value: 'home', label: 'Home', icon: <IconHome aria-hidden="true" /> },
   {
     value: 'inbox',
@@ -46,7 +44,7 @@ const meta: Meta<typeof Tabbar> = {
     docs: {
       description: {
         component:
-          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name. A sliding pill indicator sits behind the selected item icon with the shared motion contract (220ms by default, `animation` false or `{ duration, easing }`, reduced-motion safe). `pressAnimation` optionally scales the inner item content on native `:active` (`none` default, `scale-down` 0.94, `scale-up` 1.06, 120ms ease-out) without moving the hit target or indicator and is suppressed under reduced motion.',
+          'Tabbar is the bottom navigation bar with icons, labels, badges, the bar shadow, and roving arrow-key selection reporting `onValueChange`. The selected item takes the accent color and `aria-current="page"`. `showLabels` defaults to `true`; `false` hides every label with `sr-only` and keeps the required `label` as the accessible name. A `badge` renders independently of the icon: over the icon when present, over the hidden-label placeholder without an icon, or anchored to the visible label. A sliding pill indicator sits behind the selected item icon with the shared motion contract (220ms by default, `animation` false or `{ duration, easing }`, reduced-motion safe). `pressAnimation` optionally scales the inner item content on native `:active` (`none` default, `scale-down` 0.94, `scale-up` 1.06, 120ms ease-out) without moving the hit target or indicator and is suppressed under reduced motion.',
       },
     },
   },
@@ -137,7 +135,7 @@ export const Rtl: Story = {
 
 export const LongLabels: Story = {
   render: function LongLabelsTabbar() {
-    const longItems: Item[] = [
+    const longItems: TabbarItem[] = [
       { value: 'home', label: 'Home and overview', icon: <IconHome aria-hidden="true" /> },
       { value: 'inbox', label: 'Unread messages and activity', icon: <IconInbox aria-hidden="true" /> },
       { value: 'profile', label: 'Account and preferences', icon: <IconUser aria-hidden="true" /> },
@@ -237,7 +235,41 @@ export const WithBadges: Story = {
     )
   },
   parameters: desc(
-    'A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. The badge slot lives inside the icon, so it needs an icon.',
+    'A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. Badges do not require an icon; label-only items anchor the badge to the visible label.',
+  ),
+}
+
+export const BadgesWithoutIcons: Story = {
+  render: function LabelBadgeTabbar() {
+    const [value, setValue] = useState('home')
+    return (
+      <Frame title="Label badges">
+        <Tabbar
+          value={value}
+          onValueChange={setValue}
+          items={[
+            { value: 'home', label: 'Home' },
+            {
+              value: 'inbox',
+              label: 'Inbox',
+              badge: (
+                <Badge mode="prominent" size="sm">
+                  4
+                </Badge>
+              ),
+            },
+            {
+              value: 'profile',
+              label: 'Profile',
+              badge: <Badge type="dot" mode="prominent" size="sm" aria-label="New" />,
+            },
+          ]}
+        />
+      </Frame>
+    )
+  },
+  parameters: desc(
+    'Without an `icon` the badge anchors to the visible label instead of being dropped. With `showLabels={false}` the badge anchors to the hidden-label placeholder, and a zero badge still renders.',
   ),
 }
 

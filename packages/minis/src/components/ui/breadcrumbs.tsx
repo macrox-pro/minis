@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 
 const breadcrumbsRecipe = defineVariants({
   slots: {
@@ -97,7 +98,12 @@ function Breadcrumbs({
   const separatorNode = separator ?? <BreadcrumbsSeparator divider={divider} />
 
   return (
-    <nav aria-label="Breadcrumb" data-slot="breadcrumbs" className={breadcrumbsVariants({ className })} {...props}>
+    <nav
+      aria-label={DEFAULT_LABELS.breadcrumb}
+      data-slot="breadcrumbs"
+      className={breadcrumbsVariants({ className })}
+      {...props}
+    >
       {visible != null ? (
         <ol data-slot="breadcrumbs-list" className={slots.list()}>
           {visible.map((item, index) => {
@@ -138,5 +144,5 @@ function Breadcrumbs({
   )
 }
 
-export { Breadcrumbs, BreadcrumbsSeparator, breadcrumbsVariants }
-export type { BreadcrumbsItem, BreadcrumbsProps, BreadcrumbsSeparatorProps }
+export { Breadcrumbs, BreadcrumbsSeparator, breadcrumbsSeparatorVariants, breadcrumbsVariants }
+export type { BreadcrumbsDivider, BreadcrumbsItem, BreadcrumbsProps, BreadcrumbsSeparatorProps }

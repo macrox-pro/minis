@@ -2,9 +2,15 @@ import { act, fireEvent, render } from '@testing-library/react'
 import type { KeyboardEvent } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { Tabbar } from './tabbar'
+import { Tabbar, tabbarVariants } from './tabbar'
+import type { TabbarItem } from './tabbar'
 
-const items = [
+function compileTimeTabbarScope() {
+  // @ts-expect-error labelAnchor is not a public Tabbar variant
+  return tabbarVariants({ labelAnchor: true })
+}
+
+const items: TabbarItem[] = [
   { value: 'home', label: 'Home', icon: <span>H</span> },
   { value: 'inbox', label: 'Inbox', icon: <span>I</span> },
   { value: 'profile', label: 'Profile', icon: <span>P</span> },
@@ -13,6 +19,7 @@ const items = [
 describe('Tabbar', () => {
   it('renders a decorative indicator behind the selected icon and slides it on selection', () => {
     const view = render(<Tabbar items={items} defaultValue="home" />)
+    expect(view.getByRole('navigation')).toHaveAccessibleName('Tabs')
     const nav = view.container.querySelector('[data-slot="tabbar"]') as HTMLElement
     const indicator = view.container.querySelector('[data-slot="tabbar-indicator"]') as HTMLElement
     expect(indicator).not.toBeNull()
@@ -131,6 +138,66 @@ describe('Tabbar', () => {
     fireEvent.keyDown(buttons[1]!, { key: 'ArrowRight' })
     expect(buttons[2]).toHaveFocus()
     expect(buttons[2]).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('renders a badge without an icon on the visible label anchor', () => {
+    const { getByRole } = render(
+      <Tabbar
+        defaultValue="home"
+        items={[
+          { value: 'home', label: 'Home', badge: <span data-testid="badge">3</span> },
+          { value: 'inbox', label: 'Inbox', badge: 0 },
+        ]}
+      />,
+    )
+    const home = getByRole('button', { name: /Home/ })
+    const homeBadges = home.querySelectorAll('[data-slot="tabbar-badge"]')
+    expect(homeBadges).toHaveLength(1)
+    expect(homeBadges[0]).toHaveTextContent('3')
+    const homeLabel = home.querySelector('[data-slot="tabbar-label"]') as HTMLElement
+    expect(homeBadges[0]!.parentElement).toBe(homeLabel)
+    expect(homeLabel).toHaveClass('relative')
+    expect(homeLabel.firstElementChild).toHaveClass('truncate')
+    expect(homeLabel.firstElementChild?.contains(homeBadges[0]!)).toBe(false)
+    expect(homeLabel).toHaveTextContent('Home')
+    expect(home.querySelector('[data-slot="tabbar-icon"]')).toBeNull()
+    expect(compileTimeTabbarScope()).toBeDefined()
+
+    const inbox = getByRole('button', { name: /Inbox/ })
+    const inboxBadges = inbox.querySelectorAll('[data-slot="tabbar-badge"]')
+    expect(inboxBadges).toHaveLength(1)
+    expect(inboxBadges[0]).toHaveTextContent('0')
+    expect(inbox.querySelector('[data-slot="tabbar-icon"]')).toBeNull()
+  })
+
+  it('anchors badges to the placeholder when labels are hidden and to the icon when one exists', () => {
+    const { getByRole } = render(
+      <Tabbar
+        defaultValue="home"
+        showLabels={false}
+        items={[
+          { value: 'home', label: 'Home', badge: <span aria-hidden="true">•</span> },
+          { value: 'inbox', label: 'Inbox', icon: <span>I</span>, badge: <span>2</span> },
+          { value: 'profile', label: 'Profile', icon: <span>P</span> },
+        ]}
+      />,
+    )
+    const home = getByRole('button', { name: 'Home' })
+    const homeAnchor = home.querySelector('[data-slot="tabbar-icon"]') as HTMLElement
+    expect(homeAnchor.querySelector('span[aria-hidden="true"]')).not.toBeNull()
+    expect(homeAnchor.querySelectorAll('[data-slot="tabbar-badge"]')).toHaveLength(1)
+    const homeLabel = home.querySelector('[data-slot="tabbar-label"]') as HTMLElement
+    expect(homeLabel).not.toHaveClass('relative')
+    expect(homeLabel).toHaveClass('sr-only')
+
+    const inbox = getByRole('button', { name: /Inbox/ })
+    const inboxIcon = inbox.querySelector('[data-slot="tabbar-icon"]') as HTMLElement
+    expect(inboxIcon.querySelectorAll('[data-slot="tabbar-badge"]')).toHaveLength(1)
+    expect(inbox.querySelectorAll('[data-slot="tabbar-badge"]')).toHaveLength(1)
+    expect(inbox.querySelector('[data-slot="tabbar-label"] [data-slot="tabbar-badge"]')).toBeNull()
+
+    fireEvent.keyDown(getByRole('navigation'), { key: 'ArrowRight' })
+    expect(inbox).toHaveAttribute('aria-current', 'page')
   })
 
   it('applies opt-in press animation to the inner content only and gates it on motion preference', () => {

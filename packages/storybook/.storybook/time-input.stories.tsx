@@ -7,7 +7,21 @@ import FormTimeInput from '../src/forms/time-input'
 import timeInputSource from '../src/forms/time-input.tsx?raw'
 import { desc, sizeControl } from '../src/story'
 
-function TimeInputDemo(props: Pick<TimeInputProps, 'picker' | 'minuteStep' | 'disabled' | 'size' | 'placeholder'>) {
+function TimeInputDemo(
+  props: Pick<
+    TimeInputProps,
+    | 'picker'
+    | 'minuteStep'
+    | 'disabled'
+    | 'size'
+    | 'placeholder'
+    | 'openLabel'
+    | 'dialogTitle'
+    | 'doneLabel'
+    | 'hoursLabel'
+    | 'minutesLabel'
+  >,
+) {
   const [time, setTime] = useState<string | null>(() => '09:30')
   return (
     <Stack gap="sm" className="max-w-sm">
@@ -22,7 +36,7 @@ const meta: Meta<typeof TimeInput> = {
     docs: {
       description: {
         component:
-          'TimeInput is the masked 24-hour time field of the Forms group. Digits are woven into the explicit `mask` pattern (`HH`/`mm` tokens with separators with no ASCII letters or digits) or the default `HH:mm`; complete entries validate 00-23 and 00-59, partial text never commits, empty text commits `null`, complete invalid text marks the native input invalid without committing and stays on blur for correction, and a controlled `value` resynchronizes the text. `minuteStep` (integer 1-60, default 1) shapes only the picker minute column. The optional `picker` adds a trailing clock button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) hosting the public wheel `TimePicker` with the field mask’s column order and separator: selecting commits immediately while the overlay stays open, dismissal keeps committed values, and focus returns to the trigger. Manual typing and wheel selection stay in sync, including reordered masks such as `mm-HH`. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
+          'TimeInput is the masked 24-hour time field of the Forms group. Digits are woven into the explicit `mask` pattern (`HH`/`mm` tokens with separators with no ASCII letters or digits) or the default `HH:mm`; complete entries validate 00-23 and 00-59, partial text never commits, empty text commits `null`, complete invalid text marks the native input invalid without committing and stays on blur for correction, and a controlled `value` resynchronizes the text. `minuteStep` (integer 1-60, default 1) shapes only the picker minute column. The optional `picker` adds a trailing clock button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) hosting the public wheel `TimePicker` with the field mask’s column order and separator: selecting commits immediately while the overlay stays open, `Done` closes without committing and returns focus, and dismissal keeps committed values. `openLabel`, `dialogTitle`, `doneLabel`, `hoursLabel`, and `minutesLabel` override the English strings. Manual typing and wheel selection stay in sync, including reordered masks such as `mm-HH`. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
       },
     },
   },
@@ -50,9 +64,19 @@ export const Default: Story = {
 }
 
 export const WithPicker: Story = {
-  render: () => <TimeInputDemo picker minuteStep={15} />,
+  render: () => (
+    <TimeInputDemo
+      picker
+      minuteStep={15}
+      openLabel="Open clock"
+      dialogTitle="Set a time"
+      doneLabel="Finish time"
+      hoursLabel="Hour"
+      minutesLabel="Minute"
+    />
+  ),
   parameters: desc(
-    'The field keeps manual typing and adds a trailing clock button inside the padding. Pressing it opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next, and dismissing keeps the committed value and returns focus to the trigger.',
+    'The field keeps manual typing and adds a trailing clock button inside the padding. This example overrides the picker, dialog, wheel and Done labels. Pressing the button opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next. `Finish time` closes without an extra value commit and returns focus to the trigger.',
   ),
 }
 

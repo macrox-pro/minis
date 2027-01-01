@@ -76,6 +76,7 @@ describe('DatePicker', () => {
       expect(dialog).toHaveAttribute('role', 'dialog')
       expect(dialog).toHaveAttribute('aria-modal', 'true')
       expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Choose date')
+      expect(document.querySelector('[data-slot="sheet-title"]')).toBeVisible()
       expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
       expect(trigger).toHaveAttribute('aria-expanded', 'true')
       expect(trigger).toHaveAttribute('aria-controls', dialog.id)
@@ -106,6 +107,8 @@ describe('DatePicker', () => {
           defaultValue={SELECTED}
           placeholder="Pick a day"
           dialogTitle="Pickup day"
+          previousMonthLabel="Earlier month"
+          nextMonthLabel="Later month"
           today={TODAY}
           locale="en-US"
           weekStartsOn={1}
@@ -115,6 +118,8 @@ describe('DatePicker', () => {
       const dialog = await openPicker(container, 'popover', 'Pickup day')
       expect(getByRole('dialog', { name: 'Pickup day' })).toBe(dialog)
       expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
+      expect(dialog.querySelector('[aria-label="Earlier month"]')).toBeInTheDocument()
+      expect(dialog.querySelector('[aria-label="Later month"]')).toBeInTheDocument()
       expect(document.querySelector('[data-slot="sheet"]')).toBeNull()
       expect(trigger).toHaveAttribute('aria-controls', dialog.id)
       await waitFor(() => expect(document.activeElement).toBe(dayIn(dialog, dayKey(SELECTED))))

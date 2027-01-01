@@ -303,7 +303,7 @@
   "IconButton": {
     "component": "IconButton",
     "propsType": "IconButtonProps",
-    "inherits": "ComponentProps<'button'>",
+    "inherits": "ComponentProps<'button'> & ComponentProps<'a'> & ( | )",
     "sourceFile": "packages/minis/src/components/ui/icon-button.tsx",
     "props": [
       {
@@ -313,6 +313,27 @@
         "description": "Recipe variant ('sm' | 'md' | 'lg').",
         "defaultValue": "'md'",
         "kind": "variant"
+      },
+      {
+        "name": "Component",
+        "type": "'button' | 'a' | 'a'",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "href",
+        "type": "never | string | string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
       }
     ]
   },
@@ -602,6 +623,13 @@
         "type": "(value: string) => void",
         "required": false,
         "description": "Called with the combined digits after every edit.",
+        "kind": "prop"
+      },
+      {
+        "name": "getDigitLabel",
+        "type": "(index: number, count: number) => string",
+        "required": false,
+        "description": "Builds each accessible digit name from a zero-based index and the cell count.",
         "kind": "prop"
       },
       {
@@ -899,6 +927,13 @@
         "kind": "prop"
       },
       {
+        "name": "labels",
+        "type": "OptionPopupLabels",
+        "required": false,
+        "description": "Per-control dialogTitle, listbox, search, manageTitle, done, editOptions, and create/delete labels.",
+        "kind": "prop"
+      },
+      {
         "name": "renderOption",
         "type": "(option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean }) => ReactNode",
         "required": false,
@@ -1089,6 +1124,13 @@
         "kind": "prop"
       },
       {
+        "name": "labels",
+        "type": "OptionPopupLabels & { clearSelection?: string getRemoveLabel?: (label: string) => string }",
+        "required": false,
+        "description": "Per-control popup, search, management, create/delete, clear-selection, and chip-removal labels.",
+        "kind": "prop"
+      },
+      {
         "name": "clearable",
         "type": "boolean",
         "required": false,
@@ -1181,10 +1223,17 @@
         "kind": "prop"
       },
       {
-        "name": "dialogLabel",
+        "name": "dialogTitle",
         "type": "string",
         "required": false,
-        "description": "Accessible name of the picker dialog. Defaults to `Choose color`.",
+        "description": "Visible title in the narrow Sheet and accessible name of the overlay dialog. Defaults to `Choose color`.",
+        "kind": "prop"
+      },
+      {
+        "name": "labels",
+        "type": "{ /** Accessible label of the native color input. */ pickColor?: string red?: string green?: string blue?: string hex?: string hexDescription?: string hexError?: string done?: string }",
+        "required": false,
+        "description": "",
         "kind": "prop"
       }
     ]
@@ -1243,6 +1292,13 @@
         "type": "ReactNode",
         "required": false,
         "description": "Content rendered after the track, sized to the control step.",
+        "kind": "prop"
+      },
+      {
+        "name": "getAriaLabel",
+        "type": "(index: 0 | 1) => string",
+        "required": false,
+        "description": "Returns a complete accessible name for the lower (`0`) or upper (`1`) thumb.",
         "kind": "prop"
       }
     ]
@@ -1320,18 +1376,10 @@
     "sourceFile": "packages/minis/src/components/ui/accordion.tsx",
     "props": [
       {
-        "name": "items",
-        "type": "AccordionItem[]",
-        "required": false,
-        "description": "",
-        "kind": "prop"
-      },
-      {
         "name": "type",
         "type": "'single' | 'multiple'",
         "required": false,
         "description": "",
-        "defaultValue": "'single'",
         "kind": "prop"
       },
       {
@@ -1350,7 +1398,14 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string | string[]) => void",
+        "type": "((value: string) => void) | ((value: string[]) => void)",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "items",
+        "type": "AccordionItem[]",
         "required": false,
         "description": "",
         "kind": "prop"
@@ -1917,6 +1972,13 @@
         "required": false,
         "description": "Trailing action slot rendered before the close control.",
         "kind": "prop"
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name for the close button.",
+        "kind": "prop"
       }
     ]
   },
@@ -2390,6 +2452,22 @@
         "required": false,
         "description": "",
         "kind": "prop"
+      },
+      {
+        "name": "previousLabel",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "defaultValue": "DEFAULT_LABELS.previous",
+        "kind": "prop"
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "defaultValue": "DEFAULT_LABELS.next",
+        "kind": "prop"
       }
     ]
   },
@@ -2710,6 +2788,20 @@
         "kind": "prop"
       },
       {
+        "name": "previousMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the previous-month navigation button.",
+        "kind": "prop"
+      },
+      {
+        "name": "nextMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the next-month navigation button.",
+        "kind": "prop"
+      },
+      {
         "name": "weekStartsOn",
         "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
         "required": false,
@@ -2813,6 +2905,20 @@
         "type": "string",
         "required": false,
         "description": "BCP 47 locale for the labels and the derived first day of the week.",
+        "kind": "prop"
+      },
+      {
+        "name": "previousMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the previous-month navigation button.",
+        "kind": "prop"
+      },
+      {
+        "name": "nextMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the next-month navigation button.",
         "kind": "prop"
       },
       {
@@ -2943,6 +3049,20 @@
         "kind": "prop"
       },
       {
+        "name": "previousMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the previous-month navigation button.",
+        "kind": "prop"
+      },
+      {
+        "name": "nextMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the next-month navigation button.",
+        "kind": "prop"
+      },
+      {
         "name": "placeholder",
         "type": "string",
         "required": false,
@@ -3065,7 +3185,7 @@
         "name": "dialogTitle",
         "type": "string",
         "required": false,
-        "description": "Accessible name of the overlay dialog. Defaults to `\"Choose date\"`.",
+        "description": "Visible title in the narrow Sheet and accessible name of the overlay dialog. Defaults to `\"Choose date\"`.",
         "kind": "prop"
       }
     ]
@@ -3109,6 +3229,34 @@
         "type": "string",
         "required": false,
         "description": "BCP 47 locale deriving the segment order, separator and placeholder pattern.",
+        "kind": "prop"
+      },
+      {
+        "name": "openLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the trailing calendar trigger. Defaults to `\"Open calendar\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "dialogTitle",
+        "type": "string",
+        "required": false,
+        "description": "Visible title in the narrow Sheet and accessible name of the overlay dialog.",
+        "kind": "prop"
+      },
+      {
+        "name": "previousMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the previous-month navigation button.",
+        "kind": "prop"
+      },
+      {
+        "name": "nextMonthLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the next-month navigation button.",
         "kind": "prop"
       },
       {
@@ -3223,6 +3371,41 @@
         "required": false,
         "description": "Minute step for the picker column, an integer 1-60; defaults to `1`.",
         "kind": "prop"
+      },
+      {
+        "name": "openLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the trailing clock trigger. Defaults to `\"Open time picker\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "dialogTitle",
+        "type": "string",
+        "required": false,
+        "description": "Visible title in the narrow Sheet and accessible name of the overlay dialog.",
+        "kind": "prop"
+      },
+      {
+        "name": "doneLabel",
+        "type": "string",
+        "required": false,
+        "description": "Closes the picker without committing another value. Defaults to `\"Done\"`.",
+        "kind": "prop"
+      },
+      {
+        "name": "hoursLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the hours wheel listbox.",
+        "kind": "prop"
+      },
+      {
+        "name": "minutesLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the minutes wheel listbox.",
+        "kind": "prop"
       }
     ]
   },
@@ -3265,6 +3448,20 @@
         "type": "string",
         "required": false,
         "description": "Explicit entry mask with the `HH`/`mm` tokens exactly once each in any order and punctuation/space literal separators with no ASCII letters or digits; it sets the column order (and shows the literal between the columns). Omitted or malformed keeps `HH:mm` (hours first, `:` separator).",
+        "kind": "prop"
+      },
+      {
+        "name": "hoursLabel",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "minutesLabel",
+        "type": "string",
+        "required": false,
+        "description": "",
         "kind": "prop"
       },
       {
@@ -3431,6 +3628,13 @@
         "kind": "prop"
       },
       {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name for the close button.",
+        "kind": "prop"
+      },
+      {
         "name": "onClose",
         "type": "() => void",
         "required": false,
@@ -3479,6 +3683,13 @@
         "type": "{ /** Column name used for the `Filter {label}` trigger name, heading and description. */ label: string /** Active state adds the visible check, hidden description and `data-active`. */ active: boolean /** Filter editor controls. */ children: ReactNode /** Clears only this column's filter. */ onClear: () => void }",
         "required": false,
         "description": "Renders the filter trigger and a responsive filter dialog (Popover at wide widths, Sheet below 48rem). Controls update caller state live; Clear resets only this column and closing does not roll edits back.",
+        "kind": "prop"
+      },
+      {
+        "name": "labels",
+        "type": "{ getFilterLabel?: (label: string) => string clear?: string done?: string filterActive?: string }",
+        "required": false,
+        "description": "Accessible and visible filter action labels.",
         "kind": "prop"
       }
     ]

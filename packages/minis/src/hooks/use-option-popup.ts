@@ -10,6 +10,7 @@ import {
   stepEnabledIndex,
 } from '../lib/select-options'
 import type { FilterOption, SelectOption } from '../lib/select-options'
+import { TYPEAHEAD_RESET_MS } from '../lib/typeahead'
 
 type ActiveItem = { kind: 'option'; value: string } | { kind: 'create' }
 
@@ -146,7 +147,7 @@ function useOptionPopup({
     if (target === 'listbox' && !searchable && key.length === 1 && key !== ' ') {
       const now = Date.now()
       const state = typeahead.current
-      const text = now - state.at > 500 ? key : state.text + key
+      const text = now - state.at > TYPEAHEAD_RESET_MS ? key : state.text + key
       typeahead.current = { text, at: now }
       let index = findTypeaheadIndex(visibleOptions, text, activeIndex)
       if (index < 0 && text.length > 1) {

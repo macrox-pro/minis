@@ -1,13 +1,15 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { Breadcrumbs } from './breadcrumbs'
+import { Breadcrumbs, BreadcrumbsSeparator, breadcrumbsSeparatorVariants } from './breadcrumbs'
+import type { BreadcrumbsDivider, BreadcrumbsItem, BreadcrumbsSeparatorProps } from './breadcrumbs'
 
 describe('Breadcrumbs', () => {
   it('renders links and marks the current page', () => {
     const { getByRole, getByText } = render(
       <Breadcrumbs items={[{ label: 'Home', href: '#home' }, { label: 'Catalog' }]} />,
     )
+    expect(getByRole('navigation')).toHaveAccessibleName('Breadcrumb')
     expect(getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#home')
     expect(getByText('Catalog')).toHaveAttribute('aria-current', 'page')
   })
@@ -44,5 +46,21 @@ describe('Breadcrumbs', () => {
     expect(container.querySelectorAll('[data-testid="custom-separator"]')).toHaveLength(2)
     expect(container.querySelector('[data-slot="breadcrumbs-separator"]')).toBeNull()
     unmount()
+  })
+
+  it('exports the separator recipe and helper types for callers', () => {
+    const divider: BreadcrumbsDivider = 'dot'
+    const items: BreadcrumbsItem[] = [{ label: 'Home' }, { label: 'Catalog' }]
+    const separatorProps: BreadcrumbsSeparatorProps = { divider }
+    const { container } = render(
+      <Breadcrumbs
+        items={items}
+        separator={<BreadcrumbsSeparator {...separatorProps} className="caller-separator" />}
+      />,
+    )
+    const separator = container.querySelector('[data-slot="breadcrumbs-separator"]')
+    expect(separator).toHaveTextContent('·')
+    expect(separator).toHaveClass('caller-separator', 'text-muted-foreground')
+    expect(breadcrumbsSeparatorVariants({ divider: 'slash' })).toContain('text-muted-foreground')
   })
 })

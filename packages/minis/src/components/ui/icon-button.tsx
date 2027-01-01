@@ -1,10 +1,10 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ElementType, MouseEvent, ReactElement } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const iconButtonVariants = tv({
-  base: 'inline-flex shrink-0 items-center justify-center rounded-control bg-secondary text-size-body leading-text font-weight-3 text-foreground hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
+  base: 'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control bg-secondary text-size-body leading-text font-weight-3 text-foreground hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
   variants: {
     size: {
       sm: 'size-control-sm [&_svg]:size-icon-sm',
@@ -15,13 +15,87 @@ const iconButtonVariants = tv({
   defaultVariants: { size: 'md' },
 })
 
+type IconButtonBaseProps = VariantProps<typeof iconButtonVariants>
+
+/** Native button root (the default); caller supplies an accessible name. */
+type IconButtonButtonProps = ComponentProps<'button'> &
+  IconButtonBaseProps & {
+    Component?: 'button'
+    href?: never
+  }
+
+/**
+ * Anchor root, inferred from `href` or selected with `Component="a"`.
+ * `disabled` blocks activation and marks the link `aria-disabled`.
+ */
+type IconButtonAnchorProps = ComponentProps<'a'> &
+  IconButtonBaseProps & {
+    Component?: 'a'
+    disabled?: boolean
+  } & ({ href: string } | { Component: 'a'; href?: string })
+
+/** Custom root: props, ref and handlers are inferred from `Component`. */
+type IconButtonCustomProps<C extends ElementType> = ComponentProps<NoInfer<C>> &
+  IconButtonBaseProps & {
+    Component: C
+    /** Blocks activation and marks the root `aria-disabled`. */
+    disabled?: boolean
+  }
+
+/** The native button and anchor shapes; custom roots infer from `Component`. */
+type IconButtonProps = IconButtonButtonProps | IconButtonAnchorProps
+
+type IconButtonClickHandler = {
+  bivarianceHack(event: MouseEvent<HTMLElement>): void
+}['bivarianceHack']
+
+type IconButtonImplementationProps = IconButtonBaseProps & {
+  Component?: ElementType
+  href?: string
+  disabled?: boolean
+  type?: string
+  className?: string
+  'aria-disabled'?: boolean | 'true' | 'false'
+  onClick?: IconButtonClickHandler
+}
+
 /**
  * A square icon-only button with the secondary fill and control sizing.
+ * Renders a native button by default, an anchor when `href` is set, or the
+ * element passed through `Component`. Always supply an accessible name.
  */
-type IconButtonProps = ComponentProps<'button'> & VariantProps<typeof iconButtonVariants>
+function IconButton<C extends ElementType = never>(props: IconButtonCustomProps<C>): ReactElement
+function IconButton(props: IconButtonAnchorProps): ReactElement
+function IconButton(props: IconButtonButtonProps): ReactElement
+function IconButton(input: IconButtonImplementationProps): ReactElement {
+  const { size, className, Component, href, type, disabled, 'aria-disabled': ariaDisabled, onClick, ...props } = input
+  const Root = Component ?? (href === undefined ? 'button' : 'a')
+  const isButton = Root === 'button'
+  const ariaDisabledValue = !isButton && disabled ? true : ariaDisabled
 
-function IconButton({ size, className, ...props }: IconButtonProps) {
-  return <button type="button" data-slot="icon-button" className={iconButtonVariants({ size, className })} {...props} />
+  function handleClick(event: MouseEvent<HTMLElement>) {
+    if (!isButton && disabled) {
+      event.preventDefault()
+      return
+    }
+    onClick?.(event)
+  }
+
+  return (
+    <Root
+      data-slot="icon-button"
+      className={iconButtonVariants({ size, className })}
+      {...(isButton
+        ? { type: type ?? 'button', disabled }
+        : {
+            ...(href === undefined ? {} : { href }),
+            ...(type === undefined ? {} : { type }),
+          })}
+      {...(ariaDisabledValue !== undefined ? { 'aria-disabled': ariaDisabledValue } : {})}
+      onClick={handleClick}
+      {...props}
+    />
+  )
 }
 
 export { IconButton, iconButtonVariants }

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -247,6 +247,49 @@ describe('TimeInput', () => {
       expect(inputOf(container)).toHaveValue('09:30')
       expect(document.querySelector('[data-slot="sheet"]')).not.toBeNull()
       expect(optionIn(dialog, 'minutes', '30')).toHaveAttribute('aria-selected', 'true')
+    })
+
+    it.each([
+      { md: false, slot: 'sheet' },
+      { md: true, slot: 'popover' },
+    ] as const)('closes the $slot with the localized Done action without another commit', async ({ md, slot }) => {
+      stubMatchMedia({ md, reducedMotion: true })
+      const onValueChange = vi.fn()
+      const { container } = render(
+        <TimeInput
+          picker
+          defaultValue="08:15"
+          openLabel="Open clock"
+          dialogTitle="Clock settings"
+          doneLabel="Finish"
+          hoursLabel="Hour choices"
+          minutesLabel="Minute choices"
+          onValueChange={onValueChange}
+          aria-label="Time"
+        />,
+      )
+      const trigger = pickerOf(container)
+      expect(trigger).toHaveAttribute('aria-label', 'Open clock')
+
+      const dialog = await openPicker(container, slot)
+      expect(screen.getByRole('dialog', { name: 'Clock settings' })).toBe(dialog)
+      if (md) expect(dialog).toHaveAttribute('aria-label', 'Clock settings')
+      else {
+        expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Clock settings')
+        expect(document.querySelector('[data-slot="sheet-title"]')).toBeVisible()
+      }
+      expect(within(dialog).getByRole('listbox', { name: 'Hour choices' })).toBeInTheDocument()
+      expect(within(dialog).getByRole('listbox', { name: 'Minute choices' })).toBeInTheDocument()
+
+      fireEvent.click(optionIn(dialog, 'hours', '09'))
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith('09:15')
+      expect(document.querySelector(`[data-slot="${slot}"]`)).toBeInTheDocument()
+
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Finish' }))
+      await waitFor(() => expect(document.querySelector(`[data-slot="${slot}"]`)).toBeNull())
+      await waitFor(() => expect(document.activeElement).toBe(trigger))
+      expect(inputOf(container)).toHaveValue('09:15')
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith('09:15')
     })
 
     it('keeps an off-step current minute visible and selected in the picker', async () => {

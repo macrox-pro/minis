@@ -89,6 +89,57 @@ afterEach(() => {
 })
 
 describe('Select', () => {
+  it('uses localized popup names, search labels and placeholders', async () => {
+    render(
+      <Select
+        options={options}
+        searchable
+        defaultOpen
+        labels={{
+          dialogTitle: 'Choose a city',
+          listbox: 'City choices',
+          search: 'Find cities',
+          searchPlaceholder: 'Filter city names',
+        }}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog', { name: 'Choose a city' })
+    expect(screen.getByRole('listbox', { name: 'City choices' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Find cities' })).toHaveAttribute('placeholder', 'Filter city names')
+    expect(dialog).toBeInTheDocument()
+  })
+
+  it('uses localized editable creation and option-management labels', async () => {
+    render(
+      <Select
+        options={[{ value: 'saved', label: 'Saved city', custom: true }]}
+        editable
+        defaultOpen
+        aria-label="City"
+        labels={{
+          dialogTitle: 'City editor',
+          listbox: 'City choices',
+          manageTitle: 'Manage saved cities',
+          done: 'Finish editing',
+          editOptions: 'Edit saved cities',
+          getCreateLabel: (query) => `Add city ${query}`,
+          getDeleteLabel: (label) => `Discard ${label}`,
+        }}
+      />,
+    )
+
+    const input = screen.getByRole('combobox', { name: 'City' })
+    await screen.findByLabelText('City editor')
+    fireEvent.change(input, { target: { value: 'New city' } })
+    expect(await screen.findByRole('option', { name: 'Add city New city' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit saved cities' }))
+    expect(screen.getByText('Manage saved cities')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Discard Saved city' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Finish editing' })).toBeInTheDocument()
+  })
+
   it('keeps editable active descendants mounted through server rendering and hydration', async () => {
     const many: SelectOption[] = Array.from({ length: 80 }, (_, index) => ({
       value: `option-${index + 1}`,

@@ -4,11 +4,9 @@ import { useState } from 'react'
 
 import { Tabs } from '@macrox-pro/minis'
 import { desc } from '../src/story'
-import type { TabsProps } from '@macrox-pro/minis'
+import type { TabsItem } from '@macrox-pro/minis'
 
-type Item = NonNullable<TabsProps['items']>[number]
-
-const items: Item[] = [
+const items: TabsItem[] = [
   { value: 'overview', label: 'Overview', content: 'Overview panel. Use arrow keys to move.' },
   { value: 'activity', label: 'Activity', content: 'Activity panel.' },
 ]

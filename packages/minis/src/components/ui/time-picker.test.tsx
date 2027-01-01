@@ -83,6 +83,13 @@ afterEach(() => {
 })
 
 describe('TimePicker', () => {
+  it('accepts per-column accessible labels', () => {
+    const { view } = renderPicker({ hoursLabel: 'Hour choices', minutesLabel: 'Minute choices' })
+
+    expect(view.getByRole('listbox', { name: 'Hour choices' })).toBeInTheDocument()
+    expect(view.getByRole('listbox', { name: 'Minute choices' })).toBeInTheDocument()
+  })
+
   it('keeps a bounded DOM for every minuteStep and exposes accessible wheel slots', () => {
     const ref = createRef<HTMLDivElement>()
     const { view, root } = renderPicker({ ref, id: 'pickup' })

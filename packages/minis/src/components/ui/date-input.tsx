@@ -5,6 +5,7 @@ import { useToday } from '../../hooks/use-today'
 import { dayKey, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import type { VariantProps } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import {
   formatDateForInput,
   isDateAllowed,
@@ -37,6 +38,14 @@ type DateInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     mask?: string
     /** BCP 47 locale deriving the segment order, separator and placeholder pattern. */
     locale?: string
+    /** Accessible name of the trailing calendar trigger. Defaults to `"Open calendar"`. */
+    openLabel?: string
+    /** Visible title in the narrow Sheet and accessible name of the overlay dialog. */
+    dialogTitle?: string
+    /** Accessible name of the previous-month navigation button. */
+    previousMonthLabel?: string
+    /** Accessible name of the next-month navigation button. */
+    nextMonthLabel?: string
     /** Inclusive lower bound applied before committing. */
     minDate?: Date
     /** Inclusive upper bound applied before committing. */
@@ -69,6 +78,10 @@ type DateInputPickerProps = {
   pinTypes?: Record<string, { color: string }>
   dayType?: (date: Date) => string | undefined
   dayTypes?: Record<string, DayTypeStyle>
+  openLabel: string
+  dialogTitle: string
+  previousMonthLabel?: string
+  nextMonthLabel?: string
   onSelect: (date: Date) => void
 }
 
@@ -91,13 +104,17 @@ function DateInputPicker({
   pinTypes,
   dayType,
   dayTypes,
+  openLabel,
+  dialogTitle,
+  previousMonthLabel,
+  nextMonthLabel,
   onSelect,
 }: DateInputPickerProps) {
   return (
     <FieldPopupPicker
       slot="date-input-picker"
-      label="Open calendar"
-      dialogLabel="Choose date"
+      label={openLabel}
+      dialogLabel={dialogTitle}
       disabled={disabled}
       focusSelector={calendarFocusSelector}
       icon={<CalendarIcon />}
@@ -118,6 +135,8 @@ function DateInputPicker({
           pinTypes={pinTypes}
           dayType={dayType}
           dayTypes={dayTypes}
+          previousMonthLabel={previousMonthLabel}
+          nextMonthLabel={nextMonthLabel}
         />
       )}
     </FieldPopupPicker>
@@ -145,6 +164,10 @@ function DateInput(controlProps: DateInputProps) {
     onValueChange,
     mask,
     locale,
+    openLabel = DEFAULT_LABELS.openCalendar,
+    dialogTitle = DEFAULT_LABELS.chooseDate,
+    previousMonthLabel,
+    nextMonthLabel,
     minDate,
     maxDate,
     isDateDisabled,
@@ -198,6 +221,10 @@ function DateInput(controlProps: DateInputProps) {
       pinTypes={pinTypes}
       dayType={dayType}
       dayTypes={dayTypes}
+      openLabel={openLabel}
+      dialogTitle={dialogTitle}
+      previousMonthLabel={previousMonthLabel}
+      nextMonthLabel={nextMonthLabel}
       onSelect={(date) => commit(date)}
     />
   ) : undefined

@@ -18,6 +18,7 @@ import { useEditableOptions } from '../../hooks/use-editable-options'
 import { useOptionPopup } from '../../hooks/use-option-popup'
 import { cn, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { findSelectOption, findSelectOptionMatch, normalizeCreatedSelectOption } from '../../lib/select-options'
 import type { SelectOption } from '../../lib/select-options'
 import { Adorned, adornedPad } from './adornment'
@@ -26,6 +27,7 @@ import { FieldPopup } from './field-popup'
 import { useFieldControl } from './field-context'
 import { ChevronDownIcon } from './icons'
 import { isInOptionComposite, OptionPopup } from './internal-option-popup'
+import type { OptionPopupLabels } from './internal-option-popup'
 import { Input } from './input'
 
 const selectVariants = tv({
@@ -154,6 +156,8 @@ type SelectCommonProps = {
   onSearchChange?: (value: string) => void
   /** Content shown when the filtered option list is empty. Defaults to `"No options"`. */
   empty?: ReactNode
+  /** Per-control dialogTitle, listbox, search, manageTitle, done, editOptions, and create/delete labels. */
+  labels?: OptionPopupLabels
   /** Replaces the default option row content. Keep it presentational. */
   renderOption?: (option: SelectOption, state: { selected: boolean; active: boolean; disabled: boolean }) => ReactNode
   /** Controlled option editing; called with the next option array after a create or removal. */
@@ -218,6 +222,7 @@ function Select(controlProps: SelectProps) {
     searchValue,
     onSearchChange,
     empty,
+    labels,
     renderOption,
     renderValue,
     editable = false,
@@ -563,6 +568,7 @@ function Select(controlProps: SelectProps) {
       onActiveOptionChange={popupState.setActiveOption}
       onCreateActive={popupState.setCreateActive}
       onKeyDown={popupState.onKeyDown}
+      labels={labels}
       empty={empty}
       renderOption={renderOption}
       size={size}
@@ -591,7 +597,7 @@ function Select(controlProps: SelectProps) {
       onOpenChange={requestOpen}
       overlayId={overlayId}
       overlayRef={overlayRef}
-      label="Select options"
+      label={labels?.dialogTitle ?? DEFAULT_LABELS.selectOptions}
       trigger={isEditable ? inputTrigger : buttonTrigger}
       matchTriggerWidth
       ignoreOutsidePress={(target) =>
