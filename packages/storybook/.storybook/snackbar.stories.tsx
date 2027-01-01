@@ -16,7 +16,7 @@ const meta: Meta<typeof Snackbar> = {
     docs: {
       description: {
         component:
-          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and always closes through an icon button named Close. Several open snackbars form a collapsed peek stack: the newest stays in front with its message visible, and up to two older cards scale down and peek behind it with their content hidden.',
+          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and closes through an icon button named Close by default; `closeLabel` overrides that accessible name. Several open snackbars form a collapsed peek stack: the newest stays in front with its message visible, and up to two older cards scale down and peek behind it with their content hidden.',
       },
     },
   },
@@ -62,14 +62,14 @@ export const Pinned: Story = {
         <Button variant="secondary" onClick={() => setOpen(true)}>
           Show snackbar again
         </Button>
-        <Snackbar open={open} onOpenChange={setOpen} duration={0}>
+        <Snackbar open={open} onOpenChange={setOpen} duration={0} closeLabel="Dismiss notification">
           Three items were removed. This message stays until you close it.
         </Snackbar>
       </Stage>
     )
   },
   parameters: desc(
-    '`duration={0}` disables the auto-close timer: the toast stays until the Close button is pressed. It is open on load, so scroll to the bottom of the story viewport to see it.',
+    '`duration={0}` disables the auto-close timer: the toast stays until its button is pressed. This instance sets `closeLabel` to “Dismiss notification”. It is open on load, so scroll to the bottom of the story viewport to see it.',
   ),
 }
 

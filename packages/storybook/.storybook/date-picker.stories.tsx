@@ -25,6 +25,8 @@ function DatePickerDemo(
     | 'isDateDisabled'
     | 'placeholder'
     | 'dialogTitle'
+    | 'previousMonthLabel'
+    | 'nextMonthLabel'
     | 'size'
     | 'pins'
     | 'pinTypes'
@@ -70,7 +72,7 @@ const meta: Meta<typeof DatePicker> = {
     docs: {
       description: {
         component:
-          'DatePicker is a field-styled trigger button presenting the single-date month `Calendar` in an overlay: width is the only adaptive input, so below the `md` breakpoint (48rem) it opens a bottom `Sheet` and at or above it opens a `Popover`. Pressing a day commits the local-midnight date and closes; Escape, outside press, backdrop press and the optional host back button close without committing. `value`/`defaultValue` (`Date | null`), `onValueChange`, and `open`/`defaultOpen`/`onOpenChange` follow the Forms contract.',
+          'DatePicker is a field-styled trigger button presenting the single-date month `Calendar` in an overlay: width is the only adaptive input, so below the `md` breakpoint (48rem) it opens a bottom `Sheet` and at or above it opens a `Popover`. `placeholder`, `dialogTitle`, `previousMonthLabel`, and `nextMonthLabel` can override their English defaults. Pressing a day commits the local-midnight date and closes; Escape, outside press, backdrop press and the optional host back button close without committing. `value`/`defaultValue` (`Date | null`), `onValueChange`, and `open`/`defaultOpen`/`onOpenChange` follow the Forms contract.',
       },
     },
   },
@@ -112,9 +114,17 @@ export const Constraints: Story = {
 }
 
 export const Locale: Story = {
-  render: () => <DatePickerDemo locale="ru-RU" placeholder="Pick a day" dialogTitle="Choose a day" />,
+  render: () => (
+    <DatePickerDemo
+      locale="ru-RU"
+      placeholder="Pick a day"
+      dialogTitle="Choose a day"
+      previousMonthLabel="Earlier month"
+      nextMonthLabel="Later month"
+    />
+  ),
   parameters: desc(
-    '`locale="ru-RU"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.',
+    '`locale="ru-RU"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder`, `dialogTitle`, and the calendar navigation labels override English defaults here; localize them in a real app.',
   ),
 }
 

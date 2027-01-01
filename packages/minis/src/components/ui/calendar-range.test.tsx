@@ -56,6 +56,15 @@ function ControlledRange({
 }
 
 describe('CalendarRange', () => {
+  it('accepts per-range previous and next month labels', () => {
+    const { getByLabelText } = render(
+      <CalendarRange previousMonthLabel="Earlier range month" nextMonthLabel="Later range month" today={TODAY} />,
+    )
+
+    expect(getByLabelText('Earlier range month')).toBeInTheDocument()
+    expect(getByLabelText('Later range month')).toBeInTheDocument()
+  })
+
   it('starts a pending range, completes it in ascending order and marks start, middle and end', () => {
     const onValueChange = vi.fn()
     const { container, getByRole } = render(

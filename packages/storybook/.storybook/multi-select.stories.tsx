@@ -20,7 +20,7 @@ const meta: Meta<typeof MultiSelect> = {
     docs: {
       description: {
         component:
-          'MultiSelect shares the accessible listbox popup core with Select. Selected values render as removable `Tag` chips inside the field by default or in a wrapping row below with `chipsPlacement="below"`. Editable mode puts an inline input combobox in the field; custom options are deleted from a separate Manage options list. Search is on by default; Backspace at the start of an empty query removes the last chip only when that option is enabled. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Non-editable mode uses a desktop Popover and mobile Sheet; editable mode always uses a non-modal anchored popup.',
+          'MultiSelect shares the accessible listbox popup core with Select. Selected values render as removable `Tag` chips inside the field by default or in a wrapping row below with `chipsPlacement="below"`. Editable mode puts an inline input combobox in the field; custom options are deleted from a separate Manage options list. Search is on by default; Backspace at the start of an empty query removes the last chip only when that option is enabled. The `labels` prop overrides popup and chip actions; `className` applies to the root field. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Non-editable mode uses a desktop Popover and mobile Sheet; editable mode always uses a non-modal anchored popup.',
       },
     },
   },
@@ -48,6 +48,31 @@ export const Default: Story = {
   ),
   parameters: desc(
     'Pick several options: toggling keeps the popup open and chips appear in selection order. The search input is focused on open because `searchable` defaults to `true` for MultiSelect; press Backspace on an empty query to remove the last chip.',
+  ),
+}
+
+export const CustomLabels: Story = {
+  render: () => (
+    <div className="w-full">
+      <MultiSelect
+        aria-label="Cities"
+        options={cities}
+        defaultValue={['msk']}
+        clearable
+        className="max-w-sm"
+        labels={{
+          dialogTitle: 'City selector',
+          listbox: 'Available cities',
+          search: 'Find cities',
+          searchPlaceholder: 'Type a city',
+          clearSelection: 'Clear picked cities',
+          getRemoveLabel: (label) => `Remove ${label} from selection`,
+        }}
+      />
+    </div>
+  ),
+  parameters: desc(
+    'The labels object localizes the popup, search and selection actions. `className` styles the root field around both the trigger and chips.',
   ),
 }
 

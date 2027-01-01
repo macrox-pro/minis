@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { Field } from './field'
 import { Slider } from './slider'
 
 describe('Slider', () => {
@@ -79,6 +80,46 @@ describe('Slider', () => {
     expect(onValueChange).toHaveBeenLastCalledWith([80, 95])
     expect(onValueChange).toHaveBeenCalledTimes(2)
     expect(getByLabelText('Price maximum')).toHaveValue('95')
+  })
+
+  it('adds unique minimum and maximum suffixes to explicit and Field labels', () => {
+    const { getByRole, getAllByRole } = render(
+      <>
+        <span id="explicit-price">Explicit price</span>
+        <Slider aria-labelledby="explicit-price" defaultValue={[10, 90]} />
+        <Field label="First price">
+          <Slider defaultValue={[20, 80]} />
+        </Field>
+        <Field label="Second price">
+          <Slider defaultValue={[30, 70]} />
+        </Field>
+      </>,
+    )
+
+    expect(getByRole('slider', { name: 'Explicit price minimum' })).not.toHaveAttribute('aria-label')
+    expect(getByRole('slider', { name: 'Explicit price maximum' })).not.toHaveAttribute('aria-label')
+    expect(getByRole('slider', { name: 'First price minimum' })).not.toHaveAttribute('aria-label')
+    expect(getByRole('slider', { name: 'First price maximum' })).not.toHaveAttribute('aria-label')
+    expect(getByRole('slider', { name: 'Second price minimum' })).not.toHaveAttribute('aria-label')
+    expect(getByRole('slider', { name: 'Second price maximum' })).not.toHaveAttribute('aria-label')
+
+    const labelledThumbs = getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-labelledby'))
+    expect(labelledThumbs).toHaveLength(6)
+    expect(new Set(labelledThumbs).size).toBe(6)
+  })
+
+  it('uses getAriaLabel as the complete localized range-thumb name', () => {
+    const getAriaLabel = vi.fn((index: 0 | 1) => (index === 0 ? 'Lower price' : 'Upper price'))
+    const { getByRole } = render(<Slider aria-label="Price" defaultValue={[20, 80]} getAriaLabel={getAriaLabel} />)
+
+    const lower = getByRole('slider', { name: 'Lower price' })
+    const upper = getByRole('slider', { name: 'Upper price' })
+    expect(lower).toHaveAttribute('aria-label', 'Lower price')
+    expect(upper).toHaveAttribute('aria-label', 'Upper price')
+    expect(lower).not.toHaveAttribute('aria-labelledby')
+    expect(upper).not.toHaveAttribute('aria-labelledby')
+    expect(getAriaLabel).toHaveBeenNthCalledWith(1, 0)
+    expect(getAriaLabel).toHaveBeenNthCalledWith(2, 1)
   })
 
   it('stays controlled when value is a pair', () => {

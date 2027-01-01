@@ -3,6 +3,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { defineVariants, tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 import { hasContent } from '../../lib/has-content'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { CloseIcon } from './icons'
 import { IconButton } from './icon-button'
 
@@ -38,6 +39,8 @@ type BannerProps = ComponentProps<'div'> &
     subheader?: ReactNode
     description?: ReactNode
     background?: ReactNode
+    /** Accessible name for the close button. */
+    closeLabel?: string
     /** Renders an icon button named Close that calls this handler. */
     onClose?: () => void
   }
@@ -50,6 +53,7 @@ function Banner({
   subheader,
   description,
   background,
+  closeLabel,
   onClose,
   children,
   className,
@@ -84,7 +88,13 @@ function Banner({
         {children}
       </div>
       {onClose != null ? (
-        <IconButton size="sm" aria-label="Close" data-slot="banner-close" className={slots.close()} onClick={onClose}>
+        <IconButton
+          size="sm"
+          aria-label={closeLabel ?? DEFAULT_LABELS.close}
+          data-slot="banner-close"
+          className={slots.close()}
+          onClick={onClose}
+        >
           <CloseIcon />
         </IconButton>
       ) : null}

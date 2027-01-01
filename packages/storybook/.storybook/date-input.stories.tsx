@@ -33,6 +33,10 @@ function DateInputDemo(
     | 'disabled'
     | 'size'
     | 'placeholder'
+    | 'openLabel'
+    | 'dialogTitle'
+    | 'previousMonthLabel'
+    | 'nextMonthLabel'
   >,
 ) {
   const [date, setDate] = useState<Date | null>(() => new Date())
@@ -49,7 +53,7 @@ const meta: Meta<typeof DateInput> = {
     docs: {
       description: {
         component:
-          'DateInput is the masked date field of the Forms group. Digits are woven into the explicit `mask` pattern (`DD`/`MM`/`YYYY` tokens with separators with no ASCII letters or digits) or, when the mask is omitted, the locale pattern derived from `Intl.DateTimeFormat.formatToParts`; a malformed mask falls back to the locale pattern and a mask change reformats the committed value. A complete entry validates strict calendar dates, century years, `minDate`/`maxDate` and `isDateDisabled` before committing a local-midnight `Date`, and partial text never commits. Empty text commits `null`; complete invalid text sets `data-invalid`/`aria-invalid` without committing and stays on blur for correction. The optional `picker` adds a trailing calendar button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) over `Calendar`, which marks the live current local day (the `today` prop) with its ring; choosing a day commits and closes, dismissal closes without committing and returns focus to the trigger. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
+          'DateInput is the masked date field of the Forms group. Digits are woven into the explicit `mask` pattern (`DD`/`MM`/`YYYY` tokens with separators with no ASCII letters or digits) or, when the mask is omitted, the locale pattern derived from `Intl.DateTimeFormat.formatToParts`; a malformed mask falls back to the locale pattern and a mask change reformats the committed value. A complete entry validates strict calendar dates, century years, `minDate`/`maxDate` and `isDateDisabled` before committing a local-midnight `Date`, and partial text never commits. Empty text commits `null`; complete invalid text sets `data-invalid`/`aria-invalid` without committing and stays on blur for correction. The optional `picker` adds a trailing calendar button that opens the shared width-based overlay (`Popover` at or above 48rem, bottom `Sheet` below) over `Calendar`, which marks the live current local day (the `today` prop) with its ring; choosing a day commits and closes, dismissal closes without committing and returns focus to the trigger. `openLabel`, `dialogTitle`, `previousMonthLabel`, and `nextMonthLabel` override the picker’s English labels. The native input owns `id`, `ref`, `name`, `aria-*`, `onBlur` and `onFocus` and submits the masked string.',
       },
     },
   },
@@ -109,7 +113,16 @@ export const CustomMask: Story = {
 }
 
 export const WithPicker: Story = {
-  render: () => <DateInputDemo picker locale="en-US" />,
+  render: () => (
+    <DateInputDemo
+      picker
+      locale="en-US"
+      openLabel="Open date calendar"
+      dialogTitle="Choose a date"
+      previousMonthLabel="Earlier month"
+      nextMonthLabel="Later month"
+    />
+  ),
   parameters: desc(
     'The field keeps manual typing and adds a trailing calendar button inside the input padding. Pressing it opens the same width-based overlay as DatePicker: below 48rem a bottom Sheet, at or above 48rem a Popover anchored to the field. Choosing a day commits it, fills the text in the locale pattern, closes the overlay and returns focus to the button; Escape, outside press, backdrop and host back close without committing.',
   ),

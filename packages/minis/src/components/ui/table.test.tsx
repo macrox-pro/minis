@@ -171,6 +171,43 @@ describe('Table primitives', () => {
     expect(disabledButtons).toHaveLength(2)
     for (const button of disabledButtons) expect(button).toBeDisabled()
   })
+
+  it('localizes the filter trigger, active description, Clear and Done labels', async () => {
+    stubMatchMedia({ md: true, reducedMotion: true })
+    const onClear = vi.fn()
+    const { container } = render(
+      <Table>
+        <thead>
+          <tr>
+            <TableHead
+              labels={{
+                getFilterLabel: (label) => `Filter by ${label}`,
+                clear: 'Reset filter',
+                done: 'Apply filter',
+                filterActive: 'Filter has a value',
+              }}
+              filter={{ label: 'Role', active: true, onClear, children: <input aria-label="Role filter" /> }}
+            >
+              Role
+            </TableHead>
+          </tr>
+        </thead>
+      </Table>,
+    )
+    const trigger = triggerOf(container, 'Filter by Role')
+    expect(document.getElementById(trigger.getAttribute('aria-describedby')!)).toHaveTextContent('Filter has a value')
+
+    fireEvent.click(trigger)
+    const dialog = await screen.findByRole('dialog', { name: 'Filter by Role' })
+    expect(within(dialog).getByText('Filter by Role')).toBeInTheDocument()
+    const clear = within(dialog).getByRole('button', { name: 'Reset filter' })
+    const done = within(dialog).getByRole('button', { name: 'Apply filter' })
+    fireEvent.click(clear)
+    expect(onClear).toHaveBeenCalledTimes(1)
+    expect(within(dialog).getByRole('button', { name: 'Apply filter' })).toBe(done)
+    fireEvent.click(done)
+    await waitFor(() => expect(trigger).toHaveFocus())
+  })
 })
 
 type Row = { name: string; score: number }

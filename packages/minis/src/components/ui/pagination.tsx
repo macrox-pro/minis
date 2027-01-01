@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { Button } from './button'
 
 const paginationVariants = tv({
@@ -26,6 +27,8 @@ type PaginationProps = Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'> 
   pageCount?: number
   siblingCount?: number
   onPageChange?: (page: number) => void
+  previousLabel?: string
+  nextLabel?: string
 }
 
 function pageWindow(current: number, count: number, siblingCount: number) {
@@ -44,6 +47,8 @@ function Pagination({
   pageCount,
   siblingCount = 1,
   onPageChange,
+  previousLabel = DEFAULT_LABELS.previous,
+  nextLabel = DEFAULT_LABELS.next,
   className,
   children,
   ...props
@@ -65,7 +70,12 @@ function Pagination({
   }
 
   return (
-    <nav aria-label="Pagination" data-slot="pagination" className={paginationVariants({ className })} {...props}>
+    <nav
+      aria-label={props['aria-label'] ?? DEFAULT_LABELS.pagination}
+      data-slot="pagination"
+      className={paginationVariants({ className })}
+      {...props}
+    >
       {pageCount != null ? (
         <>
           <Button
@@ -77,7 +87,7 @@ function Pagination({
             disabled={count < 1 || current <= 1}
             onClick={() => go(current - 1)}
           >
-            Previous
+            {previousLabel}
           </Button>
           {visible.map((value, index) => {
             const previous = visible[index - 1]
@@ -112,7 +122,7 @@ function Pagination({
             disabled={count < 1 || current >= count}
             onClick={() => go(current + 1)}
           >
-            Next
+            {nextLabel}
           </Button>
         </>
       ) : (

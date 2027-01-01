@@ -204,7 +204,7 @@ color input shortcut, labeled Red/Green/Blue `Slider`s, a hex `Input`, and a
 Done action. `onValueChange` reports uppercase hex values; malformed external
 values fall back to black. When `name` is present, one hidden input submits the
 canonical value unless the control is disabled. `Field` names the trigger and
-the editor dialog uses `dialogLabel` (default `Choose color`). Use
+the editor dialog uses `dialogTitle` (default `Choose color`). Use
 `Controller`, not `register()`, for form state.
 
 ## Recipes

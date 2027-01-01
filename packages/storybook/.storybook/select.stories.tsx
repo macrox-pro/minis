@@ -20,7 +20,7 @@ const meta: Meta<typeof Select> = {
     docs: {
       description: {
         component:
-          'Select is a custom single select with a field button by default and an inline input combobox when `editable` is true. Options support icons, descriptions, custom rows (`renderOption`), a custom button value (`renderValue`), search (`searchable`, off by default), and controlled queries. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Custom options can be deleted from Manage options in the editable popup. Non-editable mode uses a non-modal desktop Popover and a mobile Sheet; editable mode always uses an anchored non-modal popup. Value is `string | null` through `value`/`defaultValue`/`onValueChange`; wire forms with `Controller`.',
+          'Select is a custom single select with a field button by default and an inline input combobox when `editable` is true. Options support icons, descriptions, custom rows (`renderOption`), a custom button value (`renderValue`), search (`searchable`, off by default), and controlled queries. The `labels` prop overrides popup, search, empty, create, delete, and edit text. Popup lists over 50 filtered rows virtualize automatically; set `virtual={false}` to render every row. Custom options can be deleted from Manage options in the editable popup. Non-editable mode uses a non-modal desktop Popover and a mobile Sheet; editable mode always uses an anchored non-modal popup. Value is `string | null` through `value`/`defaultValue`/`onValueChange`; wire forms with `Controller`.',
       },
     },
   },
@@ -48,6 +48,32 @@ export const Default: Story = {
   ),
   parameters: desc(
     'The uncontrolled trigger shows the placeholder. Press it to open the listbox; focus moves to the listbox and Arrow keys, Home/End, typeahead, Enter and Space move and pick options. A selected option closes the popup and returns focus to the trigger.',
+  ),
+}
+
+export const CustomLabels: Story = {
+  render: () => (
+    <div className="w-full max-w-sm">
+      <Select
+        aria-label="City"
+        options={cities}
+        editable
+        labels={{
+          dialogTitle: 'City editor',
+          listbox: 'City choices',
+          search: 'Filter cities',
+          searchPlaceholder: 'Type a city',
+          manageTitle: 'Manage saved cities',
+          done: 'Finish editing',
+          editOptions: 'Edit saved cities',
+          getCreateLabel: (query) => `Add city ${query}`,
+          getDeleteLabel: (label) => `Discard ${label}`,
+        }}
+      />
+    </div>
+  ),
+  parameters: desc(
+    'Per-control `labels` override the dialog and list names, search text, and editable create/manage/delete actions.',
   ),
 }
 

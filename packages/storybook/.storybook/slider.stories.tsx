@@ -17,6 +17,7 @@ type SliderArgs = Omit<SliderSingleProps, 'value' | 'defaultValue' | 'onValueCha
   value?: number | readonly [number, number]
   defaultValue?: number | readonly [number, number]
   onValueChange?: ((value: number) => void) | ((value: [number, number]) => void)
+  getAriaLabel?: (index: 0 | 1) => string
 }
 
 const meta: Meta<SliderArgs> = {
@@ -24,7 +25,7 @@ const meta: Meta<SliderArgs> = {
     docs: {
       description: {
         component:
-          'Slider draws the kit track over native range inputs. A scalar value renders one thumb reporting `onValueChange` with a number plus the native `onChange`; a `[start, end]` pair renders two thumbs sharing `name` and reports the pair. Both modes wire their value through `Controller` per `docs/forms.md`.',
+          'Slider draws the kit track over native range inputs. A scalar value renders one thumb reporting `onValueChange` with a number plus the native `onChange`; a `[start, end]` pair renders two thumbs sharing `name` and reports the pair. Range thumbs receive distinct minimum/maximum names from the group label, or a full localized name from `getAriaLabel(index)`. Both modes wire their value through `Controller` per `docs/forms.md`.',
       },
     },
   },
@@ -134,9 +135,16 @@ export const Controlled: Story = {
 }
 
 export const RangeSlider: Story = {
-  args: { 'aria-label': 'Price', name: 'price', defaultValue: [20, 80], min: 0, max: 100 },
+  args: {
+    'aria-label': 'Price',
+    name: 'price',
+    defaultValue: [20, 80],
+    min: 0,
+    max: 100,
+    getAriaLabel: (index) => (index === 0 ? 'Minimum price' : 'Maximum price'),
+  },
   parameters: desc(
-    'Range mode: a `[start, end]` pair renders two thumbs sharing `name` and the fill between them. The thumbs cannot cross; the pair reports through `onValueChange`.',
+    'Range mode: a `[start, end]` pair renders two thumbs sharing `name` and the fill between them. `getAriaLabel(index)` supplies each thumb’s complete accessible name, overriding the group label; the thumbs cannot cross and the pair reports through `onValueChange`.',
   ),
 }
 

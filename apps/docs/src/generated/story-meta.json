@@ -29,7 +29,12 @@
       },
       {
         "name": "Controlled",
-        "description": "Controlled with `value` and `onValueChange`: the owner holds the open set. Single mode reports a string, multiple mode reports an array.",
+        "description": "Controlled with `value` and `onValueChange`: the owner holds the open value as a string. Single mode reports a string, while `type=\"multiple\"` narrows the same props to `string[]`.",
+        "hidden": false
+      },
+      {
+        "name": "MultipleControlled",
+        "description": "With `type=\"multiple\"` the controlled value and `onValueChange` narrow to `string[]`; single mode narrows to `string`. Type and state follow the selected mode.",
         "hidden": false
       }
     ]
@@ -239,7 +244,7 @@
       },
       {
         "name": "Dismissible",
-        "description": "Passing `onClose` renders an icon button named Close in the top-right corner. The banner does not hide itself: the owner hides it in the handler, as this demo does.",
+        "description": "Passing `onClose` renders an icon button in the top-right corner. `closeLabel` supplies its accessible name; the banner does not hide itself, so the owner hides it in the handler.",
         "hidden": false
       },
       {
@@ -538,6 +543,11 @@
         "hidden": false
       },
       {
+        "name": "NavigationLabels",
+        "description": "The month navigation names can be overridden per CalendarRange.",
+        "hidden": false
+      },
+      {
         "name": "PinsRange",
         "description": "Pins on the range: the `from` endpoint turns its default dot contrast on the primary indicator, the middle day keeps the band with a typed `event` dot, and the typed `holiday` pin outside the range uses its `pinTypes` color. A custom color would stay on an endpoint too.",
         "hidden": false
@@ -659,7 +669,7 @@
       },
       {
         "name": "LocaleWeekStart",
-        "description": "`locale` drives the month title, the weekday labels and the accessible date names (Russian here). The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.",
+        "description": "`locale` drives the month title, the weekday labels and the accessible date names (Russian here). `previousMonthLabel` and `nextMonthLabel` override the month buttons. The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.",
         "hidden": false
       },
       {
@@ -936,6 +946,11 @@
         "name": "Default",
         "description": "One consolidated example: a controlled default with live swatch and hex; a Field with an outer error so the trigger is marked `aria-invalid` while the editor controls stay independent; a disabled field; and a React Hook Form Controller form with the hidden named input. Open the editor, try the native Pick color shortcut, the three RGB sliders, valid and invalid hex drafts (the invalid draft keeps `aria-invalid` with its hint/error and is discarded on blur or close), and Done; focused controls and the popup follow the shared FieldPopup focus-return contract.",
         "hidden": false
+      },
+      {
+        "name": "CustomLabels",
+        "description": "The dialog name and editor labels are overridable on an individual ColorPicker.",
+        "hidden": false
       }
     ]
   },
@@ -1039,7 +1054,7 @@
       },
       {
         "name": "Locale",
-        "description": "`locale=\"ru-RU\"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder` and `dialogTitle` override the English defaults with English strings here; localize them in a real app.",
+        "description": "`locale=\"ru-RU\"` drives the formatted date text, month title, weekday labels, accessible date names and the derived first day of the week (Russian here). `placeholder`, `dialogTitle`, and the calendar navigation labels override English defaults here; localize them in a real app.",
         "hidden": false
       },
       {
@@ -1331,6 +1346,11 @@
         "name": "Disabled",
         "description": "A disabled icon button uses the disabled opacity token and ignores clicks.",
         "hidden": false
+      },
+      {
+        "name": "Link",
+        "description": "`href` renders an anchor instead of a button, so icon links need no nested button. `Component=\"a\"` selects the same anchor root explicitly; a disabled anchor is marked `aria-disabled` and still blocks activation.",
+        "hidden": false
       }
     ]
   },
@@ -1603,6 +1623,11 @@
         "hidden": false
       },
       {
+        "name": "CustomLabels",
+        "description": "The labels object localizes the popup, search and selection actions. `className` styles the root field around both the trigger and chips.",
+        "hidden": false
+      },
+      {
         "name": "Searchable",
         "description": "Searchable is the default. Typing filters the listbox and moves the active option; Enter toggles the active option, Escape closes and returns focus to the trigger.",
         "hidden": false
@@ -1838,6 +1863,11 @@
         "hidden": false
       },
       {
+        "name": "CustomNavigationLabels",
+        "description": "The Previous and Next button names can be overridden independently per pagination control.",
+        "hidden": false
+      },
+      {
         "name": "Uncontrolled",
         "description": "Without `page` the navigator owns its state and starts at `defaultPage`.",
         "hidden": false
@@ -1865,6 +1895,11 @@
       {
         "name": "Lengths",
         "description": "`length` sets the number of cells (at least two): a four-digit code and a six-digit code.",
+        "hidden": false
+      },
+      {
+        "name": "CustomDigitLabels",
+        "description": "`getDigitLabel(index, count)` supplies each cell’s complete accessible name with a zero-based index and the total cell count.",
         "hidden": false
       },
       {
@@ -2198,6 +2233,11 @@
         "hidden": false
       },
       {
+        "name": "CustomLabels",
+        "description": "Per-control `labels` override the dialog and list names, search text, and editable create/manage/delete actions.",
+        "hidden": false
+      },
+      {
         "name": "Sizes",
         "description": "Three sizes: `sm`, `md` (default), and `lg`. The trigger, value icon and chevron follow the size tokens.",
         "hidden": false
@@ -2379,7 +2419,7 @@
       },
       {
         "name": "RangeSlider",
-        "description": "Range mode: a `[start, end]` pair renders two thumbs sharing `name` and the fill between them. The thumbs cannot cross; the pair reports through `onValueChange`.",
+        "description": "Range mode: a `[start, end]` pair renders two thumbs sharing `name` and the fill between them. `getAriaLabel(index)` supplies each thumb’s complete accessible name, overriding the group label; the thumbs cannot cross and the pair reports through `onValueChange`.",
         "hidden": false
       },
       {
@@ -2404,7 +2444,7 @@
       },
       {
         "name": "Pinned",
-        "description": "`duration={0}` disables the auto-close timer: the toast stays until the Close button is pressed. It is open on load, so scroll to the bottom of the story viewport to see it.",
+        "description": "`duration={0}` disables the auto-close timer: the toast stays until its button is pressed. This instance sets `closeLabel` to “Dismiss notification”. It is open on load, so scroll to the bottom of the story viewport to see it.",
         "hidden": true
       },
       {
@@ -2759,7 +2799,12 @@
       },
       {
         "name": "WithBadges",
-        "description": "A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. The badge slot lives inside the icon, so it needs an icon.",
+        "description": "A `badge` renders over the top-right corner of the icon: a prominent count on Inbox and a dot on Settings. Badges do not require an icon; label-only items anchor the badge to the visible label.",
+        "hidden": false
+      },
+      {
+        "name": "BadgesWithoutIcons",
+        "description": "Without an `icon` the badge anchors to the visible label instead of being dropped. With `showLabels={false}` the badge anchors to the hidden-label placeholder, and a zero badge still renders.",
         "hidden": false
       },
       {
@@ -3014,7 +3059,7 @@
       },
       {
         "name": "WithPicker",
-        "description": "The field keeps manual typing and adds a trailing clock button inside the padding. Pressing it opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next, and dismissing keeps the committed value and returns focus to the trigger.",
+        "description": "The field keeps manual typing and adds a trailing clock button inside the padding. This example overrides the picker, dialog, wheel and Done labels. Pressing the button opens the shared width-based overlay: a bottom Sheet below 48rem, a Popover at or above it, hosting the public wheel TimePicker. The wheel shows hours `00-23` and minutes by `minuteStep` in three-row scroll-snap columns; tapping, scrolling or using the keyboard commits immediately while the overlay stays open so the other column can be set next. `Finish time` closes without an extra value commit and returns focus to the trigger.",
         "hidden": false
       },
       {
@@ -3085,6 +3130,11 @@
       {
         "name": "MinuteStep",
         "description": "`minuteStep={15}` narrows the minute column to `00`, `15`, `30`, `45`; a controlled off-step current minute would stay visible in sorted position. The hour column keeps all 24 options, so the DOM never exceeds 84 option rows.",
+        "hidden": false
+      },
+      {
+        "name": "CustomColumnLabels",
+        "description": "`hoursLabel` and `minutesLabel` override the accessible names of the two wheel columns.",
         "hidden": false
       },
       {

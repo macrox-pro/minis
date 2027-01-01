@@ -4,6 +4,7 @@ import { useRef } from 'react'
 
 import { useSelectionIndicator } from '../../hooks/use-selection-indicator'
 import { defineVariants, tv } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { useSelection } from '../../lib/use-selection'
 
 const tabbarRecipe = defineVariants({
@@ -12,7 +13,7 @@ const tabbarRecipe = defineVariants({
     item: 'group relative flex min-h-control-lg min-w-0 flex-1 flex-col items-center justify-center px-space-2 focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
     content: 'flex flex-col items-center justify-center gap-space-1',
     icon: 'relative inline-flex size-icon-lg items-center justify-center [&_svg]:size-icon-lg',
-    label: 'max-w-full truncate text-size-caption-2 leading-caption-2 font-weight-2',
+    label: 'block max-w-full min-w-0 text-size-caption-2 leading-caption-2 font-weight-2',
     placeholder: 'size-icon-lg shrink-0 rounded-full bg-current opacity-disabled',
     badge: 'absolute -top-1 -right-2',
   },
@@ -22,7 +23,7 @@ const tabbarRecipe = defineVariants({
       false: { item: 'text-muted-foreground' },
     },
     showLabels: {
-      true: {},
+      true: { label: 'relative' },
       false: { label: 'sr-only' },
     },
     pressAnimation: {
@@ -41,6 +42,7 @@ const tabbarRecipe = defineVariants({
 })
 
 const tabbarVariants = tv(tabbarRecipe)
+const tabbarLabelTextVariants = tv({ base: 'block truncate' })
 
 type TabbarItem = {
   value: string
@@ -89,7 +91,7 @@ function Tabbar({
   pressAnimation = 'none',
   className,
   children,
-  'aria-label': ariaLabel = 'Tabs',
+  'aria-label': ariaLabel = DEFAULT_LABELS.tabs,
   ref,
   ...props
 }: TabbarProps) {
@@ -132,8 +134,15 @@ function Tabbar({
       ) : null}
       {items?.map((item) => {
         const selected = item.value === selection.selected
-        const itemSlots = tabbarVariants({ selected, showLabels, pressAnimation })
         const showPlaceholder = !showLabels && item.icon == null
+        const labelAnchor = item.icon == null && !showPlaceholder
+        const itemSlots = tabbarVariants({ selected, showLabels, pressAnimation })
+        const badge =
+          item.badge != null ? (
+            <span data-slot="tabbar-badge" className={itemSlots.badge()}>
+              {item.badge}
+            </span>
+          ) : null
         return (
           <button
             key={item.value}
@@ -153,19 +162,17 @@ function Tabbar({
               {item.icon != null ? (
                 <span data-slot="tabbar-icon" className={itemSlots.icon()}>
                   {item.icon}
-                  {item.badge != null ? (
-                    <span data-slot="tabbar-badge" className={itemSlots.badge()}>
-                      {item.badge}
-                    </span>
-                  ) : null}
+                  {badge}
                 </span>
               ) : showPlaceholder ? (
                 <span data-slot="tabbar-icon" className={itemSlots.icon()}>
                   <TabbarPlaceholder />
+                  {badge}
                 </span>
               ) : null}
               <span data-slot="tabbar-label" className={itemSlots.label()}>
-                {item.label}
+                <span className={tabbarLabelTextVariants()}>{item.label}</span>
+                {labelAnchor ? badge : null}
               </span>
             </span>
           </button>

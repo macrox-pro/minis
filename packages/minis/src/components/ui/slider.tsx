@@ -1,7 +1,9 @@
 import type { ChangeEventHandler, ComponentProps, ReactElement, ReactNode, Ref } from 'react'
+import { useId } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
@@ -69,6 +71,8 @@ type SliderRangeProps = SliderBaseProps & {
   defaultValue?: SliderRangeValue
   /** Called with the clamped `[start, end]` pair on every thumb change. */
   onValueChange?: (value: [number, number]) => void
+  /** Returns a complete accessible name for the lower (`0`) or upper (`1`) thumb. */
+  getAriaLabel?: (index: 0 | 1) => string
 }
 
 type SliderProps = SliderSingleProps | SliderRangeProps
@@ -197,6 +201,7 @@ function SliderRange({
   value,
   defaultValue,
   onValueChange,
+  getAriaLabel,
   onBlur,
   onFocus,
   onKeyDown,
@@ -216,6 +221,7 @@ function SliderRange({
   const min = toNumber(minProp, 0)
   const max = Math.max(min, toNumber(maxProp, 100))
   const labelledBy = useFieldGroup({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })
+  const labelId = useId()
   const pairDefault = isSliderRangeValue(defaultValue) ? defaultValue : ([min, max] as const)
   const [stored, setCurrent] = useControllableState<[number, number]>({
     value: isSliderRangeValue(value) ? [...value] : undefined,
@@ -229,6 +235,24 @@ function SliderRange({
   const startPercent = percentOf(current[0], min, max)
   const endPercent = percentOf(current[1], min, max)
   const startOnTop = current[0] > min + (max - min) / 2
+  const startSuffixId = `${labelId}-minimum`
+  const endSuffixId = `${labelId}-maximum`
+  const startAriaLabelledBy = getAriaLabel == null && labelledBy != null ? `${labelledBy} ${startSuffixId}` : undefined
+  const endAriaLabelledBy = getAriaLabel == null && labelledBy != null ? `${labelledBy} ${endSuffixId}` : undefined
+  const startAriaLabel =
+    getAriaLabel?.(0) ??
+    (labelledBy != null
+      ? undefined
+      : ariaLabel != null
+        ? `${ariaLabel} ${DEFAULT_LABELS.minimum.toLowerCase()}`
+        : DEFAULT_LABELS.minimum)
+  const endAriaLabel =
+    getAriaLabel?.(1) ??
+    (labelledBy != null
+      ? undefined
+      : ariaLabel != null
+        ? `${ariaLabel} ${DEFAULT_LABELS.maximum.toLowerCase()}`
+        : DEFAULT_LABELS.maximum)
 
   const thumbProps = {
     type: 'range',
@@ -268,17 +292,29 @@ function SliderRange({
         id={id}
         {...thumbProps}
         value={current[0]}
-        aria-label={ariaLabel != null ? `${ariaLabel} minimum` : 'Minimum'}
+        aria-label={startAriaLabel}
+        aria-labelledby={startAriaLabelledBy}
         className={sliderThumbVariants({ range: true, startOnTop })}
         onChange={(event) => commit(0, Number(event.target.value))}
       />
       <input
         {...thumbProps}
         value={current[1]}
-        aria-label={ariaLabel != null ? `${ariaLabel} maximum` : 'Maximum'}
+        aria-label={endAriaLabel}
+        aria-labelledby={endAriaLabelledBy}
         className={sliderThumbVariants({ range: true, startOnTop: !startOnTop })}
         onChange={(event) => commit(1, Number(event.target.value))}
       />
+      {getAriaLabel == null && labelledBy != null ? (
+        <>
+          <span id={startSuffixId} className="sr-only">
+            {DEFAULT_LABELS.minimum.toLowerCase()}
+          </span>
+          <span id={endSuffixId} className="sr-only">
+            {DEFAULT_LABELS.maximum.toLowerCase()}
+          </span>
+        </>
+      ) : null}
     </span>
   )
 }

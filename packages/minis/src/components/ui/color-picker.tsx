@@ -7,6 +7,7 @@ import { tv } from '../../lib/cn'
 import { DEFAULT_HEX_COLOR, formatHexColor, normalizeExternalHex, parseHexColor } from '../../lib/color'
 import type { RgbColor } from '../../lib/color'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { Button } from './button'
 import { Caption } from './caption'
 import { Field } from './field'
@@ -19,8 +20,6 @@ import { Stack } from './stack'
 const colorPickerVariants = tv({
   base: 'w-full justify-start gap-space-2 font-weight-3',
 })
-
-const hexError = 'Enter 6 hex digits (for example #2563EB).'
 
 /**
  * Opaque sRGB color field: a named trigger showing a decorative swatch and
@@ -47,8 +46,19 @@ type ColorPickerProps = Omit<
   disabled?: boolean
   /** Hidden input name submitting the canonical uppercase value unless disabled. */
   name?: string
-  /** Accessible name of the picker dialog. Defaults to `Choose color`. */
-  dialogLabel?: string
+  /** Visible title in the narrow Sheet and accessible name of the overlay dialog. Defaults to `Choose color`. */
+  dialogTitle?: string
+  labels?: {
+    /** Accessible label of the native color input. */
+    pickColor?: string
+    red?: string
+    green?: string
+    blue?: string
+    hex?: string
+    hexDescription?: string
+    hexError?: string
+    done?: string
+  }
 }
 
 function ColorPicker(controlProps: ColorPickerProps) {
@@ -61,12 +71,14 @@ function ColorPicker(controlProps: ColorPickerProps) {
     onOpenChange,
     disabled = false,
     name,
-    dialogLabel = 'Choose color',
+    dialogTitle = DEFAULT_LABELS.chooseColor,
+    labels,
     className,
     ref,
     onClick,
     ...triggerProps
   } = useFieldControl(controlProps)
+  const hexErrorLabel = labels?.hexError ?? DEFAULT_LABELS.hexError
   const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useFieldPopup({
     open,
     defaultOpen,
@@ -162,7 +174,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
   const editor = (
     <FieldContext value={null}>
       <div data-slot="color-picker-editor" className="flex flex-col gap-space-3">
-        <Field label="Pick color">
+        <Field label={labels?.pickColor ?? DEFAULT_LABELS.pickColor}>
           <Input
             type="color"
             value={currentHex.toLowerCase()}
@@ -170,7 +182,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
             className="cursor-pointer p-space-1"
           />
         </Field>
-        <Field label="Red">
+        <Field label={labels?.red ?? DEFAULT_LABELS.red}>
           <Slider
             min={0}
             max={255}
@@ -180,7 +192,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
             after={<span className="w-10 text-end tabular-nums">{rgb.r}</span>}
           />
         </Field>
-        <Field label="Green">
+        <Field label={labels?.green ?? DEFAULT_LABELS.green}>
           <Slider
             min={0}
             max={255}
@@ -190,7 +202,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
             after={<span className="w-10 text-end tabular-nums">{rgb.g}</span>}
           />
         </Field>
-        <Field label="Blue">
+        <Field label={labels?.blue ?? DEFAULT_LABELS.blue}>
           <Slider
             min={0}
             max={255}
@@ -201,7 +213,11 @@ function ColorPicker(controlProps: ColorPickerProps) {
           />
         </Field>
         <Stack gap="sm">
-          <Field label="Hex" description="6 hex digits, optional #." error={hexInvalid ? hexError : undefined}>
+          <Field
+            label={labels?.hex ?? DEFAULT_LABELS.hex}
+            description={labels?.hexDescription ?? DEFAULT_LABELS.hexDescription}
+            error={hexInvalid ? hexErrorLabel : undefined}
+          >
             <Input
               value={hexDraft ?? currentHex}
               onChange={handleHexChange}
@@ -213,13 +229,13 @@ function ColorPicker(controlProps: ColorPickerProps) {
           </Field>
           {!hexInvalid ? (
             <Caption Component="p" aria-hidden="true" className="invisible min-w-0 [overflow-wrap:anywhere]">
-              {hexError}
+              {hexErrorLabel}
             </Caption>
           ) : null}
         </Stack>
         <div data-slot="color-picker-footer" className="flex justify-end">
           <Button type="button" size="sm" data-slot="color-picker-done" onClick={() => setIsOpen(false)}>
-            Done
+            {labels?.done ?? DEFAULT_LABELS.done}
           </Button>
         </div>
       </div>
@@ -233,7 +249,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
       onOpenChange={setIsOpen}
       overlayId={overlayId}
       overlayRef={overlayRef}
-      label={dialogLabel}
+      label={dialogTitle}
       trigger={trigger}
     >
       {editor}

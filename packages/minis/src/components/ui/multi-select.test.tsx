@@ -79,6 +79,38 @@ afterEach(() => {
 })
 
 describe('MultiSelect', () => {
+  it('applies a caller class only to the root field', () => {
+    const { container } = render(<MultiSelect className="max-w-screen-sm" options={options} />)
+
+    expect(fieldOf(container)).toHaveClass('max-w-screen-sm')
+    expect(triggerOf(container)).not.toHaveClass('max-w-screen-sm')
+  })
+
+  it('uses localized popup, clear and chip-removal labels', async () => {
+    render(
+      <MultiSelect
+        options={options}
+        defaultValue={['msk']}
+        clearable
+        defaultOpen
+        labels={{
+          dialogTitle: 'Choose cities',
+          listbox: 'Available cities',
+          search: 'Find cities',
+          searchPlaceholder: 'Filter city names',
+          clearSelection: 'Clear chosen cities',
+          getRemoveLabel: (label) => `Remove city ${label}`,
+        }}
+      />,
+    )
+
+    await screen.findByRole('dialog', { name: 'Choose cities' })
+    expect(screen.getByRole('listbox', { name: 'Available cities' })).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Find cities' })).toHaveAttribute('placeholder', 'Filter city names')
+    expect(screen.getByRole('button', { name: 'Clear chosen cities' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove city Moscow' })).toBeInTheDocument()
+  })
+
   it('keeps editable active descendants mounted through server rendering and hydration', async () => {
     const many: SelectOption[] = Array.from({ length: 80 }, (_, index) => ({
       value: `option-${index + 1}`,

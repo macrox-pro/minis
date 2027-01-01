@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { useFieldPopup } from '../../hooks/use-field-popup'
 import { cn, tv } from '../../lib/cn'
+import { DEFAULT_LABELS, formatFilterLabel } from '../../lib/labels'
 import { Button } from './button'
 import { FieldPopup } from './field-popup'
 import { CheckIcon } from './icons'
@@ -108,6 +109,13 @@ type TableHeadProps = ComponentProps<'th'> & {
     /** Clears only this column's filter. */
     onClear: () => void
   }
+  /** Accessible and visible filter action labels. */
+  labels?: {
+    getFilterLabel?: (label: string) => string
+    clear?: string
+    done?: string
+    filterActive?: string
+  }
 }
 
 function TableHead({
@@ -117,6 +125,7 @@ function TableHead({
   onSort,
   disabled = false,
   filter,
+  labels,
   className,
   ref,
   onFocusCapture,
@@ -144,6 +153,10 @@ function TableHead({
     focusOnOpen: false,
   })
   const editorOpen = hasFilter && !disabled && isOpen
+  const filterLabel = filter == null ? '' : (labels?.getFilterLabel?.(filter.label) ?? formatFilterLabel(filter.label))
+  const clearLabel = labels?.clear ?? DEFAULT_LABELS.clear
+  const doneLabel = labels?.done ?? DEFAULT_LABELS.done
+  const filterActiveLabel = labels?.filterActive ?? DEFAULT_LABELS.filterActive
 
   // Keep the nearest recovery region and overlay nodes across physical column
   // removal; portal cleanup can move focus to body before this cleanup reads it.
@@ -347,7 +360,7 @@ function TableHead({
         size="sm"
         data-slot="table-filter-trigger"
         data-active={filter.active ? 'true' : undefined}
-        aria-label={`Filter ${filter.label}`}
+        aria-label={filterLabel}
         aria-haspopup="dialog"
         aria-expanded={editorOpen}
         aria-controls={editorOpen ? overlayId : undefined}
@@ -386,7 +399,7 @@ function TableHead({
       <div data-slot="table-filter-editor" className="flex flex-col gap-space-3" onBlur={handleEditorBlur}>
         {wide ? (
           <div data-slot="table-filter-heading" className="text-size-subheadline-2 leading-subheadline-2 font-weight-2">
-            {`Filter ${filter.label}`}
+            {filterLabel}
           </div>
         ) : null}
         <div data-slot="table-filter-content" className="flex flex-col gap-space-2">
@@ -402,7 +415,7 @@ function TableHead({
               data-slot="table-filter-clear"
               onClick={handleClear}
             >
-              Clear
+              {clearLabel}
             </Button>
           ) : null}
           <Button
@@ -413,7 +426,7 @@ function TableHead({
             data-slot="table-filter-done"
             onClick={() => setIsOpen(false)}
           >
-            Done
+            {doneLabel}
           </Button>
         </div>
       </div>
@@ -427,7 +440,7 @@ function TableHead({
         onOpenChange={setIsOpen}
         overlayId={overlayId}
         overlayRef={overlayRef}
-        label={`Filter ${filter.label}`}
+        label={filterLabel}
         trigger={filterTrigger as ReactElement}
       >
         {filterEditor}
@@ -441,7 +454,7 @@ function TableHead({
           onOpenChange={setIsOpen}
           overlayId={overlayId}
           overlayRef={overlayRef}
-          label={`Filter ${filter.label}`}
+          label={filterLabel}
           trigger={filterTrigger as ReactElement}
         >
           {filterEditor}
@@ -472,7 +485,7 @@ function TableHead({
           {filterOverlay}
           {filter?.active ? (
             <span id={activeDescriptionId} className="sr-only">
-              Filter active
+              {filterActiveLabel}
             </span>
           ) : null}
         </span>
@@ -484,4 +497,4 @@ function TableHead({
 }
 
 export { TableHead, tableHeadVariants }
-export type { TableHeadProps }
+export type { SortDirection, TableHeadProps }

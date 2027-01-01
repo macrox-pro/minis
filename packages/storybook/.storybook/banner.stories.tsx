@@ -18,7 +18,8 @@ function DismissibleBanner() {
     <Banner
       className="max-w-md"
       header={<Title>Notice</Title>}
-      description={<Text className="text-muted-foreground">Close dismisses this banner.</Text>}
+      description={<Text className="text-muted-foreground">The button label can be localized per banner.</Text>}
+      closeLabel="Dismiss banner"
       onClose={() => setOpen(false)}
     />
   )
@@ -29,7 +30,7 @@ const meta: Meta<typeof Banner> = {
     docs: {
       description: {
         component:
-          'Banner is a promo or content strip with before, header, subheader, and description slots and caller-provided actions as children. The slots are unstyled, so the copy comes from the typography components. `onClose` renders an icon button named Close, and the `background` slot layers behind the content.',
+          'Banner is a promo or content strip with before, header, subheader, and description slots and caller-provided actions as children. The slots are unstyled, so the copy comes from the typography components. `onClose` renders an icon button named Close by default; `closeLabel` overrides that accessible name. The `background` slot layers behind the content.',
       },
     },
   },
@@ -90,7 +91,7 @@ export const Promo: Story = {
 export const Dismissible: Story = {
   render: () => <DismissibleBanner />,
   parameters: desc(
-    'Passing `onClose` renders an icon button named Close in the top-right corner. The banner does not hide itself: the owner hides it in the handler, as this demo does.',
+    'Passing `onClose` renders an icon button in the top-right corner. `closeLabel` supplies its accessible name; the banner does not hide itself, so the owner hides it in the handler.',
   ),
 }
 

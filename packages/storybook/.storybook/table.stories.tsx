@@ -16,7 +16,7 @@ const meta: Meta<typeof Table> = {
     docs: {
       description: {
         component:
-          'Table styles a native table with border rows, unit-3 cell padding, and a muted caption. `TableHead` adds a native `th` (`scope="col"` by default) with controlled sort and filter controls, and `TableFooter` styles a native `tfoot` summary row; the table stays presentational and the app owns sorting and filtering state. Wrap wide tables in a named, focusable scroll region.',
+          'Table styles a native table with border rows, unit-3 cell padding, and a muted caption. `TableHead` adds a native `th` (`scope="col"` by default) with controlled sort and filter controls; its `labels` prop overrides filter, clear, done, and active-filter text. `TableFooter` styles a native `tfoot` summary row; the table stays presentational and the app owns sorting and filtering state. Wrap wide tables in a named, focusable scroll region.',
       },
     },
   },
@@ -433,6 +433,12 @@ function TanStackTableDemo() {
                   <TableHead
                     key={header.id}
                     {...heads[id]}
+                    labels={{
+                      getFilterLabel: (label) => `Filter ${label}`,
+                      clear: 'Reset filter',
+                      done: 'Apply filter',
+                      filterActive: 'Custom filter active',
+                    }}
                     sortDirection={sorted === 'asc' ? 'asc' : sorted === 'desc' ? 'desc' : undefined}
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}

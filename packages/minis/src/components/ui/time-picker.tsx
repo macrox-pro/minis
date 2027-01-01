@@ -4,6 +4,7 @@ import { Fragment, useMemo } from 'react'
 import { useWheelColumn } from '../../hooks/use-wheel-column'
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { timePickerParts, timePickerValue } from '../../lib/time-picker'
 import { formatTimeValue, normalizeMinuteStep, resolveTimeInputFormat, timePickerOptions } from '../../lib/time-input'
 import { useFieldControl, useFieldGroup } from './field-context'
@@ -54,6 +55,8 @@ type TimePickerProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> 
    * separator).
    */
   mask?: string
+  hoursLabel?: string
+  minutesLabel?: string
   /** Disables both columns and blocks clicks, keyboard handling and commits (native scrolling still moves visually). */
   disabled?: boolean
 }
@@ -158,6 +161,8 @@ function TimePicker(controlProps: TimePickerProps) {
     onValueChange,
     minuteStep,
     mask,
+    hoursLabel,
+    minutesLabel,
     disabled = false,
     className,
     ref,
@@ -194,7 +199,7 @@ function TimePicker(controlProps: TimePickerProps) {
     <TimePickerColumn
       key="hours"
       column="hours"
-      label="Hours"
+      label={hoursLabel ?? DEFAULT_LABELS.hours}
       options={hours}
       selectedValue={current == null ? null : parts.hours}
       disabled={disabled}
@@ -205,7 +210,7 @@ function TimePicker(controlProps: TimePickerProps) {
     <TimePickerColumn
       key="minutes"
       column="minutes"
-      label="Minutes"
+      label={minutesLabel ?? DEFAULT_LABELS.minutes}
       options={minutes}
       selectedValue={current == null ? null : parts.minutes}
       disabled={disabled}

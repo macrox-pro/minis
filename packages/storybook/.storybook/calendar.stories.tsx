@@ -18,7 +18,17 @@ function formatSelected(date: Date | null, locale?: string) {
 function CalendarDemo(
   props: Pick<
     CalendarProps,
-    'locale' | 'weekStartsOn' | 'minDate' | 'maxDate' | 'isDateDisabled' | 'pins' | 'pinTypes' | 'dayType' | 'dayTypes'
+    | 'locale'
+    | 'weekStartsOn'
+    | 'minDate'
+    | 'maxDate'
+    | 'isDateDisabled'
+    | 'pins'
+    | 'pinTypes'
+    | 'dayType'
+    | 'dayTypes'
+    | 'previousMonthLabel'
+    | 'nextMonthLabel'
   >,
 ) {
   const [date, setDate] = useState<Date | null>(() => new Date())
@@ -39,7 +49,7 @@ const meta: Meta<typeof CalendarDemo> = {
     docs: {
       description: {
         component:
-          'Calendar is the month-grid single-date selector. `value`/`defaultValue` and `onValueChange` carry the selection (uncontrolled when `value` is omitted), `minDate`/`maxDate` and `isDateDisabled` keep days unselectable but focusable, the labels follow `locale`, and the first day of the week derives from the locale until `weekStartsOn` overrides it. The arrows move focus, PageUp/PageDown change the month, and Enter/Space select. The `today` prop defaults to the live current local day: it moves across local midnight and when the page regains focus, and the stories use that real today.',
+          'Calendar is the month-grid single-date selector. `value`/`defaultValue` and `onValueChange` carry the selection (uncontrolled when `value` is omitted), `minDate`/`maxDate` and `isDateDisabled` keep days unselectable but focusable, the labels follow `locale`, and the first day of the week derives from the locale until `weekStartsOn` overrides it. `previousMonthLabel` and `nextMonthLabel` override the month-navigation button names. The arrows move focus, PageUp/PageDown change the month, and Enter/Space select. The `today` prop defaults to the live current local day: it moves across local midnight and when the page regains focus, and the stories use that real today.',
       },
     },
   },
@@ -95,10 +105,10 @@ export const DisabledDates: Story = {
 }
 
 export const LocaleWeekStart: Story = {
-  args: { locale: 'ru-RU', weekStartsOn: 0 },
+  args: { locale: 'ru-RU', weekStartsOn: 0, previousMonthLabel: 'Earlier month', nextMonthLabel: 'Later month' },
   render: (args) => <CalendarDemo {...args} />,
   parameters: desc(
-    '`locale` drives the month title, the weekday labels and the accessible date names (Russian here). The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.',
+    '`locale` drives the month title, the weekday labels and the accessible date names (Russian here). `previousMonthLabel` and `nextMonthLabel` override the month buttons. The week starts on Sunday through `weekStartsOn={0}`; without it, the locale would derive Monday.',
   ),
 }
 

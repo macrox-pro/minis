@@ -311,13 +311,27 @@ describe('DateInput', () => {
     stubMatchMedia({ md: false, reducedMotion: true })
     const onValueChange = vi.fn()
     const narrow = render(
-      <DateInput locale="en-US" picker today={TODAY} onValueChange={onValueChange} aria-label="Date" />,
+      <DateInput
+        locale="en-US"
+        picker
+        today={TODAY}
+        onValueChange={onValueChange}
+        openLabel="Open birthday calendar"
+        dialogTitle="Choose birthday"
+        previousMonthLabel="Earlier month"
+        nextMonthLabel="Later month"
+        aria-label="Date"
+      />,
     )
     const trigger = pickerOf(narrow.container)
+    expect(trigger).toHaveAttribute('aria-label', 'Open birthday calendar')
     const dialog = await openPicker(narrow.container, 'sheet')
     expect(dialog).toHaveAttribute('role', 'dialog')
-    expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Choose date')
+    expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Choose birthday')
+    expect(document.querySelector('[data-slot="sheet-title"]')).toBeVisible()
     expect(dialog.querySelector('[data-slot="calendar"]')).not.toBeNull()
+    expect(dialog.querySelector('[aria-label="Earlier month"]')).toBeInTheDocument()
+    expect(dialog.querySelector('[aria-label="Later month"]')).toBeInTheDocument()
     expect(trigger).toHaveAttribute('aria-controls', dialog.id)
     await waitFor(() => expect(document.activeElement).toBe(dayIn(dialog, dayKey(TODAY))))
 

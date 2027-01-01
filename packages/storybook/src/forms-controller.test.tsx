@@ -133,7 +133,7 @@ describe('Forms Controller wiring', () => {
 
     expect(getByLabelText('Alerts')).toBeChecked()
     expect(getByLabelText('Volume')).toHaveValue('25')
-    expect(view.getByRole('slider', { name: 'Minimum' })).toHaveValue('20')
+    expect(view.getByRole('slider', { name: 'Price minimum' })).toHaveValue('20')
     expect(container.querySelector<HTMLInputElement>('input[type="radio"][value="b"]')).toBeChecked()
     expect(container.querySelector<HTMLInputElement>('[data-slot="pin-input-cell"]')).toHaveValue('1')
     expect(form.getValues()).toEqual(defaultValues)
@@ -144,7 +144,7 @@ describe('Forms Controller wiring', () => {
     fireEvent.change(getByLabelText('Volume'), { target: { value: '60' } })
     expect(form.getValues('volume')).toBe(60)
 
-    fireEvent.change(view.getByRole('slider', { name: 'Minimum' }), { target: { value: '35' } })
+    fireEvent.change(view.getByRole('slider', { name: 'Price minimum' }), { target: { value: '35' } })
     expect(form.getValues('price')).toEqual([35, 80])
 
     fireEvent.click(container.querySelector<HTMLInputElement>('input[type="radio"][value="a"]') as HTMLInputElement)
@@ -182,7 +182,7 @@ describe('Forms Controller wiring', () => {
 
     expect(getByLabelText('Alerts')).not.toBeChecked()
     expect(getByLabelText('Volume')).toHaveValue('70')
-    expect(view.getByRole('slider', { name: 'Minimum' })).toHaveValue('10')
+    expect(view.getByRole('slider', { name: 'Price minimum' })).toHaveValue('10')
     expect(container.querySelector<HTMLInputElement>('input[type="radio"][value="a"]')).toBeChecked()
     expect(container.querySelector<HTMLInputElement>('[data-slot="pin-input-cell"]')).toHaveValue('9')
     expect(form.getValues()).toEqual({ alerts: false, volume: 70, price: [10, 90], period: 'a', code: '99' })

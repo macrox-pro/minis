@@ -3,9 +3,7 @@ import { useState } from 'react'
 
 import { Button, Stack, Steps } from '@macrox-pro/minis'
 import { desc } from '../src/story'
-import type { StepsProps } from '@macrox-pro/minis'
-
-type StepsItem = StepsProps['items'][number]
+import type { StepsItem } from '@macrox-pro/minis'
 
 const shortItems: StepsItem[] = [
   { value: 'cart', title: 'Cart', description: 'Review the items in the order.' },

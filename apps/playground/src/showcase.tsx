@@ -358,7 +358,7 @@ function FormsSection() {
 
 function CollectionsSection() {
   const [selected, setSelected] = useState('inbox')
-  const [accordionValue, setAccordionValue] = useState<string | string[]>('tokens')
+  const [accordionValue, setAccordionValue] = useState<string>('tokens')
   const [step, setStep] = useState(1)
   const rows = [
     { value: 'inbox', label: 'Inbox', subtitle: 'Three new messages', badge: 3 },

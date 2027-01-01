@@ -6,7 +6,7 @@ import FormTimePicker from '../src/forms/time-picker'
 import timePickerSource from '../src/forms/time-picker.tsx?raw'
 import { desc } from '../src/story'
 
-type TimePickerDemoProps = Pick<TimePickerProps, 'minuteStep' | 'mask' | 'disabled'> & {
+type TimePickerDemoProps = Pick<TimePickerProps, 'minuteStep' | 'mask' | 'disabled' | 'hoursLabel' | 'minutesLabel'> & {
   initial?: string | null
 }
 
@@ -25,7 +25,7 @@ const meta: Meta<typeof TimePicker> = {
     docs: {
       description: {
         component:
-          'TimePicker is the inline two-column wheel picker of the Forms group. Each column is a three-row scroll-snap listbox with hidden scrollbars; a stationary translucent selection band marks the centered row across both columns and the separator. Tap or click an option to center and commit it (a plain press stays clickable; pointer capture starts only after a 4px mouse drag, whose ending click is suppressed), scroll with wheel or touch to commit the row when the native `scrollend` event fires (a quiet fallback runs only on hosts without it), drag with a mouse, or use the keyboard (ArrowUp/Down, Home/End, PageUp/PageDown move, center and commit immediately; Enter/Space commits the focused option). The value is canonical 24-hour `HH:mm` or `null`; with no value both columns center muted `00` placeholder rows and the first interaction commits. `minuteStep` (integer 1-60, default 1) sizes the minute list and keeps an off-step current minute visible; `mask` reorders the columns and shows its literal separator while values stay canonical; `disabled` dims the wheel and blocks selection, clicks, keyboard navigation and commit callbacks; native wheel scrolling can still move a column visually without committing.',
+          'TimePicker is the inline two-column wheel picker of the Forms group. Each column is a three-row scroll-snap listbox with hidden scrollbars; a stationary translucent selection band marks the centered row across both columns and the separator. Tap or click an option to center and commit it (a plain press stays clickable; pointer capture starts only after a 4px mouse drag, whose ending click is suppressed), scroll with wheel or touch to commit the row when the native `scrollend` event fires (a quiet fallback runs only on hosts without it), drag with a mouse, or use the keyboard (ArrowUp/Down, Home/End, PageUp/PageDown move, center and commit immediately; Enter/Space commits the focused option). The value is canonical 24-hour `HH:mm` or `null`; with no value both columns center muted `00` placeholder rows and the first interaction commits. `hoursLabel` and `minutesLabel` override the column names. `minuteStep` (integer 1-60, default 1) sizes the minute list and keeps an off-step current minute visible; `mask` reorders the columns and shows its literal separator while values stay canonical; `disabled` dims the wheel and blocks selection, clicks, keyboard navigation and commit callbacks; native wheel scrolling can still move a column visually without committing.',
       },
     },
   },
@@ -50,6 +50,11 @@ export const MinuteStep: Story = {
   parameters: desc(
     '`minuteStep={15}` narrows the minute column to `00`, `15`, `30`, `45`; a controlled off-step current minute would stay visible in sorted position. The hour column keeps all 24 options, so the DOM never exceeds 84 option rows.',
   ),
+}
+
+export const CustomColumnLabels: Story = {
+  render: () => <TimePickerDemo hoursLabel="Hour" minutesLabel="Minute" />,
+  parameters: desc('`hoursLabel` and `minutesLabel` override the accessible names of the two wheel columns.'),
 }
 
 export const CustomMask: Story = {

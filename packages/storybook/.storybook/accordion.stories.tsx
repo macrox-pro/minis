@@ -4,11 +4,9 @@ import { useState } from 'react'
 
 import { Accordion } from '@macrox-pro/minis'
 import { desc } from '../src/story'
-import type { AccordionProps } from '@macrox-pro/minis'
+import type { AccordionItem } from '@macrox-pro/minis'
 
-type Item = NonNullable<AccordionProps['items']>[number]
-
-const items: Item[] = [
+const items: AccordionItem[] = [
   { value: 'details', title: 'Details', content: 'Press a title to expand or collapse the section.' },
   { value: 'shipping', title: 'Shipping', content: 'Second section body.' },
 ]
@@ -97,7 +95,7 @@ export const WithDisabled: Story = {
 
 export const Controlled: Story = {
   render: function ControlledAccordion() {
-    const [value, setValue] = useState<string | string[]>('details')
+    const [value, setValue] = useState('details')
     return (
       <div className="flex max-w-md flex-col gap-space-2">
         <Accordion items={items} value={value} onValueChange={setValue} />
@@ -106,6 +104,21 @@ export const Controlled: Story = {
     )
   },
   parameters: desc(
-    'Controlled with `value` and `onValueChange`: the owner holds the open set. Single mode reports a string, multiple mode reports an array.',
+    'Controlled with `value` and `onValueChange`: the owner holds the open value as a string. Single mode reports a string, while `type="multiple"` narrows the same props to `string[]`.',
+  ),
+}
+
+export const MultipleControlled: Story = {
+  render: function ControlledMultipleAccordion() {
+    const [value, setValue] = useState<string[]>(['details'])
+    return (
+      <div className="flex max-w-md flex-col gap-space-2">
+        <Accordion type="multiple" items={items} value={value} onValueChange={setValue} />
+        <p className="m-0 text-muted-foreground">Value: {JSON.stringify(value)}</p>
+      </div>
+    )
+  },
+  parameters: desc(
+    'With `type="multiple"` the controlled value and `onValueChange` narrow to `string[]`; single mode narrows to `string`. Type and state follow the selected mode.',
   ),
 }

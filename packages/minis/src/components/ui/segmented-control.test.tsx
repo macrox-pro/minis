@@ -3,8 +3,9 @@ import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { SegmentedControl } from './segmented-control'
+import type { SegmentedControlItem } from './segmented-control'
 
-const items = [
+const items: SegmentedControlItem[] = [
   { value: 'day', label: 'Day' },
   { value: 'week', label: 'Week' },
 ]

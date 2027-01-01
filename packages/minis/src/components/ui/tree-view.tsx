@@ -6,6 +6,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { findTreeViewFocusRepairTarget, flattenTreeView, visibleTreeParents } from '../../lib/tree-view'
 import type { TreeViewItem, TreeViewVisibleItem } from '../../lib/tree-view'
+import { TYPEAHEAD_RESET_MS } from '../../lib/typeahead'
 import { ChevronDownIcon } from './icons'
 import { List } from './list'
 
@@ -175,7 +176,7 @@ function TreeView({
     state.timer = setTimeout(() => {
       state.buffer = ''
       state.timer = null
-    }, 500)
+    }, TYPEAHEAD_RESET_MS)
     const query = state.buffer
     const currentIndex = visibleEnabled.findIndex((node) => node.item.id === activeId)
     const ordered =

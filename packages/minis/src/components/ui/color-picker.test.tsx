@@ -52,6 +52,37 @@ function fieldIds() {
 }
 
 describe('ColorPicker', () => {
+  it('accepts per-picker labels for the dialog and every editor control', async () => {
+    stubMatchMedia({ md: true, reducedMotion: true })
+    const { container } = render(
+      <ColorPicker
+        dialogTitle="Color settings"
+        labels={{
+          pickColor: 'Native color',
+          red: 'Red channel',
+          green: 'Green channel',
+          blue: 'Blue channel',
+          hex: 'Hex code',
+          hexDescription: 'Six hexadecimal digits.',
+          hexError: 'Enter six hexadecimal digits.',
+          done: 'Finish color editing',
+        }}
+      />,
+    )
+    const dialog = await openPicker(container, 'Color settings')
+
+    expect(screen.getByLabelText('Native color')).toBe(nativeColorOf(dialog))
+    expect(screen.getByRole('slider', { name: 'Red channel' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'Green channel' })).toBeInTheDocument()
+    expect(screen.getByRole('slider', { name: 'Blue channel' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Hex code' })).toHaveAttribute('aria-describedby')
+    expect(screen.getByText('Six hexadecimal digits.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Finish color editing' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Hex code' }), { target: { value: '#ff' } })
+    expect(screen.getByText('Enter six hexadecimal digits.')).toBeInTheDocument()
+  })
+
   it('edits and round-trips colors through every control', async () => {
     stubMatchMedia({ md: true, reducedMotion: true })
     const onValueChange = vi.fn()
@@ -360,9 +391,14 @@ describe('ColorPicker', () => {
     'opens with a custom dialog label, closes by Escape/Done/outside and returns focus ($name)',
     async ({ md, outside }) => {
       stubMatchMedia({ md, reducedMotion: true })
-      const { container } = render(<ColorPicker dialogLabel="Pick accent" />)
+      const { container } = render(<ColorPicker dialogTitle="Pick accent" />)
       const trigger = triggerOf(container)
       let dialog = await openPicker(container, 'Pick accent')
+      if (md) expect(dialog).toHaveAttribute('aria-label', 'Pick accent')
+      else {
+        expect(document.querySelector('[data-slot="sheet-title"]')).toHaveTextContent('Pick accent')
+        expect(document.querySelector('[data-slot="sheet-title"]')).toBeVisible()
+      }
       await waitFor(() => expect(nativeColorOf(dialog)).toHaveFocus())
       fireEvent.keyDown(document, { key: 'Escape' })
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())

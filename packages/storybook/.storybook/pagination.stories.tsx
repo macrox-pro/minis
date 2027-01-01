@@ -8,15 +8,26 @@ function PaginationDemo({
   initialPage = 1,
   pageCount = 12,
   siblingCount,
+  previousLabel,
+  nextLabel,
 }: {
   initialPage?: number
   pageCount?: number
   siblingCount?: number
+  previousLabel?: string
+  nextLabel?: string
 }) {
   const [page, setPage] = useState(initialPage)
   return (
     <div className="flex max-w-md flex-col gap-space-2">
-      <Pagination page={page} pageCount={pageCount} siblingCount={siblingCount} onPageChange={setPage} />
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        siblingCount={siblingCount}
+        previousLabel={previousLabel}
+        nextLabel={nextLabel}
+        onPageChange={setPage}
+      />
       <p className="m-0 text-muted-foreground">Page: {page}</p>
     </div>
   )
@@ -27,7 +38,7 @@ const meta: Meta<typeof Pagination> = {
     docs: {
       description: {
         component:
-          'Pagination is a page navigator with Previous and Next buttons, numbered pages, and an ellipsis window around the current page. It renders a nav named Pagination, marks the current page with `aria-current`, and reports moves through `onPageChange`. Without `pageCount` it renders caller children instead.',
+          'Pagination is a page navigator with Previous and Next buttons, numbered pages, and an ellipsis window around the current page. `previousLabel` and `nextLabel` override the navigation button names. It renders a nav named Pagination, marks the current page with `aria-current`, and reports moves through `onPageChange`. Without `pageCount` it renders caller children instead.',
       },
     },
   },
@@ -72,6 +83,11 @@ export const Siblings: Story = {
   parameters: desc(
     '`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one.',
   ),
+}
+
+export const CustomNavigationLabels: Story = {
+  render: () => <PaginationDemo initialPage={6} previousLabel="Earlier page" nextLabel="Later page" />,
+  parameters: desc('The Previous and Next button names can be overridden independently per pagination control.'),
 }
 
 export const Uncontrolled: Story = {

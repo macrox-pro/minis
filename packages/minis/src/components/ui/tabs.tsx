@@ -4,6 +4,7 @@ import { useId, useRef } from 'react'
 import { useSelectionIndicator } from '../../hooks/use-selection-indicator'
 import { defineVariants, tv } from '../../lib/cn'
 import { hasContent } from '../../lib/has-content'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { resolveSelectionDirection, revealScrollDelta } from '../../lib/selection-geometry'
 import { useSelection } from '../../lib/use-selection'
 
@@ -95,7 +96,7 @@ function Tabs({ items, value, defaultValue, onValueChange, animation, className,
         <>
           <div
             role="tablist"
-            aria-label={props['aria-label'] ?? (props['aria-labelledby'] ? undefined : 'Tabs')}
+            aria-label={props['aria-label'] ?? (props['aria-labelledby'] ? undefined : DEFAULT_LABELS.tabs)}
             aria-labelledby={props['aria-labelledby']}
             data-slot="tabs-list"
             className={tabListVariants()}

@@ -98,8 +98,8 @@ export const components: ComponentContent[] = [
     name: 'IconButton',
     group: 'actions',
     storyFile: 'icon-button',
-    summary: 'Square icon-only button available in three sizes.',
-    accessibility: 'Always provide aria-label because the button has no visible text.',
+    summary: 'Square icon-only button or link available in three sizes.',
+    accessibility: 'Always provide aria-label because the control has no visible text; href renders an anchor root.',
   },
   {
     name: 'ButtonGroup',
@@ -160,7 +160,7 @@ export const components: ComponentContent[] = [
     summary:
       'Custom single select with a field button or inline editable combobox, listbox search, explicit creation and custom-option management.',
     accessibility:
-      'Button mode uses an HTMLButtonElement ref; editable mode uses an inline HTMLInputElement combobox that owns the Field label and ARIA. Its anchored popup is non-modal at every width. Edit options opens a custom-only manager with a named Delete button per row; predefined options are not deletable. Wire forms through Controller.',
+      'Button mode uses an HTMLButtonElement ref; editable mode uses an inline HTMLInputElement combobox that owns the Field label and ARIA. Its anchored popup is non-modal at every width. Edit options opens a custom-only manager with a named Delete button per row; predefined options are not deletable. Popup, search, management, create and delete strings can be overridden independently through labels. Wire forms through Controller.',
   },
   {
     name: 'MultiSelect',
@@ -169,7 +169,7 @@ export const components: ComponentContent[] = [
     summary:
       'Custom multiple select with chips, field button or inline editable combobox, search, explicit creation, custom-option management and inline or below-field chips.',
     accessibility:
-      'Editable mode uses an HTMLInputElement combobox and non-modal anchored popup at every width; Edit options opens a custom-only manager with a named Delete button per row, chips retain their own remove buttons, and the listbox is aria-multiselectable. chipsPlacement can keep chips inside the field or move them to a wrapping row below with an overridable summary in non-editable mode. Wire forms through Controller.',
+      'Editable mode uses an HTMLInputElement combobox and non-modal anchored popup at every width; Edit options opens a custom-only manager with a named Delete button per row, chips retain their own remove buttons, and the listbox is aria-multiselectable. chipsPlacement can keep chips inside the field or move them to a wrapping row below with an overridable summary in non-editable mode. Popup, search, management, create/delete, clear-selection and chip-removal strings can be overridden independently. Wire forms through Controller.',
   },
   {
     name: 'ColorPicker',
@@ -177,14 +177,15 @@ export const components: ComponentContent[] = [
     storyFile: 'color-picker',
     summary: 'Responsive opaque hex color field with native color shortcut, RGB sliders and a hex editor.',
     accessibility:
-      'A named button opens a responsive dialog with labeled Red, Green and Blue sliders and a hex input; its hidden input submits the canonical value.',
+      'A named button opens a responsive dialog with labeled Red, Green and Blue sliders and a hex input; dialogTitle sets the accessible dialog name and visible narrow Sheet title, labels can override the native color, RGB, hex, validation and Done strings, and the hidden input submits the canonical value.',
   },
   {
     name: 'Slider',
     group: 'forms',
     storyFile: 'slider',
     summary: 'Single-value or [start, end] range slider built on native range inputs.',
-    accessibility: 'Native range inputs provide keyboard and screen reader support; pair with a Field label.',
+    accessibility:
+      'Native range inputs provide keyboard and screen reader support; range getAriaLabel names thumb 0 as the lower thumb and thumb 1 as the upper thumb, taking precedence over aria-labelledby. Otherwise explicit or Field labelling reaches both thumbs with unique Minimum/Maximum suffixes.',
   },
   {
     name: 'Field',
@@ -213,7 +214,8 @@ export const components: ComponentContent[] = [
     group: 'forms',
     storyFile: 'pin-input',
     summary: 'Segmented one-time-code input with paste and masking support.',
-    accessibility: 'One group with cell inputs; the hidden value input submits under name. Label the group with Field.',
+    accessibility:
+      'One group with cell inputs; the hidden value input submits under name. Label the group with Field or override each accessible digit name with getDigitLabel(index, count); indices start at zero.',
   },
   {
     name: 'CalendarStrip',
@@ -228,14 +230,15 @@ export const components: ComponentContent[] = [
     storyFile: 'calendar',
     summary: 'Month-grid single-date selector with bounded days and typed day styling.',
     accessibility:
-      'APG date grid: arrows move focus, Home/End and PageUp/PageDown jump, Enter/Space selects. Disabled days stay focusable.',
+      'APG date grid: arrows move focus, Home/End and PageUp/PageDown jump, Enter/Space selects. Disabled days stay focusable. previousMonthLabel and nextMonthLabel override the month navigation names.',
   },
   {
     name: 'CalendarRange',
     group: 'forms',
     storyFile: 'calendar-range',
     summary: 'Month-grid range selector with a continuous band and endpoint highlights.',
-    accessibility: 'APG date grid; aria-selected covers the inclusive range and disabled days cannot be endpoints.',
+    accessibility:
+      'APG date grid; aria-selected covers the inclusive range and disabled days cannot be endpoints. previousMonthLabel and nextMonthLabel override the month navigation names.',
   },
   {
     name: 'DatePicker',
@@ -243,7 +246,7 @@ export const components: ComponentContent[] = [
     storyFile: 'date-picker',
     summary: 'Field trigger presenting a Calendar in a Popover or bottom Sheet.',
     accessibility:
-      'Trigger exposes aria-haspopup, aria-expanded and aria-controls; Escape and outside press close without committing and focus returns to the trigger.',
+      'Trigger exposes aria-haspopup, aria-expanded and aria-controls; dialogTitle sets the accessible dialog name and visible narrow Sheet title, month controls have per-instance names, and Escape/outside press close without committing and return focus to the trigger.',
   },
   {
     name: 'DateInput',
@@ -251,7 +254,7 @@ export const components: ComponentContent[] = [
     storyFile: 'date-input',
     summary: 'Masked date field following the locale format with an optional calendar picker.',
     accessibility:
-      'Native input keeps id, ref, name and aria attributes; invalid entries set aria-invalid without committing. The picker button is named Open calendar.',
+      'Native input keeps id, ref, name and aria attributes; invalid entries set aria-invalid without committing. openLabel names the picker button; dialogTitle and previousMonthLabel/nextMonthLabel override the overlay title and month controls.',
   },
   {
     name: 'TimeInput',
@@ -259,7 +262,7 @@ export const components: ComponentContent[] = [
     storyFile: 'time-input',
     summary: 'Masked 24-hour time field with an optional wheel picker.',
     accessibility:
-      'Native input keeps id, ref, name and aria attributes; invalid entries set aria-invalid. The picker button is named Open time picker.',
+      'Native input keeps id, ref, name and aria attributes; invalid entries set aria-invalid. openLabel, dialogTitle, hoursLabel and minutesLabel override the trigger, overlay title and wheel listbox names. Wheel changes commit immediately and stay open; doneLabel closes without another commit.',
   },
   {
     name: 'TimePicker',
@@ -267,7 +270,7 @@ export const components: ComponentContent[] = [
     storyFile: 'time-picker',
     summary: 'Two-column 24-hour time wheel with keyboard and scroll selection.',
     accessibility:
-      'Each column is a listbox with one roving tab stop; arrows, Home/End and PageUp/PageDown move the centered value and Enter/Space commits.',
+      'Each column is a listbox with one roving tab stop; hoursLabel and minutesLabel override its names; arrows, Home/End and PageUp/PageDown move the centered value and Enter/Space commits.',
   },
 
   // Collections
@@ -306,7 +309,8 @@ export const components: ComponentContent[] = [
     group: 'collections',
     storyFile: 'accordion',
     summary: 'Expandable item list with single or multiple expansion.',
-    accessibility: 'Panels use region semantics and become inert when closed; item headers are keyboard controls.',
+    accessibility:
+      'Single mode (omitted or type="single") takes a string value and callback; type="multiple" takes string arrays. Panels use region semantics and become inert when closed; item headers are keyboard controls.',
   },
   {
     name: 'Timeline',
@@ -377,8 +381,9 @@ export const components: ComponentContent[] = [
     name: 'Card',
     group: 'display',
     storyFile: 'card',
-    summary: 'Surface card with padding, gap and an optional interactive press state.',
-    accessibility: 'Pressable cards are focusable controls; nested actions should stop propagation.',
+    summary: 'Surface card with four padding steps and media, header, body and footer slots.',
+    accessibility:
+      'Renders a non-interactive surface; choose its Surface variant for decoration and compose interactive controls in the slots.',
   },
   {
     name: 'Divider',
@@ -392,7 +397,8 @@ export const components: ComponentContent[] = [
     group: 'display',
     storyFile: 'banner',
     summary: 'Promotional or informational strip with slots and an optional close control.',
-    accessibility: 'The optional close icon button is named Close; heading level is owned by the caller.',
+    accessibility:
+      'The optional close icon button is named Close by default and can be localized with closeLabel; heading level is owned by the caller.',
   },
   {
     name: 'Table',
@@ -408,7 +414,7 @@ export const components: ComponentContent[] = [
     partOf: 'Table',
     summary: 'Native table header cell with controlled sort and filter controls.',
     accessibility:
-      'Sort direction is exposed with aria-sort; the filter button names its dialog, reports active state and keeps focus in a responsive Popover or Sheet.',
+      'Sort direction is exposed with aria-sort; the filter button names its dialog, reports active state and keeps focus in a responsive Popover or Sheet. labels.getFilterLabel formats the shared filter name; clear, done and filterActive can be overridden.',
   },
   {
     name: 'TableFooter',
@@ -457,7 +463,8 @@ export const components: ComponentContent[] = [
     group: 'feedback',
     storyFile: 'snackbar',
     summary: 'Transient status toast rendered through the portal with a peek stack.',
-    accessibility: 'Status region with a Close icon button; duration={0} keeps it open until dismissed.',
+    accessibility:
+      'Status region with a Close icon button named by closeLabel; duration={0} keeps it open until dismissed.',
   },
   {
     name: 'Placeholder',
@@ -530,7 +537,7 @@ export const components: ComponentContent[] = [
     storyFile: 'tabbar',
     summary: 'Bottom navigation bar with items, icons, labels and badges.',
     accessibility:
-      'Navigation landmark labelled Tabs by default; the selected item uses aria-current=page and arrows move between items.',
+      'Navigation landmark labelled Tabs by default; badges render with or without icons, the selected item uses aria-current=page and arrows move between items.',
   },
   {
     name: 'SegmentedControl',
@@ -560,7 +567,8 @@ export const components: ComponentContent[] = [
     group: 'navigation',
     storyFile: 'pagination',
     summary: 'Page navigation with previous, next and numbered page buttons.',
-    accessibility: 'Navigation landmark with accessible labels; the current page state is announced.',
+    accessibility:
+      'Navigation landmark named Pagination by default; previousLabel and nextLabel override the page-control names, and the current page state is announced.',
   },
   {
     name: 'Link',

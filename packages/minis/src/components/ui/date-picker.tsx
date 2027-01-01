@@ -8,6 +8,7 @@ import { formatDateMedium, startOfDay } from '../../lib/calendar-date'
 import type { DayTypeStyle, Pin } from '../../lib/calendar-pins'
 import { useControllableState } from '../../lib/controllable-state'
 import { cn, tv } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { Adorned, adornedPad } from './adornment'
 import { Calendar, calendarFocusSelector } from './calendar'
 import { FieldPopup } from './field-popup'
@@ -44,6 +45,10 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   onValueChange?: (date: Date) => void
   /** BCP 47 locale for the trigger text, calendar labels and derived week start. */
   locale?: string
+  /** Accessible name of the previous-month navigation button. */
+  previousMonthLabel?: string
+  /** Accessible name of the next-month navigation button. */
+  nextMonthLabel?: string
   /** Text shown while no date is selected. Defaults to `"Select date"`. */
   placeholder?: string
   /** Content rendered inside the leading padding edge. */
@@ -78,7 +83,7 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   defaultOpen?: boolean
   /** Called when the overlay requests opening or closing. */
   onOpenChange?: (open: boolean) => void
-  /** Accessible name of the overlay dialog. Defaults to `"Choose date"`. */
+  /** Visible title in the narrow Sheet and accessible name of the overlay dialog. Defaults to `"Choose date"`. */
   dialogTitle?: string
 }
 
@@ -88,7 +93,7 @@ function DatePicker(controlProps: DatePickerProps) {
     defaultValue,
     onValueChange,
     locale,
-    placeholder = 'Select date',
+    placeholder = DEFAULT_LABELS.selectDate,
     before,
     after,
     weekStartsOn,
@@ -105,7 +110,9 @@ function DatePicker(controlProps: DatePickerProps) {
     open,
     defaultOpen,
     onOpenChange,
-    dialogTitle = 'Choose date',
+    dialogTitle = DEFAULT_LABELS.chooseDate,
+    previousMonthLabel,
+    nextMonthLabel,
     className,
     ref,
     onClick,
@@ -184,6 +191,8 @@ function DatePicker(controlProps: DatePickerProps) {
       pinTypes={pinTypes}
       dayType={dayType}
       dayTypes={dayTypes}
+      previousMonthLabel={previousMonthLabel}
+      nextMonthLabel={nextMonthLabel}
     />
   )
 

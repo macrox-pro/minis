@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 
 import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { usePresence } from '../../lib/presence'
 import { MinisPortal, usePortalTarget } from '../../primitives/portal'
 import { CloseIcon } from './icons'
@@ -60,6 +61,8 @@ type SnackbarProps = Omit<ComponentProps<'div'>, 'title'> & {
   before?: ReactNode
   /** Trailing action slot rendered before the close control. */
   action?: ReactNode
+  /** Accessible name for the close button. */
+  closeLabel?: string
 }
 
 /** The transient status toast; the close control is an icon button named Close. */
@@ -70,6 +73,7 @@ function Snackbar({
   duration = 4000,
   before,
   action,
+  closeLabel,
   className,
   children,
   style,
@@ -174,7 +178,7 @@ function Snackbar({
           {action != null ? <div data-slot="snackbar-action">{action}</div> : null}
           <IconButton
             size="sm"
-            aria-label="Close"
+            aria-label={closeLabel ?? DEFAULT_LABELS.close}
             data-slot="snackbar-close"
             className={slots.close()}
             onClick={() => setIsOpen(false)}

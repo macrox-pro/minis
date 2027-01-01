@@ -40,6 +40,8 @@ function CalendarRangeDemo(
     | 'rangeColor'
     | 'rangeBackground'
     | 'rangeForeground'
+    | 'previousMonthLabel'
+    | 'nextMonthLabel'
   >,
 ) {
   const [range, setRange] = useState<CalendarRangeValue | null>(() => ({
@@ -63,7 +65,7 @@ const meta: Meta<typeof CalendarRangeDemo> = {
     docs: {
       description: {
         component:
-          'CalendarRange is the month-grid range selector: `value`/`defaultValue` is `{ from, to? }` (uncontrolled when `value` is omitted) and `onValueChange` emits the normalized local-midnight range with `from <= to`. The first press starts a pending `{ from }`, the second completes it (reversed presses swap, the same day gives equal endpoints), and the next press restarts. Disabled days cannot be endpoints but may sit inside a range. `locale`, `weekStartsOn`, bounds, the APG grid keyboard and Field wiring match Calendar. The `today` prop defaults to the live current local day and the stories use that real today; fixtures are placed relative to it so they stay visible.',
+          'CalendarRange is the month-grid range selector: `value`/`defaultValue` is `{ from, to? }` (uncontrolled when `value` is omitted) and `onValueChange` emits the normalized local-midnight range with `from <= to`. The first press starts a pending `{ from }`, the second completes it (reversed presses swap, the same day gives equal endpoints), and the next press restarts. Disabled days cannot be endpoints but may sit inside a range. `locale`, `weekStartsOn`, bounds, the APG grid keyboard and Field wiring match Calendar; `previousMonthLabel` and `nextMonthLabel` override the month-navigation names. The `today` prop defaults to the live current local day and the stories use that real today; fixtures are placed relative to it so they stay visible.',
       },
     },
   },
@@ -133,6 +135,11 @@ export const SelectedRange: Story = {
   parameters: desc(
     'Press any enabled day to restart the range, then press a second day to complete it. The text below shows the pending `from – …` state and the normalized range; pressing a later day second swaps the endpoints so `from <= to`.',
   ),
+}
+
+export const NavigationLabels: Story = {
+  render: () => <CalendarRangeDemo locale="en-US" previousMonthLabel="Earlier month" nextMonthLabel="Later month" />,
+  parameters: desc('The month navigation names can be overridden per CalendarRange.'),
 }
 
 export const PinsRange: Story = {

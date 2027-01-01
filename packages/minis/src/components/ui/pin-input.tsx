@@ -1,9 +1,10 @@
 import { useMergeRefs } from '@floating-ui/react'
 import type { ClipboardEvent, ComponentProps, FocusEvent, KeyboardEvent, ReactNode, Ref } from 'react'
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
+import { formatPinDigitLabel } from '../../lib/labels'
 import { useFieldControl, useFieldGroup } from './field-context'
 import { useControllableState } from '../../lib/controllable-state'
 import { Adorned } from './adornment'
@@ -40,6 +41,8 @@ type PinInputProps = Omit<ComponentProps<'div'>, 'ref' | 'defaultValue' | 'onCha
     defaultValue?: string
     /** Called with the combined digits after every edit. */
     onValueChange?: (value: string) => void
+    /** Builds each accessible digit name from a zero-based index and the cell count. */
+    getDigitLabel?: (index: number, count: number) => string
     /** Render bullets instead of digits. */
     mask?: boolean
     disabled?: boolean
@@ -65,6 +68,7 @@ function PinInput(controlProps: PinInputProps) {
     value,
     defaultValue = '',
     onValueChange,
+    getDigitLabel,
     mask = false,
     disabled,
     name,
@@ -87,8 +91,24 @@ function PinInput(controlProps: PinInputProps) {
     defaultValue: digitsOnly(defaultValue, count),
     onChange: onValueChange,
   })
-  // Derived so a shrinking `length` keeps the hidden value equal to the
-  // visible cells.
+  const previousCountRef = useRef(count)
+  useEffect(() => {
+    const previousCount = previousCountRef.current
+    previousCountRef.current = count
+    if (count >= previousCount) return
+
+    if (value !== undefined) {
+      const previousValue = digitsOnly(value, previousCount)
+      const nextValue = digitsOnly(value, count)
+      if (previousValue !== nextValue) onValueChange?.(nextValue)
+      return
+    }
+
+    const previousValue = stored.slice(0, previousCount)
+    const nextValue = previousValue.slice(0, count)
+    if (previousValue !== nextValue) setCurrent(nextValue)
+  }, [count, onValueChange, setCurrent, stored, value])
+
   const current = stored.slice(0, count)
   const moving = useRef(false)
   const refs = useRef<Array<HTMLInputElement | null>>([])
@@ -196,7 +216,7 @@ function PinInput(controlProps: PinInputProps) {
                 autoComplete={first ? 'one-time-code' : 'off'}
                 maxLength={1}
                 disabled={disabled}
-                aria-label={`Digit ${index + 1} of ${count}`}
+                aria-label={getDigitLabel?.(index, count) ?? formatPinDigitLabel(index, count)}
                 aria-describedby={ariaDescribedBy}
                 aria-invalid={ariaInvalid}
                 value={mask && filled ? '•' : filled}

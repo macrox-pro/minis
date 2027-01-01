@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 
 import { defineVariants, tv } from '../../lib/cn'
+import { DEFAULT_LABELS, formatCreateOptionLabel, formatDeleteOptionLabel } from '../../lib/labels'
 import type { SelectOption } from '../../lib/select-options'
 import type { ControlSize } from './adornment'
 import { Button } from './button'
@@ -18,6 +19,18 @@ type OptionRenderState = {
 }
 
 type RenderOption = (option: SelectOption, state: OptionRenderState) => ReactNode
+
+type OptionPopupLabels = {
+  dialogTitle?: string
+  listbox?: string
+  search?: string
+  searchPlaceholder?: string
+  manageTitle?: string
+  done?: string
+  editOptions?: string
+  getCreateLabel?: (query: string) => string
+  getDeleteLabel?: (label: string) => string
+}
 
 const optionPopupRecipe = defineVariants({
   slots: {
@@ -92,6 +105,7 @@ type OptionPopupProps = {
   onActiveOptionChange: (option: SelectOption) => void
   onCreateActive: () => void
   onKeyDown: (event: KeyboardEvent<HTMLElement>, target: 'input' | 'listbox') => void
+  labels?: OptionPopupLabels
   empty?: ReactNode
   renderOption?: RenderOption
   customOptions?: readonly SelectOption[]
@@ -131,6 +145,7 @@ function OptionPopup({
   onActiveOptionChange,
   onCreateActive,
   onKeyDown,
+  labels,
   empty,
   renderOption,
   customOptions = [],
@@ -330,7 +345,7 @@ function OptionPopup({
         onMouseMove={onCreateActive}
         onClick={onCreate}
       >
-        Create {createQuery}
+        {labels?.getCreateLabel?.(createQuery) ?? formatCreateOptionLabel(createQuery)}
       </div>
     )
   }
@@ -368,13 +383,13 @@ function OptionPopup({
           before={<SearchIcon />}
           type="text"
           role="combobox"
-          aria-label="Search options"
+          aria-label={labels?.search ?? DEFAULT_LABELS.searchOptions}
           aria-autocomplete="list"
           aria-expanded="true"
           aria-controls={listboxId}
           aria-activedescendant={activeId}
           autoComplete="off"
-          placeholder="Search"
+          placeholder={labels?.searchPlaceholder ?? DEFAULT_LABELS.search}
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           onKeyDown={(event) => onKeyDown(event, 'input')}
@@ -383,7 +398,7 @@ function OptionPopup({
       {manageOptions ? (
         <div data-slot={`${slot}-manage-options`} className={slots.manage()} onKeyDown={handleManageKeyDown}>
           <p id={`${listboxId}-manage-heading`} data-slot={`${slot}-manage-heading`} className={slots.manageHeading()}>
-            Manage custom options
+            {labels?.manageTitle ?? DEFAULT_LABELS.manageCustomOptions}
           </p>
           <div
             ref={manageListRef}
@@ -422,7 +437,7 @@ function OptionPopup({
                     size="sm"
                     data-slot={`${slot}-delete-option`}
                     data-manage-index={index}
-                    aria-label={`Delete option ${option.label}`}
+                    aria-label={labels?.getDeleteLabel?.(option.label) ?? formatDeleteOptionLabel(option.label)}
                     disabled={manageDisabled || option.disabled}
                     onClick={() => {
                       manageDeleteIndexRef.current = index
@@ -447,7 +462,7 @@ function OptionPopup({
             variant="secondary"
             onClick={onDoneManagingOptions}
           >
-            Done
+            {labels?.done ?? DEFAULT_LABELS.done}
           </Button>
         </div>
       ) : (
@@ -457,7 +472,7 @@ function OptionPopup({
             id={listboxId}
             data-slot={`${slot}-listbox`}
             role="listbox"
-            aria-label="Options"
+            aria-label={labels?.listbox ?? DEFAULT_LABELS.options}
             aria-multiselectable={multiple ? 'true' : undefined}
             aria-activedescendant={hasPopupSearch || externalCombobox ? undefined : activeId}
             tabIndex={-1}
@@ -469,7 +484,7 @@ function OptionPopup({
           >
             {options.length === 0 && createQuery == null ? (
               <div data-slot={`${slot}-empty`} role="presentation" className={slots.empty()}>
-                {empty ?? 'No options'}
+                {empty ?? DEFAULT_LABELS.noOptions}
               </div>
             ) : null}
             {isVirtual
@@ -503,7 +518,7 @@ function OptionPopup({
                   handleNativeTabExit()
                 }}
               >
-                Edit options
+                {labels?.editOptions ?? DEFAULT_LABELS.editOptions}
               </Button>
             </div>
           ) : null}
@@ -526,4 +541,4 @@ function isInOptionComposite(
 }
 
 export { OptionPopup, isInOptionComposite, optionPopupRecipe }
-export type { OptionPopupProps, OptionRenderState, RenderOption }
+export type { OptionPopupLabels, OptionPopupProps, OptionRenderState, RenderOption }

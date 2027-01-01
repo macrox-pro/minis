@@ -1,4 +1,5 @@
 import { cn } from '../../lib/cn'
+import { DEFAULT_LABELS } from '../../lib/labels'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { IconButton } from './icon-button'
 import { Subheadline } from './subheadline'
@@ -12,6 +13,10 @@ interface CalendarHeaderProps {
   title: string
   /** Disables the month navigation buttons. */
   disabled?: boolean
+  /** Accessible name of the previous-month navigation button. */
+  previousMonthLabel?: string
+  /** Accessible name of the next-month navigation button. */
+  nextMonthLabel?: string
   /** Owner recipe `header` slot classes merged over the shared layout. */
   headerClassName?: string
   /** Owner recipe `title` slot classes merged over the shared title classes. */
@@ -32,6 +37,8 @@ function CalendarHeader({
   titleId,
   title,
   disabled = false,
+  previousMonthLabel = DEFAULT_LABELS.previousMonth,
+  nextMonthLabel = DEFAULT_LABELS.nextMonth,
   headerClassName,
   titleClassName,
   onPrevious,
@@ -42,7 +49,7 @@ function CalendarHeader({
       data-slot={`${slotPrefix}-header`}
       className={cn('flex w-full items-center justify-between gap-space-2', headerClassName)}
     >
-      <IconButton aria-label="Previous month" disabled={disabled} onClick={onPrevious}>
+      <IconButton aria-label={previousMonthLabel} disabled={disabled} onClick={onPrevious}>
         <ChevronLeftIcon />
       </IconButton>
       <div
@@ -55,7 +62,7 @@ function CalendarHeader({
           {title}
         </Subheadline>
       </div>
-      <IconButton aria-label="Next month" disabled={disabled} onClick={onNext}>
+      <IconButton aria-label={nextMonthLabel} disabled={disabled} onClick={onNext}>
         <ChevronRightIcon />
       </IconButton>
     </div>
