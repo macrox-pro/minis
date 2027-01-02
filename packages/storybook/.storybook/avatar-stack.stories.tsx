@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Avatar, AvatarStack } from '@macrox-pro/minis'
+import { Avatar, AvatarStack, Stack } from '@macrox-pro/minis'
 import { portrait } from '../src/portrait'
 import { desc, sizeControl } from '../src/story'
 
@@ -41,7 +41,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-4">
+    <Stack gap="lg">
       <AvatarStack size="sm">
         <Avatar fallback="AG" />
         <Avatar fallback="MK" />
@@ -57,7 +57,7 @@ export const Sizes: Story = {
         <Avatar fallback="MK" />
         <Avatar fallback="LS" />
       </AvatarStack>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. The overlap grows with the size, so the stack keeps the same proportions.',

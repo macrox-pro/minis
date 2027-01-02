@@ -8,7 +8,7 @@ const meta: Meta<typeof Tooltip> = {
     docs: {
       description: {
         component:
-          'Tooltip follows the Floating UI tooltip recipe: it opens on mouse hover and keyboard focus, ignores touch, and closes on trigger click, Escape, and an outside press. A decorative arrow follows the final Floating UI placement. `placement` defaults to `top`, `delay` to `0`, and the trigger gains `aria-describedby`.',
+          'Tooltip follows the Floating UI tooltip recipe: it opens on mouse hover and keyboard focus, ignores touch, and closes on trigger click, Escape, and an outside press. The decorative arrow and bubble live in one positioned, animated content surface, so they share opacity, transform and stacking through the final Floating UI placement and the exit motion. `placement` defaults to `top`, `delay` to `0`, and the trigger gains `aria-describedby`.',
       },
     },
   },
@@ -22,6 +22,7 @@ const meta: Meta<typeof Tooltip> = {
       control: 'number',
       table: { type: { summary: 'number | { open?: number; close?: number }' } },
     },
+    motion: { control: false },
     open: { control: 'boolean' },
     defaultOpen: { control: 'boolean' },
   },
@@ -71,6 +72,18 @@ export const Delay: Story = {
   },
   parameters: desc(
     '`delay` takes a number or `{ open, close }` in milliseconds. Here the tooltip opens after 400 ms of hover and closes immediately.',
+  ),
+}
+
+export const CustomMotion: Story = {
+  tags: ['!autodocs'],
+  args: {
+    trigger: <Button variant="secondary">Hover for slower motion</Button>,
+    content: 'Custom enter and exit motion',
+    motion: { enter: 300, exit: 480 },
+  },
+  parameters: desc(
+    '`motion` sets per-tooltip enter and exit durations in milliseconds; `0` disables a motion and invalid values fall back to the shared defaults. The arrow stays attached to the bubble because both live in the same animated content wrapper, and reduced motion disables both together.',
   ),
 }
 

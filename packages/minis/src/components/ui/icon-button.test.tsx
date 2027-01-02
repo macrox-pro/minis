@@ -56,6 +56,35 @@ describe('IconButton', () => {
     fireEvent.click(button)
     expect(targets).toEqual([button])
     expect(iconButtonVariants({ size: 'lg' })).toContain('cursor-pointer')
+    expect(iconButtonVariants()).toContain('rounded-control')
+    expect(iconButtonVariants()).toContain('bg-secondary')
+  })
+
+  it.each([
+    { size: 'sm' as const, iconSize: 'size-icon-sm' },
+    { size: 'md' as const, iconSize: 'size-icon-md' },
+    { size: 'lg' as const, iconSize: 'size-icon-lg' },
+  ])('supports both shapes and fills at $size size', ({ size, iconSize }) => {
+    for (const shape of ['square', 'circle'] as const) {
+      for (const variant of ['secondary', 'ghost'] as const) {
+        const { container, unmount } = render(
+          <IconButton size={size} shape={shape} variant={variant} aria-label={`${shape} ${variant}`}>
+            <span aria-hidden="true">★</span>
+          </IconButton>,
+        )
+        const button = container.querySelector('[data-slot="icon-button"]')
+
+        expect(button).toHaveClass(
+          size === 'sm' ? 'size-control-sm' : size === 'md' ? 'size-control-md' : 'size-control-lg',
+        )
+        expect(button).toHaveClass(shape === 'circle' ? 'rounded-full' : 'rounded-control')
+        expect(button).toHaveClass(variant === 'ghost' ? 'bg-transparent' : 'bg-secondary')
+        expect(button).toHaveClass('focus-visible:ring-2', 'active:brightness-pressed', 'disabled:opacity-disabled')
+        expect(button?.querySelector('span')).toBeInTheDocument()
+        expect(iconButtonVariants({ size, shape, variant })).toContain(iconSize)
+        unmount()
+      }
+    }
   })
 
   it('renders an anchor for href with anchor props, target, ref and typed click events', () => {
@@ -69,6 +98,7 @@ describe('IconButton', () => {
         aria-label="Open docs"
         ref={ref}
         onClick={(event) => {
+          event.preventDefault()
           const current: HTMLAnchorElement = event.currentTarget
           hrefs.push(current.href)
         }}
@@ -110,6 +140,7 @@ describe('IconButton', () => {
         aria-label="Custom"
         ref={ref}
         onClick={(event) => {
+          event.preventDefault()
           const current: HTMLAnchorElement = event.currentTarget
           targets.push(current)
         }}

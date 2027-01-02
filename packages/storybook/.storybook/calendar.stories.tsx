@@ -53,7 +53,7 @@ const meta: Meta<typeof CalendarDemo> = {
       },
     },
   },
-  title: 'Forms/Calendar',
+  title: 'Date and Time/Calendar',
   component: CalendarDemo,
 }
 

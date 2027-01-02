@@ -40,7 +40,7 @@ const meta: Meta<typeof TimeInput> = {
       },
     },
   },
-  title: 'Forms/TimeInput',
+  title: 'Date and Time/TimeInput',
   component: TimeInput,
   args: { 'aria-label': 'Start time', placeholder: 'HH:mm' },
   argTypes: { size: sizeControl, picker: { control: 'boolean' }, minuteStep: { control: 'number' } },

@@ -3,7 +3,7 @@ import { IconMapPin, IconPlane } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import { Button, Field, Form, NativeSelect, Text } from '@macrox-pro/minis'
+import { Button, Field, Form, NativeSelect, Stack, Text } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const cities = [
@@ -52,7 +52,7 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-space-2">
+    <Stack gap="sm" className="w-full max-w-sm">
       <NativeSelect aria-label="Small" size="sm" defaultValue="msk">
         {cities.map((city) => (
           <option key={city.value} value={city.value}>
@@ -74,7 +74,7 @@ export const Sizes: Story = {
           </option>
         ))}
       </NativeSelect>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. Height, inline padding and the reserved chevron end padding follow the size step.',

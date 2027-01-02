@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconCalendar, IconLayoutGrid, IconSun } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { SegmentedControl } from '@macrox-pro/minis'
+import { SegmentedControl, Stack } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const items = [
@@ -122,10 +122,10 @@ export const Controlled: Story = {
   render: function ControlledSegmentedControl() {
     const [value, setValue] = useState('day')
     return (
-      <div className="flex flex-col items-start gap-space-2">
+      <Stack gap="sm" align="start">
         <SegmentedControl items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {value}</p>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(

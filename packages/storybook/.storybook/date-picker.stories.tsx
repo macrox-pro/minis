@@ -76,7 +76,7 @@ const meta: Meta<typeof DatePicker> = {
       },
     },
   },
-  title: 'Forms/DatePicker',
+  title: 'Date and Time/DatePicker',
   component: DatePicker,
 }
 

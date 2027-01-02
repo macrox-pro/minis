@@ -893,126 +893,41 @@ describe('Button', () => {
     })
   })
 
-  describe('toggle mode', () => {
-    it('toggles uncontrolled native buttons with aria-pressed and selected styling', () => {
-      const onPressedChange = vi.fn()
-      const { el } = renderButton({ onPressedChange })
-      const button = el as HTMLButtonElement
-      expect(button).toHaveAttribute('aria-pressed', 'false')
-      fireEvent.click(button)
-      expect(button).toHaveAttribute('aria-pressed', 'true')
-      expect(onPressedChange).toHaveBeenCalledTimes(1)
-      expect(onPressedChange).toHaveBeenLastCalledWith(true)
-      expect(button).toHaveClass('ring-inset', 'ring-current')
-      fireEvent.click(button)
-      expect(button).toHaveAttribute('aria-pressed', 'false')
-      expect(onPressedChange).toHaveBeenLastCalledWith(false)
-      expect(button).not.toHaveClass('ring-inset')
-
-      const initiallyPressed = renderButton({ defaultPressed: true }).el
-      expect(initiallyPressed).toHaveAttribute('aria-pressed', 'true')
-      expect(initiallyPressed).toHaveClass('ring-inset')
-
-      const action = renderButton({ onClick: vi.fn() }).el
-      expect(action).not.toHaveAttribute('aria-pressed')
-      expect(action).not.toHaveClass('ring-inset')
-
-      const gradient = renderButton({ variant: 'gradient', defaultPressed: true }).el
-      expect(gradient).toHaveAttribute('aria-pressed', 'true')
-      expect(gradient).toHaveClass('aria-pressed:brightness-[0.92]')
-    })
-
-    it('honors controlled pressed, refusal, and prop sync without callbacks', () => {
-      const onPressedChange = vi.fn()
+  describe('action semantics', () => {
+    it('keeps native value/type and forwards an explicit ARIA attribute without owning pressed state', () => {
       const onClick = vi.fn()
-      const { el, rerender } = renderButton({ pressed: true, onPressedChange, onClick })
+      const { el } = renderButton({ type: 'submit', name: 'action', value: 'save', 'aria-pressed': true, onClick })
+      expect(el).toHaveAttribute('type', 'submit')
+      expect(el).toHaveAttribute('name', 'action')
+      expect(el).toHaveAttribute('value', 'save')
       expect(el).toHaveAttribute('aria-pressed', 'true')
       fireEvent.click(el)
       expect(onClick).toHaveBeenCalledTimes(1)
-      expect(onPressedChange).toHaveBeenLastCalledWith(false)
-      // Controlled refusal leaves the button pressed.
-      expect(el).toHaveAttribute('aria-pressed', 'true')
-
-      rerender({ pressed: true, onPressedChange, onClick, variant: 'secondary' })
-      expect(el).toHaveAttribute('aria-pressed', 'true')
-      expect(onPressedChange).toHaveBeenCalledTimes(1)
-
-      rerender({ pressed: false, onPressedChange, onClick })
-      expect(el).toHaveAttribute('aria-pressed', 'false')
-      expect(onPressedChange).toHaveBeenCalledTimes(1)
     })
 
-    it('calls onClick first, cancels on preventDefault, and guards disabled, loading and aria-disabled', () => {
-      const order: string[] = []
-      const prevented = renderButton({
-        onClick: (event) => {
-          order.push('click')
-          event.preventDefault()
-        },
-        onPressedChange: () => order.push('pressed'),
-      }).el
-      fireEvent.click(prevented)
-      expect(prevented).toHaveAttribute('aria-pressed', 'false')
-      expect(order).toEqual(['click'])
-
-      const onClick = vi.fn(() => {
-        order.push('click')
-      })
-      const onPressedChange = vi.fn(() => {
-        order.push('pressed')
-      })
-      order.length = 0
-      const { el } = renderButton({ onClick, onPressedChange })
-      fireEvent.click(el)
-      expect(el).toHaveAttribute('aria-pressed', 'true')
-      expect(order).toEqual(['click', 'pressed'])
-
-      const disabledChange = vi.fn()
-      const disabledButton = renderButton({ disabled: true, onPressedChange: disabledChange }).el
-      fireEvent.click(disabledButton)
-      expect(disabledButton).toHaveAttribute('aria-pressed', 'false')
-      expect(disabledChange).not.toHaveBeenCalled()
-
-      const loadingClick = vi.fn()
-      const loadingChange = vi.fn()
-      const loadingButton = renderButton({ loading: true, onClick: loadingClick, onPressedChange: loadingChange }).el
-      fireEvent.click(loadingButton)
-      expect(loadingClick).not.toHaveBeenCalled()
-      expect(loadingChange).not.toHaveBeenCalled()
-      expect(loadingButton).toHaveAttribute('aria-pressed', 'false')
-
-      const ariaDisabledChange = vi.fn()
-      const ariaDisabled = renderButton({ 'aria-disabled': true, onPressedChange: ariaDisabledChange }).el
-      fireEvent.click(ariaDisabled)
-      expect(ariaDisabled).toHaveAttribute('aria-pressed', 'false')
-      expect(ariaDisabledChange).not.toHaveBeenCalled()
-    })
-
-    it('keeps anchors and custom roots ordinary without leaking toggle props', () => {
-      const anchorChange = vi.fn()
-      const anchor = renderButton({
-        Component: 'a',
-        href: '#toggle',
+    it('rejects the removed pressed-state API at the type boundary', () => {
+      const removedPressedProps: ButtonProps = {
+        // @ts-expect-error Button is an action control; Toggle owns pressed state.
+        pressed: true,
+      }
+      const removedDefaultPressedProps: ButtonProps = {
+        // @ts-expect-error Button is an action control; Toggle owns pressed state.
         defaultPressed: true,
-        onPressedChange: anchorChange,
-        onClick: (event) => event.preventDefault(),
-      }).el as HTMLAnchorElement
-      expect(anchor).not.toHaveAttribute('aria-pressed')
-      expect(anchor).not.toHaveAttribute('defaultpressed')
-      fireEvent.click(anchor)
-      expect(anchorChange).not.toHaveBeenCalled()
-
-      const customChange = vi.fn()
-      const custom = renderButton({
-        Component: 'span',
-        defaultPressed: true,
-        onPressedChange: customChange,
-        onClick: () => {},
-      }).el as HTMLElement
-      expect(custom).not.toHaveAttribute('aria-pressed')
-      expect(custom).not.toHaveAttribute('defaultpressed')
-      fireEvent.click(custom)
-      expect(customChange).not.toHaveBeenCalled()
+      }
+      const removedChangeProps: ButtonProps = {
+        // @ts-expect-error Button is an action control; Toggle owns pressed state.
+        onPressedChange: () => {},
+      }
+      const removedToggledVariant: ButtonProps = {
+        // @ts-expect-error Button no longer has a toggled recipe variant.
+        toggled: true,
+      }
+      expect([removedPressedProps, removedDefaultPressedProps, removedChangeProps, removedToggledVariant]).toEqual([
+        { pressed: true },
+        { defaultPressed: true },
+        { onPressedChange: expect.any(Function) },
+        { toggled: true },
+      ])
     })
   })
 })

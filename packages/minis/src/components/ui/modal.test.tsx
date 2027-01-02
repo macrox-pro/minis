@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +6,86 @@ import { MinisBackButtonBridge } from '../../navigation'
 import { renderWithHostBack } from '../../testing/host-back'
 import { Modal } from './modal'
 
+type Deferred<T> = { promise: Promise<T>; resolve: (value: T) => void }
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
+function dialogExitAnimation(node: HTMLElement, name: string, finished: Promise<unknown>) {
+  return {
+    effect: {
+      target: node,
+      pseudoElement: null,
+      getComputedTiming: () => ({ duration: 310, iterations: 1, endTime: 310 }),
+    },
+    animationName: name,
+    playState: 'running',
+    finished,
+    cancel: vi.fn(),
+  } as unknown as Animation
+}
+
+function mockOwnedExitAnimation(node: HTMLElement, name: string, finished: Promise<unknown>) {
+  let completed = false
+  const animation = dialogExitAnimation(node, name, finished)
+  const getAnimations = vi.fn(() => (completed ? [] : [animation]))
+  Object.defineProperty(node, 'getAnimations', { configurable: true, value: getAnimations })
+
+  return {
+    complete() {
+      completed = true
+    },
+    getAnimations,
+  }
+}
+
 describe('Modal', () => {
+  it('applies caller motion to both portal layers and waits for each owned exit', async () => {
+    const backdropExit = deferred<Animation>()
+    const dialogExit = deferred<Animation>()
+    const { getByRole, queryByRole, rerender } = render(
+      <Modal open motion={{ enter: 0, exit: 310 }} title="Confirm">
+        Body
+      </Modal>,
+    )
+    const dialog = getByRole('dialog')
+    const backdrop = document.querySelector<HTMLElement>('[data-slot="modal-backdrop"]')
+    expect(backdrop).not.toBeNull()
+    expect(backdrop!.style.getPropertyValue('--minis-backdrop-in-duration')).toBe('0ms')
+    expect(backdrop!.style.getPropertyValue('--minis-backdrop-out-duration')).toBe('310ms')
+    expect(backdrop!.style.getPropertyValue('--minis-dialog-in-duration')).toBe('0ms')
+    expect(dialog.style.getPropertyValue('--minis-dialog-out-duration')).toBe('310ms')
+    const backdropAnimations = mockOwnedExitAnimation(backdrop!, 'minis-fade-out', backdropExit.promise)
+    const surfaceAnimations = mockOwnedExitAnimation(dialog, 'minis-dialog-out', dialogExit.promise)
+
+    rerender(
+      <Modal open={false} motion={{ enter: 0, exit: 310 }} title="Confirm">
+        Body
+      </Modal>,
+    )
+    expect(dialog).toHaveAttribute('data-state', 'closed')
+    expect(queryByRole('dialog')).toBe(dialog)
+    await act(async () => {
+      backdropAnimations.complete()
+      backdropExit.resolve({} as Animation)
+      await Promise.resolve()
+    })
+    expect(backdropAnimations.getAnimations).toHaveBeenCalledTimes(2)
+    expect(queryByRole('dialog')).toBe(dialog)
+    await act(async () => {
+      surfaceAnimations.complete()
+      dialogExit.resolve({} as Animation)
+      await Promise.resolve()
+    })
+    expect(surfaceAnimations.getAnimations).toHaveBeenCalledTimes(2)
+    expect(queryByRole('dialog')).toBeNull()
+  })
+
   it('closes on Escape once', async () => {
     const onOpenChange = vi.fn()
     const { queryByRole, rerender } = render(
@@ -236,6 +315,23 @@ describe('Modal', () => {
     await waitFor(() => expect(trigger).toHaveFocus())
   })
 
+  it('unmounts immediately when no owned exit animation exists', () => {
+    const { getByRole, queryByRole, rerender } = render(
+      <Modal open title="Confirm">
+        Body
+      </Modal>,
+    )
+    expect(getByRole('dialog')).toBeInTheDocument()
+
+    rerender(
+      <Modal open={false} title="Confirm">
+        Body
+      </Modal>,
+    )
+
+    expect(queryByRole('dialog')).toBeNull()
+  })
+
   it('keeps the dialog open when the caller cancels Escape', () => {
     const change = vi.fn()
     const { getByRole } = render(
@@ -255,11 +351,36 @@ describe('Modal', () => {
     await connect()
     expect(counts).toEqual({ acquisitions: 1, releases: 0 })
 
+    const dialogExit = deferred<Animation>()
+    const backdropExit = deferred<Animation>()
+    const dialog = screen.getByRole('dialog')
+    const backdrop = document.querySelector<HTMLElement>('[data-slot="modal-backdrop"]')
+    expect(backdrop).not.toBeNull()
+    const backdropAnimations = mockOwnedExitAnimation(backdrop!, 'minis-fade-out', backdropExit.promise)
+    const surfaceAnimations = mockOwnedExitAnimation(dialog, 'minis-dialog-out', dialogExit.promise)
+
     fireEvent.click(await screen.findByTestId('host-back'))
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(counts).toEqual({ acquisitions: 1, releases: 1 })
-    expect(screen.getByRole('dialog')).toHaveAttribute('data-state', 'closed')
+    expect(dialog).toHaveAttribute('data-state', 'closed')
+    expect(screen.getByRole('dialog')).toBe(dialog)
     expect(screen.queryByTestId('host-back')).toBeNull()
+
+    await act(async () => {
+      backdropAnimations.complete()
+      backdropExit.resolve({} as Animation)
+      await Promise.resolve()
+    })
+    expect(screen.getByRole('dialog')).toBe(dialog)
+
+    await act(async () => {
+      surfaceAnimations.complete()
+      dialogExit.resolve({} as Animation)
+      await Promise.resolve()
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(backdropAnimations.getAnimations).toHaveBeenCalledTimes(2)
+    expect(surfaceAnimations.getAnimations).toHaveBeenCalledTimes(2)
 
     view.unmount()
     expect(counts).toEqual({ acquisitions: 1, releases: 1 })

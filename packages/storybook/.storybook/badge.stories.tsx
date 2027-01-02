@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Badge, Cell } from '@macrox-pro/minis'
+import { Badge, Cell, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 
 const meta: Meta<typeof Badge> = {
@@ -35,11 +35,11 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-space-4">
+    <Stack direction="row" gap="lg" align="center">
       <Badge size="sm">3</Badge>
       <Badge size="md">3</Badge>
       <Badge size="lg">3</Badge>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. Height and minimum width follow the icon size tokens.',
@@ -82,12 +82,12 @@ export const SizeLg: Story = {
 
 export const Modes: Story = {
   render: () => (
-    <div className="flex items-center gap-space-4">
+    <Stack direction="row" gap="lg" align="center">
       <Badge mode="new">3</Badge>
       <Badge mode="prominent">3</Badge>
       <Badge type="dot" mode="new" aria-label="New" />
       <Badge type="dot" mode="prominent" aria-label="Alert" />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Both modes as a count and as a dot: `new` fills with the primary color, `prominent` with the destructive color.',
@@ -96,11 +96,11 @@ export const Modes: Story = {
 
 export const DotSizes: Story = {
   render: () => (
-    <div className="flex items-center gap-space-4">
+    <Stack direction="row" gap="lg" align="center">
       <Badge type="dot" size="sm" aria-label="Small" />
       <Badge type="dot" size="md" aria-label="Medium" />
       <Badge type="dot" size="lg" aria-label="Large" />
-    </div>
+    </Stack>
   ),
   parameters: desc('The dot grows with `size` across the same three steps as the count pill.'),
 }
@@ -112,20 +112,20 @@ export const BesideRow: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-4">
-      <div className="flex items-center gap-space-4">
+    <Stack gap="lg">
+      <Stack direction="row" gap="lg" align="center">
         <Badge>3</Badge>
         <Badge mode="prominent">8</Badge>
         <Badge max={99}>120</Badge>
         <Badge>New</Badge>
         <Badge type="dot" aria-label="Unread" />
-      </div>
-      <div className="flex items-center gap-space-4">
+      </Stack>
+      <Stack direction="row" gap="lg" align="center">
         <Badge size="sm">3</Badge>
         <Badge size="lg">3</Badge>
         <Badge type="dot" size="lg" mode="prominent" aria-label="Alert" />
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: desc('Every state in one place: both modes, a clamped count, a text label, the dot, and the size steps.'),
 }

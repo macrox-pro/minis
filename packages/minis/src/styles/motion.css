@@ -117,53 +117,99 @@
   }
 }
 
+@keyframes minis-spinner-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes minis-spinner-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes minis-spinner-ring-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.minis-motion-spinner-ring {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center;
+  animation: minis-spinner-ring-in var(--minis-spinner-state-duration) ease-out both;
+}
+
+.minis-motion-spinner-loading-arc {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: minis-spinner-spin var(--minis-spinner-spin-duration) linear infinite;
+}
+
+.minis-motion-spinner-terminal-ring {
+  animation: minis-spinner-ring-draw var(--minis-spinner-state-duration) ease-out both;
+}
+
 .minis-motion-backdrop[data-state='open'] {
-  animation: minis-fade-in 200ms ease both;
+  animation: minis-fade-in var(--minis-backdrop-in-duration) ease both;
 }
 
 .minis-motion-backdrop[data-state='closed'] {
-  animation: minis-fade-out 160ms ease both;
+  animation: minis-fade-out var(--minis-backdrop-out-duration) ease both;
 }
 
 .minis-motion-dialog[data-state='open'] {
-  animation: minis-dialog-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: minis-dialog-in var(--minis-dialog-in-duration) cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .minis-motion-dialog[data-state='closed'] {
-  animation: minis-dialog-out 160ms ease both;
+  animation: minis-dialog-out var(--minis-dialog-out-duration) ease both;
 }
 
 .minis-motion-sheet[data-state='open'] {
-  animation: minis-sheet-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: minis-sheet-in var(--minis-sheet-in-duration) cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .minis-motion-sheet[data-state='closed'] {
-  animation: minis-sheet-out 180ms ease both;
+  animation: minis-sheet-out var(--minis-sheet-out-duration) ease both;
 }
 
 .minis-motion-float[data-state='open'] {
-  animation: minis-float-in 160ms ease both;
+  animation: minis-float-in var(--minis-float-in-duration) ease both;
 }
 
 .minis-motion-float[data-state='closed'] {
-  animation: minis-float-out 120ms ease both;
+  animation: minis-float-out var(--minis-float-out-duration) ease both;
 }
 
 .minis-motion-snackbar[data-state='open'] {
-  animation: minis-snackbar-in 200ms ease both;
+  animation: minis-snackbar-in var(--minis-snackbar-in-duration) ease both;
 }
 
 .minis-motion-snackbar[data-state='closed'] {
-  animation: minis-snackbar-out 160ms ease both;
+  animation: minis-snackbar-out var(--minis-snackbar-out-duration) ease both;
 }
 
 [data-slot='snackbar'] {
   --snackbar-index: 0;
   transform-origin: center bottom;
   transition:
-    transform 200ms ease,
-    height 200ms ease,
-    opacity 200ms ease;
+    transform var(--minis-snackbar-restack-duration) ease,
+    height var(--minis-snackbar-restack-duration) ease,
+    opacity var(--minis-snackbar-restack-duration) ease;
 }
 
 [data-slot='snackbar'][data-front='false'] {
@@ -190,9 +236,9 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='white' stroke-width='2' d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
   background-size: 0% 0%;
   transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    background-size 160ms ease-out;
+    background-color var(--minis-checkbox-duration) ease-out,
+    border-color var(--minis-checkbox-duration) ease-out,
+    background-size var(--minis-checkbox-duration) ease-out;
 }
 
 [data-slot='checkbox']:checked {
@@ -207,9 +253,9 @@
   background-repeat: no-repeat;
   background-size: 0% 0%;
   transition:
-    background-color 180ms ease-out,
-    border-color 180ms ease-out,
-    background-size 180ms ease-out;
+    background-color var(--minis-radio-duration) ease-out,
+    border-color var(--minis-radio-duration) ease-out,
+    background-size var(--minis-radio-duration) ease-out;
 }
 
 [data-slot='radio']:checked {
@@ -219,7 +265,7 @@
 .minis-motion-accordion {
   display: grid;
   overflow: hidden;
-  transition: grid-template-rows 200ms ease;
+  transition: grid-template-rows var(--minis-accordion-duration) ease;
 }
 
 .minis-motion-accordion > * {
@@ -236,12 +282,12 @@
 }
 
 .minis-motion-progress {
-  transition: width 200ms ease;
+  transition: width var(--minis-progress-duration) ease;
 }
 
 .minis-motion-switch-thumb {
   transform: translateX(0);
-  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform var(--minis-switch-duration) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 [data-slot='switch-control'][data-state='checked'] .minis-motion-switch-thumb {
@@ -252,8 +298,8 @@
   opacity: 0;
   transform: scale(0.75);
   transition:
-    opacity 180ms ease-out,
-    transform 180ms ease-out;
+    opacity var(--minis-switch-duration) ease-out,
+    transform var(--minis-switch-duration) ease-out;
 }
 
 .minis-motion-switch-icon[data-active='true'] {
@@ -263,7 +309,7 @@
 
 .minis-motion-indicator[data-ready='true'] {
   transition-property: transform, width, height;
-  transition-duration: var(--minis-indicator-duration, 0ms);
+  transition-duration: var(--minis-indicator-duration);
   transition-timing-function: var(--minis-indicator-easing, linear);
 }
 
@@ -278,7 +324,7 @@
 }
 
 .minis-motion-skeleton {
-  animation: minis-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: minis-skeleton-pulse var(--minis-skeleton-duration) cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /*
@@ -346,7 +392,8 @@
   background: var(--minis-button-effect-color, rgb(255 255 255 / 0.35));
   pointer-events: none;
   transform: translateX(-120%) skewX(-12deg);
-  animation: minis-button-sheen var(--minis-button-effect-duration, 2000ms) ease-in-out infinite;
+  animation: minis-button-sheen var(--minis-button-effect-duration, var(--minis-button-sheen-duration)) ease-in-out
+    infinite;
 }
 
 /*
@@ -368,7 +415,8 @@
     var(--minis-button-gradient-to, var(--minis-accent))
   );
   background-size: 220% 220%;
-  animation: minis-button-flow var(--minis-button-effect-duration, 3000ms) ease-in-out infinite;
+  animation: minis-button-flow var(--minis-button-effect-duration, var(--minis-button-flow-duration)) ease-in-out
+    infinite;
 }
 
 /*
@@ -418,7 +466,8 @@
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: minis-button-border-beam var(--minis-button-effect-duration, 2500ms) linear infinite;
+  animation: minis-button-border-beam var(--minis-button-effect-duration, var(--minis-button-border-duration)) linear
+    infinite;
 }
 
 /* The 'hover' trigger keeps every effect still until hover or focus-visible.
@@ -441,7 +490,7 @@
 [data-slot='button'][data-effect][data-effect-trigger='hover']::before {
   animation-play-state: paused;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity var(--minis-button-effect-fade-duration) ease;
 }
 
 [data-slot='button'][data-effect][data-effect-trigger='hover']:not(:disabled):not([data-loading]):not(
@@ -508,12 +557,12 @@
   );
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--minis-button-glow-duration, 334ms) ease-in-out;
+  transition: opacity var(--minis-button-glow-duration) ease-in-out;
   /* The target is 1 on entry and 0 on leave, blur or pointer cancellation.
      Select the delay from that target so it also works without :hover. */
   transition-delay: calc(
-    var(--minis-button-glow-opacity, 0) * var(--minis-button-glow-enter-delay, 0ms) +
-      (1 - var(--minis-button-glow-opacity, 0)) * var(--minis-button-glow-exit-delay, 0ms)
+    var(--minis-button-glow-opacity, 0) * var(--minis-button-glow-enter-delay) +
+      (1 - var(--minis-button-glow-opacity, 0)) * var(--minis-button-glow-exit-delay)
   );
 }
 
@@ -538,6 +587,9 @@
   [data-slot='snackbar'] [data-slot='snackbar-body'],
   .minis-motion-accordion,
   .minis-motion-progress,
+  .minis-motion-spinner-ring,
+  .minis-motion-spinner-loading-arc,
+  .minis-motion-spinner-terminal-ring,
   .minis-motion-switch-thumb,
   .minis-motion-switch-icon,
   .minis-motion-indicator,

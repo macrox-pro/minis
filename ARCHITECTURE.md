@@ -23,7 +23,7 @@ docs/                            AI workflow, anti-hallucination, ADRs, componen
 
 ## Layer Dependency DAG (Strictly Acyclic)
 
-Imports may only point **downward** (higher layer → lower layer). Peer imports within Layer 4 (`components/ui/*`) are allowed only when declared in the component spec and never form cycles.
+Imports may only point **downward** (higher layer → lower layer). Peer imports within Layer 4 (`components/ui/*`) are allowed only for the approved acyclic edges declared in component specs.
 
 ```text
 Layer 4: components/ui/*          (UI components — catalog-first refinement; each row needs an approved spec)
@@ -36,6 +36,12 @@ Layer 1: lib/*                    (cn, tv via tailwind-variants/lite, shared typ
             │
 Layer 0: styles/*                 (tokens.css, transitions.css, motion.css, minis.css)
 ```
+
+Approved Layer 4 peer edges are `Toggle → Button`, `ToggleGroup → Toggle`, and
+`ToggleGroup → ButtonGroup` (ADR 0037). Toggle renders Button to reuse its native
+action element and focus treatment. ToggleGroup provides Toggle's nearest-group
+context and renders ButtonGroup for the established joined layout. Button and
+ButtonGroup do not import the toggle components, so these edges remain acyclic.
 
 ## Layer 0 — Styling & Token Bridge (`src/styles/`)
 
@@ -103,6 +109,7 @@ Layer 0: styles/*                 (tokens.css, transitions.css, motion.css, mini
 ## Layer 4 — UI Components (`src/components/ui/`)
 
 - Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A row still needs its own approved spec before it is built. The named catalog is shipped; every form control follows the forms rule in `docs/forms.md` (ADR 0009). Do not invent APIs, tokens, or names. Plan files stay out of git. Layout export identifiers are locked: `Stack` and `FixedBar`; owner locked `Split` for the desktop menu-and-content layout. Safe-area spacing stays the existing `pt-safe-*` utilities. The Layout principle is locked: in-flow CSS, router-owned navigation, width-based adaptivity via media/container queries. The Layout spec is still open.
+- Toggle's only component peer is Button. ToggleGroup depends on Toggle and ButtonGroup for its selection context, direct-item keyboard scope and joined layout; Button and ButtonGroup remain grouping/action leaves (ADR 0037). Other Layer 4 peer imports require their own approved spec and an acyclic path.
 - Every future component follows `shadcn/ui` v4 conventions:
   - Component source stays in `packages/minis` (`src/components/ui/<name>.tsx`) with colocated tests (`<name>.test.tsx`). Every Storybook story lives in `packages/storybook` and imports components from `@macrox-pro/minis`.
   - React 19 direct `ref` via `React.ComponentProps<'...'>` (no `forwardRef`).

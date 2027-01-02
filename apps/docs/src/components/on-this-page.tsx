@@ -17,7 +17,7 @@ const tocVariants = tv({
     title: 'px-space-2 pb-space-2 text-size-caption-2 leading-caption-2 font-weight-2 text-section-header uppercase',
     list: 'm-0 flex list-none flex-col gap-space-1 p-0',
     item: 'min-w-0',
-    link: 'flex min-h-control-sm items-center rounded-control px-space-2 text-size-caption-1 leading-caption-1 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+    link: 'flex min-h-control-sm items-center rounded-control px-space-2 text-size-caption-1 leading-caption-1 text-muted-foreground no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
   },
   variants: {
     nested: {

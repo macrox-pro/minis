@@ -51,7 +51,7 @@ const meta: Meta<typeof CalendarStripDemo> = {
       },
     },
   },
-  title: 'Forms/CalendarStrip',
+  title: 'Date and Time/CalendarStrip',
   component: CalendarStripDemo,
 }
 

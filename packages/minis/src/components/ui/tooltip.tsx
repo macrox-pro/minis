@@ -5,7 +5,7 @@ import { tv } from '../../lib/cn'
 import { FloatingSurface } from './floating'
 
 const tooltipVariants = tv({
-  base: 'rounded-surface bg-foreground px-space-3 py-space-1 text-size-caption-1 leading-caption-1 text-background shadow-elevated',
+  base: 'max-w-[min(20rem,calc(100vw-1rem))] rounded-control bg-foreground px-space-3 py-space-1 text-size-caption-1 leading-caption-1 break-words text-background shadow-elevated',
 })
 
 /**
@@ -26,10 +26,21 @@ type TooltipProps = Omit<ComponentProps<'div'>, 'content' | 'role' | 'style'> & 
   placement?: Placement
   /** Hover delay in milliseconds; a number or `{ open, close }`, default `0`. */
   delay?: number | { open?: number; close?: number }
+  /** Per-tooltip enter and exit durations in milliseconds; `0` disables a motion. */
+  motion?: { enter?: number; exit?: number }
 }
 
 /** The tooltip of the Overlays group; `placement` defaults to `top`. */
-function Tooltip({ className, trigger, content, placement = 'top', delay = 0, children, ...props }: TooltipProps) {
+function Tooltip({
+  className,
+  trigger,
+  content,
+  placement = 'top',
+  delay = 0,
+  motion,
+  children,
+  ...props
+}: TooltipProps) {
   return (
     <FloatingSurface
       mode="hover"
@@ -39,6 +50,7 @@ function Tooltip({ className, trigger, content, placement = 'top', delay = 0, ch
       surfaceClassName={tooltipVariants({ className })}
       placement={placement}
       delay={delay}
+      motion={motion}
       showArrow
       {...props}
     >

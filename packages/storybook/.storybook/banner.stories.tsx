@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconBell } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { Avatar, Banner, Button, Subheadline, Text, Title } from '@macrox-pro/minis'
+import { Avatar, Banner, Button, Stack, Subheadline, Text, Title } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 function DismissibleBanner() {
@@ -141,7 +141,7 @@ export const WithBackground: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex max-w-md flex-col gap-space-4">
+    <Stack gap="lg" className="max-w-md">
       <Banner header={<Title>Header only</Title>} />
       <Banner variant="promo" header={<Title>Promo</Title>} onClose={() => {}}>
         <Text className="text-muted-foreground">Promo variant with a close button and no action.</Text>
@@ -153,7 +153,7 @@ export const AllStates: Story = {
         subheader={<Subheadline className="text-muted-foreground">Subheader</Subheadline>}
         description={<Text className="text-muted-foreground">Description with a close control.</Text>}
       />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Every shape in one place: a header-only strip, a dismissible promo strip, and a full strip with a leading slot, subheader, description, and close control.',

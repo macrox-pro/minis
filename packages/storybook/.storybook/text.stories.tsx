@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Text } from '@macrox-pro/minis'
+import { Stack, Text } from '@macrox-pro/minis'
 import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof Text> = {
@@ -32,13 +32,13 @@ export const Default: Story = {
 
 export const Weights: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       {weightControl.options.map((weight) => (
         <Text key={weight} weight={weight}>
           Body text weight {weight}
         </Text>
       ))}
-    </div>
+    </Stack>
   ),
   parameters: desc('The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.'),
 }

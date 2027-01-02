@@ -1,4 +1,5 @@
 import { isValidCssEasing } from './easing'
+import { DEFAULT_TIMING } from './timing'
 
 type AnimationOption = boolean | { duration?: number; easing?: string }
 
@@ -10,7 +11,7 @@ type MotionConfig = {
 }
 
 /** Shared selection motion defaults: 220ms with a soft deceleration curve. */
-const selectionMotion: MotionConfig = { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+const selectionMotion: MotionConfig = { ...DEFAULT_TIMING.selection }
 
 /**
  * Resolves the shared `animation` prop contract of selection indicators and

@@ -1,9 +1,10 @@
-import { Badge, Button, Surface, tv, useMinisTheme } from '@macrox-pro/minis'
+import { Badge, Button, Stack, Surface, tv, useMinisTheme } from '@macrox-pro/minis'
 import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 import { createHighlighterCore, createJavaScriptRegexEngine, useShikiHighlighter } from 'react-shiki/core'
 
 import { content } from '../content'
+import { DOCS_TIMING } from '../timing'
 
 const highlighter = await createHighlighterCore({
   themes: [import('@shikijs/themes/github-light'), import('@shikijs/themes/github-dark')],
@@ -16,7 +17,7 @@ const SHIKI_OPTIONS = { highlighter } as const
 const codeBlockVariants = tv({
   slots: {
     root: 'overflow-hidden',
-    header: 'flex items-center justify-between gap-space-2 border-b border-border bg-secondary px-space-3 py-space-2',
+    header: 'border-b border-border bg-secondary px-space-3 py-space-2',
     titleGroup: 'flex min-w-0 items-center gap-space-2',
     title: 'min-w-0 truncate text-size-caption-1 leading-caption-1 font-weight-2 text-foreground',
     body: 'relative overflow-x-auto bg-surface text-size-caption-1 leading-caption-1 text-foreground [&_pre]:m-0 [&_pre]:bg-transparent! [&_pre]:p-space-3 [&_pre]:font-mono [&_pre]:text-size-caption-1 [&_pre]:leading-caption-1 [&_pre]:focus-visible:ring-2 [&_pre]:focus-visible:ring-ring [&_pre]:focus-visible:ring-inset',
@@ -27,7 +28,17 @@ const codeBlockVariants = tv({
 
 const variants = codeBlockVariants()
 
-export function CodeBlock({ code, title, language }: { code: string; title?: string; language?: string }) {
+export function CodeBlock({
+  code,
+  title,
+  language,
+  copyFeedbackDuration,
+}: {
+  code: string
+  title?: string
+  language?: string
+  copyFeedbackDuration?: number
+}) {
   const [copied, setCopied] = useState(false)
   const { colorScheme } = useMinisTheme()
   const theme = colorScheme === 'dark' ? 'github-dark' : 'github-light'
@@ -36,9 +47,13 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
 
   useEffect(() => {
     if (!copied) return undefined
-    const timer = window.setTimeout(() => setCopied(false), 2000)
+    const delay =
+      typeof copyFeedbackDuration === 'number' && Number.isFinite(copyFeedbackDuration) && copyFeedbackDuration >= 0
+        ? copyFeedbackDuration
+        : DOCS_TIMING.copyFeedback
+    const timer = window.setTimeout(() => setCopied(false), delay)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [copied, copyFeedbackDuration])
 
   const copy = () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) return
@@ -50,7 +65,7 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
 
   return (
     <Surface className={variants.root()} data-language={language}>
-      <div className={variants.header()}>
+      <Stack direction="row" align="center" justify="between" gap="sm" className={variants.header()}>
         <div className={variants.titleGroup()}>
           <span className={variants.title()}>{label}</span>
           {language ? <Badge size="sm">{language}</Badge> : null}
@@ -65,7 +80,7 @@ export function CodeBlock({ code, title, language }: { code: string; title?: str
         >
           <span aria-live="polite">{copied ? content.ui.copied : content.ui.copy}</span>
         </Button>
-      </div>
+      </Stack>
       <div className={variants.body()} role="region" aria-label={`${label}: ${content.ui.codeLabel}`}>
         {highlighted ?? (
           <pre className={variants.fallback()} tabIndex={0}>

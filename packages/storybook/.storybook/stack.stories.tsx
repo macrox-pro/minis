@@ -10,7 +10,7 @@ const meta: Meta<typeof Stack> = {
     docs: {
       description: {
         component:
-          'Stack is the layout stack: column or row direction, four gap steps on the spacing scale, and alignment. It renders one div with data-slot stack and leaves sizing to the caller.',
+          'Stack is the layout stack: column or row direction, four gap steps on the spacing scale, alignment, and optional main-axis distribution with `justify="between"`. It renders one div with data-slot stack and leaves sizing to the caller. Omitting `justify` preserves the original layout exactly.',
       },
     },
   },
@@ -18,6 +18,7 @@ const meta: Meta<typeof Stack> = {
     direction: { control: 'inline-radio', options: ['column', 'row'] },
     gap: { control: 'inline-radio', options: ['none', 'sm', 'md', 'lg'] },
     align: { control: 'inline-radio', options: ['start', 'center', 'end', 'stretch'] },
+    justify: { control: 'inline-radio', options: ['between'] },
   },
 }
 
@@ -95,6 +96,30 @@ export const Alignments: Story = {
   ),
   parameters: desc(
     'Cross-axis alignment: `start`, `center`, and `end` place the children along the other axis, and `stretch` (the default) lets a child without its own cross size fill the stack. In the default column that means full-width children.',
+  ),
+}
+
+export const Between: Story = {
+  render: () => (
+    <Stack gap="lg" className="max-w-sm">
+      <Surface className="border-0 p-space-4">
+        <Stack direction="row" align="center" gap="sm" justify="between">
+          <span className="font-weight-2">Shipping address</span>
+          <Button size="sm" variant="outline">
+            Edit
+          </Button>
+        </Stack>
+      </Surface>
+      <Surface className="h-32 border-0 p-space-4">
+        <Stack justify="between" className="h-full">
+          <span className="text-muted-foreground">Top of the column</span>
+          <span className="text-muted-foreground">Bottom of the column</span>
+        </Stack>
+      </Surface>
+    </Stack>
+  ),
+  parameters: desc(
+    '`justify="between"` distributes children to opposite ends of the main axis: left and right in a row, top and bottom in a column. It has no effect until the stack has spare space and leaves semantics and focus order unchanged.',
   ),
 }
 

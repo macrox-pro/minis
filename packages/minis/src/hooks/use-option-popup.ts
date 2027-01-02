@@ -11,6 +11,7 @@ import {
 } from '../lib/select-options'
 import type { FilterOption, SelectOption } from '../lib/select-options'
 import { TYPEAHEAD_RESET_MS } from '../lib/typeahead'
+import { normalizeTimingMs } from '../lib/timing'
 
 type ActiveItem = { kind: 'option'; value: string } | { kind: 'create' }
 
@@ -23,6 +24,7 @@ type UseOptionPopupInput = {
   open: boolean
   searchable: boolean
   multiple?: boolean
+  typeaheadDelay?: number
   onSelect: (option: SelectOption) => void
   onCreate?: (query: string) => void
   onEmptyBackspace?: () => void
@@ -38,11 +40,13 @@ function useOptionPopup({
   open,
   searchable,
   multiple = false,
+  typeaheadDelay,
   onSelect,
   onCreate,
   onEmptyBackspace,
 }: UseOptionPopupInput) {
   const canCreate = onCreate != null
+  const resetDelay = normalizeTimingMs(typeaheadDelay, TYPEAHEAD_RESET_MS)
   const { visibleOptions, createQuery } = useMemo(
     () =>
       !canCreate
@@ -55,6 +59,9 @@ function useOptionPopup({
   const previous = useRef({ open, query })
 
   useEffect(() => {
+    if (previous.current.open !== open || previous.current.query !== query) {
+      typeahead.current = { text: '', at: 0 }
+    }
     if (open && (!previous.current.open || previous.current.query !== query)) setRequestedActive(undefined)
     previous.current = { open, query }
   }, [open, query])
@@ -147,7 +154,7 @@ function useOptionPopup({
     if (target === 'listbox' && !searchable && key.length === 1 && key !== ' ') {
       const now = Date.now()
       const state = typeahead.current
-      const text = now - state.at > TYPEAHEAD_RESET_MS ? key : state.text + key
+      const text = resetDelay === 0 || now - state.at > resetDelay ? key : state.text + key
       typeahead.current = { text, at: now }
       let index = findTypeaheadIndex(visibleOptions, text, activeIndex)
       if (index < 0 && text.length > 1) {

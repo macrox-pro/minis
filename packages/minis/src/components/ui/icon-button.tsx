@@ -4,15 +4,25 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const iconButtonVariants = tv({
-  base: 'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control bg-secondary text-size-body leading-text font-weight-3 text-foreground hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
+  base: 'inline-flex shrink-0 cursor-pointer items-center justify-center text-size-body leading-text font-weight-3 text-foreground focus-visible:ring-2 focus-visible:ring-ring active:brightness-pressed disabled:opacity-disabled',
   variants: {
     size: {
       sm: 'size-control-sm [&_svg]:size-icon-sm',
       md: 'size-control-md [&_svg]:size-icon-md',
       lg: 'size-control-lg [&_svg]:size-icon-lg',
     },
+    shape: {
+      square: 'rounded-control',
+      circle: 'rounded-full',
+    },
+    variant: {
+      secondary:
+        'bg-secondary hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
+      ghost:
+        'bg-transparent hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
+    },
   },
-  defaultVariants: { size: 'md' },
+  defaultVariants: { size: 'md', shape: 'square', variant: 'secondary' },
 })
 
 type IconButtonBaseProps = VariantProps<typeof iconButtonVariants>
@@ -60,7 +70,7 @@ type IconButtonImplementationProps = IconButtonBaseProps & {
 }
 
 /**
- * A square icon-only button with the secondary fill and control sizing.
+ * An icon-only button with a square or circular shape and secondary or ghost fill.
  * Renders a native button by default, an anchor when `href` is set, or the
  * element passed through `Component`. Always supply an accessible name.
  */
@@ -68,7 +78,19 @@ function IconButton<C extends ElementType = never>(props: IconButtonCustomProps<
 function IconButton(props: IconButtonAnchorProps): ReactElement
 function IconButton(props: IconButtonButtonProps): ReactElement
 function IconButton(input: IconButtonImplementationProps): ReactElement {
-  const { size, className, Component, href, type, disabled, 'aria-disabled': ariaDisabled, onClick, ...props } = input
+  const {
+    size,
+    shape,
+    variant,
+    className,
+    Component,
+    href,
+    type,
+    disabled,
+    'aria-disabled': ariaDisabled,
+    onClick,
+    ...props
+  } = input
   const Root = Component ?? (href === undefined ? 'button' : 'a')
   const isButton = Root === 'button'
   const ariaDisabledValue = !isButton && disabled ? true : ariaDisabled
@@ -84,7 +106,7 @@ function IconButton(input: IconButtonImplementationProps): ReactElement {
   return (
     <Root
       data-slot="icon-button"
-      className={iconButtonVariants({ size, className })}
+      className={iconButtonVariants({ size, shape, variant, className })}
       {...(isButton
         ? { type: type ?? 'button', disabled }
         : {

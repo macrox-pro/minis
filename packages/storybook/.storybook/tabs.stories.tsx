@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconActivity, IconHome, IconSettings } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { Tabs } from '@macrox-pro/minis'
+import { Stack, Tabs } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 import type { TabsItem } from '@macrox-pro/minis'
 
@@ -88,10 +88,10 @@ export const Controlled: Story = {
   render: function ControlledTabs() {
     const [value, setValue] = useState('overview')
     return (
-      <div className="flex max-w-md flex-col gap-space-2">
+      <Stack gap="sm" className="max-w-md">
         <Tabs items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {value}</p>
-      </div>
+      </Stack>
     )
   },
   parameters: desc('Controlled with `value` and `onValueChange`: the owner holds the selected tab.'),

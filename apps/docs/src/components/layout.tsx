@@ -1,4 +1,4 @@
-import { Badge, Button, Divider, IconButton, Link, Stack, Surface, Text, tv } from '@macrox-pro/minis'
+import { Badge, Blockquote, Button, Divider, IconButton, Link, Stack, Surface, Text, tv } from '@macrox-pro/minis'
 import type { MinisColorScheme } from '@macrox-pro/minis'
 import {
   IconBook2,
@@ -35,7 +35,7 @@ const layoutVariants = tv({
     headerLinkSlot: 'hidden sm:inline-flex',
     body: 'mx-auto flex max-w-7xl flex-col px-space-4 py-space-6 md:flex-row md:items-start md:gap-space-6',
     sidebarShell:
-      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none md:sticky md:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-6))] md:right-auto md:left-auto md:z-auto md:block md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)] md:w-64 md:shrink-0 md:px-0 md:opacity-100 md:transition-none',
+      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-[var(--minis-navigation-panel-duration)] ease-out motion-reduce:transition-none md:sticky md:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-sm)_+_var(--minis-space-3)_*_2_+_1px_+_var(--minis-space-6))] md:right-auto md:left-auto md:z-auto md:block md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)] md:w-64 md:shrink-0 md:px-0 md:opacity-100 md:transition-none',
     sidebarRevealInner: 'max-h-full min-h-0',
     sidebar:
       'max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-2)-var(--minis-space-4))] min-h-0 w-full overflow-y-auto overscroll-contain p-space-2 md:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-sm)-var(--minis-space-3)_*_2_-_1px-var(--minis-space-6)_*_2)]',
@@ -43,22 +43,23 @@ const layoutVariants = tv({
     navSection: 'flex flex-col gap-space-2',
     navList: 'm-0 flex list-none flex-col gap-space-1 p-0',
     navLink:
-      'flex min-h-control-sm items-center rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+      'flex min-h-control-sm items-center rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     navHeading: 'px-space-2 text-size-caption-2 leading-caption-2 font-weight-2 text-section-header uppercase',
     group: 'flex flex-col gap-space-1',
     groupSummary:
       'justify-between px-space-2 text-left hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
     groupMeta: 'flex shrink-0 items-center gap-space-2',
     groupChevron:
-      'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+      'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-[var(--minis-navigation-panel-duration)] motion-reduce:transition-none',
     groupCount: 'bg-secondary text-muted-foreground',
-    groupPanel: 'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+    groupPanel:
+      'grid transition-[grid-template-rows] duration-[var(--minis-navigation-panel-duration)] ease-out motion-reduce:transition-none',
     groupPanelInner: 'min-h-0 overflow-hidden',
     groupList: 'm-0 ml-space-2 flex list-none flex-col gap-space-1 border-l border-border pl-space-2',
     groupLink:
-      'flex min-h-control-sm items-center rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+      'flex min-h-control-sm items-center rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     externalLink:
-      'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+      'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:text-foreground hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
     menuButton: 'md:hidden',
   },
   variants: {
@@ -540,6 +541,11 @@ export function SiteLayout({
           </Stack>
         </div>
       </header>
+      <div className="mx-auto mt-space-3 w-full max-w-7xl px-space-4 md:mt-space-4">
+        <Blockquote role="note" data-slot="development-notice">
+          {content.ui.developmentNotice}
+        </Blockquote>
+      </div>
       <div className={shellStyles.body()}>
         <div
           ref={sidebarRef}

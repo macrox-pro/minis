@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconPencil } from '@tabler/icons-react'
 
-import { Field, Textarea } from '@macrox-pro/minis'
+import { Field, Stack, Textarea } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Textarea> = {
@@ -33,14 +33,14 @@ export const Default: Story = {
 
 export const Rows: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-space-2">
+    <Stack gap="sm" className="w-full max-w-sm">
       <Textarea aria-label="Three rows" rows={3} placeholder="Leave the parcel at reception." />
       <Textarea
         aria-label="Six rows"
         rows={6}
         placeholder="Add delivery instructions or a message for the recipient."
       />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'The native `rows` attribute sets the visible height; the minimum height stays the lg control height.',

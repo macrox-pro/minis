@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Title } from '@macrox-pro/minis'
+import { Stack, Title } from '@macrox-pro/minis'
 import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof Title> = {
@@ -36,11 +36,11 @@ export const Default: Story = {
 
 export const Levels: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       <Title level="1">Title level 1</Title>
       <Title level="2">Title level 2</Title>
       <Title level="3">Title level 3</Title>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'The three levels from the largest to the smallest. Each level keeps its own size and line height token.',
@@ -63,13 +63,13 @@ export const Level3: Story = {
 
 export const Weights: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       {weightControl.options.map((weight) => (
         <Title key={weight} weight={weight}>
           Title weight {weight}
         </Title>
       ))}
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'The three weight steps on one level: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.',

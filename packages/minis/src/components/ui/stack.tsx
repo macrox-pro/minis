@@ -22,17 +22,20 @@ const stackVariants = tv({
       end: 'items-end',
       stretch: 'items-stretch',
     },
+    justify: {
+      between: 'justify-between',
+    },
   },
   defaultVariants: { direction: 'column', gap: 'md', align: 'stretch' },
 })
 
 /**
- * The layout stack: direction, four gap steps, and alignment.
+ * The layout stack: direction, four gap steps, alignment, and optional main-axis distribution.
  */
 type StackProps = ComponentProps<'div'> & VariantProps<typeof stackVariants>
 
-function Stack({ direction, gap, align, className, ...props }: StackProps) {
-  return <div data-slot="stack" className={stackVariants({ direction, gap, align, className })} {...props} />
+function Stack({ direction, gap, align, justify, className, ...props }: StackProps) {
+  return <div data-slot="stack" className={stackVariants({ direction, gap, align, justify, className })} {...props} />
 }
 
 export { Stack, stackVariants }

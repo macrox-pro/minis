@@ -19,7 +19,8 @@ const accordionRecipe = defineVariants({
       'flex w-full items-center justify-between gap-space-2 py-space-4 text-left text-size-body leading-text font-weight-2 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-disabled',
     heading: 'flex min-w-0 items-center gap-space-2',
     icon: 'inline-flex shrink-0 [&_svg]:size-icon-md',
-    chevron: 'size-icon-sm text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+    chevron:
+      'size-icon-sm text-muted-foreground transition-transform duration-[var(--minis-accordion-duration)] motion-reduce:transition-none',
     content: 'pb-space-4',
     body: 'text-muted-foreground',
   },

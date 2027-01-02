@@ -5,7 +5,50 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithHostBack } from '../../testing/host-back'
 import { Popover } from './popover'
 
+type Deferred<T> = {
+  promise: Promise<T>
+  resolve: (value: T) => void
+  reject: (reason?: unknown) => void
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+function floatExitAnimation(node: HTMLElement, finished: Promise<unknown>) {
+  return {
+    effect: {
+      target: node,
+      pseudoElement: null,
+      getComputedTiming: () => ({ duration: 120, iterations: 1, endTime: 120 }),
+    },
+    animationName: 'minis-float-out',
+    playState: 'running',
+    finished,
+    cancel: vi.fn(),
+  } as unknown as Animation
+}
+
 describe('Popover', () => {
+  it('applies validated caller motion durations to the actual portal root', async () => {
+    const { getByRole } = render(
+      <Popover defaultOpen motion={{ enter: 0, exit: 420 }} trigger={<button type="button">Open</button>}>
+        Panel
+      </Popover>,
+    )
+    const popover = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(popover.style.getPropertyValue('--minis-float-in-duration')).toBe('0ms')
+    expect(popover.style.getPropertyValue('--minis-float-out-duration')).toBe('420ms')
+    expect(getByRole('button', { name: 'Open' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('opens and closes once from the trigger, Escape, and outside press', async () => {
     const onOpenChange = vi.fn()
     const { getByRole, queryByRole } = render(
@@ -22,8 +65,7 @@ describe('Popover', () => {
     expect(dialog.querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'open')
 
     fireEvent.keyDown(document, { key: 'Escape' })
-    expect(getByRole('dialog').querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'closed')
-    await waitFor(() => expect(queryByRole('dialog')).toBeNull())
+    expect(queryByRole('dialog')).toBeNull()
 
     fireEvent.click(getByRole('button', { name: 'Open' }))
     await screen.findByRole('dialog')
@@ -212,6 +254,74 @@ describe('Popover', () => {
     const flowPopover = await screen.findByRole('dialog')
     await act(async () => {})
     expect(flowPopover.style.position).toBe('absolute')
+  })
+
+  it('stays arrowless and keeps the animated content surface independent of the tooltip arrow', async () => {
+    render(
+      <Popover trigger={<button type="button">Open</button>} defaultOpen>
+        Panel
+      </Popover>,
+    )
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    const content = dialog.querySelector('[data-slot="popover-content"]')
+    expect(dialog.querySelector('[data-slot="popover-arrow"]')).toBeNull()
+    expect(content).toHaveClass('minis-motion-float')
+    expect(content).not.toHaveClass('relative')
+    expect(dialog.style.transform).toMatch(/translate/)
+  })
+
+  it('retains the dialog until its owned exit animation settles', async () => {
+    render(
+      <Popover trigger={<button type="button">Open</button>} defaultOpen>
+        Panel
+      </Popover>,
+    )
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    const content = dialog.querySelector('[data-slot="popover-content"]') as HTMLElement
+    const exit = deferred<Animation>()
+    const animation = floatExitAnimation(content, exit.promise)
+    Object.defineProperty(content, 'getAnimations', { configurable: true, value: () => [animation] })
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(dialog.querySelector('[data-slot="popover-content"]')).toHaveAttribute('data-state', 'closed')
+
+    await act(async () => {
+      exit.resolve(animation)
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('ignores unrelated descendant and infinite animations while closing', async () => {
+    render(
+      <Popover trigger={<button type="button">Open</button>} defaultOpen>
+        <span data-testid="child">Panel</span>
+      </Popover>,
+    )
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => {})
+    const content = dialog.querySelector('[data-slot="popover-content"]') as HTMLElement
+    const child = screen.getByTestId('child')
+    const pending = deferred<Animation>()
+    const unrelated = floatExitAnimation(child, pending.promise)
+    const infinite = floatExitAnimation(content, pending.promise)
+    infinite.effect = {
+      target: content,
+      pseudoElement: null,
+      getComputedTiming: () => ({ duration: 120, iterations: Infinity, endTime: Infinity }),
+    } as unknown as KeyframeEffect
+    Object.defineProperty(content, 'getAnimations', {
+      configurable: true,
+      value: () => [unrelated, infinite],
+    })
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('acquires host Back while open, closes from it, and releases', async () => {

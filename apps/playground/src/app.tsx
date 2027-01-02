@@ -208,7 +208,7 @@ const playgroundVariants = tv({
     sidebarSection: 'gap-space-3 p-space-3',
     body: 'mx-auto flex w-full max-w-6xl flex-col px-space-4 py-space-4 lg:flex-row lg:items-start lg:gap-space-6',
     sidebarShell:
-      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none lg:sticky lg:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))] lg:right-auto lg:left-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:w-80 lg:shrink-0 lg:px-0 lg:opacity-100 lg:transition-none',
+      'fixed inset-x-0 top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-2))] z-20 grid max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] w-full min-w-0 grid-rows-[0fr] overflow-hidden px-space-4 opacity-0 transition-[grid-template-rows,opacity] duration-[var(--minis-navigation-panel-duration)] ease-out motion-reduce:transition-none lg:sticky lg:top-[calc(var(--minis-safe-top,0px)_+_var(--minis-size-control-lg)_+_1px_+_var(--minis-space-4))] lg:right-auto lg:left-auto lg:z-auto lg:block lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:w-80 lg:shrink-0 lg:px-0 lg:opacity-100 lg:transition-none',
     sidebarRevealInner: 'max-h-full min-h-0',
     sidebarAside:
       'flex max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-2)-var(--minis-space-4))] min-h-0 w-full flex-col gap-space-3 overflow-y-auto overscroll-contain p-space-2 lg:max-h-[calc(100dvh-var(--minis-safe-top,0px)-var(--minis-size-control-lg)-1px-var(--minis-space-4)-var(--minis-space-4))] lg:bg-transparent lg:p-0 lg:shadow-none',
@@ -232,7 +232,7 @@ const playgroundVariants = tv({
 const styles = playgroundVariants()
 
 const navLinkVariants = tv({
-  base: 'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+  base: 'min-h-control-sm w-full rounded-control px-space-2 text-size-subheadline-2 leading-subheadline-2 no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
   variants: {
     active: {
       true: 'bg-primary/10 font-weight-2 text-foreground',
@@ -815,7 +815,7 @@ function ShellLayout() {
           />
         }
         title={
-          <span className="flex min-w-0 items-center gap-space-2">
+          <Stack direction="row" gap="sm" align="center" className="min-w-0">
             <img
               src={`${import.meta.env.BASE_URL}logo.svg`}
               alt=""
@@ -830,7 +830,7 @@ function ShellLayout() {
             <Badge size="sm" className="bg-secondary text-muted-foreground" data-testid="minis-version">
               v{__MINIS_VERSION__}
             </Badge>
-          </span>
+          </Stack>
         }
         actions={
           <>

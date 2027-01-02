@@ -508,6 +508,7 @@ describe('MultiSelect', () => {
       fireEvent.click(selectTrigger)
       await waitFor(() => expect(selectTrigger).toHaveAttribute('aria-expanded', 'true'))
       fireEvent.pointerDown(multiTrigger)
+      await act(async () => {})
       fireEvent.click(multiTrigger)
       await waitFor(() => expect(selectTrigger).toHaveAttribute('aria-expanded', 'false'))
       await waitFor(() => expect(multiTrigger).toHaveAttribute('aria-expanded', 'true'))
@@ -515,6 +516,7 @@ describe('MultiSelect', () => {
       expect(document.querySelector('[data-slot="multi-select-listbox"]')).not.toBeNull()
 
       fireEvent.pointerDown(selectTrigger)
+      await act(async () => {})
       fireEvent.click(selectTrigger)
       await waitFor(() => expect(multiTrigger).toHaveAttribute('aria-expanded', 'false'))
       await waitFor(() => expect(selectTrigger).toHaveAttribute('aria-expanded', 'true'))

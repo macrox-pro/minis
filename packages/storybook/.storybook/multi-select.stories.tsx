@@ -181,12 +181,12 @@ export const RenderProps: Story = {
         defaultValue={['msk', 'spb']}
         renderValue={(option) => <span className="font-weight-2">{option.label}</span>}
         renderOption={(option, state) => (
-          <span className="flex w-full items-center justify-between gap-space-2">
+          <Stack direction="row" align="center" justify="between" gap="sm" className="w-full">
             <span>{option.label}</span>
             <span className="text-size-caption-1 leading-caption-1 text-muted-foreground">
               {state.selected ? 'Selected' : state.active ? 'Active' : state.disabled ? 'Disabled' : ''}
             </span>
-          </span>
+          </Stack>
         )}
       />
     </div>
@@ -429,14 +429,14 @@ export const ReactHookForm: Story = {
             </Field>
           )}
         />
-        <div className="flex gap-space-2">
+        <Stack direction="row" gap="sm">
           <Button type="submit" size="sm">
             Submit
           </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => reset({ cities: ['spb', 'ekb'] })}>
             Reset
           </Button>
-        </div>
+        </Stack>
         {submitted !== null ? <Text>Submitted: {submitted.join(', ') || 'none'}</Text> : null}
       </Form>
     )

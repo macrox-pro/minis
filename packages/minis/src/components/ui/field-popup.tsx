@@ -29,6 +29,8 @@ type FieldPopupProps = {
   className?: string
   /** Keeps the wide Popover at least as wide as its trigger and bounds the list height to the viewport. */
   matchTriggerWidth?: boolean
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   /** Returns true when an outside press target belongs to the field composite and keeps the popup open. */
   ignoreOutsidePress?: (target: EventTarget | null) => boolean
   children: ReactNode
@@ -91,6 +93,7 @@ function FieldPopup({
   trigger,
   className,
   matchTriggerWidth,
+  motion,
   ignoreOutsidePress,
   children,
 }: FieldPopupProps) {
@@ -110,6 +113,7 @@ function FieldPopup({
         )}
         ref={overlayRef}
         matchTriggerWidth={matchTriggerWidth}
+        motion={motion}
         ignoreOutsidePress={ignoreOutsidePress}
         role={anchored ? undefined : 'dialog'}
         mode={anchored ? 'manual' : 'click'}
@@ -120,7 +124,7 @@ function FieldPopup({
     )
   }
   return (
-    <Sheet ref={overlayRef} open={open} onOpenChange={onOpenChange} title={label} id={overlayId}>
+    <Sheet ref={overlayRef} open={open} onOpenChange={onOpenChange} title={label} id={overlayId} motion={motion}>
       {children}
     </Sheet>
   )
@@ -182,6 +186,8 @@ type FieldPopupPickerProps = {
   focusSelector: string
   /** Decorative icon rendered inside the trigger button. */
   icon: ReactNode
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   children: (controls: FieldPopupPickerContent) => ReactNode
 }
 
@@ -201,6 +207,7 @@ function FieldPopupPicker({
   disabled = false,
   focusSelector,
   icon,
+  motion,
   children,
 }: FieldPopupPickerProps) {
   const { overlayId, isOpen, setIsOpen, wide, overlayRef } = useFieldPopup({ focusSelector })
@@ -232,6 +239,7 @@ function FieldPopupPicker({
       overlayRef={overlayRef}
       label={dialogLabel}
       trigger={trigger}
+      motion={motion}
     >
       {children({ close: () => setIsOpen(false) })}
     </FieldPopup>

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { MinisPortal, useMinisTheme } from '@macrox-pro/minis'
+import { MinisPortal, Stack, useMinisTheme } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const TOKEN_SWATCHES = [
@@ -50,7 +50,7 @@ function ColorSwatches() {
 
 function TextTokenSamples() {
   return (
-    <div className="flex flex-col gap-space-2 text-size-subheadline-2 leading-subheadline-2">
+    <Stack gap="sm" className="text-size-subheadline-2 leading-subheadline-2">
       <p className="m-0">
         Foreground and <span className="text-muted-foreground">muted foreground</span> text.
       </p>
@@ -65,14 +65,14 @@ function TextTokenSamples() {
         A <span className="rounded-control border border-border">bordered</span> chip and a{' '}
         <span className="rounded-control bg-secondary">secondary</span> chip.
       </p>
-    </div>
+    </Stack>
   )
 }
 
 function PortalProbe() {
   const [showPortal, setShowPortal] = useState(false)
   return (
-    <div className="flex flex-col items-start gap-space-3 rounded-surface border border-border bg-surface p-space-4">
+    <Stack gap="md" align="start" className="rounded-surface border border-border bg-surface p-space-4">
       <p className="m-0 text-size-subheadline-2 leading-subheadline-2 text-muted-foreground">
         The probe renders through MinisPortal into the portal root and inherits the theme and accent tokens.
       </p>
@@ -94,7 +94,7 @@ function PortalProbe() {
           </div>
         </MinisPortal>
       ) : null}
-    </div>
+    </Stack>
   )
 }
 
@@ -126,7 +126,7 @@ function SpacingSamples() {
   return (
     <dl className="grid gap-space-2 text-size-caption-1 leading-caption-1">
       {SPACING.map(({ height, value }) => (
-        <div key={height} className="flex items-center gap-space-4">
+        <Stack direction="row" gap="lg" align="center" key={height}>
           <dt>
             <code>{height}</code>
           </dt>
@@ -134,7 +134,7 @@ function SpacingSamples() {
             <span className={`${height} w-24 rounded-full bg-primary`} />
             {value}
           </dd>
-        </div>
+        </Stack>
       ))}
     </dl>
   )

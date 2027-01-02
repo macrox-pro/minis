@@ -16,6 +16,7 @@ const DEFAULT_LABELS = {
   filter: 'Filter',
   clear: 'Clear',
   done: 'Done',
+  back: 'Back',
   filterActive: 'Filter active',
   minimum: 'Minimum',
   maximum: 'Maximum',

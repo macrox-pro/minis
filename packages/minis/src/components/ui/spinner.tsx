@@ -2,7 +2,6 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
-import { CheckIcon, CloseIcon } from './icons'
 
 const spinnerVariants = tv({
   base: 'relative inline-flex items-center justify-center',
@@ -23,42 +22,6 @@ const spinnerVariants = tv({
   defaultVariants: { size: 'md', color: 'accent' },
 })
 
-const spinnerRingVariants = tv({
-  base: 'animate-spin motion-reduce:animate-none',
-  variants: {
-    size: {
-      sm: 'size-icon-sm',
-      md: 'size-icon-lg',
-      lg: 'size-icon-lg',
-    },
-  },
-  defaultVariants: { size: 'md' },
-})
-
-const spinnerCenteredRingVariants = tv({
-  base: 'animate-spin motion-reduce:animate-none',
-  variants: {
-    size: {
-      sm: 'size-control-sm',
-      md: 'size-control-md',
-      lg: 'size-control-lg',
-    },
-  },
-  defaultVariants: { size: 'md' },
-})
-
-const spinnerStateIconVariants = tv({
-  base: 'pointer-events-none inline-flex items-center justify-center',
-  variants: {
-    size: {
-      sm: 'size-icon-sm',
-      md: 'size-icon-lg',
-      lg: 'size-icon-lg',
-    },
-  },
-  defaultVariants: { size: 'md' },
-})
-
 /**
  * A caller-controlled status indicator with loading, success, and error states.
  */
@@ -66,71 +29,89 @@ type SpinnerProps = ComponentProps<'span'> &
   VariantProps<typeof spinnerVariants> & {
     /** The caller-controlled presentation state. Defaults to `loading`. */
     state?: 'loading' | 'success' | 'error'
-    /**
-     * Decorative glyph for success or error, rendered in an `aria-hidden`
-     * 16/24/24px wrapper. Size it with `size-full` and inherit `currentColor`;
-     * it is ignored while loading.
-     */
-    stateIcon?: ReactNode
-    /**
-     * Decorative content centered over the default ring (for example an icon or
-     * glyph). It is shown only while loading. `children` replace built-in
-     * content and take precedence over the ring, center, or state icon.
-     */
-    center?: ReactNode
+    /** Decorative content centered above the ring in every state. */
+    children?: ReactNode
   }
 
-function Spinner({ size, color, className, children, center, state = 'loading', stateIcon, ...props }: SpinnerProps) {
-  const centered = center != null
-  const resolvedColor = color ?? (state === 'success' ? 'success' : state === 'error' ? 'destructive' : 'accent')
+function Spinner(input: SpinnerProps) {
+  const {
+    size,
+    color,
+    className,
+    children,
+    state = 'loading',
+    role,
+    'aria-live': ariaLive,
+    'aria-atomic': ariaAtomic,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
+    ...props
+  } = input
+  const resolvedColor = state === 'success' ? 'success' : state === 'error' ? 'destructive' : (color ?? 'accent')
   const statusLabel = state === 'success' ? 'Success' : state === 'error' ? 'Error' : 'Loading'
-  const ring = (
-    <svg
-      aria-hidden="true"
-      data-slot="spinner-ring"
-      className={centered ? spinnerCenteredRingVariants({ size }) : spinnerRingVariants({ size })}
-      viewBox="0 0 24 24"
-    >
-      <circle cx="12" cy="12" r={centered ? 10 : 9} fill="none" stroke="currentColor" strokeWidth="2" opacity="0.25" />
-      <path
-        d={centered ? 'M22 12a10 10 0 0 0-10-10' : 'M21 12a9 9 0 0 0-9-9'}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-    </svg>
-  )
+  const resolvedLabel = ariaLabelledBy != null ? ariaLabel : (ariaLabel ?? statusLabel)
 
   return (
     <span
-      role="status"
-      aria-live="polite"
-      aria-label={children == null ? statusLabel : undefined}
-      data-slot="spinner"
-      className={spinnerVariants({ size, color: resolvedColor, className })}
       {...props}
+      role={role ?? 'status'}
+      aria-live={ariaLive ?? 'polite'}
+      aria-atomic={ariaAtomic ?? true}
+      aria-labelledby={ariaLabelledBy}
+      aria-label={resolvedLabel}
+      data-slot="spinner"
+      data-state={state}
+      className={spinnerVariants({ size, color: resolvedColor, className })}
     >
+      <svg
+        key={state}
+        aria-hidden="true"
+        data-slot="spinner-ring"
+        data-state={state}
+        className="minis-motion-spinner-ring size-icon-lg"
+        viewBox="0 0 24 24"
+      >
+        {state === 'loading' ? (
+          <>
+            <circle
+              data-slot="spinner-track"
+              cx="12"
+              cy="12"
+              r="10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              opacity="0.25"
+            />
+            <g data-slot="spinner-loading-arc" className="minis-motion-spinner-loading-arc">
+              <path d="M22 12a10 10 0 0 0-10-10" fill="none" stroke="currentColor" strokeWidth="2" />
+            </g>
+          </>
+        ) : (
+          <circle
+            data-slot="spinner-terminal-ring"
+            cx="12"
+            cy="12"
+            r="10"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset="0"
+            className="minis-motion-spinner-terminal-ring"
+          />
+        )}
+      </svg>
       {children != null ? (
-        children
-      ) : state === 'loading' ? (
-        <>
-          {ring}
-          {centered ? (
-            <span
-              data-slot="spinner-center"
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            >
-              {center}
-            </span>
-          ) : null}
-        </>
-      ) : (
-        <span data-slot="spinner-state-icon" aria-hidden="true" className={spinnerStateIconVariants({ size })}>
-          {stateIcon ??
-            (state === 'success' ? <CheckIcon className="size-full" /> : <CloseIcon className="size-full" />)}
+        <span
+          data-slot="spinner-content"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          {children}
         </span>
-      )}
+      ) : null}
     </span>
   )
 }

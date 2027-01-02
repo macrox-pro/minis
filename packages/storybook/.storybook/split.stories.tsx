@@ -3,7 +3,7 @@ import { IconArchive, IconInbox, IconSettings } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Cell, Divider, List, Split, Tabbar, Text, Title, useSplit } from '@macrox-pro/minis'
+import { Cell, Divider, List, Split, Stack, Tabbar, Text, Title, useSplit } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 type Section = 'inbox' | 'archive' | 'settings'
@@ -86,13 +86,13 @@ export const Default: Story = {
         className="min-h-80 overflow-hidden rounded-surface border border-border"
         menu={<Menu value={value} onValueChange={setValue} />}
         content={
-          <div className="flex flex-col gap-space-2 p-space-4">
+          <Stack gap="sm" className="p-space-4">
             <Title>{current?.label}</Title>
             <Text>
               The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The
               content pane fills the rest.
             </Text>
-          </div>
+          </Stack>
         }
       />
     )
@@ -112,13 +112,13 @@ export const Narrow: Story = {
         className="min-h-80 overflow-hidden rounded-surface border border-border"
         menu={<Menu value={value} onValueChange={setValue} />}
         content={
-          <div className="flex flex-col gap-space-2 p-space-4">
+          <Stack gap="sm" className="p-space-4">
             <Title>{current?.label}</Title>
             <Text>
               The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The
               content pane fills the rest.
             </Text>
-          </div>
+          </Stack>
         }
       />
     )
@@ -140,13 +140,13 @@ export const MenuEnd: Story = {
         className="min-h-80 overflow-hidden rounded-surface border border-border"
         menu={<Menu value={value} onValueChange={setValue} />}
         content={
-          <div className="flex flex-col gap-space-2 p-space-4">
+          <Stack gap="sm" className="p-space-4">
             <Title>{current?.label}</Title>
             <Text>
               The menu pane is a Cell list with icons from the desktop width and a Tabbar with icons below it. The
               content pane fills the rest.
             </Text>
-          </div>
+          </Stack>
         }
       />
     )
@@ -159,10 +159,10 @@ export const ContentOnly: Story = {
     <Split
       className="min-h-40 overflow-hidden rounded-surface border border-border"
       content={
-        <div className="flex flex-col gap-space-2 p-space-4">
+        <Stack gap="sm" className="p-space-4">
           <Title>Inbox</Title>
           <Text>Without a `menu` the content pane takes the full width.</Text>
-        </div>
+        </Stack>
       }
     />
   ),

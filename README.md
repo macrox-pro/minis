@@ -15,6 +15,8 @@
   <a href="https://macrox-pro.github.io/minis/storybook/">Storybook</a>
 </p>
 
+<p>MINIS is in early development; component APIs and behavior may change between releases.</p>
+
 - Standalone root (`@macrox-pro/minis`): UI components, tokens, pure `MinisProvider`, portals, overlays, date inputs, navigation helpers, and the router adapter with no `@unibridge/*` requirement.
 - Optional integration (`@macrox-pro/minis/unibridge`): unibridge-aware `MinisProvider` (auto-mounts or nests `UnibridgeProvider`, forwards viewport/fallbacks/controls, host scheme/colors, safe-area/theme CSS vars) plus `fromUnibridgeThemeColors`.
 

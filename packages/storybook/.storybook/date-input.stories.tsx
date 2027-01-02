@@ -57,7 +57,7 @@ const meta: Meta<typeof DateInput> = {
       },
     },
   },
-  title: 'Forms/DateInput',
+  title: 'Date and Time/DateInput',
   component: DateInput,
   args: { 'aria-label': 'Start date', locale: 'en-US', placeholder: 'MM/DD/YYYY' },
   argTypes: { size: sizeControl, picker: { control: 'boolean' } },

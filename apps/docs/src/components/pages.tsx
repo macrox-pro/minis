@@ -38,7 +38,7 @@ const pageVariants = tv({
     pager: 'grid grid-cols-1 gap-space-3 border-t border-border pt-space-4 sm:grid-cols-2',
     relatedList: 'm-0 flex list-none flex-wrap gap-space-2 p-0',
     relatedLink:
-      'inline-flex min-h-control-sm items-center rounded-control border border-border bg-surface px-space-2 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline transition-colors duration-150 hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
+      'inline-flex min-h-control-sm items-center rounded-control border border-border bg-surface px-space-2 text-size-subheadline-2 leading-subheadline-2 text-foreground no-underline transition-colors duration-[var(--minis-navigation-color-duration)] hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))] hover:no-underline focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none',
   },
 })
 

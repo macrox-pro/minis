@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react'
+import type { ReactElement, ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Pagination } from './pagination'
@@ -105,5 +106,133 @@ describe('Pagination', () => {
     expect(pages()).toEqual(['1', '2', '3'])
     rerender(<Pagination pageCount={1} />)
     expect(pages()).toEqual(['1'])
+  })
+
+  it('bounds numeric controls and inert ellipses around the current window', () => {
+    const { container } = render(<Pagination page={6} pageCount={12} siblingCount={1} />)
+    expect(container.querySelectorAll('[data-slot="pagination-page"]')).toHaveLength(5)
+    expect(container.querySelectorAll('[data-slot="pagination-ellipsis"]')).toHaveLength(2)
+    for (const ellipsis of container.querySelectorAll('[data-slot="pagination-ellipsis"]')) {
+      expect(ellipsis).toHaveAttribute('aria-hidden', 'true')
+      expect(ellipsis.tagName).toBe('SPAN')
+    }
+  })
+
+  it('requires pageCount and never renders children or a fallback at runtime', () => {
+    const PaginationLegacy = Pagination as unknown as (props: {
+      pageCount?: number
+      children?: ReactNode
+    }) => ReactElement
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const { container, queryByText } = render(
+        <PaginationLegacy pageCount={undefined}>
+          <button type="button">Load more</button>
+        </PaginationLegacy>,
+      )
+      expect(queryByText('Load more')).toBeNull()
+      expect(container.querySelectorAll('[data-slot="pagination-page"]')).toHaveLength(0)
+      expect(container.querySelector('[data-slot="pagination-prev"]')).toBeDisabled()
+      expect(container.querySelector('[data-slot="pagination-next"]')).toBeDisabled()
+      expect(container.querySelector('[aria-current="page"]')).toBeNull()
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
+
+  it('rejects a missing pageCount and legacy children at type level', () => {
+    // @ts-expect-error pageCount is required
+    const missingCount = <Pagination page={1} />
+    const withChildren = (
+      // @ts-expect-error children are not part of the Pagination contract
+      <Pagination pageCount={2}>
+        <span>Legacy</span>
+      </Pagination>
+    )
+    expect(missingCount).toBeTruthy()
+    expect(withChildren).toBeTruthy()
+  })
+
+  it('renders caller icons with preserved accessible names and decorative wrappers', () => {
+    const onPageChange = vi.fn()
+    const { getByRole, getByTestId } = render(
+      <Pagination
+        page={2}
+        pageCount={3}
+        onPageChange={onPageChange}
+        previousLabel="Earlier"
+        nextLabel="Later"
+        previousIcon={<svg data-testid="prev-icon" />}
+        nextIcon={<svg data-testid="next-icon" />}
+      />,
+    )
+    const previous = getByRole('button', { name: 'Earlier' })
+    const next = getByRole('button', { name: 'Later' })
+    expect(previous).toHaveAttribute('data-slot', 'pagination-prev')
+    expect(next).toHaveAttribute('data-slot', 'pagination-next')
+    expect(previous).not.toHaveTextContent('Earlier')
+    expect(next).not.toHaveTextContent('Later')
+    expect(previous).toHaveClass('size-control-sm')
+    const iconWrapper = getByTestId('prev-icon').parentElement
+    expect(iconWrapper).toHaveAttribute('aria-hidden', 'true')
+    expect(iconWrapper).toHaveAttribute('data-slot', 'pagination-previous-icon')
+    fireEvent.click(next)
+    expect(onPageChange).toHaveBeenCalledExactlyOnceWith(3)
+    fireEvent.click(previous)
+    expect(onPageChange).toHaveBeenLastCalledWith(1)
+  })
+
+  it('mixes an icon direction with a visible label direction', () => {
+    const { getByRole } = render(
+      <Pagination page={2} pageCount={3} previousIcon={<svg aria-hidden="true" />} nextLabel="Nächste Seite" />,
+    )
+    expect(getByRole('button', { name: 'Previous' })).not.toHaveTextContent('Previous')
+    expect(getByRole('button', { name: 'Nächste Seite' })).toHaveTextContent('Nächste Seite')
+  })
+
+  it('disables directional activation at boundaries and zero pages without reporting changes', () => {
+    const onPageChange = vi.fn()
+    const { getByRole, queryByRole, rerender } = render(
+      <Pagination page={1} pageCount={3} onPageChange={onPageChange} />,
+    )
+    fireEvent.click(getByRole('button', { name: 'Previous' }))
+    expect(onPageChange).not.toHaveBeenCalled()
+    rerender(<Pagination page={3} pageCount={3} onPageChange={onPageChange} />)
+    fireEvent.click(getByRole('button', { name: 'Next' }))
+    expect(onPageChange).not.toHaveBeenCalled()
+
+    rerender(<Pagination pageCount={0} onPageChange={onPageChange} />)
+    expect(queryByRole('button', { name: 'Previous' })).toBeDisabled()
+    expect(queryByRole('button', { name: 'Next' })).toBeDisabled()
+    expect(queryByRole('button', { name: '1' })).toBeNull()
+  })
+
+  it('keeps focus on a surviving page control when the window shifts', () => {
+    const { getByRole } = render(<Pagination defaultPage={5} pageCount={12} />)
+    const pageSix = getByRole('button', { name: '6' })
+    pageSix.focus()
+    expect(document.activeElement).toBe(pageSix)
+
+    fireEvent.click(getByRole('button', { name: 'Next' }))
+
+    const surviving = getByRole('button', { name: '6' })
+    expect(surviving).toBe(pageSix)
+    expect(surviving).toHaveAttribute('aria-current', 'page')
+    expect(document.activeElement).toBe(pageSix)
+  })
+
+  it('exposes long directional labels without clipping their accessible names', () => {
+    const { getByRole } = render(
+      <Pagination
+        pageCount={3}
+        page={2}
+        previousLabel="Vorherige Seite"
+        nextLabel="Nächste Seite mit einem sehr langen Namen"
+      />,
+    )
+    expect(getByRole('button', { name: 'Vorherige Seite' })).toHaveTextContent('Vorherige Seite')
+    expect(getByRole('button', { name: 'Nächste Seite mit einem sehr langen Namen' })).toHaveTextContent(
+      'Nächste Seite mit einem sehr langen Namen',
+    )
   })
 })

@@ -30,11 +30,11 @@ const tabbarRecipe = defineVariants({
       none: {},
       'scale-down': {
         content:
-          'motion-safe:transition-transform motion-safe:duration-[120ms] motion-safe:ease-out motion-safe:group-active:scale-[0.94]',
+          'motion-safe:transition-transform motion-safe:duration-[var(--minis-tabbar-press-duration)] motion-safe:ease-out motion-safe:group-active:scale-[0.94]',
       },
       'scale-up': {
         content:
-          'motion-safe:transition-transform motion-safe:duration-[120ms] motion-safe:ease-out motion-safe:group-active:scale-[1.06]',
+          'motion-safe:transition-transform motion-safe:duration-[var(--minis-tabbar-press-duration)] motion-safe:ease-out motion-safe:group-active:scale-[1.06]',
       },
     },
   },

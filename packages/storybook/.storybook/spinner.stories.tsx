@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useRef, useState } from 'react'
-import { IconLoader2, IconSparkles, IconUpload } from '@tabler/icons-react'
+import { IconLoader2, IconUpload } from '@tabler/icons-react'
 
 import { Button, Spinner, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
@@ -10,7 +10,7 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'Spinner presents caller-controlled loading, success, or error states. Loading uses a reduced-motion-safe ring; completion states use static success/destructive colors and private check/close glyphs. Explicit `color` wins, and `stateIcon` replaces a completion glyph. `center` decorates only the loading ring; children replace built-in content and its automatic label.',
+          'Spinner presents caller-controlled loading, success, or error states. Its 24px ring remains visible in every state. `children` is the only centered decorative content slot and stays mounted while the ring changes. Success and error use semantic full circles, with an accessible state name and reduced-motion-safe transitions.',
       },
     },
   },
@@ -20,8 +20,6 @@ const meta: Meta<typeof Spinner> = {
     size: sizeControl,
     color: { control: 'inline-radio', options: ['accent', 'primary', 'muted', 'destructive', 'success'] },
     state: { control: 'inline-radio', options: ['loading', 'success', 'error'] },
-    stateIcon: { control: false },
-    center: { control: false },
   },
 }
 
@@ -31,7 +29,7 @@ type Story = StoryObj<typeof Spinner>
 
 export const Default: Story = {
   parameters: desc(
-    'The default loading state uses the accent color, a reduced-motion-safe ring, and a polite Loading status. State changes stay caller-owned.',
+    'The default loading state uses the accent quarter arc over a subtle track and announces Loading. The state remains caller-controlled.',
   ),
 }
 
@@ -44,18 +42,18 @@ export const Sizes: Story = {
     </Stack>
   ),
   parameters: desc(
-    'Three sizes: `sm`, `md` (default), and `lg`. The control boxes are 32/40/48px; no-center rings are 16/24/24px, while rings with `center` fill their control boxes.',
+    'The control boxes are 32/40/48px at `sm`, `md`, and `lg`. Each state uses the same 24px ring, so the ring geometry stays consistent across sizes.',
   ),
 }
 
 export const SizeSm: Story = {
   args: { size: 'sm' },
-  parameters: desc('The small size fits inside compact rows and captions.'),
+  parameters: desc('The small control fits inside compact rows and captions.'),
 }
 
 export const SizeLg: Story = {
   args: { size: 'lg' },
-  parameters: desc('The large size suits a full-area loading state.'),
+  parameters: desc('The large control suits a full-area loading state.'),
 }
 
 export const Colors: Story = {
@@ -69,23 +67,23 @@ export const Colors: Story = {
     </Stack>
   ),
   parameters: desc(
-    'Five semantic colors: `accent`, `primary`, `muted`, `destructive`, and `success`. State defaults are accent for loading, success for success, and destructive for error; an explicit color wins.',
+    'Loading accepts the semantic `accent`, `primary`, `muted`, `destructive`, and `success` colors. Terminal success and error states always use their semantic success and destructive colors.',
   ),
 }
 
 export const CustomContent: Story = {
   render: () => (
     <Spinner size="lg" aria-label="Syncing">
-      <IconLoader2 aria-hidden="true" className="size-full animate-spin motion-reduce:animate-none" />
+      <IconLoader2 aria-hidden="true" className="size-icon-lg" />
     </Spinner>
   ),
   parameters: desc(
-    'Children replace all built-in content and the automatic state label. Pass `aria-label` for custom content.',
+    'Children add stationary decorative content above the ring in every state. They do not replace the ring or generated state name; this example supplies its own accessible label.',
   ),
 }
 
-export const CenterContent: Story = {
-  render: () => {
+export const StateFlow: Story = {
+  render: function StateFlowStory() {
     const [flow, setFlow] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
     const actionRef = useRef<HTMLButtonElement>(null)
     const restoreFocus = useRef(false)
@@ -103,34 +101,26 @@ export const CenterContent: Story = {
 
     return (
       <Stack direction="column" gap="lg">
-        <Stack direction="row" align="center" gap="lg">
-          <Spinner
-            aria-hidden="true"
-            size="sm"
-            color="muted"
-            center={<IconUpload aria-hidden="true" className="size-icon-sm" />}
-          />
-          <Spinner
-            aria-hidden="true"
-            size="md"
-            color="muted"
-            center={<IconUpload aria-hidden="true" className="size-icon-md" />}
-          />
-          <Spinner
-            aria-hidden="true"
-            size="lg"
-            color="muted"
-            center={<IconUpload aria-hidden="true" className="size-icon-lg" />}
-          />
+        <Stack direction="row" align="center" gap="lg" aria-hidden="true">
+          <Spinner size="sm" color="muted">
+            <IconUpload className="size-icon-sm" />
+          </Spinner>
+          <Spinner size="md" color="muted">
+            <IconUpload className="size-icon-md" />
+          </Spinner>
+          <Spinner size="lg" color="muted">
+            <IconUpload className="size-icon-lg" />
+          </Spinner>
         </Stack>
-        <div className="flex flex-wrap items-center gap-space-3">
-          {flow === 'idle' ? null : (
-            <Spinner
-              size="md"
-              state={flow}
-              center={flow === 'loading' ? <IconUpload aria-hidden="true" className="size-icon-md" /> : undefined}
-            />
-          )}
+        <Stack direction="row" align="center" gap="sm">
+          {flow !== 'idle' ? (
+            <>
+              <Spinner size="md" state={flow}>
+                <IconUpload aria-hidden="true" className="size-icon-md" />
+              </Spinner>
+              <span aria-live="off">Status: {flow}.</span>
+            </>
+          ) : null}
           <Stack direction="row" align="center" gap="sm">
             {flow === 'idle' ? (
               <Button ref={actionRef} type="button" onClick={() => transition('loading')}>
@@ -153,20 +143,25 @@ export const CenterContent: Story = {
               </Button>
             ) : null}
           </Stack>
-        </div>
+        </Stack>
       </Stack>
     )
   },
   parameters: desc(
-    'The top three centered Upload size samples are decorative and hidden from the accessibility tree. Each icon keeps its 16/20/24px size while the loading ring fills its 32/40/48px control. The lower flow starts idle with no Spinner, then Start shows loading, Succeed or Fail shows a static semantic completion state, and Retry returns to idle. The transition is local, the flow exposes exactly one polite status while active, and keyboard focus follows the primary sibling Button.',
+    'Start enters loading, Succeed and Fail exercise both terminal circles, and Retry returns to idle. The Upload content stays in one centered slot while the ring layer changes. A visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.',
   ),
 }
 
-export const StateIconOverride: Story = {
+export const TerminalContent: Story = {
   render: () => (
-    <Spinner size="lg" state="success" stateIcon={<IconSparkles aria-hidden="true" className="size-full" />} />
+    <Stack direction="row" align="center" gap="md">
+      <Spinner state="success" aria-label="Upload complete">
+        <IconUpload aria-hidden="true" className="size-icon-md" />
+      </Spinner>
+      <span>Upload complete</span>
+    </Stack>
   ),
   parameters: desc(
-    'A caller-provided decorative `stateIcon` replaces the private completion glyph. It fills the fixed wrapper and inherits the success color; the accessible Success label stays automatic.',
+    'Caller content can remain centered with a complete semantic success circle. The adjacent text makes the result visible without relying on color.',
   ),
 }

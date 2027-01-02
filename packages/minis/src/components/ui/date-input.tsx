@@ -54,6 +54,8 @@ type DateInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     isDateDisabled?: (date: Date) => boolean
     /** Shows the trailing calendar button and opens the date overlay. Defaults to `false`. */
     picker?: boolean
+    /** Per-surface enter and exit durations in milliseconds. */
+    motion?: { enter?: number; exit?: number }
     /** The day marked as today inside the picker calendar; defaults to the live current local day. */
     today?: Date
     /** One pin per local day, forwarded to the picker calendar. The last entry for a day wins. */
@@ -80,6 +82,7 @@ type DateInputPickerProps = {
   dayTypes?: Record<string, DayTypeStyle>
   openLabel: string
   dialogTitle: string
+  motion?: { enter?: number; exit?: number }
   previousMonthLabel?: string
   nextMonthLabel?: string
   onSelect: (date: Date) => void
@@ -106,6 +109,7 @@ function DateInputPicker({
   dayTypes,
   openLabel,
   dialogTitle,
+  motion,
   previousMonthLabel,
   nextMonthLabel,
   onSelect,
@@ -118,6 +122,7 @@ function DateInputPicker({
       disabled={disabled}
       focusSelector={calendarFocusSelector}
       icon={<CalendarIcon />}
+      motion={motion}
     >
       {({ close }) => (
         <Calendar
@@ -172,6 +177,7 @@ function DateInput(controlProps: DateInputProps) {
     maxDate,
     isDateDisabled,
     picker = false,
+    motion,
     today,
     pins,
     pinTypes,
@@ -223,6 +229,7 @@ function DateInput(controlProps: DateInputProps) {
       dayTypes={dayTypes}
       openLabel={openLabel}
       dialogTitle={dialogTitle}
+      motion={motion}
       previousMonthLabel={previousMonthLabel}
       nextMonthLabel={nextMonthLabel}
       onSelect={(date) => commit(date)}

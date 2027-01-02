@@ -83,6 +83,8 @@ type DatePickerProps = Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaul
   defaultOpen?: boolean
   /** Called when the overlay requests opening or closing. */
   onOpenChange?: (open: boolean) => void
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   /** Visible title in the narrow Sheet and accessible name of the overlay dialog. Defaults to `"Choose date"`. */
   dialogTitle?: string
 }
@@ -110,6 +112,7 @@ function DatePicker(controlProps: DatePickerProps) {
     open,
     defaultOpen,
     onOpenChange,
+    motion,
     dialogTitle = DEFAULT_LABELS.chooseDate,
     previousMonthLabel,
     nextMonthLabel,
@@ -205,6 +208,7 @@ function DatePicker(controlProps: DatePickerProps) {
       overlayRef={overlayRef}
       label={dialogTitle}
       trigger={trigger}
+      motion={motion}
     >
       {calendar}
     </FieldPopup>

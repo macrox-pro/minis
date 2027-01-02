@@ -12,6 +12,38 @@ const items = [
   { id: 'delete', label: 'Delete', icon: <IconTrash size={16} stroke={1.75} /> },
 ]
 
+const nestedItems = [
+  {
+    id: 'file',
+    label: 'File',
+    items: [
+      {
+        id: 'export',
+        label: 'Export',
+        items: [
+          { id: 'download-pdf', label: 'Download PDF' },
+          { id: 'download-csv', label: 'Download CSV' },
+        ],
+      },
+      { id: 'rename-file', label: 'Rename file' },
+    ],
+  },
+  {
+    id: 'share',
+    label: 'Share',
+    items: [
+      { id: 'copy-link', label: 'Copy link' },
+      { id: 'share-email', label: 'Send by email' },
+    ],
+  },
+  {
+    id: 'unavailable',
+    label: 'Unavailable actions',
+    disabled: true,
+    items: [{ id: 'blocked', label: 'Blocked action' }],
+  },
+]
+
 const meta: Meta<typeof Dropdown> = {
   title: 'Overlays/Dropdown',
   component: Dropdown,
@@ -101,4 +133,54 @@ export const Blocked: Story = {
     disabled: true,
   },
   parameters: desc('A disabled Dropdown keeps its trigger visibly disabled and ignores requests to open.'),
+}
+
+export const Nested: Story = {
+  render: function NestedDropdownStory() {
+    const [lastAction, setLastAction] = useState('')
+    return (
+      <div className="w-72">
+        <Dropdown
+          trigger={
+            <Button type="button" variant="outline">
+              File actions
+            </Button>
+          }
+          items={nestedItems}
+          onAction={setLastAction}
+        />
+        <p aria-live="polite" className="mt-space-2 text-size-caption-1 leading-caption-1 text-muted-foreground">
+          {lastAction ? `Last action: ${lastAction}` : 'Open File → Export to reach a third level.'}
+        </p>
+      </div>
+    )
+  },
+  parameters: desc(
+    'Desktop menus cascade on hover or click. Use ArrowDown/ArrowUp, Enter/Space or the forward arrow to open a branch; the reverse arrow, Escape and host Back return one level. Disabled and empty branches stay inert.',
+  ),
+}
+
+export const MobileDrilldown: Story = {
+  render: function MobileDrilldownStory() {
+    const [lastAction, setLastAction] = useState('')
+    return (
+      <div className="w-full max-w-72">
+        <Dropdown
+          trigger={
+            <Button type="button" variant="outline">
+              File actions
+            </Button>
+          }
+          items={nestedItems}
+          onAction={setLastAction}
+        />
+        <p aria-live="polite" className="mt-space-2 text-size-caption-1 leading-caption-1 text-muted-foreground">
+          {lastAction ? `Last action: ${lastAction}` : 'At narrow widths, open File then use Back to return.'}
+        </p>
+      </div>
+    )
+  },
+  parameters: desc(
+    'Below 48rem, touch and pen input use one menu panel with drill-down. Each level is named, and Back, Escape or host Back returns focus to the branch that opened it. Resize the preview below 48rem to inspect the touch-sized layout.',
+  ),
 }

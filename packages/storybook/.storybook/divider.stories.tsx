@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Divider, Text } from '@macrox-pro/minis'
+import { Divider, Stack, Text } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Divider> = {
@@ -12,7 +12,7 @@ const meta: Meta<typeof Divider> = {
       },
     },
   },
-  title: 'Display/Divider',
+  title: 'Layout/Divider',
   component: Divider,
   argTypes: {
     orientation: { control: 'inline-radio', options: ['horizontal', 'vertical'] },
@@ -26,11 +26,11 @@ type Story = StoryObj<typeof Divider>
 
 export const Default: Story = {
   render: (args) => (
-    <div className="flex max-w-sm flex-col gap-space-3">
+    <Stack gap="md" className="max-w-sm">
       <Text>Account details stay above the rule.</Text>
       <Divider {...args} />
       <Text>Billing details stay below the rule.</Text>
-    </div>
+    </Stack>
   ),
   parameters: desc('A horizontal Divider between two content blocks. The default line is decorative.'),
 }
@@ -38,11 +38,11 @@ export const Default: Story = {
 export const Vertical: Story = {
   args: { orientation: 'vertical' },
   render: (args) => (
-    <div className="flex h-16 max-w-sm items-stretch gap-space-3">
+    <Stack direction="row" gap="md" className="h-16 max-w-sm">
       <Text>Inbox</Text>
       <Divider {...args} />
       <Text>Archive</Text>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'A vertical Divider in a row that already has height. `self-stretch` takes that height; the story does not invent a height token.',
@@ -51,18 +51,18 @@ export const Vertical: Story = {
 
 export const DecorativeAndSemantic: Story = {
   render: () => (
-    <div className="flex max-w-sm flex-col gap-space-4">
-      <div className="flex flex-col gap-space-2">
+    <Stack gap="lg" className="max-w-sm">
+      <Stack gap="sm">
         <Text>Decorative, hidden from the accessibility tree.</Text>
         <Divider />
         <Text>The default `decorative` value is true.</Text>
-      </div>
-      <div className="flex flex-col gap-space-2">
+      </Stack>
+      <Stack gap="sm">
         <Text>Semantic separator, announced as a group boundary.</Text>
         <Divider decorative={false} />
         <Text>Set `decorative={false}` to expose `role="separator"`.</Text>
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: desc(
     'Decorative and semantic Dividers side by side. Decorative stays `aria-hidden`; semantic uses `role="separator"`.',

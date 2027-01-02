@@ -43,6 +43,24 @@ afterEach(() => {
 })
 
 describe('DatePicker', () => {
+  it('forwards motion to both responsive portal branches', async () => {
+    const media = stubMatchMedia({ md: true })
+    const wide = render(<DatePicker defaultOpen today={TODAY} motion={{ enter: 0, exit: 440 }} aria-label="Date" />)
+    const popover = await showDialog('popover')
+    expect(popover.style.getPropertyValue('--minis-float-in-duration')).toBe('0ms')
+    expect(popover.style.getPropertyValue('--minis-float-out-duration')).toBe('440ms')
+    wide.unmount()
+
+    media.set({ md: false })
+    render(<DatePicker defaultOpen today={TODAY} motion={{ enter: 80, exit: 320 }} aria-label="Date" />)
+    const sheet = await showDialog('sheet')
+    const backdrop = document.querySelector<HTMLElement>('[data-slot="sheet-backdrop"]')
+    expect(backdrop).not.toBeNull()
+    expect(backdrop!.style.getPropertyValue('--minis-backdrop-in-duration')).toBe('80ms')
+    expect(backdrop!.style.getPropertyValue('--minis-sheet-out-duration')).toBe('320ms')
+    expect(sheet.style.getPropertyValue('--minis-sheet-out-duration')).toBe('320ms')
+  })
+
   describe('selection and overlay', () => {
     it('shows the default placeholder or the formatted selected date by locale', () => {
       const { container: empty } = render(<DatePicker today={TODAY} />)

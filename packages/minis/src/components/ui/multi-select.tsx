@@ -210,6 +210,10 @@ type MultiSelectCommonProps = Omit<
   defaultOpen?: boolean
   /** Called when the popup requests opening or closing. */
   onOpenChange?: (open: boolean) => void
+  /** Typeahead buffer reset in milliseconds; zero makes each key a fresh search. */
+  typeaheadDelay?: number
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   /** Virtualizes filtered popup rows above 50 items by default. Set false to render all rows. */
   virtual?: boolean
   /** Custom option filter; receives the raw query and replaces the label substring match. */
@@ -295,6 +299,8 @@ function MultiSelect(controlProps: MultiSelectProps) {
     open,
     defaultOpen,
     onOpenChange,
+    typeaheadDelay,
+    motion,
     searchable = true,
     filterOption,
     virtual,
@@ -589,6 +595,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
     open: isOpen,
     searchable: isEditable || searchablePopup,
     multiple: true,
+    typeaheadDelay,
     onSelect: handleSelectOption,
     onCreate: isEditable ? handleCreateOption : undefined,
     onEmptyBackspace: handleEmptyBackspace,
@@ -831,6 +838,7 @@ function MultiSelect(controlProps: MultiSelectProps) {
         )
       }
       className="w-[min(20rem,calc(100vw-1rem))] p-space-2"
+      motion={motion}
     >
       {popup}
     </FieldPopup>

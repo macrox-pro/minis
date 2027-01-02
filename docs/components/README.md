@@ -1,58 +1,143 @@
-# Component Catalog — `@macrox-pro/minis`
+# Component Catalog — @macrox-pro/minis
 
-The **group taxonomy** is locked. The **design decisions** in this README are locked. Remaining component APIs, concrete visuals, and token values are not. This folder is not permission to implement.
+The owner-approved catalog taxonomy is recorded in [ADR 0046](../decisions/0046-catalog.md). The group order and 80 component rows below are locked for this refinement. Component APIs, visuals and token values still require their own approved specs; this catalog is not permission to implement.
 
-Delivery is **catalog-first refinement**, the same rule as in `AGENTS.md`: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec (`docs/plans/component-spec-template.md`). Do not invent APIs, tokens, or names.
-
-| Field                | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Taxonomy             | **Locked** — purpose-first, nine groups (2026-12-18)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| Design               | **Locked** — owner decisions (2026-12-19, extended 2026-12-20) in **Locked design decisions** below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| What is locked       | The groups below, their purposes, the Collections / Display / Feedback split, the exclusions, the cross-cutting rules, and the design decisions recorded below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| What is not locked   | Remaining export names, unspecified props, concrete token values, remaining visuals, and build order. Illustrative roles and locked design decisions are not a queue.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Delivery             | **Catalog-first refinement** — land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Component code       | `packages/minis/src/components/ui/` holds the named catalog at a 40% behavior pass: each export has usable state, keyboard, selection, form value, open/close, dates, or rows the owner can try in Storybook. Includes `ProseList`, `CalendarStrip`, `Timeline`, `Card`, `Banner`, `Table`, `Stack`, and `FixedBar`. `Image` accepts locked `fit` `cover` \| `contain`; the default `fit` stays unlocked. Storybook includes forms `react-hook-form` and TanStack Table integration stories. Overlays acquire the optional host Back through the shared binder context (`DialogSurface` for Modal/Sheet/ActionSheet, click-mode `FloatingSurface` for Popover; no-op standalone). |
-| Group files          | Analytics, one file per group, only when that group is taken into research. Today: [`typography.md`](./typography.md) and [`layout.md`](./layout.md). This lock does not add files.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Language             | English                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Where the lock lives | This README. `docs/decisions/` records toolchain and architecture choices, not UI taxonomy or catalog design, so there is no catalog ADR.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-
-Owner confirmation of this taxonomy and of the design decisions below is the decision. Rows inside a group file stay proposals until that group's spec is approved.
+| Field                | Value                                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Taxonomy             | Accepted on 2027-01-02: ten purpose-first groups and 80 rows, including three parts.                                                     |
+| Design               | Existing owner decisions remain in Locked design decisions below. Component-specific changes are recorded in ADRs 0037–0045.             |
+| What is locked       | Group ids, titles, order, primary purposes, 80 row mappings and the existing locked design decisions.                                    |
+| Delivery             | Catalog-first refinement. A runtime change requires its approved component spec and evidence.                                            |
+| Component code       | The existing UI package continues to own the named component implementations. This table does not grant API or implementation authority. |
+| Group files          | Analytics currently lives in typography.md and layout.md. This catalog does not require a new analytics file.                            |
+| Language             | English.                                                                                                                                 |
+| Where the lock lives | This README mirrors [ADR 0046](../decisions/0046-catalog.md), which records the approved taxonomy and migration.                         |
 
 ---
 
 ## Locked groups
 
-Group by **primary purpose**. An ambiguous component gets one home. Do not merge Collections with Display or Feedback. Do not revive a "Lists & content" group.
+Group by primary purpose. An ambiguous component gets one home. Collections, Display and Feedback remain distinct. The owner-approved list below supersedes the former nine-group lock.
 
-| #   | Group       | Primary purpose       | Illustrative roles (not a build queue)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| --- | ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Typography  | Text hierarchy        | `LargeTitle`, `Title`, `Headline`, `Subheadline`, `Text`, `Caption` — analytics in [`typography.md`](./typography.md); exports shipped (see typography.md). Article roles: `Prose`, `Code`, `Blockquote`; article lists (`ProseList`, export locked 2026-12-20)                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 2   | Actions     | Trigger work          | `Button`, `IconButton`, `ButtonGroup`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 3   | Forms       | Enter / choose values | `Input`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `NativeSelect`, `Select`, `MultiSelect`, `Slider`, `Field`, `Label`, `Form`, `PinInput`, `CalendarStrip`, `Calendar`, `CalendarRange`, `DatePicker`, `DateInput`, `TimeInput`, `TimePicker`, `ColorPicker`                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| 4   | Collections | Browse / pick rows    | `List`, `Cell`, `Section`, `Accordion`, `Timeline`, `Steps`, `TreeView`. Article lists do not reuse `List`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 5   | Display     | Media / meta          | `Avatar`, `AvatarStack`, `Image`, `Badge`, `Tag`, `AspectRatio`. `Card` sits here **provisionally** (open). `Banner` sits here or in Feedback by its primary purpose (locked rule, see below). `Table` with `TableHead` and `TableFooter` parts is locked here (see below)                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| 6   | Feedback    | State                 | `Spinner`, `Progress`, `CircularProgress`, `Skeleton`, `Snackbar`, `Placeholder`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| 7   | Overlays    | Temporary surfaces    | `Modal`, `Sheet`, `ActionSheet`, `Popover`, `Tooltip`, `Dropdown`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 8   | Navigation  | Move within the app   | `Tabs`, `Tabbar`, `SegmentedControl`, `Breadcrumbs`, `Pagination`, `Link`. Not host Header or Back                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| 9   | Layout      | Structure space       | Layout principle locked 2026-12-20 (see below). Export identifiers locked: `Stack`, `FixedBar` (2026-12-20). Owner locked `Split` on 2026-12-21 as the desktop layout with menu and content. `menuPosition` is `start` \| `end` (default `start`). Below `md` the caller menu sits at the bottom. Safe-area spacing stays the existing `pt-safe-*` utilities in styles; no component. `NavBar` (owner-approved export identifier) is the adaptive top bar built on `FixedBar` with caller-owned `leading`, `title`, and `actions` slots; host fallback controls stay app-owned through `ControlSlot` (ADR 0006, ADR 0013 update). The Layout spec for `Stack` and `FixedBar` is still open. |
+| #   | Group         | Primary purpose                                   | Rows |
+| --- | ------------- | ------------------------------------------------- | ---: |
+| 1   | Typography    | Text hierarchy and article content                |   10 |
+| 2   | Actions       | Trigger work and choose pressed actions           |    5 |
+| 3   | Forms         | Enter and choose non-temporal values              |   14 |
+| 4   | Date and Time | Enter, browse and choose temporal values          |    7 |
+| 5   | Collections   | Browse ordered or grouped content                 |    6 |
+| 6   | Display       | Show media, metadata and authored content         |   10 |
+| 7   | Feedback      | Show activity, completion and empty/pending state |    5 |
+| 8   | Overlays      | Present temporary surfaces and notifications      |    8 |
+| 9   | Navigation    | Move within the app                               |    7 |
+| 10  | Layout        | Structure space and compose surfaces              |    8 |
 
-**Owner-approved display-only naming exception (2026-12-29):** the locked group id stays `navigation` and public exports stay unchanged; the docs display title changed from `Navigation (in-app)` to `Navigation` with concise purpose copy.
+Foundation is outside the ten catalog groups. Typography/Overview is the first item within Typography. The group ids are lowercase titles except Date and Time, whose id is date-time.
+
+The 2027-01-02 approved migrations add Toggle and ToggleGroup to Actions; split the seven temporal controls from Forms into Date and Time; move Snackbar from Feedback to Overlays and add SnackbarProvider there; move Surface, Card and Divider from Display to Layout; and, in the same dated amendment to ADR 0046, move Section from Collections to Layout directly after Card. Keep Banner in Display for authored content. Keep Table and its parts in Display. Keep BreadcrumbsSeparator nested under Breadcrumbs.
 
 **Actions.** In-app triggers only. A primary bottom call to action stays on the host MainButton or SecondaryButton when the host provides it ([ADR 0006](../decisions/0006-headless-host-controls.md)).
 
 **Navigation.** Moves between places inside the app. Adaptive split (one URL tree, stack when narrow, list and detail side by side at or above 840px) stays that navigation goal ([ROADMAP](../plans/ROADMAP.md), [ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)). It is not a Panels group and not a Layout component created from this lock.
 
-**Layout.** Structures space. It does not own host `Header`, `Back`, or bottom host buttons; it may host the in-app bar with caller-owned slots, while host fallback controls stay app-owned through `ControlSlot`. The locked principle is in **Locked design decisions**.
+**Layout.** Structures space. It does not own host Header, Back, or bottom host buttons; it may host the in-app bar with caller-owned slots, while host fallback controls stay app-owned through ControlSlot. The locked principle is in Locked design decisions.
 
 ---
 
-## Named candidates
+## Approved component index (80 rows)
 
-Recorded so later specs have a home. Not a build queue. No code, stories, or group files are added for them here.
+The Story column is the basename in packages/storybook/.storybook without the stories.tsx suffix. Parts remain in their parent story and do not create duplicate top-level titles. Current group records the prior classification; approved group is the locked destination.
 
-### Section — Collections
+| ID  | Component            | Current group | Approved group | Story             | Parent      |
+| --- | -------------------- | ------------- | -------------- | ----------------- | ----------- |
+| C1  | LargeTitle           | typography    | Typography     | large-title       | —           |
+| C2  | Title                | typography    | Typography     | title             | —           |
+| C3  | Headline             | typography    | Typography     | headline          | —           |
+| C4  | Subheadline          | typography    | Typography     | subheadline       | —           |
+| C5  | Text                 | typography    | Typography     | text              | —           |
+| C6  | Caption              | typography    | Typography     | caption           | —           |
+| C7  | Prose                | typography    | Typography     | prose             | —           |
+| C8  | ProseList            | typography    | Typography     | prose-list        | —           |
+| C9  | Blockquote           | typography    | Typography     | blockquote        | —           |
+| C10 | Code                 | typography    | Typography     | code              | —           |
+| C11 | Button               | actions       | Actions        | button            | —           |
+| C12 | IconButton           | actions       | Actions        | icon-button       | —           |
+| C13 | ButtonGroup          | actions       | Actions        | button-group      | —           |
+| C14 | Toggle               | new           | Actions        | toggle            | —           |
+| C15 | ToggleGroup          | new           | Actions        | toggle-group      | —           |
+| C16 | Form                 | forms         | Forms          | form              | —           |
+| C17 | Field                | forms         | Forms          | field             | —           |
+| C18 | Label                | forms         | Forms          | label             | —           |
+| C19 | Input                | forms         | Forms          | input             | —           |
+| C20 | Textarea             | forms         | Forms          | textarea          | —           |
+| C21 | PinInput             | forms         | Forms          | pin-input         | —           |
+| C22 | Checkbox             | forms         | Forms          | checkbox          | —           |
+| C23 | Radio                | forms         | Forms          | radio             | —           |
+| C24 | Switch               | forms         | Forms          | switch            | —           |
+| C25 | NativeSelect         | forms         | Forms          | native-select     | —           |
+| C26 | Select               | forms         | Forms          | select            | —           |
+| C27 | MultiSelect          | forms         | Forms          | multi-select      | —           |
+| C28 | ColorPicker          | forms         | Forms          | color-picker      | —           |
+| C29 | Slider               | forms         | Forms          | slider            | —           |
+| C30 | CalendarStrip        | forms         | Date and Time  | calendar-strip    | —           |
+| C31 | Calendar             | forms         | Date and Time  | calendar          | —           |
+| C32 | CalendarRange        | forms         | Date and Time  | calendar-range    | —           |
+| C33 | DatePicker           | forms         | Date and Time  | date-picker       | —           |
+| C34 | DateInput            | forms         | Date and Time  | date-input        | —           |
+| C35 | TimeInput            | forms         | Date and Time  | time-input        | —           |
+| C36 | TimePicker           | forms         | Date and Time  | time-picker       | —           |
+| C37 | List                 | collections   | Collections    | list              | —           |
+| C38 | Cell                 | collections   | Collections    | cell              | —           |
+| C39 | TreeView             | collections   | Collections    | tree-view         | —           |
+| C40 | Accordion            | collections   | Collections    | accordion         | —           |
+| C41 | Timeline             | collections   | Collections    | timeline          | —           |
+| C42 | Steps                | collections   | Collections    | steps             | —           |
+| C43 | Avatar               | display       | Display        | avatar            | —           |
+| C44 | AvatarStack          | display       | Display        | avatar-stack      | —           |
+| C45 | Image                | display       | Display        | image             | —           |
+| C46 | AspectRatio          | display       | Display        | aspect-ratio      | —           |
+| C47 | Badge                | display       | Display        | badge             | —           |
+| C48 | Tag                  | display       | Display        | tag               | —           |
+| C49 | Banner               | display       | Display        | banner            | —           |
+| C50 | Table                | display       | Display        | table             | —           |
+| C51 | TableHead            | display       | Display        | table             | Table       |
+| C52 | TableFooter          | display       | Display        | table             | Table       |
+| C53 | Spinner              | feedback      | Feedback       | spinner           | —           |
+| C54 | Progress             | feedback      | Feedback       | progress          | —           |
+| C55 | CircularProgress     | feedback      | Feedback       | circular-progress | —           |
+| C56 | Skeleton             | feedback      | Feedback       | skeleton          | —           |
+| C57 | Placeholder          | feedback      | Feedback       | placeholder       | —           |
+| C58 | Modal                | overlays      | Overlays       | modal             | —           |
+| C59 | Sheet                | overlays      | Overlays       | sheet             | —           |
+| C60 | ActionSheet          | overlays      | Overlays       | action-sheet      | —           |
+| C61 | Popover              | overlays      | Overlays       | popover           | —           |
+| C62 | Tooltip              | overlays      | Overlays       | tooltip           | —           |
+| C63 | Dropdown             | overlays      | Overlays       | dropdown          | —           |
+| C64 | Snackbar             | feedback      | Overlays       | snackbar          | —           |
+| C65 | SnackbarProvider     | new           | Overlays       | snackbar-provider | —           |
+| C66 | Tabs                 | navigation    | Navigation     | tabs              | —           |
+| C67 | Tabbar               | navigation    | Navigation     | tabbar            | —           |
+| C68 | SegmentedControl     | navigation    | Navigation     | segmented-control | —           |
+| C69 | Breadcrumbs          | navigation    | Navigation     | breadcrumbs       | —           |
+| C70 | BreadcrumbsSeparator | navigation    | Navigation     | breadcrumbs       | Breadcrumbs |
+| C71 | Pagination           | navigation    | Navigation     | pagination        | —           |
+| C72 | Link                 | navigation    | Navigation     | link              | —           |
+| C73 | Stack                | layout        | Layout         | stack             | —           |
+| C74 | Surface              | display       | Layout         | surface           | —           |
+| C75 | Card                 | display       | Layout         | card              | —           |
+| C76 | Section              | collections   | Layout         | section           | —           |
+| C77 | Divider              | display       | Layout         | divider           | —           |
+| C78 | FixedBar             | layout        | Layout         | fixed-bar         | —           |
+| C79 | NavBar               | layout        | Layout         | nav-bar           | —           |
+| C80 | Split                | layout        | Layout         | split             | —           |
 
-A titled group of content: a heading plus the rows or blocks that belong under it, so a screen can scan several labeled sets. First-class Collections candidate because the title exists to name a set you browse, in the same family as `List` and `Cell`. The owner found Telegram UI's Section convenient for that role. This catalog does not copy Telegram visuals, spacing, or structure.
+## Catalog purpose notes
+
+The following notes retain catalog purpose and design rationale from earlier passes. The approved table above controls membership and order; these notes do not change either and do not grant implementation authority.
+
+### Section — Layout
+
+A structural, card-like Surface container: one native `section` with optional header and footer framing arbitrary caller-composed content, not a collection of rows. It belongs in Layout next to `Surface` and `Card` because its primary purpose is composing a titled surface; it owns no browsing, ordering or selection semantics like `List`, `Cell`, `TreeView` or `Accordion`. The owner-directed 2027-01-02 amendment to ADR 0046 moves it from Collections to Layout. This catalog does not copy Telegram visuals, spacing, or structure.
 
 ### Vertical Timeline — Collections
 
@@ -62,49 +147,53 @@ A vertical sequence of events, read in order. Primary purpose is browsing that o
 
 A vertical list of stages. Each stage has a title and optional description. `mode` shows every stage, opens one description at a time, or opens from `current`. `Timeline` stays the event line. Export name: `Steps`. Item type: `StepsItem`.
 
-### Horizontal calendar — Forms
+### Horizontal calendar — Date and Time
 
-A horizontal **date strip**, not a month grid. Each cell shows a short weekday and the day-of-month. Pressing a day commits the controlled `date` through `onChange`. Native overflow scrolling moves the strip; the swipe does not change the selected date. `scroll` defaults to `true` and hides the scrollbar. Edge scroll keeps the browse position. `scroll={false}` shows exactly `days` dates centered on `date`. `pins` draws a dot under the day. `today` defaults to the live current local day and draws a ring. `animation` smooths the centering on press, Arrow keys and external `date` changes (default 360ms `ease-in-out`; `false` jumps; `{ duration, easing }` configures it; retargeting preserves current speed; reduced motion jumps; a glide suspends native snap and restores it on finish or cancel). Today and a pin may share a day. It belongs in Forms because the committed result is a chosen date for the screen. Export name locked 2026-12-20: `CalendarStrip`.
+A horizontal **date strip**, not a month grid. Each cell shows a short weekday and the day-of-month. Pressing a day commits the controlled `date` through `onChange`. Native overflow scrolling moves the strip; the swipe does not change the selected date. `scroll` defaults to `true` and hides the scrollbar. Edge scroll keeps the browse position. `scroll={false}` shows exactly `days` dates centered on `date`. `pins` draws a dot under the day. `today` defaults to the live current local day and draws a ring. `animation` smooths the centering on press, Arrow keys and external `date` changes (default 360ms `ease-in-out`; `false` jumps; `{ duration, easing }` configures it; retargeting preserves current speed; reduced motion jumps; a glide suspends native snap and restores it on finish or cancel). Today and a pin may share a day. It belongs in Date and Time because the committed result is a chosen date. Export name locked 2026-12-20: `CalendarStrip`.
 
-### Month calendar — Forms
+### Month calendar — Date and Time
 
 The month-grid single-date selector beside `CalendarStrip`: one displayed month with as many week rows as the month spans, one selected day, and the value contract of the forms group (`value`/`defaultValue`/`onValueChange`, uncontrolled when `value` is omitted). Inclusive `minDate`/`maxDate` and an `isDateDisabled` predicate keep disabled days focusable but unselectable; labels follow `locale`, the first weekday follows the locale with a `weekStartsOn` override, and the keyboard model is the APG date grid, and `today` defaults to the live current local day. Days render as a border-free full-cell hit target around one circular indicator (owner-approved 2026-12-28 visual polish). Pins (`pins`/`pinTypes`, CalendarStrip contract) draw a dot inside the indicator under the day number, and typed day coloring (`dayType`/`dayTypes`) tints the day number and indicator with the owner-approved precedence (owner-approved 2026-12-28). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `Calendar`.
 
-### Month range calendar — Forms
+### Month range calendar — Date and Time
 
 The same month grid selecting `{ from: Date; to?: Date }`: the first press starts a pending range, the second completes it (reversed presses swap), the next press restarts, and disabled days cannot be endpoints. `today` defaults to the live current local day, as on `Calendar`. Separate named export instead of a `mode` prop, matching the Forms one-value-per-control contract. The completed range paints one continuous secondary band on the cells with rounded week-row caps and circular primary endpoint indicators (owner-approved 2026-12-28). Pins (`pins`/`pinTypes`) and typed day coloring (`dayType`/`dayTypes`) follow the Calendar precedence: primary-filled endpoints ignore day types, middle days keep the band and take only the text color (owner-approved 2026-12-28). Optional highlight colors (`rangeColor` for the filled indicators, `rangeBackground` for the middle band, `rangeForeground` for the selected-range day numbers) restyle the range with caller-provided tokens, defaults unchanged (owner-approved 2026-12-28). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `CalendarRange`.
 
-### Date picker — Forms
+### Date picker — Date and Time
 
 A field-styled trigger button that presents the single-date month `Calendar` in an overlay: a `Popover` at or above the `md` width and a bottom `Sheet` below it (width is the only adaptive input; no platform detection). `today` defaults to the live current local day and forwards to the overlay calendar. Pressing a day commits and closes; Escape, outside press, backdrop, and the host back button close without committing. Optional decorative `before`/`after` icon slots mirror Input and Select inside a stable `date-picker-field` wrapper (owner-approved 2026-12-28). Pins and typed day coloring (`pins`/`pinTypes`/`dayType`/`dayTypes`) pass through to the overlay `Calendar` (owner-approved 2026-12-28). Owner approved the spec on 2026-12-27. Export name locked 2026-12-27: `DatePicker`.
 
-### Date input — Forms
+### Date input — Date and Time
 
-A native text input with a locale-derived masked date entry: the segment order and separator come from `Intl.DateTimeFormat.formatToParts` for the locale (digits only), so typing follows the local format without a picker. The value contract is `Date | null` (`value`/`defaultValue`/`onValueChange`); partial text does not commit, an empty field commits `null`, and a complete but invalid or out-of-bounds date marks the field invalid without committing. Inclusive `minDate`/`maxDate` and an `isDateDisabled` predicate match `Calendar`. An optional `picker` adds a trailing calendar icon button that opens the same width-based overlay as `DatePicker` (`Popover` at/above `md`, bottom `Sheet` below) with bounds, pins, day types, locale and today (defaulting to the live current local day) forwarded to the inner `Calendar`; choosing a day commits and closes, dismissal does not commit, and focus returns to the picker button. It belongs in Forms because the committed result is a chosen date value. Owner locked the name on 2026-12-28: `DateInput`.
+A native text input with a locale-derived masked date entry: the segment order and separator come from `Intl.DateTimeFormat.formatToParts` for the locale (digits only), so typing follows the local format without a picker. The value contract is `Date | null` (`value`/`defaultValue`/`onValueChange`); partial text does not commit, an empty field commits `null`, and a complete but invalid or out-of-bounds date marks the field invalid without committing. Inclusive `minDate`/`maxDate` and an `isDateDisabled` predicate match `Calendar`. An optional `picker` adds a trailing calendar icon button that opens the same width-based overlay as `DatePicker` (`Popover` at/above `md`, bottom `Sheet` below) with bounds, pins, day types, locale and today (defaulting to the live current local day) forwarded to the inner `Calendar`; choosing a day commits and closes, dismissal does not commit, and focus returns to the picker button. It belongs in Date and Time because the committed result is a chosen date value. Owner locked the name on 2026-12-28: `DateInput`.
 
-### Time input — Forms
+### Time input — Date and Time
 
-A native text input masking a 24-hour `HH:mm` time: digits only with an auto-inserted colon, hours `00-23` and minutes `00-59`, rejecting anything else without committing. The value contract is `'HH:mm' | null` (`value`/`defaultValue`/`onValueChange`); partial text does not commit, empty commits `null`, and a complete invalid time marks the field invalid without committing. An optional `picker` adds a trailing clock icon button that opens the shared public wheel `TimePicker` inside the width-based overlay (`minuteStep`, default 1, sizes the minute column); selecting a value commits immediately while the overlay stays open for the second column, and dismissal keeps committed values. `mask` reorders the entry around the `HH`/`mm` tokens with punctuation/space separators with no ASCII letters or digits. It belongs in Forms because the committed result is a chosen time value. Owner locked the name on 2026-12-28: `TimeInput`.
+A native text input masking a 24-hour `HH:mm` time: digits only with an auto-inserted colon, hours `00-23` and minutes `00-59`, rejecting anything else without committing. The value contract is `'HH:mm' | null` (`value`/`defaultValue`/`onValueChange`); partial text does not commit, empty commits `null`, and a complete invalid time marks the field invalid without committing. An optional `picker` adds a trailing clock icon button that opens the shared public wheel `TimePicker` inside the width-based overlay (`minuteStep`, default 1, sizes the minute column); selecting a value commits immediately while the overlay stays open for the second column, and dismissal keeps committed values. `mask` reorders the entry around the `HH`/`mm` tokens with punctuation/space separators with no ASCII letters or digits. It belongs in Date and Time because the committed result is a chosen time value. Owner locked the name on 2026-12-28: `TimeInput`.
 
-### Time picker — Forms
+### Time picker — Date and Time
 
-An inline two-column wheel picker for a 24-hour time: hours `00-23` and minutes by `minuteStep` (default 1, integer 1-60), three visible rows with the selected value centered on a filled band, hidden scrollbars, scroll-snap alignment, and tap, drag, scroll and wheel selection alongside Arrow/Home/End/PageUp/PageDown/Enter keys with one roving tab stop per column. The value contract is `'HH:mm' | null` (`value`/`defaultValue`/`onValueChange`, uncontrolled when `value` is omitted); `mask` accepts the same `HH`/`mm` token rules as `TimeInput`; options are computed only while mounted and never exceed 84 nodes. `TimeInput`'s picker reuses it inside the shared width-based overlay. It belongs in Forms because the committed result is a chosen time value. Named candidate locked 2026-12-28/29: `TimePicker`.
+An inline two-column wheel picker for a 24-hour time: hours `00-23` and minutes by `minuteStep` (default 1, integer 1-60), three visible rows with the selected value centered on a filled band, hidden scrollbars, scroll-snap alignment, and tap, drag, scroll and wheel selection alongside Arrow/Home/End/PageUp/PageDown/Enter keys with one roving tab stop per column. The value contract is `'HH:mm' | null` (`value`/`defaultValue`/`onValueChange`, uncontrolled when `value` is omitted); `mask` accepts the same `HH`/`mm` token rules as `TimeInput`; options are computed only while mounted and never exceed 84 nodes. `TimeInput`'s picker reuses it inside the shared width-based overlay. It belongs in Date and Time because the committed result is a chosen time value. Export name locked 2026-12-28/29: `TimePicker`.
 
-### Card and Banner — Display, provisional
+### Card — Layout
 
-Provisional home: Display. This lock does not wait on a move. Card design axes are locked below; Card stays provisional Display until the owner gives it another primary purpose. `Banner` stays provisional Display until its spec names its primary purpose, which fixes the home by the locked **Banner** rule below.
+The approved index places Card in Layout next to `Surface`, `Section` and `Divider` (2027-01-02 amendment to ADR 0046, moving it from Display). Card design axes are locked below.
 
-### Surface — Display
+### Banner — Display
 
-A shared look block. Variants `surface`, `outlined`, `elevated`, and `subtle` match the Card looks locked below. Default `variant` is `surface`. Surface owns those four looks and `rounded-surface`. It has no padding prop. Card nests Surface and keeps its own padding and slots. Home: Display.
+The approved index keeps Banner in Display as an authored content block under the approved purpose rule below.
 
-### Divider — Display
+### Surface — Layout
 
-A 1px hairline that separates groups. `orientation` is `horizontal` | `vertical`, default `horizontal`. `decorative` defaults to `true` and hides the line from the accessibility tree; `decorative={false}` exposes a semantic separator. Inset, labels, and dashed styles stay out. Home: Display.
+A shared look block. Variants `surface`, `outlined`, `elevated`, and `subtle` match the Card looks locked below. Default `variant` is `surface`. Surface owns those four looks and `rounded-surface`. It has no padding prop. Section and Card nest Surface and keep their own padding and slots. Home: Layout (moved from Display by the 2027-01-02 amendment to ADR 0046).
+
+### Divider — Layout
+
+A 1px hairline that separates groups. `orientation` is `horizontal` | `vertical`, default `horizontal`. `decorative` defaults to `true` and hides the line from the accessibility tree; `decorative={false}` exposes a semantic separator. Inset, labels, and dashed styles stay out. Home: Layout (moved from Display by the 2027-01-02 amendment to ADR 0046).
 
 ### Article roles — existing groups
 
-The app owns the markdown parser. Minis supplies `Prose` for rhythm plus the named components where behavior matters. These roles sit in existing groups. This lock does not add a tenth group and does not open group files.
+The app owns the markdown parser. Minis supplies `Prose` for rhythm plus the named components where behavior matters. These roles stay in the approved groups above. Article integration adds no component group.
 
 | Role                    | Group           | Why                                                                                                                                                                                              |
 | ----------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -183,7 +272,7 @@ Not sized:
 
 ### Card
 
-`Card` stays provisional Display.
+Card stays in the approved Layout group (moved from Display by the 2027-01-02 amendment to ADR 0046).
 
 - `variant`: `surface` | `outlined` | `elevated` | `subtle`
 - `padding`: `none` | `sm` | `md` | `lg`
@@ -196,14 +285,14 @@ No status colors, no clickable boolean, no per-OS skin. Variant semantics are lo
 
 `Banner`'s home follows its primary purpose (owner decision, 2026-12-20):
 
-- A status or promo message sits in **Feedback**. Ant Design lists `Alert` under Feedback ([components overview](https://ant.design/components/overview)).
-- A content block (image, heading, description) sits in **Display**. Telegram UI `Banner` is such a block, kept under Blocks with `before`, `header`, `subheader`, `description`, `background`, and action children ([source](https://github.com/telegram-mini-apps-dev/TelegramUI/blob/master/src/components/Blocks/Banner/Banner.tsx)).
+- An authored content block belongs in **Display**. Banner stays there with its heading, description, background and action slots. Transient Snackbar notifications belong in **Overlays**.
+- Telegram UI Banner is an authored content block with before, header, subheader, description, background and action children ([source](https://github.com/telegram-mini-apps-dev/TelegramUI/blob/master/src/components/Blocks/Banner/Banner.tsx)). The Minis catalog keeps Banner in **Display**.
 
-The `Banner` spec names that purpose before build, and the purpose fixes the home. Until then `Banner` stays provisional Display. This is a placement rule, not a Banner API and not permission to implement.
+The approved Banner placement is Display. This is a catalog placement, not a new Banner API.
 
 ### Layout principle
 
-Owner decision 2026-12-20. Layout is CSS in the document flow. Minis adds no app shell, screens, panels, or navigation stacks: navigation belongs to the router ([ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)), and the host shell keeps `Header`, `Back`, and the bottom host buttons ([ADR 0006](../decisions/0006-headless-host-controls.md)). Layout renders an in-app `NavBar` with caller-owned `leading`, `title`, and `actions` slots; host fallback controls stay app-owned through `ControlSlot` without taking ownership of the host shell or adding an app shell. Desktop versus mobile is expressed by width — media or container queries — never by platform detection; there is one UI and one UX. Layout scope stays `Stack`, `FixedBar`, `NavBar`, `Split`, and the safe-area utilities; safe-area spacing stays in styles with no component. `Split` is the desktop layout with menu on the left and content on the right (owner name lock 2026-12-21). Adaptive split navigation stays a separate goal. No `Box`, `Flex`, `Container`, `Spacer`, or `AppShell` equivalents; width-driven components use CSS media/container queries, and any JS breakpoint hook stays the existing internal one decided for adaptive split, not a new Layout API. `FixedBar` default positioning and visuals stay open until its spec.
+Owner decision 2026-12-20. Layout is CSS in the document flow. Minis adds no app shell, screens, panels, or navigation stacks: navigation belongs to the router ([ADR 0004](../decisions/0004-routing-adapter-and-tanstack.md)), and the host shell keeps `Header`, `Back`, and the bottom host buttons ([ADR 0006](../decisions/0006-headless-host-controls.md)). Layout renders an in-app `NavBar` with caller-owned `leading`, `title`, and `actions` slots; host fallback controls stay app-owned through `ControlSlot` without taking ownership of the host shell or adding an app shell. Desktop versus mobile is expressed by width — media or container queries — never by platform detection; there is one UI and one UX. Layout scope stays `Stack`, `Surface`, `Card`, `Section`, `Divider`, `FixedBar`, `NavBar`, `Split`, and the safe-area utilities; safe-area spacing stays in styles with no component. The 2027-01-02 amendment to ADR 0046 places the shared surface containers (`Surface`, `Card`, `Section`, `Divider`) in Layout with the structural layout primitives. `Split` is the desktop layout with menu on the left and content on the right (owner name lock 2026-12-21). Adaptive split navigation stays a separate goal. No `Box`, `Flex`, `Container`, `Spacer`, or `AppShell` equivalents; width-driven components use CSS media/container queries, and any JS breakpoint hook stays the existing internal one decided for adaptive split, not a new Layout API. `FixedBar` default positioning and visuals stay open until its spec.
 
 Evidence: VKUI deprecates its `fixed` `FixedLayout` in favor of a sticky `Box` ([FixedLayout](https://vkui.io/components/fixed-layout/)); MUI's fixed-`AppBar` guidance leads with sticky ([App Bar](https://mui.com/material-ui/react-app-bar/)); HeroUI v3 removed `Navbar` in favor of native HTML plus Tailwind classes ([Navbar migration](https://www.heroui.com/docs/components/navbar)); Telegram UI's Layout group holds only `FixedLayout` and `Tabbar` ([source tree](https://github.com/telegram-mini-apps-dev/TelegramUI/tree/master/src/components/Layout)). Full analytics and open questions: [`layout.md`](./layout.md).
 
@@ -221,7 +310,7 @@ Forms are maximally compatible with `react-hook-form`. `@macrox-pro/minis` does 
 
 ### Articles
 
-The app owns the markdown parser. Minis supplies `Prose` for rhythm plus components where behavior matters: `Link`, `Image`, `Table`, `Code`, `Checkbox`. Cover CommonMark and GFM (tables, strikethrough, task lists). No footnotes in this set. Do not add a tenth group. Article lists must not reuse the Collections `List` name. Role homes are the article-role table above.
+The app owns the markdown parser. Minis supplies `Prose` for rhythm plus components where behavior matters: `Link`, `Image`, `Table`, `Code`, `Checkbox`. Cover CommonMark and GFM (tables, strikethrough, task lists). No footnotes in this set. Keep article roles in the approved ten-group taxonomy; do not add a new group without an owner-approved superseding catalog decision. Article lists must not reuse the Collections `List` name. Role homes are the article-role table above.
 
 ### Table
 
@@ -233,13 +322,13 @@ The app owns the markdown parser. Minis supplies `Prose` for rhythm plus compone
 
 ### Storybook integration
 
-Storybook includes visible integration stories: forms wired to `react-hook-form` (`Forms/Form` ReactHookForm), and a table wired to TanStack Table ([react-hook-form](https://react-hook-form.com), [TanStack Table](https://tanstack.com/table/latest)). Those libraries are Storybook-only development dependencies for the demos; the core `@macrox-pro/minis` package does not depend on them. Each component meta carries `component` and an English component description, and `autodocs` is on globally. The sidebar groups follow the locked catalog order set by `storySorts` in `packages/storybook/.storybook/main.ts`: Foundation, Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation, Layout.
+Storybook includes visible integration stories: forms wired to react-hook-form (Forms/Form ReactHookForm), and a table wired to TanStack Table. Those libraries are Storybook-only development dependencies; the core package does not depend on them. Each component meta carries component and an English description, and autodocs is on globally. The sidebar order is Foundation (outside the catalog count), then Typography, Actions, Forms, Date and Time, Collections, Display, Feedback, Overlays, Navigation and Layout.
 
 ---
 
 ## Cross-cutting rules
 
-These are not a tenth UI group.
+These are cross-cutting rules, not additional catalog groups.
 
 ### Customization
 
@@ -299,7 +388,7 @@ Do not rename a published export. Do not add `Helper`, `Manager`, `Utils`, `Data
 
 ## What group files are
 
-[`typography.md`](./typography.md) is still analytics for text roles. Group membership is locked; those export recommendations are not.
+[`typography.md`](./typography.md) is still analytics for text roles. Catalog membership and order are locked by ADR 0046; analytics and export descriptions are not implementation authority.
 
 When a group doc cites other libraries:
 
@@ -312,13 +401,11 @@ When a group doc cites other libraries:
 
 ## How to extend
 
-1. Do not add a tenth UI group unless the owner reopens this lock.
-2. A new named candidate is a row in **Named candidates** here, with one primary group and a one-sentence why. It is not a new component and not a new file.
-3. Open `docs/components/<group>.md` only when that group is taken into analytics or a spec. Do not scaffold empty group files from this index.
-4. A component is implemented only from an approved spec. Then note the export path and update `docs/llms.txt` in that implementation task.
-5. Keep this README as the only cross-group overview.
-6. Locked design decisions in this README bind later specs. They are not a build queue and not permission to implement. Token values stay out of this catalog until an approved spec.
-7. Delivery is catalog-first refinement: land the named catalog first, then raise detail across every component together. Each pass covers the whole catalog. A component is still implemented only from an approved spec. Do not invent APIs, tokens, or names. External research sources are indexed in [`docs/references.md`](../references.md).
+1. The approved ten-group order and 80-row mapping are locked by ADR 0046 as amended on 2027-01-02. Further group or membership changes require an owner-approved superseding decision.
+2. Keep this README as the cross-group overview and preserve the parser heading and numbered group table under Locked groups.
+3. A runtime change requires its approved component spec; catalog membership alone does not grant permission to invent APIs, tokens or names.
+4. Keep locked design decisions unless an owner-approved decision supersedes them.
+5. External research sources are indexed in [docs/references.md](../references.md).
 
 ---
 

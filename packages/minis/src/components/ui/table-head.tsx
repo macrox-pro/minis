@@ -84,6 +84,8 @@ function focusableOutsideTarget(target: EventTarget | null): HTMLElement | null 
  * native header cell; the caller owns sorting and filter state.
  */
 type TableHeadProps = ComponentProps<'th'> & {
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   /** Current sort direction for this column; omit when unsorted. */
   sortDirection?: SortDirection
   /**
@@ -125,6 +127,7 @@ function TableHead({
   onSort,
   disabled = false,
   filter,
+  motion,
   labels,
   className,
   ref,
@@ -442,6 +445,7 @@ function TableHead({
         overlayRef={overlayRef}
         label={filterLabel}
         trigger={filterTrigger as ReactElement}
+        motion={motion}
       >
         {filterEditor}
       </FieldPopup>
@@ -456,6 +460,7 @@ function TableHead({
           overlayRef={overlayRef}
           label={filterLabel}
           trigger={filterTrigger as ReactElement}
+          motion={motion}
         >
           {filterEditor}
         </FieldPopup>

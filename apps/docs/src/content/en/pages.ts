@@ -22,7 +22,7 @@ export const pages: Record<string, DocPageContent> = {
           '[Getting started](/getting-started/) — install the package, import the stylesheet and mount MinisProvider.',
           '[Theming and tokens](/theming/) — semantic color, typography, spacing, radius and elevation tokens.',
           '[Foundations](/foundations/) — typography roles, layout sizing, accessibility and motion.',
-          '[Catalog](/components/) — every shipped component across the nine locked groups.',
+          '[Catalog](/components/) — every shipped component across the ten locked groups.',
           '[Guides](/guides/) — forms, overlays, router adapters and host integration.',
           '[Storybook](https://macrox-pro.github.io/minis/storybook/) — the full interactive workbench.',
           '[Playground](https://macrox-pro.github.io/minis/playground/) — a mobile and desktop sandbox with live theme controls.',
@@ -324,7 +324,7 @@ export const pages: Record<string, DocPageContent> = {
   catalog: {
     slug: 'components',
     title: 'Component catalog',
-    description: 'Every shipped public component grouped by the nine locked catalog groups.',
+    description: 'Every shipped public component grouped by the ten locked catalog groups.',
     blocks: [
       {
         type: 'paragraph',

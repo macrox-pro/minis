@@ -6,7 +6,7 @@ import { defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
 import { findTreeViewFocusRepairTarget, flattenTreeView, visibleTreeParents } from '../../lib/tree-view'
 import type { TreeViewItem, TreeViewVisibleItem } from '../../lib/tree-view'
-import { TYPEAHEAD_RESET_MS } from '../../lib/typeahead'
+import { DEFAULT_TIMING, normalizeTimingMs } from '../../lib/timing'
 import { ChevronDownIcon } from './icons'
 import { List } from './list'
 
@@ -49,6 +49,8 @@ type TreeViewProps = Omit<ComponentProps<'ul'>, 'children' | 'defaultValue' | 'o
   value?: string | null
   defaultValue?: string | null
   onValueChange?: (value: string | null) => void
+  /** Typeahead buffer reset in milliseconds; zero makes each key a fresh search. */
+  typeaheadDelay?: number
 }
 
 /**
@@ -65,6 +67,7 @@ function TreeView({
   value,
   defaultValue,
   onValueChange,
+  typeaheadDelay,
   className,
   ref,
   onBlur,
@@ -99,13 +102,11 @@ function TreeView({
 
   const treeRef = useRef<HTMLUListElement>(null)
   const mergedTreeRef = useMergeRefs([treeRef, ref])
+  const resetDelay = normalizeTimingMs(typeaheadDelay, DEFAULT_TIMING.typeahead.treeView)
   const nodeRefs = useRef(new Map<string, HTMLLIElement>())
   const parentMapRef = useRef(new Map<string, string | null>())
   const treeHadFocusRef = useRef(false)
-  const typeaheadRef = useRef<{ buffer: string; timer: ReturnType<typeof setTimeout> | null }>({
-    buffer: '',
-    timer: null,
-  })
+  const typeaheadRef = useRef({ buffer: '', at: 0 })
 
   const focusNode = useCallback((id: string) => {
     setFocusedId(id)
@@ -113,10 +114,7 @@ function TreeView({
   }, [])
 
   const clearTypeahead = useCallback(() => {
-    const state = typeaheadRef.current
-    if (state.timer != null) clearTimeout(state.timer)
-    state.timer = null
-    state.buffer = ''
+    typeaheadRef.current = { buffer: '', at: 0 }
   }, [])
 
   useEffect(() => () => clearTypeahead(), [clearTypeahead])
@@ -126,11 +124,12 @@ function TreeView({
       const tree = treeRef.current
       if (tree != null && event.target instanceof Node && !tree.contains(event.target)) {
         treeHadFocusRef.current = false
+        clearTypeahead()
       }
     }
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
-  }, [])
+  }, [clearTypeahead])
 
   // Keep one roving tab stop and repair focus when the focused node is hidden,
   // removed or reordered while focus still belongs to the tree.
@@ -158,6 +157,7 @@ function TreeView({
       const isOpen = previous.includes(id)
       const nextOpen = open ?? !isOpen
       if (nextOpen === isOpen) return previous
+      if (!nextOpen) clearTypeahead()
       return nextOpen ? [...previous, id] : previous.filter((entry) => entry !== id)
     })
   }
@@ -170,14 +170,12 @@ function TreeView({
   function handleTypeahead(event: KeyboardEvent<HTMLLIElement>) {
     const key = event.key
     if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return
+    const now = Date.now()
     const state = typeaheadRef.current
-    state.buffer += key.toLowerCase()
-    if (state.timer != null) clearTimeout(state.timer)
-    state.timer = setTimeout(() => {
-      state.buffer = ''
-      state.timer = null
-    }, TYPEAHEAD_RESET_MS)
-    const query = state.buffer
+    const buffer =
+      resetDelay === 0 || now - state.at >= resetDelay ? key.toLowerCase() : state.buffer + key.toLowerCase()
+    typeaheadRef.current = { buffer, at: now }
+    const query = buffer
     const currentIndex = visibleEnabled.findIndex((node) => node.item.id === activeId)
     const ordered =
       currentIndex < 0
@@ -356,7 +354,10 @@ function TreeView({
       onBlur={(event) => {
         onBlur?.(event)
         const next = event.relatedTarget
-        if (next instanceof Node && !event.currentTarget.contains(next)) treeHadFocusRef.current = false
+        if (next instanceof Node && !event.currentTarget.contains(next)) {
+          treeHadFocusRef.current = false
+          clearTypeahead()
+        }
       }}
     >
       {treeItems}

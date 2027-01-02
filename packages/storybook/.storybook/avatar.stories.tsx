@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Avatar } from '@macrox-pro/minis'
+import { Avatar, Stack } from '@macrox-pro/minis'
 import { portrait } from '../src/portrait'
 import { desc, sizeControl } from '../src/story'
 
@@ -38,11 +38,11 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex items-center gap-space-4">
+    <Stack direction="row" gap="lg" align="center">
       <Avatar size="sm" src={PHOTO} alt="Small" />
       <Avatar size="md" src={PHOTO} alt="Medium" />
       <Avatar size="lg" src={PHOTO} alt="Large" />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. The fallback text keeps the caption size on every step.',
@@ -68,21 +68,21 @@ export const Square: Story = {
 
 export const AllStates: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-4">
-      <div className="flex items-center gap-space-4">
+    <Stack gap="lg">
+      <Stack direction="row" gap="lg" align="center">
         <Avatar fallback="AG" />
         <Avatar src={PHOTO} alt="Ada" />
         <Avatar shape="square" fallback="MK" />
         <Avatar shape="square" src={PHOTO} alt="Ada" />
         <Avatar aria-label="No fallback" />
-      </div>
-      <div className="flex items-center gap-space-4">
+      </Stack>
+      <Stack direction="row" gap="lg" align="center">
         <Avatar size="sm" src={PHOTO} alt="Small" />
         <Avatar size="md" src={PHOTO} alt="Medium" />
         <Avatar size="lg" src={PHOTO} alt="Large" />
         <Avatar size="lg" shape="square" fallback="LS" />
-      </div>
-    </div>
+      </Stack>
+    </Stack>
   ),
   parameters: desc(
     'Every state in one place: fallback and image in both shapes, an avatar with no fallback content, and the three sizes. Width and height follow the size token, so the content alone never changes the box.',
