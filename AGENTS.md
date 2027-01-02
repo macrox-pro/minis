@@ -27,6 +27,8 @@ Use Corepack Yarn 4.19.0 with `node-modules`. On Corepack permission errors pref
 
 Follow [scope checks and retry limits](docs/agents/harness.md). Implementation requires `yarn format` then `yarn verify`, exit 0, zero warnings and evidence for every criterion. Update `docs/llms.txt` for public API, behavior or token changes. Update `PROGRESS.md` only when project status changes.
 
+- **Layout by Rules.** Never launch a browser, CUA or browser automation to discover layout or sizing behavior. Derive and verify layout from CSS/Tailwind utilities, design tokens, size/spacing rules, DOM math and unit assertions. Run rendered browser checks only when the task explicitly requires them or a rendered interaction cannot be verified from rules; never use browsers for trial-and-error.
+
 ## Architecture invariants
 
 - **Icons Stay Outside UI Components.** No icon dependency or icon exports in `packages/minis`. Callers supply content icons via `ReactNode`. Use `@tabler/icons-react` only in Docs, Playground and stories. Allow private defaults only for component-owned affordances under [ADR 0022](docs/decisions/0022-no-icons-in-ui-package.md).

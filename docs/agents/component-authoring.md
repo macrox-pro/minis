@@ -25,4 +25,6 @@ See the [catalog review](../component-review.md) for specific examples and local
 
 Design every component to work within its available container width. Allow text and flex children to shrink and wrap where appropriate. Keep controls usable with long labels, translated text and increased text size. Use local scrolling for inherently wide content and preserve keyboard access. Apply breakpoints where the layout needs to change. Leave page and viewport layout to the application.
 
-Verify examples at narrow mobile and wide desktop widths, including 320px and 1024px, with long content. Check focus visibility, clipping and page overflow in Storybook. Add regression tests for layout contracts and record browser checks when changing responsive behavior.
+Derive layout, sizing and overflow from CSS/Tailwind classes, design tokens, size/spacing rules and DOM geometry; do not launch browsers, CUA or browser automation for trial-and-error layout discovery. Add regression tests for layout contracts (classes, token mappings, containment, clipping rules) at the owning layer.
+
+Verify examples at narrow mobile and wide desktop widths, including 320px and 1024px, with long content. Check focus visibility, clipping and page overflow in Storybook. Run rendered browser checks only when explicitly required by the task or when a rendered interaction cannot be verified from rules; record any such checks when changing responsive behavior.
