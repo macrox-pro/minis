@@ -68,7 +68,7 @@ function Spinner(input: SpinnerProps) {
         aria-hidden="true"
         data-slot="spinner-ring"
         data-state={state}
-        className="minis-motion-spinner-ring size-icon-lg"
+        className="minis-motion-spinner-ring size-full"
         viewBox="0 0 24 24"
       >
         {state === 'loading' ? (
@@ -107,7 +107,7 @@ function Spinner(input: SpinnerProps) {
         <span
           data-slot="spinner-content"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+          className="pointer-events-none absolute inset-[20%] flex items-center justify-center overflow-hidden rounded-full [&>*]:max-h-full [&>*]:max-w-full"
         >
           {children}
         </span>

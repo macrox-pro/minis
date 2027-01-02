@@ -12,7 +12,7 @@ ADR 0031 added caller-owned loading, success and error states, center content, b
 
 Keep Spinner, SpinnerProps and the existing public export name. Remove center and stateIcon, the private Check/Close rendering path and its icon imports. State remains loading by default, with success and error as caller-controlled terminal states. Children are the only centered content slot and stay mounted, stationary and decorative through every state; they never replace or hide the ring. Keep the root span/ref and sm/md/lg square dimensions. Do not add an action or disabled behavior.
 
-Use one 24px SVG ring with radius 10 and stroke width 2. Loading draws the existing accent-colored quarter arc over a low-opacity track. Success and error draw a complete ring in semantic success and destructive colors, which take precedence over an explicit loading color. No built-in check or close glyph is rendered. Caller content can provide a distinctive cue; examples must also show visible outcome text so color is not the only signal.
+Use one SVG ring with a 24-unit viewBox, radius 10 and stroke width 2. Scale its viewport to the Spinner control box at each size. Loading draws the existing accent-colored quarter arc over a low-opacity track. Success and error draw a complete ring in semantic success and destructive colors, which take precedence over an explicit loading color. No built-in check or close glyph is rendered. Caller content can provide a distinctive cue; examples must also show visible outcome text so color is not the only signal.
 
 Keep role=status, aria-live=polite and aria-atomic=true. The generated accessible name is Loading, Success or Error. Caller aria-labelledby takes precedence over aria-label, then the generated state label. Children do not change the generated name. Button loading may keep Spinner aria-hidden as it does today. Keep the same semantic label for rapid state reversals.
 
@@ -38,6 +38,10 @@ This supersedes ADR 0031 and its earlier plan wording. ADR 0032 is updated only 
 ## Consequences and verification
 
 The center content keeps identity and position through loading→success/error and rapid reversals. Status labels remain available even with children. Test all state pairs, ring geometry and colors, children stability, naming precedence, ignored old props, ref behavior, SSR output, reduced motion and Button loading composition. Browser review must compare loading, transition start/midpoint/final state, both terminal outcomes, repeat/retry, light/dark/accent contrast and visible non-color outcomes at 320px and 1024px+. The loading-flow example uses sibling Buttons, maintains focus on the next primary action, includes no timer/network request and has no more than two action controls in a state.
+
+## Update (2027-01-02)
+
+The earlier “24px SVG” wording referred to the SVG viewBox units, not to its rendered CSS size. The ring viewport fills the 32/40/48px `sm`/`md`/`lg` Spinner control box so the ring visibly scales with its size. The stable decorative content slot is inset by 20%, circularly clipped, and constrains direct children to its bounds. This clarifies rendered sizing and prevents children from colliding with the ring; state behavior, public props and reduced-motion behavior are unchanged.
 
 ## References
 

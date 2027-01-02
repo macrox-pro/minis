@@ -2549,7 +2549,7 @@
       },
       {
         "name": "Sizes",
-        "description": "The control boxes are 32/40/48px at `sm`, `md`, and `lg`. Each state uses the same 24px ring, so the ring geometry stays consistent across sizes.",
+        "description": "The control boxes and ring SVG scale together at 32/40/48px for `sm`, `md`, and `lg`. The 24-unit viewBox keeps the same ring proportions across sizes.",
         "hidden": false
       },
       {
@@ -2574,7 +2574,7 @@
       },
       {
         "name": "StateFlow",
-        "description": "Start enters loading, Succeed and Fail exercise both terminal circles, and Retry returns to idle. The Upload content stays in one centered slot while the ring layer changes. A visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.",
+        "description": "Start enters loading with Upload content, Succeed changes the content to Check, and Fail changes it to X. Retry returns to idle. Each icon stays centered in the same padded circular slot while the ring layer changes. Visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.",
         "hidden": false
       },
       {

@@ -7,7 +7,7 @@ import * as spinnerStories from '../.storybook/spinner.stories'
 const { StateFlow } = composeStories(spinnerStories)
 
 describe('Spinner StateFlow story', () => {
-  it('keeps one status, centered content, visible outcome text, and primary focus through both outcomes and retry', () => {
+  it('changes its content icon by state while keeping the slot, status, text, and focus', () => {
     const { container } = render(<StateFlow />)
 
     expect(screen.queryAllByRole('status')).toHaveLength(0)
@@ -20,17 +20,24 @@ describe('Spinner StateFlow story', () => {
     expect(screen.getByText('Status: loading.')).toBeVisible()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Succeed' }))
 
-    const content = container.querySelector('[data-slot="spinner-content"]')
-    const upload = container.querySelector('[data-slot="spinner-content"] svg')
+    const loadingSpinner = screen.getByRole('status', { name: 'Loading' })
+    const content = loadingSpinner.querySelector('[data-slot="spinner-content"]')
+    const upload = content?.querySelector('svg')
     expect(content).toBeInTheDocument()
-    expect(upload).toBeInTheDocument()
+    expect(upload).toHaveClass('tabler-icon-upload')
+    expect(upload).toHaveAttribute('aria-hidden', 'true')
 
     fireEvent.click(screen.getByRole('button', { name: 'Succeed' }))
     expect(screen.getAllByRole('status')).toHaveLength(1)
-    expect(screen.getByRole('status', { name: 'Success' })).toBeVisible()
+    const successSpinner = screen.getByRole('status', { name: 'Success' })
+    const successIcon = successSpinner.querySelector('[data-slot="spinner-content"] svg')
+    expect(successSpinner).toBe(loadingSpinner)
+    expect(successSpinner).toBeVisible()
     expect(screen.getByText('Status: success.')).toBeVisible()
-    expect(container.querySelector('[data-slot="spinner-content"]')).toBe(content)
-    expect(container.querySelector('[data-slot="spinner-content"] svg')).toBe(upload)
+    expect(successSpinner.querySelector('[data-slot="spinner-content"]')).toBe(content)
+    expect(successIcon).not.toBe(upload)
+    expect(successIcon).toHaveClass('tabler-icon-check')
+    expect(successIcon).toHaveAttribute('aria-hidden', 'true')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Retry' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
@@ -38,10 +45,21 @@ describe('Spinner StateFlow story', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Start' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    const errorLoadingSpinner = screen.getByRole('status', { name: 'Loading' })
+    const errorContent = errorLoadingSpinner.querySelector('[data-slot="spinner-content"]')
+    const errorUpload = errorContent?.querySelector('svg')
+    expect(errorUpload).toHaveClass('tabler-icon-upload')
     fireEvent.click(screen.getByRole('button', { name: 'Fail' }))
     expect(screen.getAllByRole('status')).toHaveLength(1)
-    expect(screen.getByRole('status', { name: 'Error' })).toBeVisible()
+    const errorSpinner = screen.getByRole('status', { name: 'Error' })
+    const errorIcon = errorSpinner.querySelector('[data-slot="spinner-content"] svg')
+    expect(errorSpinner).toBe(errorLoadingSpinner)
+    expect(errorSpinner).toBeVisible()
     expect(screen.getByText('Status: error.')).toBeVisible()
+    expect(errorSpinner.querySelector('[data-slot="spinner-content"]')).toBe(errorContent)
+    expect(errorIcon).not.toBe(errorUpload)
+    expect(errorIcon).toHaveClass('tabler-icon-x')
+    expect(errorIcon).toHaveAttribute('aria-hidden', 'true')
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Retry' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
