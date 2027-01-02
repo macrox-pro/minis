@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
+import { IconArrowLeft, IconArrowRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -46,7 +46,7 @@ const meta: Meta<typeof Pagination> = {
     docs: {
       description: {
         component:
-          'Pagination is a page navigator with Previous and Next controls, numbered pages, and an ellipsis window around the current page. `pageCount` is required. `previousLabel` and `nextLabel` override the accessible control names and default visible labels; `previousIcon` and `nextIcon` replace the visible direction labels with caller icons while keeping those names. It renders a nav named Pagination, marks the current page with `aria-current`, reports moves through `onPageChange`, and wraps intrinsically when the available width is narrow.',
+          'Pagination is a single-line, full-width page navigator with built-in chevron Previous and Next controls, numbered pages, and an ellipsis window around the current page. `pageCount` is required. `previousLabel` and `nextLabel` set accessible names and render explicit visible text labels instead of the default chevrons; `previousIcon` and `nextIcon` replace the visible control content with caller icons while keeping those names. Page controls stretch evenly across the row with `flex-1 min-w-0`, and the nav never wraps to a second line.',
       },
     },
   },
@@ -91,28 +91,27 @@ export const FewPages: Story = {
 export const Siblings: Story = {
   render: () => <PaginationDemo initialPage={6} siblingCount={2} />,
   parameters: desc(
-    '`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one. The story uses the full available width, so the controls stay on one line whenever the canvas can fit them.',
+    '`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one. Page controls stretch evenly across the single-line full-width row.',
   ),
 }
 
 export const WithIcons: Story = {
-  tags: ['!autodocs'],
   render: () => (
     <PaginationDemo
       initialPage={6}
-      previousIcon={<IconChevronLeft aria-hidden="true" />}
-      nextIcon={<IconChevronRight aria-hidden="true" />}
+      previousIcon={<IconArrowLeft aria-hidden="true" />}
+      nextIcon={<IconArrowRight aria-hidden="true" />}
     />
   ),
   parameters: desc(
-    '`previousIcon` and `nextIcon` replace the visible direction labels with decorative caller icons. The accessible names remain Previous and Next unless the labels are overridden.',
+    '`previousIcon` and `nextIcon` replace the built-in chevrons with caller icons. The accessible names remain Previous and Next unless the labels are overridden.',
   ),
 }
 
 export const CustomNavigationLabels: Story = {
   render: () => <PaginationDemo initialPage={6} previousLabel="Earlier page" nextLabel="Later page" />,
   parameters: desc(
-    'The Previous and Next control names can be overridden independently per pagination control; long localized labels wrap inside the control instead of forcing horizontal page overflow.',
+    'Supplying `previousLabel`/`nextLabel` renders explicit visible text labels and uses them as accessible names; long localized labels wrap inside the stretched controls while the navigator stays on one line.',
   ),
 }
 
@@ -122,14 +121,14 @@ export const LongLocalizedLabels: Story = {
     <PaginationDemo initialPage={6} previousLabel="Vorherige Seite" nextLabel="Nächste Seite mit einem langen Namen" />
   ),
   parameters: desc(
-    'Long translated direction labels keep their full accessible names and wrap inside the flex-wrap navigator on narrow screens while fitting on one line when space permits.',
+    'Long translated direction labels keep their full accessible names and wrap inside the stretched controls while the full-width navigator stays on one line.',
   ),
 }
 
 export const MixedDirections: Story = {
   tags: ['!autodocs'],
   render: () => (
-    <PaginationDemo initialPage={6} previousIcon={<IconChevronLeft aria-hidden="true" />} nextLabel="Nächste Seite" />
+    <PaginationDemo initialPage={6} previousIcon={<IconArrowLeft aria-hidden="true" />} nextLabel="Nächste Seite" />
   ),
   parameters: desc(
     'An icon can replace one direction while the other keeps its visible label; the navigator still groups each ellipsis with its following page.',

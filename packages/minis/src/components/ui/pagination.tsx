@@ -5,16 +5,17 @@ import { useControllableState } from '../../lib/controllable-state'
 import { DEFAULT_LABELS } from '../../lib/labels'
 import { Button } from './button'
 import { IconButton } from './icon-button'
+import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 
 const paginationVariants = tv({
-  base: 'flex w-full min-w-0 flex-wrap items-center gap-space-2',
+  base: 'flex w-full min-w-0 flex-nowrap items-center gap-space-2',
 })
 
 const paginationRecipe = defineVariants({
   slots: {
-    group: 'inline-flex shrink-0 items-center gap-space-2',
+    group: 'flex min-w-0 flex-1 items-center justify-center gap-space-2',
     icon: 'inline-flex items-center justify-center',
-    ellipsis: 'px-space-1 text-muted-foreground',
+    ellipsis: 'shrink-0 px-space-1 text-muted-foreground',
   },
 })
 
@@ -29,11 +30,13 @@ type PaginationProps = Omit<ComponentProps<'nav'>, 'children' | 'defaultValue' |
   defaultPage?: number
   siblingCount?: number
   onPageChange?: (page: number) => void
+  /** Accessible name and explicit visible label for the previous control; omitted shows the built-in chevron icon. */
   previousLabel?: string
+  /** Accessible name and explicit visible label for the next control; omitted shows the built-in chevron icon. */
   nextLabel?: string
-  /** Replaces the visible Previous label with caller icon content while keeping the accessible name. */
+  /** Replaces the visible icon/label with caller icon content while keeping the accessible name. */
   previousIcon?: ReactNode
-  /** Replaces the visible Next label with caller icon content while keeping the accessible name. */
+  /** Replaces the visible icon/label with caller icon content while keeping the accessible name. */
   nextIcon?: ReactNode
 }
 
@@ -53,8 +56,8 @@ function Pagination({
   pageCount,
   siblingCount = 1,
   onPageChange,
-  previousLabel = DEFAULT_LABELS.previous,
-  nextLabel = DEFAULT_LABELS.next,
+  previousLabel,
+  nextLabel,
   previousIcon,
   nextIcon,
   className,
@@ -78,6 +81,10 @@ function Pagination({
 
   const previousDisabled = count < 1 || current <= 1
   const nextDisabled = count < 1 || current >= count
+  const previousAriaLabel = previousLabel ?? DEFAULT_LABELS.previous
+  const nextAriaLabel = nextLabel ?? DEFAULT_LABELS.next
+  const previousShowsIcon = previousIcon != null || previousLabel == null
+  const nextShowsIcon = nextIcon != null || nextLabel == null
 
   return (
     <nav
@@ -86,18 +93,18 @@ function Pagination({
       className={paginationVariants({ className })}
       {...props}
     >
-      {previousIcon != null ? (
+      {previousShowsIcon ? (
         <IconButton
           type="button"
           data-slot="pagination-prev"
           size="sm"
           variant="ghost"
-          aria-label={previousLabel}
+          aria-label={previousAriaLabel}
           disabled={previousDisabled}
           onClick={() => go(current - 1)}
         >
           <span data-slot="pagination-previous-icon" aria-hidden="true" className={slots.icon()}>
-            {previousIcon}
+            {previousIcon ?? <ChevronLeftIcon />}
           </span>
         </IconButton>
       ) : (
@@ -106,8 +113,8 @@ function Pagination({
           data-slot="pagination-prev"
           size="sm"
           variant="ghost"
-          aria-label={previousLabel}
-          className="max-w-full min-w-control-sm font-weight-3 break-words"
+          aria-label={previousAriaLabel}
+          className="min-w-0 flex-1 font-weight-3 break-words"
           disabled={previousDisabled}
           onClick={() => go(current - 1)}
         >
@@ -130,7 +137,7 @@ function Pagination({
               aria-current={value === current ? 'page' : undefined}
               size="sm"
               variant={value === current ? 'primary' : 'ghost'}
-              className="min-w-control-sm shrink-0 font-weight-3"
+              className="min-w-0 flex-1 px-0 font-weight-3"
               onClick={() => go(value)}
             >
               {value}
@@ -138,18 +145,18 @@ function Pagination({
           </span>
         )
       })}
-      {nextIcon != null ? (
+      {nextShowsIcon ? (
         <IconButton
           type="button"
           data-slot="pagination-next"
           size="sm"
           variant="ghost"
-          aria-label={nextLabel}
+          aria-label={nextAriaLabel}
           disabled={nextDisabled}
           onClick={() => go(current + 1)}
         >
           <span data-slot="pagination-next-icon" aria-hidden="true" className={slots.icon()}>
-            {nextIcon}
+            {nextIcon ?? <ChevronRightIcon />}
           </span>
         </IconButton>
       ) : (
@@ -158,8 +165,8 @@ function Pagination({
           data-slot="pagination-next"
           size="sm"
           variant="ghost"
-          aria-label={nextLabel}
-          className="max-w-full min-w-control-sm font-weight-3 break-words"
+          aria-label={nextAriaLabel}
+          className="min-w-0 flex-1 font-weight-3 break-words"
           disabled={nextDisabled}
           onClick={() => go(current + 1)}
         >

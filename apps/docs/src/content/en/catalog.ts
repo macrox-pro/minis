@@ -557,9 +557,9 @@ export const components: ComponentContent[] = [
     group: 'navigation',
     storyFile: 'pagination',
     summary:
-      'Page navigation with a required pageCount, optional previous/next icons and a responsive one-line control when space permits.',
+      'Page navigation with a required pageCount, built-in Previous/Next chevrons, and a stretched single-line row.',
     accessibility:
-      'Navigation landmark named Pagination by default; previousLabel and nextLabel name the controls, and before/after icon slots decorate previous and next actions.',
+      'Navigation landmark named Pagination by default; built-in chevron directions, previousIcon and nextIcon overrides, and explicit previousLabel and nextLabel text names.',
   },
   {
     name: 'Link',

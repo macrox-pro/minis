@@ -20,14 +20,44 @@ describe('Pagination', () => {
     expect(current).toHaveAttribute('data-slot', 'pagination-page')
     expect(current).toHaveAttribute('aria-current', 'page')
     expect(current).toHaveAttribute('type', 'button')
-    expect(current).toHaveClass('min-h-control-sm', 'min-w-control-sm')
+    expect(current).toHaveClass('min-h-control-sm', 'min-w-0', 'flex-1', 'px-0')
     expect(current).not.toHaveClass('size-control-sm')
-    expect(previous).toHaveClass('min-h-control-sm', 'min-w-control-sm')
-    expect(next).toHaveClass('min-h-control-sm', 'min-w-control-sm')
+    expect(previous).toHaveClass('size-control-sm')
+    expect(next).toHaveClass('size-control-sm')
 
     fireEvent.click(next)
     expect(onPageChange).toHaveBeenCalledExactlyOnceWith(121)
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('uses built-in chevrons by default, keeps one stretching line and lets explicit labels render text', () => {
+    const { container, getByRole } = render(<Pagination pageCount={12} page={6} />)
+    const nav = getByRole('navigation', { name: 'Pagination' })
+    const previous = getByRole('button', { name: 'Previous' })
+    const next = getByRole('button', { name: 'Next' })
+    const page = getByRole('button', { name: '6' })
+
+    expect(nav).toHaveClass('w-full', 'flex-nowrap')
+    expect(nav).not.toHaveClass('flex-wrap')
+    expect(container.querySelector('[data-slot="pagination-previous-icon"] svg')).not.toBeNull()
+    expect(container.querySelector('[data-slot="pagination-next-icon"] svg')).not.toBeNull()
+    expect(previous).toHaveAttribute('data-slot', 'pagination-prev')
+    expect(next).toHaveAttribute('data-slot', 'pagination-next')
+    expect(previous).toHaveClass('size-control-sm', 'rounded-control', 'shrink-0')
+    expect(next).toHaveClass('size-control-sm', 'rounded-control', 'shrink-0')
+    expect(page).toHaveClass('flex-1', 'min-w-0')
+    for (const group of container.querySelectorAll('[data-slot="pagination"] > span')) {
+      expect(group).toHaveClass('flex-1', 'min-w-0')
+    }
+
+    const labeled = render(<Pagination pageCount={3} previousLabel="Earlier" nextLabel="Later" />)
+    const earlier = labeled.getByRole('button', { name: 'Earlier' })
+    const later = labeled.getByRole('button', { name: 'Later' })
+    expect(earlier).toHaveTextContent('Earlier')
+    expect(later).toHaveTextContent('Later')
+    expect(earlier).toHaveClass('flex-1', 'min-w-0', 'break-words')
+    expect(later).toHaveClass('flex-1', 'min-w-0', 'break-words')
+    expect(labeled.container.querySelector('[data-slot="pagination-previous-icon"]')).toBeNull()
   })
 
   it.each([NaN, Infinity, -Infinity])('uses the default window for invalid sibling count %s', (siblingCount) => {

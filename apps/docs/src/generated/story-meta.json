@@ -1864,22 +1864,22 @@
       },
       {
         "name": "Siblings",
-        "description": "`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one. The story uses the full available width, so the controls stay on one line whenever the canvas can fit them.",
+        "description": "`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one. Page controls stretch evenly across the single-line full-width row.",
         "hidden": false
       },
       {
         "name": "WithIcons",
-        "description": "`previousIcon` and `nextIcon` replace the visible direction labels with decorative caller icons. The accessible names remain Previous and Next unless the labels are overridden.",
-        "hidden": true
+        "description": "`previousIcon` and `nextIcon` replace the built-in chevrons with caller icons. The accessible names remain Previous and Next unless the labels are overridden.",
+        "hidden": false
       },
       {
         "name": "CustomNavigationLabels",
-        "description": "The Previous and Next control names can be overridden independently per pagination control; long localized labels wrap inside the control instead of forcing horizontal page overflow.",
+        "description": "Supplying `previousLabel`/`nextLabel` renders explicit visible text labels and uses them as accessible names; long localized labels wrap inside the stretched controls while the navigator stays on one line.",
         "hidden": false
       },
       {
         "name": "LongLocalizedLabels",
-        "description": "Long translated direction labels keep their full accessible names and wrap inside the flex-wrap navigator on narrow screens while fitting on one line when space permits.",
+        "description": "Long translated direction labels keep their full accessible names and wrap inside the stretched controls while the full-width navigator stays on one line.",
         "hidden": true
       },
       {
