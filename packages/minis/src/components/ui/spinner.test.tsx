@@ -29,7 +29,7 @@ describe('Spinner', () => {
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(status).toHaveAttribute('aria-atomic', 'true')
     expect(status).toHaveAttribute('data-state', 'loading')
-    expect(status).toHaveClass(rootClass, 'text-accent')
+    expect(status).toHaveClass(rootClass, 'shrink-0', 'text-accent')
     expect(ring).toHaveAttribute('viewBox', '0 0 24 24')
     expect(ring).toHaveClass('minis-motion-spinner-ring', 'size-full')
     expect(ring).not.toHaveClass('size-icon-lg')

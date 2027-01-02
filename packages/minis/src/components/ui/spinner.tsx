@@ -4,7 +4,7 @@ import { tv } from '../../lib/cn'
 import type { VariantProps } from '../../lib/cn'
 
 const spinnerVariants = tv({
-  base: 'relative inline-flex items-center justify-center',
+  base: 'relative inline-flex shrink-0 items-center justify-center',
   variants: {
     size: {
       sm: 'size-control-sm',
