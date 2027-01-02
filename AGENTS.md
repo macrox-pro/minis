@@ -9,6 +9,7 @@ Add rules only after real failures. Retire ineffective rules.
 - Write repository files, plans, comments, commits and PRs in English. Speak to the owner only in Russian.
 - Check root `AGENT_STOP` before work and between steps. Halt immediately if present. Read `PROGRESS.md`, check `git status --short`, then load relevant guidance below.
 - Follow the owner’s approved task. Repository precedence is this file, then `docs/agents/`, then templates and examples. Classify work in [workflow](docs/agents/workflow.md). Read matching untracked `.agent-runs/plans/` and any matching shared specs in `docs/plans/tasks/`.
+- **Briefs Require a Goals File.** Every brief must reference a dated goals file at `.agent-runs/plans/<YYYY-MM-DD>-<slug>.goals.md` containing the goal, acceptance criteria, constraints, verification and out-of-scope. The owner rejects any brief without this file.
 - Preserve unrelated changes. Never bypass hooks, overwrite others’ work or run destructive Git commands. Commit, push or publish only with explicit authorization.
 
 ## Before coding
