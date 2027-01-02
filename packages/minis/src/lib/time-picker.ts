@@ -13,13 +13,6 @@ const TIME_PICKER_VISIBLE_ROWS = 3
 /** Row height used when the column has no layout height (SSR/tests): `h-control-lg`. */
 const TIME_PICKER_FALLBACK_ROW_HEIGHT = 48
 
-/**
- * Quiet period used only on hosts without the Element `scrollend` event, in
- * ms. Native `scrollend` commits immediately when available; this fallback
- * waits for movement to stop before committing the nearest snapped row.
- */
-const TIME_PICKER_SCROLL_END_FALLBACK_DELAY = 150
-
 /** Options moved by PageUp/PageDown. */
 const TIME_PICKER_PAGE_STEP = 5
 
@@ -84,7 +77,6 @@ export {
   nextWheelIndex,
   TIME_PICKER_FALLBACK_ROW_HEIGHT,
   TIME_PICKER_PAGE_STEP,
-  TIME_PICKER_SCROLL_END_FALLBACK_DELAY,
   TIME_PICKER_VISIBLE_ROWS,
   timePickerParts,
   timePickerValue,

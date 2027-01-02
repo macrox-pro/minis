@@ -69,27 +69,27 @@
 
 @media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
   html:active-view-transition-type(minis-push)::view-transition-old(root) {
-    animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-left;
+    animation: var(--minis-route-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-left;
   }
 
   html:active-view-transition-type(minis-push)::view-transition-new(root) {
-    animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-right;
+    animation: var(--minis-route-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-right;
   }
 
   html:active-view-transition-type(minis-pop)::view-transition-old(root) {
-    animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-right;
+    animation: var(--minis-route-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-out-to-right;
   }
 
   html:active-view-transition-type(minis-pop)::view-transition-new(root) {
-    animation: 220ms cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-left;
+    animation: var(--minis-route-slide-duration) cubic-bezier(0.32, 0.72, 0, 1) both minis-slide-in-from-left;
   }
 
   html:active-view-transition-type(minis-tab)::view-transition-old(root) {
-    animation: 150ms ease-out both minis-fade-out;
+    animation: var(--minis-route-fade-duration) ease-out both minis-fade-out;
   }
 
   html:active-view-transition-type(minis-tab)::view-transition-new(root) {
-    animation: 150ms ease-out both minis-fade-in;
+    animation: var(--minis-route-fade-duration) ease-out both minis-fade-in;
   }
 }
 

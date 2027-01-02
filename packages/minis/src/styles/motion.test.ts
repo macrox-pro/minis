@@ -5,9 +5,11 @@ import { describe, expect, it } from 'vitest'
 
 const stylesDir = dirname(fileURLToPath(import.meta.url))
 const motionCss = readFileSync(resolve(stylesDir, 'motion.css'), 'utf8')
+const timingCss = readFileSync(resolve(stylesDir, 'timing.css'), 'utf8')
 const accessibilityCss = readFileSync(resolve(stylesDir, 'accessibility.css'), 'utf8')
 const transitionsCss = readFileSync(resolve(stylesDir, 'transitions.css'), 'utf8')
 const minisCss = readFileSync(resolve(stylesDir, 'minis.css'), 'utf8')
+const publishedStylesDir = resolve(stylesDir, '../../dist/styles')
 
 function mediaBlock(css: string, query: string): string | undefined {
   const start = css.indexOf(`@media (${query})`)
@@ -37,6 +39,22 @@ function selectorsWithDeclarations(css: string, declarations: readonly string[])
 }
 
 describe('motion.css', () => {
+  it('keeps CSS defaults in one block imported before transitions and component motion', () => {
+    for (const property of [
+      '--minis-backdrop-in-duration: 200ms',
+      '--minis-dialog-out-duration: 160ms',
+      '--minis-sheet-in-duration: 220ms',
+      '--minis-float-out-duration: 120ms',
+      '--minis-spinner-spin-duration: 1000ms',
+      '--minis-route-slide-duration: 220ms',
+      '--minis-indicator-duration: 0ms',
+    ]) {
+      expect(timingCss).toContain(property)
+    }
+    expect(minisCss.indexOf("@import './timing.css'")).toBeLessThan(minisCss.indexOf("@import './transitions.css'"))
+    expect(minisCss.indexOf("@import './transitions.css'")).toBeLessThan(minisCss.indexOf("@import './motion.css'"))
+  })
+
   it('gates overlay and accordion motion behind prefers-reduced-motion', () => {
     const reduced = mediaBlock(motionCss, 'prefers-reduced-motion: reduce')
     expect(reduced, 'Missing prefers-reduced-motion block').toBeDefined()
@@ -61,6 +79,23 @@ describe('motion.css', () => {
     expect(motionCss).toContain('min-height: 0')
   })
 
+  it('draws Spinner states with caller-overridable shared durations and stops for reduced motion', () => {
+    expect(timingCss).toContain('--minis-spinner-spin-duration: 1000ms')
+    expect(timingCss).toContain('--minis-spinner-state-duration: 200ms')
+    expect(motionCss).toContain('animation: minis-spinner-ring-in var(--minis-spinner-state-duration) ease-out both')
+    expect(motionCss).toContain('animation: minis-spinner-spin var(--minis-spinner-spin-duration) linear infinite')
+    expect(motionCss).toContain('animation: minis-spinner-ring-draw var(--minis-spinner-state-duration) ease-out both')
+    expect(motionCss).toContain('stroke-dashoffset: 1')
+    expect(motionCss).toContain('stroke-dashoffset: 0')
+
+    const reduced = mediaBlock(motionCss, 'prefers-reduced-motion: reduce')
+    expect(reduced, 'Missing prefers-reduced-motion block').toBeDefined()
+    const killed = selectorsWithDeclarations(reduced!, ['animation: none !important', 'transition: none !important'])
+    expect(killed).toContain('.minis-motion-spinner-ring')
+    expect(killed).toContain('.minis-motion-spinner-loading-arc')
+    expect(killed).toContain('.minis-motion-spinner-terminal-ring')
+  })
+
   it('keeps the float and dialog keyframes scale-only so positioning transform survives', () => {
     expect(motionCss).not.toContain('translate(-50%')
 
@@ -74,20 +109,66 @@ describe('motion.css', () => {
   })
 })
 
+describe('published styles', () => {
+  it('copies every local entry stylesheet in source order, including timing defaults', () => {
+    const publishedEntry = readFileSync(resolve(publishedStylesDir, 'minis.css'), 'utf8')
+    const imports = (css: string) =>
+      [...css.matchAll(/^\s*@import\s+["'](\.\/[^"']+\.css)["'];?\s*$/gm)].map((match) => match[1]!)
+    const sourceImports = imports(minisCss)
+    const publishedImports = imports(publishedEntry)
+
+    expect(publishedImports).toEqual(sourceImports)
+    expect(publishedImports.indexOf('./tokens.css')).toBeLessThan(publishedImports.indexOf('./timing.css'))
+    expect(publishedImports.indexOf('./timing.css')).toBeLessThan(publishedImports.indexOf('./transitions.css'))
+    expect(publishedImports.indexOf('./transitions.css')).toBeLessThan(publishedImports.indexOf('./motion.css'))
+
+    for (const path of sourceImports) {
+      const file = path.slice(2)
+      expect(readFileSync(resolve(publishedStylesDir, file), 'utf8')).toBe(
+        readFileSync(resolve(stylesDir, file), 'utf8'),
+      )
+    }
+
+    const publishedTiming = readFileSync(resolve(publishedStylesDir, 'timing.css'), 'utf8')
+    expect(publishedTiming).toContain('--minis-snackbar-in-duration: 200ms')
+    expect(publishedTiming).toContain('--minis-spinner-spin-duration: 1000ms')
+  })
+})
+
+describe('snackbar motion', () => {
+  it('animates the painted card with configurable enter and exit durations', () => {
+    const open = motionCss.match(/\.minis-motion-snackbar\[data-state='open'\] \{([^}]*)\}/)
+    expect(open, 'Missing snackbar open card rule').not.toBeNull()
+    expect(open![1]).toContain('animation: minis-snackbar-in var(--minis-snackbar-in-duration) ease both')
+
+    const closed = motionCss.match(/\.minis-motion-snackbar\[data-state='closed'\] \{([^}]*)\}/)
+    expect(closed, 'Missing snackbar closed card rule').not.toBeNull()
+    expect(closed![1]).toContain('animation: minis-snackbar-out var(--minis-snackbar-out-duration) ease both')
+
+    const stack = motionCss.match(/\[data-slot='snackbar'\] \{([^}]*)\}/)
+    expect(stack, 'Missing snackbar stack rule').not.toBeNull()
+    expect(stack![1]).toContain('transform var(--minis-snackbar-restack-duration) ease')
+    expect(stack![1]).toContain('height var(--minis-snackbar-restack-duration) ease')
+    expect(stack![1]).toContain('opacity var(--minis-snackbar-restack-duration) ease')
+    expect(stack![1]).not.toContain('border-radius')
+    expect(stack![1]).not.toContain('background')
+  })
+})
+
 describe('control state motion', () => {
   it('readies selection indicators for transitions and marks active switch icons', () => {
     const indicator = motionCss.match(/\.minis-motion-indicator\[data-ready='true'\] \{([^}]*)\}/)
     expect(indicator, 'Missing selection indicator rule').not.toBeNull()
     expect(indicator![1]).toContain('transition-property: transform, width, height')
-    expect(indicator![1]).toContain('transition-duration: var(--minis-indicator-duration, 0ms)')
+    expect(indicator![1]).toContain('transition-duration: var(--minis-indicator-duration)')
     expect(indicator![1]).toContain('transition-timing-function: var(--minis-indicator-easing, linear)')
 
     const icon = motionCss.match(/\.minis-motion-switch-icon \{([^}]*)\}/)
     expect(icon, 'Missing switch icon rule').not.toBeNull()
     expect(icon![1]).toContain('opacity: 0')
     expect(icon![1]).toContain('transform: scale(0.75)')
-    expect(icon![1]).toContain('opacity 180ms ease-out')
-    expect(icon![1]).toContain('transform 180ms ease-out')
+    expect(icon![1]).toContain('opacity var(--minis-switch-duration) ease-out')
+    expect(icon![1]).toContain('transform var(--minis-switch-duration) ease-out')
 
     const active = motionCss.match(/\.minis-motion-switch-icon\[data-active='true'\] \{([^}]*)\}/)
     expect(active, 'Missing active switch icon rule').not.toBeNull()

@@ -20,8 +20,109 @@ describe('docs content source of truth', () => {
   it('matches public exports, locked groups, stories and TypeScript props without drift', async () => {
     const generated = await buildGeneratedContent(resolve(docsRoot, '../..'))
     const locked = readLockedGroups(resolve(docsRoot, '../..'))
-    expect(locked).toHaveLength(9)
+    expect(locked.map((group) => group.title)).toEqual([
+      'Typography',
+      'Actions',
+      'Forms',
+      'Date and Time',
+      'Collections',
+      'Display',
+      'Feedback',
+      'Overlays',
+      'Navigation',
+      'Layout',
+    ])
+    expect(components).toHaveLength(80)
+    expect(groups.map((group) => components.filter((component) => component.group === group.id).length)).toEqual([
+      10, 5, 14, 7, 6, 10, 5, 8, 7, 8,
+    ])
+    expect(components.map((component) => component.name)).toEqual([
+      'LargeTitle',
+      'Title',
+      'Headline',
+      'Subheadline',
+      'Text',
+      'Caption',
+      'Prose',
+      'ProseList',
+      'Blockquote',
+      'Code',
+      'Button',
+      'IconButton',
+      'ButtonGroup',
+      'Toggle',
+      'ToggleGroup',
+      'Form',
+      'Field',
+      'Label',
+      'Input',
+      'Textarea',
+      'PinInput',
+      'Checkbox',
+      'Radio',
+      'Switch',
+      'NativeSelect',
+      'Select',
+      'MultiSelect',
+      'ColorPicker',
+      'Slider',
+      'CalendarStrip',
+      'Calendar',
+      'CalendarRange',
+      'DatePicker',
+      'DateInput',
+      'TimeInput',
+      'TimePicker',
+      'List',
+      'Cell',
+      'TreeView',
+      'Accordion',
+      'Timeline',
+      'Steps',
+      'Avatar',
+      'AvatarStack',
+      'Image',
+      'AspectRatio',
+      'Badge',
+      'Tag',
+      'Banner',
+      'Table',
+      'TableHead',
+      'TableFooter',
+      'Spinner',
+      'Progress',
+      'CircularProgress',
+      'Skeleton',
+      'Placeholder',
+      'Modal',
+      'Sheet',
+      'ActionSheet',
+      'Popover',
+      'Tooltip',
+      'Dropdown',
+      'Snackbar',
+      'SnackbarProvider',
+      'Tabs',
+      'Tabbar',
+      'SegmentedControl',
+      'Breadcrumbs',
+      'BreadcrumbsSeparator',
+      'Pagination',
+      'Link',
+      'Stack',
+      'Surface',
+      'Card',
+      'Section',
+      'Divider',
+      'FixedBar',
+      'NavBar',
+      'Split',
+    ])
     expect(validateCatalog({ groups, components }, generated, locked)).toEqual([])
+    for (const component of components.filter((entry) => entry.partOf == null)) {
+      const group = groups.find((entry) => entry.id === component.group)!
+      expect(generated.storyMeta[component.storyFile]?.title).toBe(`${group.title}/${component.name}`)
+    }
   })
 
   it('keeps committed generated files in sync with the source pipeline', async () => {
@@ -48,6 +149,17 @@ describe('docs content source of truth', () => {
     expect(button?.props.map((prop) => prop.name)).toContain('loading')
     expect(button?.props.find((prop) => prop.name === 'size')?.type).toBe("'sm' | 'md' | 'lg'")
     expect(button?.props.find((prop) => prop.name === 'size')?.defaultValue).toBe("'md'")
+    expect(button?.props.map((prop) => prop.name)).not.toContain('pressed')
+    expect(button?.props.map((prop) => prop.name)).not.toContain('defaultPressed')
+    expect(button?.props.map((prop) => prop.name)).not.toContain('onPressedChange')
+
+    const buttonGroup = generated.props['ButtonGroup']
+    expect(buttonGroup?.props.map((prop) => prop.name)).not.toContain('value')
+    expect(buttonGroup?.props.map((prop) => prop.name)).not.toContain('toggleMode')
+
+    const spinner = generated.props['Spinner']
+    expect(spinner?.props.map((prop) => prop.name)).not.toContain('center')
+    expect(spinner?.props.map((prop) => prop.name)).not.toContain('stateIcon')
 
     const calendar = generated.props['Calendar']
     expect(calendar?.props.map((prop) => prop.name)).toEqual(

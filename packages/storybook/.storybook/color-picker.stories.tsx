@@ -65,12 +65,12 @@ function ControllerExample() {
           </Field>
         )}
       />
-      <div className="flex items-center gap-space-2">
+      <Stack direction="row" gap="sm" align="center">
         <Button type="submit" size="sm">
           Submit
         </Button>
         <Text>{`Current ${current}`}</Text>
-      </div>
+      </Stack>
       {submitted != null ? <Text>{`Submitted ${submitted}`}</Text> : null}
     </Form>
   )

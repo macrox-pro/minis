@@ -89,6 +89,15 @@ afterEach(() => {
 })
 
 describe('Select', () => {
+  it('forwards caller motion durations to its portaled option popup', async () => {
+    render(<Select defaultOpen aria-label="City" options={options} motion={{ enter: 0, exit: 430 }} />)
+    const popup = await screen.findByRole('dialog')
+    await act(async () => {})
+    expect(popup.style.getPropertyValue('--minis-float-in-duration')).toBe('0ms')
+    expect(popup.style.getPropertyValue('--minis-float-out-duration')).toBe('430ms')
+    expect(popup.querySelector('[data-slot="select-listbox"]')).toBeInTheDocument()
+  })
+
   it('uses localized popup names, search labels and placeholders', async () => {
     render(
       <Select
@@ -823,9 +832,7 @@ describe('Select', () => {
       fireEvent.click(document.querySelector('[data-slot="select-create-option"]') as HTMLElement)
       expect(onValueChange).toHaveBeenCalledWith('New City')
       expect(input).toHaveValue('New City')
-      await waitFor(() =>
-        expect(document.querySelector('[data-slot="popover"]')).toHaveAttribute('data-state', 'closed'),
-      )
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
 
       fireEvent.click(input)
       await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toHaveAttribute('data-state', 'open'))
@@ -1058,9 +1065,7 @@ describe('Select', () => {
       fireEvent.change(input, { target: { value: 'Personal city' } })
       fireEvent.keyDown(input, { key: 'Enter' })
       expect(onValueChange).toHaveBeenCalledWith('Personal city')
-      await waitFor(() =>
-        expect(document.querySelector('[data-slot="popover"]')).toHaveAttribute('data-state', 'closed'),
-      )
+      await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toBeNull())
 
       fireEvent.click(input)
       await waitFor(() => expect(document.querySelector('[data-slot="popover"]')).toHaveAttribute('data-state', 'open'))

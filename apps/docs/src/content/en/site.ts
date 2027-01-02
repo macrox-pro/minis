@@ -27,6 +27,7 @@ export const en: SiteContent = {
     playground: 'Playground',
   },
   ui: {
+    developmentNotice: 'MINIS is in early development; component APIs and behavior may change between releases.',
     skipToContent: 'Skip to content',
     navigationLabel: 'Documentation',
     openMenu: 'Open navigation',

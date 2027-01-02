@@ -55,3 +55,10 @@ Add a separate `CircularProgress` component in the **Feedback** catalog with the
 - Adds Feedback `CircularProgress` (component, recipe, props type) exported through the UI and root barrels; the integration owner updates catalog, docs and `docs/llms.txt`.
 - `Progress` behavior is unchanged; the shared normalization helper covers both components.
 - Verification: unit tests cover 0, partial, maximum and clamped values; `NaN` value and invalid/custom `max`; progressbar role, accessible name, `aria-valuemin/max/now` and `aria-valuetext`; arc geometry at 0/25/50/100 (top start, clockwise, full ring at max); centered caller content (decorative, non-focusable, aria-hidden wrapper); sizes; no animation or live region; SSR markup. One consolidated Storybook story covers values, sizes and centered content; browser evidence checks ring/content alignment and overflow at 320 and 1024 widths in light/dark/accent themes.
+
+## Update (2027-01-02): Spinner remains indeterminate
+
+[ADR 0040](0040-spinner-states.md) updates Spinner’s states and centered
+children contract. It does not change this component: CircularProgress remains
+determinate, keeps its progressbar semantics, normalized numeric value and
+caller-provided decorative center. Keep it distinct from Spinner’s status role.

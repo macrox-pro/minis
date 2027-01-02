@@ -14,6 +14,7 @@ type SheetProps = Omit<ComponentProps<'div'>, 'title'> & {
   onOpenChange?: (open: boolean) => void
   /** Blocks implicit close requests while preserving explicit close controls. */
   dismissible?: boolean
+  motion?: { enter?: number; exit?: number }
   title?: ReactNode
 }
 

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconArrowRight, IconBolt, IconCheck, IconDownload, IconPlus, IconSparkles } from '@tabler/icons-react'
-import { useState } from 'react'
 import type { MouseEvent } from 'react'
 
 import { Button } from '@macrox-pro/minis'
@@ -652,24 +651,5 @@ export const GradientAnchor: Story = {
   },
   parameters: desc(
     '`variant="gradient"`, contrasting `gradient` stops, `gradient.hover`, `hover`, `foreground`, `autoContrast`, and `effect` all work on `Component="a"`: explicit stops keep the gradient and the `flow` animation (with its derived highlight middle stop) visible in the default light theme, hover swaps to the custom hover stops, and the anchor keeps the same label, before/after slots, radius, pointer cursor, and disabled contract with the content above decorative layers. The demo `onClick` calls `event.preventDefault()` so clicking the link does not change the Storybook URL hash.',
-  ),
-}
-
-export const Toggle: Story = {
-  render: function ToggleButton() {
-    const [pressed, setPressed] = useState(false)
-    return (
-      <Button
-        variant="secondary"
-        pressed={pressed}
-        onPressedChange={setPressed}
-        before={<IconBolt aria-hidden="true" />}
-      >
-        Pin
-      </Button>
-    )
-  },
-  parameters: desc(
-    'A standalone native toggle: supplying `onPressedChange` opts a Button into toggle mode with `aria-pressed` and a persistent selected inset outline plus fill shift that stay distinct from the focus ring. The label stays constant; the state is carried by pressed styling and `aria-pressed`. Anchors and custom roots remain ordinary actions; a managed ButtonGroup owns the state inside its group.',
   ),
 }

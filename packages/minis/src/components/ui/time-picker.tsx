@@ -47,6 +47,8 @@ type TimePickerProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> 
   onValueChange?: (value: string | null) => void
   /** Minute column step, an integer 1-60; defaults to `1`. */
   minuteStep?: number
+  /** Quiet fallback for hosts without native scrollend; zero commits immediately. */
+  scrollEndDelay?: number
   /**
    * Explicit entry mask with the `HH`/`mm` tokens exactly once each in any
    * order and punctuation/space literal separators with no ASCII letters or
@@ -68,15 +70,25 @@ type TimePickerColumnProps = {
   /** Selected option value, or `null` for the empty placeholder state. */
   selectedValue: string | null
   disabled: boolean
+  scrollEndDelay?: number
   onCommit: (index: number) => void
 }
 
-function TimePickerColumn({ column, label, options, selectedValue, disabled, onCommit }: TimePickerColumnProps) {
+function TimePickerColumn({
+  column,
+  label,
+  options,
+  selectedValue,
+  disabled,
+  scrollEndDelay,
+  onCommit,
+}: TimePickerColumnProps) {
   const activeIndex = selectedValue == null ? 0 : Math.max(0, options.indexOf(selectedValue))
   const wheel = useWheelColumn({
     optionCount: options.length,
     activeIndex,
     disabled,
+    scrollEndDelay,
     onCommitIndex: onCommit,
   })
   const slots = timePickerVariants({ disabled })
@@ -160,6 +172,7 @@ function TimePicker(controlProps: TimePickerProps) {
     defaultValue,
     onValueChange,
     minuteStep,
+    scrollEndDelay,
     mask,
     hoursLabel,
     minutesLabel,
@@ -203,6 +216,7 @@ function TimePicker(controlProps: TimePickerProps) {
       options={hours}
       selectedValue={current == null ? null : parts.hours}
       disabled={disabled}
+      scrollEndDelay={scrollEndDelay}
       onCommit={commitHour}
     />
   )
@@ -214,6 +228,7 @@ function TimePicker(controlProps: TimePickerProps) {
       options={minutes}
       selectedValue={current == null ? null : parts.minutes}
       disabled={disabled}
+      scrollEndDelay={scrollEndDelay}
       onCommit={commitMinute}
     />
   )

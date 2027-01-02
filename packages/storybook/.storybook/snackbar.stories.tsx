@@ -16,11 +16,11 @@ const meta: Meta<typeof Snackbar> = {
     docs: {
       description: {
         component:
-          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and closes through an icon button named Close by default; `closeLabel` overrides that accessible name. Several open snackbars form a collapsed peek stack: the newest stays in front with its message visible, and up to two older cards scale down and peek behind it with their content hidden.',
+          'Snackbar is a transient status toast pinned to the viewport bottom with the overlay elevation. It renders through the portal as a status region, auto-closes after `duration` (four seconds by default, `0` keeps it open), takes `before` and `action` slots, and closes through an icon button named Close by default; `closeLabel` overrides that accessible name. Open snackbars form one coordinated portal batch: the newest stays in front with its message visible, up to two older cards scale down and peek behind it with their content hidden and inert, and a fourth waits in a FIFO queue without rendering a portal node until the batch releases. The painted card animates in and out, exiting cards stay mounted until their own exit animation finishes, and survivors restack; reduced motion removes all of this motion. Providers can also own these instances through SnackbarProvider and useSnackbar.',
       },
     },
   },
-  title: 'Feedback/Snackbar',
+  title: 'Overlays/Snackbar',
   component: Snackbar,
   argTypes: {
     open: { control: false },
@@ -29,6 +29,7 @@ const meta: Meta<typeof Snackbar> = {
     before: { control: false },
     action: { control: false },
     duration: { control: 'number' },
+    motion: { control: false },
   },
 }
 
@@ -175,6 +176,26 @@ export const Stacked: Story = {
     )
   },
   parameters: desc(
-    'Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front.',
+    'Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front. A fourth mount would wait queued without rendering until this batch releases.',
+  ),
+}
+
+export const CustomMotion: Story = {
+  tags: ['!autodocs'],
+  render: function CustomMotionSnackbar() {
+    const [open, setOpen] = useState(true)
+    return (
+      <Stage>
+        <Button variant="secondary" onClick={() => setOpen(true)}>
+          Show snackbar again
+        </Button>
+        <Snackbar open={open} onOpenChange={setOpen} duration={0} motion={{ enter: 320, exit: 480, restack: 260 }}>
+          Custom enter, exit and restack durations
+        </Snackbar>
+      </Stage>
+    )
+  },
+  parameters: desc(
+    'The `motion` prop sets per-instance enter, exit and restack durations in milliseconds; `0` disables a motion and omitted or invalid values fall back to the shared CSS defaults. The card remains attached to the stack through a slower exit, and `prefers-reduced-motion: reduce` still disables every animation.',
   ),
 }

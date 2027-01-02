@@ -136,7 +136,7 @@ function ExampleCard({ entry, meta, title }: { entry: StoryEntry; meta: StoryMet
   return (
     <Card padding="md" data-story={entry.name}>
       <Stack gap="md">
-        <Stack direction="row" gap="sm" align="center" className="flex-wrap justify-between">
+        <Stack direction="row" gap="sm" align="center" justify="between" className="flex-wrap">
           <Subheadline weight="2">{displayTitle}</Subheadline>
           {meta.title ? (
             <Link

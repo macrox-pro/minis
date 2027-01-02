@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { Button, Divider, Popover, Subheadline } from '@macrox-pro/minis'
+import { Button, Divider, Popover, Stack, Subheadline } from '@macrox-pro/minis'
 import { desc, placementControl } from '../src/story'
 
 const meta: Meta<typeof Popover> = {
@@ -9,7 +9,7 @@ const meta: Meta<typeof Popover> = {
     docs: {
       description: {
         component:
-          'Popover is a click-open surface following the Floating UI popover recipe: it opens on trigger press, closes on Escape and an outside press, and traps focus non-modally. Set `dismissible={false}` to block Escape, outside press, focus-out, and host Back. `placement` defaults to `bottom-start`.',
+          'Popover is a click-open, arrowless surface following the Floating UI popover recipe: it opens on trigger press, closes on Escape and an outside press, and traps focus non-modally. Set `dismissible={false}` to block Escape, outside press, focus-out, and host Back. `placement` defaults to `bottom-start`. The positioning transform stays on the outer node while the inner content surface animates through the shared float lifecycle.',
       },
     },
   },
@@ -41,16 +41,16 @@ export const Default: Story = {
 export const WithActions: Story = {
   render: () => (
     <Popover trigger={<Button variant="outline">Share</Button>}>
-      <div className="flex flex-col gap-space-2">
+      <Stack gap="sm">
         <Subheadline Component="p">Send a copy of this document.</Subheadline>
         <Divider />
-        <div className="flex gap-space-2">
+        <Stack direction="row" gap="sm">
           <Button size="sm">Copy link</Button>
           <Button size="sm" variant="ghost">
             Cancel
           </Button>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </Popover>
   ),
   parameters: desc('The popover holds any content. Buttons inside stay focusable while the popover is open.'),
@@ -89,7 +89,7 @@ export const ImportantForm: Story = {
         onOpenChange={setOpen}
         dismissible={false}
       >
-        <div className="flex flex-col gap-space-2">
+        <Stack gap="sm">
           <Subheadline Component="p">Review these access changes before leaving.</Subheadline>
           <Divider />
           <div className="flex justify-end gap-space-2">
@@ -100,7 +100,7 @@ export const ImportantForm: Story = {
               Save
             </Button>
           </div>
-        </div>
+        </Stack>
       </Popover>
     )
   },

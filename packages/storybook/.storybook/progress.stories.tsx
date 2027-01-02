@@ -100,13 +100,13 @@ export const CustomRange: Story = {
 
 export const Values: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-space-3">
+    <Stack gap="md" className="w-full max-w-sm">
       <Progress aria-label="0 percent" value={0} />
       <Progress aria-label="25 percent" value={25} />
       <Progress aria-label="50 percent" value={50} />
       <Progress aria-label="75 percent" value={75} />
       <Progress aria-label="100 percent" value={100} />
-    </div>
+    </Stack>
   ),
   parameters: desc('The fill from empty to complete: 0, 25, 50, 75, and 100 of 100.'),
 }

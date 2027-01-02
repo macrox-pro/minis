@@ -10,6 +10,7 @@ import {
   NativeSelect,
   Pagination,
   Select,
+  Stack,
   TimeInput,
 } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
@@ -45,11 +46,11 @@ export const Default: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-space-2">
+    <Stack gap="sm" className="w-full max-w-sm">
       <Input aria-label="Email (small)" size="sm" type="email" placeholder="you@example.com" />
       <Input aria-label="Email (medium)" size="md" type="email" placeholder="you@example.com" />
       <Input aria-label="Email (large)" size="lg" type="email" placeholder="you@example.com" />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Three sizes: `sm`, `md` (default), and `lg`. The control height starts at a size-specific minimum and can grow with content or browser zoom; inline padding follows the size step.',
@@ -135,12 +136,12 @@ export const ReadOnly: Story = {
 
 export const Types: Story = {
   render: () => (
-    <div className="flex w-full max-w-sm flex-col gap-space-2">
+    <Stack gap="sm" className="w-full max-w-sm">
       <Input aria-label="Email" type="email" placeholder="you@example.com" />
       <Input aria-label="Password" type="password" placeholder="Enter your password" />
       <Input aria-label="Quantity" type="number" placeholder="3" />
       <Input aria-label="Search" type="search" placeholder="Find a contact" />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'Native `type` values pass through: email, password, number, and search keep their platform keyboard and behavior under the kit field look.',

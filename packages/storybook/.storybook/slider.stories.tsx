@@ -3,7 +3,7 @@ import { IconMinus, IconPlus, IconVolume, IconVolumeOff } from '@tabler/icons-re
 import type { ComponentType } from 'react'
 import { useState } from 'react'
 
-import { Slider } from '@macrox-pro/minis'
+import { Slider, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
 import type { SliderSingleProps } from '@macrox-pro/minis'
 
@@ -117,7 +117,7 @@ export const Controlled: Story = {
   render: function ControlledSlider() {
     const [value, setValue] = useState(40)
     return (
-      <div className="flex max-w-sm flex-col gap-space-2">
+      <Stack gap="sm" className="max-w-sm">
         <Slider
           aria-label="Volume"
           value={value}
@@ -126,7 +126,7 @@ export const Controlled: Story = {
           max={100}
         />
         <p className="m-0 text-muted-foreground">Value: {value}</p>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(

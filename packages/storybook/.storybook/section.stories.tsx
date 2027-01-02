@@ -11,7 +11,7 @@ const meta: Meta<typeof Section> = {
       },
     },
   },
-  title: 'Collections/Section',
+  title: 'Layout/Section',
   component: Section,
   argTypes: {
     header: { control: 'text' },
@@ -68,12 +68,12 @@ export const WithComponentSlots: Story = {
     <Section
       className="max-w-sm"
       header={
-        <div className="flex items-center justify-between gap-space-2">
+        <Stack direction="row" align="center" gap="sm" justify="between">
           <Text weight="2">Mail</Text>
           <Button size="sm" variant="ghost">
             Edit
           </Button>
-        </div>
+        </Stack>
       }
       footer={<Caption className="text-muted-foreground">Unread messages stay in Inbox until you open them.</Caption>}
     >

@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Code,
   ColorPicker,
+  DatePicker,
   Divider,
   Field,
   Headline,
@@ -32,6 +33,7 @@ import {
   Select,
   Skeleton,
   Slider,
+  SnackbarProvider,
   Spinner,
   Stack,
   Steps,
@@ -45,10 +47,14 @@ import {
   Tag,
   Text,
   Textarea,
+  TimeInput,
   Timeline,
   Title,
+  Toggle,
+  ToggleGroup,
   TreeView,
   tv,
+  useSnackbar,
 } from '@macrox-pro/minis'
 import {
   IconAdjustments,
@@ -82,8 +88,9 @@ const showcaseVariants = tv({
       'justify-between px-space-2 text-left hover:bg-[color-mix(in_oklch,var(--minis-secondary-background),var(--minis-foreground)_var(--minis-hover-secondary-mix))]',
     navTitle: 'flex min-w-0 items-center gap-space-2',
     chevron:
-      'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
-    panel: 'grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none',
+      'size-icon-sm shrink-0 text-muted-foreground transition-transform duration-[var(--minis-navigation-panel-duration)] motion-reduce:transition-none',
+    panel:
+      'grid transition-[grid-template-rows] duration-[var(--minis-navigation-panel-duration)] ease-out motion-reduce:transition-none',
     panelInner: 'min-h-0 overflow-hidden',
     navLinks: 'flex flex-wrap gap-space-2 pt-space-2',
     navLink:
@@ -99,11 +106,13 @@ const showcaseVariants = tv({
 })
 
 const styles = showcaseVariants()
+const SHOWCASE_DATE = new Date(2027, 0, 2, 12)
 
 const SHOWCASE_SECTIONS = [
   { id: 'typography', label: 'Typography', icon: <IconTypography aria-hidden="true" /> },
   { id: 'actions', label: 'Actions', icon: <IconClick aria-hidden="true" /> },
   { id: 'forms', label: 'Forms', icon: <IconForms aria-hidden="true" /> },
+  { id: 'date-time', label: 'Date and Time', icon: <IconClock aria-hidden="true" /> },
   { id: 'collections', label: 'Collections', icon: <IconList aria-hidden="true" /> },
   { id: 'display', label: 'Display', icon: <IconLayoutGrid aria-hidden="true" /> },
   { id: 'feedback', label: 'Feedback', icon: <IconBell aria-hidden="true" /> },
@@ -195,6 +204,9 @@ function ActionsSection() {
           <IconButton aria-label="Remove item">
             <IconMinus aria-hidden="true" />
           </IconButton>
+          <IconButton shape="circle" variant="ghost" aria-label="Add circular item">
+            <IconPlus aria-hidden="true" />
+          </IconButton>
           <ButtonGroup>
             <Button variant="secondary" size="sm">
               Day
@@ -207,6 +219,11 @@ function ActionsSection() {
             </Button>
           </ButtonGroup>
         </Stack>
+        <ToggleGroup defaultValue={['left']} aria-label="Text alignment">
+          <Toggle value="left">Left</Toggle>
+          <Toggle value="center">Center</Toggle>
+          <Toggle value="right">Right</Toggle>
+        </ToggleGroup>
         <Field
           orientation="horizontal"
           label="Show sample button loading"
@@ -257,7 +274,7 @@ function FormsSection() {
                 {
                   value: 'showcase',
                   label: 'Showcase',
-                  description: 'Component gallery across nine groups',
+                  description: 'Component gallery across ten groups',
                   icon: <IconLayoutGrid aria-hidden="true" />,
                 },
                 {
@@ -297,6 +314,12 @@ function FormsSection() {
                   label: 'Forms',
                   description: 'Inputs, selects and switches',
                   icon: <IconForms aria-hidden="true" />,
+                },
+                {
+                  value: 'date-time',
+                  label: 'Date and Time',
+                  description: 'Calendar and time selection',
+                  icon: <IconClock aria-hidden="true" />,
                 },
                 {
                   value: 'navigation',
@@ -351,6 +374,17 @@ function FormsSection() {
           {name || 'Unnamed'} · screen {screen} · sections {tools.join(',') || 'none'} · notifications{' '}
           {notifications ? 'on' : 'off'} · terms {terms ? 'accepted' : 'pending'} · range {range}
         </Text>
+      </Stack>
+    </Section>
+  )
+}
+
+function DateTimeSection() {
+  return (
+    <Section id="date-time" header="Date and Time" className={styles.section()}>
+      <Stack gap="sm" className="max-w-sm">
+        <DatePicker aria-label="Start date" locale="en-US" defaultValue={SHOWCASE_DATE} />
+        <TimeInput aria-label="Start time" defaultValue="09:30" picker />
       </Stack>
     </Section>
   )
@@ -543,6 +577,18 @@ function FeedbackSection() {
   )
 }
 
+function SnackbarShowcase() {
+  const { add, clear } = useSnackbar()
+  return (
+    <Stack direction="row" gap="sm" className="flex-wrap">
+      <Button onClick={() => add({ content: 'Preference saved' })}>Show snackbar</Button>
+      <Button variant="secondary" onClick={clear}>
+        Clear snackbars
+      </Button>
+    </Stack>
+  )
+}
+
 function NavigationSection() {
   const [page, setPage] = useState(1)
   return (
@@ -644,14 +690,15 @@ export function ShowcasePage() {
           Component showcase
         </Title>
         <Text className="text-muted-foreground">
-          Interactive examples from the Typography, Actions, Forms, Collections, Display, Feedback, Overlays, Navigation
-          and Layout catalog groups. Every control uses the active scheme, accent and preset.
+          Interactive examples from all ten catalog groups, including Toggle selection and provider-owned snackbars.
+          Every control uses the active scheme, accent and preset.
         </Text>
       </Stack>
       <ShowcaseSectionsNav />
       <TypographySection />
       <ActionsSection />
       <FormsSection />
+      <DateTimeSection />
       <CollectionsSection />
       <DisplaySection />
       <FeedbackSection />
@@ -661,6 +708,9 @@ export function ShowcasePage() {
             Modal, protected form, sheet, action sheet, dropdown, popover, tooltip and snackbar live in the canonical
             overlay and host-Back lab on Home. That lab verifies host Back closes overlays before route navigation.
           </Text>
+          <SnackbarProvider>
+            <SnackbarShowcase />
+          </SnackbarProvider>
           <OverlayLabLink />
         </Stack>
       </Section>

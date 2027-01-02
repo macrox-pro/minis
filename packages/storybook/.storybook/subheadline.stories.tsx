@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Subheadline } from '@macrox-pro/minis'
+import { Stack, Subheadline } from '@macrox-pro/minis'
 import { desc, weightControl } from '../src/story'
 
 const meta: Meta<typeof Subheadline> = {
@@ -39,23 +39,23 @@ export const Level2: Story = {
 
 export const Levels: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       <Subheadline level="1">Subheadline level 1</Subheadline>
       <Subheadline level="2">Subheadline level 2</Subheadline>
-    </div>
+    </Stack>
   ),
   parameters: desc('The two levels side by side. Each keeps its own size and line height token.'),
 }
 
 export const Weights: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       {weightControl.options.map((weight) => (
         <Subheadline key={weight} weight={weight}>
           Subheadline weight {weight}
         </Subheadline>
       ))}
-    </div>
+    </Stack>
   ),
   parameters: desc('The three weight steps: 1 is the boldest, 2 is semibold, and 3 (the default) is regular.'),
 }

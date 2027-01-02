@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { ReactNode } from 'react'
 
-import { Button, FixedBar } from '@macrox-pro/minis'
+import { Button, FixedBar, Stack } from '@macrox-pro/minis'
 import { desc, previewSafeAreaStyle } from '../src/story'
 
 const meta: Meta<typeof FixedBar> = {
@@ -36,7 +36,7 @@ type Story = StoryObj<typeof FixedBar>
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-64 flex-col overflow-auto rounded-surface border border-border">
+    <Stack gap="none" className="h-64 overflow-auto rounded-surface border border-border">
       <ol className="m-0 flex list-none flex-col gap-space-2 p-space-4">
         {Array.from({ length: 12 }, (_, index) => (
           <li key={index} className="rounded-control bg-secondary px-space-3 py-space-2">
@@ -45,7 +45,7 @@ function Frame({ children }: { children: ReactNode }) {
         ))}
       </ol>
       {children}
-    </div>
+    </Stack>
   )
 }
 
@@ -67,7 +67,7 @@ export const Default: Story = {
 
 export const Top: Story = {
   render: (args) => (
-    <div className="flex h-64 flex-col overflow-auto rounded-surface border border-border">
+    <Stack gap="none" className="h-64 overflow-auto rounded-surface border border-border">
       <FixedBar {...args} side="top">
         <div className="p-space-3">Header bar</div>
       </FixedBar>
@@ -78,7 +78,7 @@ export const Top: Story = {
           </li>
         ))}
       </ol>
-    </div>
+    </Stack>
   ),
   parameters: desc('`side="top"` pins the bar to the top edge with the header surface and a bottom border.'),
 }

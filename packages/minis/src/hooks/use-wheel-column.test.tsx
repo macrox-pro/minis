@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { TIME_PICKER_SCROLL_END_FALLBACK_DELAY } from '../lib/time-picker'
+import { DEFAULT_TIMING } from '../lib/timing'
 import { useWheelColumn } from './use-wheel-column'
 
 const scrollEndDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onscrollend')
@@ -18,11 +18,18 @@ type WheelHarnessProps = {
   optionCount?: number
   activeIndex?: number
   disabled?: boolean
+  scrollEndDelay?: number
   onCommit: (index: number) => void
 }
 
-function WheelHarness({ optionCount = 5, activeIndex = 0, disabled = false, onCommit }: WheelHarnessProps) {
-  const wheel = useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex: onCommit })
+function WheelHarness({
+  optionCount = 5,
+  activeIndex = 0,
+  disabled = false,
+  scrollEndDelay,
+  onCommit,
+}: WheelHarnessProps) {
+  const wheel = useWheelColumn({ optionCount, activeIndex, disabled, scrollEndDelay, onCommitIndex: onCommit })
   return (
     <div
       ref={wheel.scrollerRef}
@@ -164,7 +171,7 @@ describe('useWheelColumn', () => {
     scroller.scrollTop = 144
     fireEvent.scroll(scroller)
     act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY - 10)
+      vi.advanceTimersByTime(DEFAULT_TIMING.timePicker.scrollEndDelay - 10)
     })
     expect(onCommit).not.toHaveBeenCalled()
     act(() => {
@@ -172,6 +179,46 @@ describe('useWheelColumn', () => {
     })
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onCommit).toHaveBeenCalledWith(3)
+  })
+
+  it('uses the caller delay and commits immediately with a zero fallback', () => {
+    disableScrollEnd()
+    const onCommit = vi.fn()
+    const { container, rerender } = render(<WheelHarness activeIndex={0} scrollEndDelay={50} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+    scroller.scrollTop = 48
+    fireEvent.scroll(scroller)
+    act(() => vi.advanceTimersByTime(49))
+    expect(onCommit).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(1))
+    expect(onCommit).toHaveBeenCalledWith(1)
+
+    onCommit.mockClear()
+    rerender(<WheelHarness activeIndex={0} scrollEndDelay={0} onCommit={onCommit} />)
+    scroller.scrollTop = 96
+    fireEvent.scroll(scroller)
+    expect(onCommit).toHaveBeenCalledWith(2)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('reschedules a pending fallback when the caller changes its delay', () => {
+    disableScrollEnd()
+    const onCommit = vi.fn()
+    const { container, rerender } = render(<WheelHarness activeIndex={0} scrollEndDelay={50} onCommit={onCommit} />)
+    const scroller = scrollerOf(container)
+    mockGeometry(scroller)
+    scroller.scrollTop = 48
+    fireEvent.scroll(scroller)
+    act(() => vi.advanceTimersByTime(25))
+    expect(onCommit).not.toHaveBeenCalled()
+
+    rerender(<WheelHarness activeIndex={0} scrollEndDelay={40} onCommit={onCommit} />)
+    act(() => vi.advanceTimersByTime(39))
+    expect(onCommit).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(1))
+    expect(onCommit).toHaveBeenCalledOnce()
+    expect(onCommit).toHaveBeenCalledWith(1)
   })
 
   it('ignores a programmatic recenter under the fallback', () => {
@@ -185,7 +232,7 @@ describe('useWheelColumn', () => {
     expect(scroller.scrollTop).toBe(96)
     fireEvent.scroll(scroller)
     act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY + 10)
+      vi.advanceTimersByTime(DEFAULT_TIMING.timePicker.scrollEndDelay + 10)
     })
     expect(onCommit).not.toHaveBeenCalled()
   })
@@ -203,7 +250,7 @@ describe('useWheelColumn', () => {
     fireEvent.wheel(scroller)
     expect(vi.getTimerCount()).toBe(0)
     act(() => {
-      vi.advanceTimersByTime(TIME_PICKER_SCROLL_END_FALLBACK_DELAY + 10)
+      vi.advanceTimersByTime(DEFAULT_TIMING.timePicker.scrollEndDelay + 10)
     })
     expect(onCommit).not.toHaveBeenCalled()
 

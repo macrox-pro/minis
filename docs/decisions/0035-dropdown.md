@@ -1,6 +1,6 @@
 # ADR 0035: Dropdown action menu
 
-Status: accepted (2026-12-31)
+Status: superseded by ADR 0044 (2027-01-02)
 
 Owner approval: 2026-12-31 (RC8345B63, T10 v2.2; binding amendments #67 and #75; independent reviews T11 #83 PASS, T12 #86 PASS).
 
@@ -69,3 +69,12 @@ Evidence: WAI-ARIA Authoring Practices Menu Button/Menu and Menubar patterns (di
 
 - Adds Overlays `Dropdown` (component, recipe, props type) and exported `DropdownItem`; the menu owns its semantics and focus behavior, with no changes to Select/listbox behavior.
 - Verification: tests cover opening paths (`Enter`/`Space`/click/`ArrowDown` first, `ArrowUp` last, including disabled), wrap/Home/End/typeahead over all labels, disabled commands focusable but inert on click/Enter/Space (no action, no close), all-disabled navigation, exactly-once `onAction` and no duplicate native Enter activation, `effectiveOpen` blocking for disabled/aria-disabled/loading trigger, `Dropdown` disabled and empty items (including controlled `open=true`, transitions, recovery, callback and Back release counts), trigger id generation/ref/handler merging and `preventDefault`, menu `aria-labelledby`/roles with no dialog/`aria-modal`/native disabled, Back LIFO and single release, focus restoration for Escape/Back/outside press (restore on inert space, preserve a focusable outside target and its first click), Tab/Shift+Tab destination preservation, action focus transfer not overridden, refused close not forcing focus, portal logical Tab order, positioning/flip/local scroll. Storybook: one command story with icons, disabled commands and controlled/blocked variants; browser evidence covers keyboard-only and click/touch at 320 and 1024 widths, light/dark/accent themes, narrow scroll/flip, focus rings and reduced motion (no animation is added).
+
+## Update (2027-01-02): recursive submenu items
+
+This decision is superseded by [ADR 0044](0044-dropdown-submenus.md), accepted
+2027-01-02. Flat items remain leaf commands, and Dropdown keeps its menu-button
+and command semantics. DropdownItem may now contain recursive items. Desktop
+uses nested cascading menus; touch and narrow viewports use a one-panel
+drill-down with Back. The former flat-only v1 exclusion and its rejection of
+submenus are historical.

@@ -1,6 +1,15 @@
-/** Stable identifier of one of the nine locked catalog groups. */
+/** Stable identifier of one of the ten locked catalog groups. */
 export type CatalogGroupId =
-  'typography' | 'actions' | 'forms' | 'collections' | 'display' | 'feedback' | 'overlays' | 'navigation' | 'layout'
+  | 'typography'
+  | 'actions'
+  | 'forms'
+  | 'date-time'
+  | 'collections'
+  | 'display'
+  | 'feedback'
+  | 'overlays'
+  | 'navigation'
+  | 'layout'
 
 export type CatalogGroup = {
   id: CatalogGroupId
@@ -77,6 +86,7 @@ export type SiteContent = {
     playground: string
   }
   ui: {
+    developmentNotice: string
     skipToContent: string
     navigationLabel: string
     openMenu: string

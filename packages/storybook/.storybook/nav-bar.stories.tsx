@@ -24,6 +24,7 @@ import {
   NavBar,
   Popover,
   Split,
+  Stack,
   Subheadline,
   Tabbar,
   Text,
@@ -59,11 +60,12 @@ function MockHost({
 
 function Frame({ bar, children, narrow = false }: { bar: ReactNode; children?: ReactNode; narrow?: boolean }) {
   return (
-    <div
+    <Stack
+      gap="none"
       className={
         narrow
-          ? 'mx-auto flex h-80 w-80 max-w-full flex-col overflow-hidden rounded-surface border border-border bg-background'
-          : 'mx-auto flex h-80 w-full max-w-md flex-col overflow-hidden rounded-surface border border-border bg-background'
+          ? 'mx-auto h-80 w-80 max-w-full overflow-hidden rounded-surface border border-border bg-background'
+          : 'mx-auto h-80 w-full max-w-md overflow-hidden rounded-surface border border-border bg-background'
       }
     >
       {bar}
@@ -83,7 +85,7 @@ function Frame({ bar, children, narrow = false }: { bar: ReactNode; children?: R
           </>
         )}
       </div>
-    </div>
+    </Stack>
   )
 }
 
@@ -110,7 +112,7 @@ function MoreActions() {
         </IconButton>
       }
     >
-      <div className="flex flex-col gap-space-2">
+      <Stack gap="sm">
         <Button variant="secondary" size="sm">
           Share
         </Button>
@@ -120,7 +122,7 @@ function MoreActions() {
         <Button variant="ghost" size="sm">
           Archive
         </Button>
-      </div>
+      </Stack>
     </Popover>
   )
 }
@@ -322,7 +324,10 @@ export const Narrow320: Story = {
 
 export const WideDesktop: Story = {
   render: () => (
-    <div className="mx-auto flex h-80 w-full max-w-5xl flex-col overflow-hidden rounded-surface border border-border bg-background">
+    <Stack
+      gap="none"
+      className="mx-auto h-80 w-full max-w-5xl overflow-hidden rounded-surface border border-border bg-background"
+    >
       <NavBar
         title={<Subheadline weight="2">Workspace settings</Subheadline>}
         actions={
@@ -347,7 +352,7 @@ export const WideDesktop: Story = {
           Desktop width (1024px): same DOM, alignment, and height; the row applies md:gap-space-3 and md:px-space-4.
         </Text>
       </div>
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'At 1024px the same DOM uses `md:gap-space-3` and `md:px-space-4` with unchanged alignment and height; check 1024px viewport metrics for no overflow.',
@@ -410,13 +415,13 @@ function SplitActions() {
 
 function SplitRows() {
   return (
-    <div className="flex flex-col gap-space-2 p-space-4">
+    <Stack gap="sm" className="p-space-4">
       {Array.from({ length: 12 }, (_, index) => (
         <div key={index} className="rounded-control bg-secondary px-space-3 py-space-2">
           <Text>Content row {index + 1}</Text>
         </div>
       ))}
-    </div>
+    </Stack>
   )
 }
 
@@ -430,19 +435,20 @@ function FullWidthAboveSplitScene({
 }) {
   return (
     <MockHost platform="browser">
-      <div
+      <Stack
+        gap="none"
         data-testid="split-frame"
         className={
           compact
-            ? 'mx-auto flex h-auto w-full max-w-md flex-col overflow-hidden rounded-surface border border-border bg-background md:h-96'
-            : 'mx-auto flex h-auto w-full max-w-5xl flex-col overflow-hidden rounded-surface border border-border bg-background md:h-96'
+            ? 'mx-auto h-auto w-full max-w-md overflow-hidden rounded-surface border border-border bg-background md:h-96'
+            : 'mx-auto h-auto w-full max-w-5xl overflow-hidden rounded-surface border border-border bg-background md:h-96'
         }
       >
         <NavBar title={<SplitTitle />} actions={<SplitActions />} />
-        <div data-testid="split-scroll" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+        <Stack gap="none" data-testid="split-scroll" className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <Split className="min-h-full" menuPosition={menuPosition} menu={<SplitMenu />} content={<SplitRows />} />
-        </div>
-      </div>
+        </Stack>
+      </Stack>
     </MockHost>
   )
 }
@@ -457,12 +463,13 @@ function InsideSplitContentScene({
 }) {
   return (
     <MockHost platform="browser">
-      <div
+      <Stack
+        gap="none"
         data-testid="split-frame"
         className={
           compact
-            ? 'mx-auto flex h-auto w-full max-w-md flex-col overflow-hidden rounded-surface border border-border bg-background md:h-96'
-            : 'mx-auto flex h-auto w-full max-w-5xl flex-col overflow-hidden rounded-surface border border-border bg-background md:h-96'
+            ? 'mx-auto h-auto w-full max-w-md overflow-hidden rounded-surface border border-border bg-background md:h-96'
+            : 'mx-auto h-auto w-full max-w-5xl overflow-hidden rounded-surface border border-border bg-background md:h-96'
         }
       >
         <Split
@@ -470,13 +477,13 @@ function InsideSplitContentScene({
           menuPosition={menuPosition}
           menu={<SplitMenu />}
           content={
-            <div data-testid="split-scroll" className="flex h-full min-h-0 min-w-0 flex-col overflow-y-auto">
+            <Stack gap="none" data-testid="split-scroll" className="h-full min-h-0 min-w-0 overflow-y-auto">
               <NavBar title={<SplitTitle />} actions={<SplitActions />} />
               <SplitRows />
-            </div>
+            </Stack>
           }
         />
-      </div>
+      </Stack>
     </MockHost>
   )
 }
@@ -525,7 +532,10 @@ function TabbarLayoutStory() {
   ]
   return (
     <MockHost platform="browser">
-      <div className="mx-auto flex h-80 w-full max-w-md flex-col overflow-hidden rounded-surface border border-border bg-background">
+      <Stack
+        gap="none"
+        className="mx-auto h-80 w-full max-w-md overflow-hidden rounded-surface border border-border bg-background"
+      >
         <NavBar
           title={<Subheadline weight="2">{items.find((item) => item.value === value)?.label ?? 'Home'}</Subheadline>}
         />
@@ -542,7 +552,7 @@ function TabbarLayoutStory() {
           ))}
         </div>
         <Tabbar items={items} value={value} onValueChange={setValue} />
-      </div>
+      </Stack>
     </MockHost>
   )
 }

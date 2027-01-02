@@ -1,6 +1,6 @@
 # ADR 0026: Button and ButtonGroup toggle mode
 
-Status: accepted (2026-12-31)
+Status: superseded by ADR 0037 (2027-01-02)
 
 Owner approval: 2026-12-31 (RC8345B63, T10 v2.2).
 
@@ -48,3 +48,13 @@ clearer API intent. Values remain `'single' | 'multiple'`; omitting the prop
 continues to render a layout-only group. There is no `'none'` value because
 omission already represents the non-managed behavior. Selection, disabled,
 accessibility and keyboard behavior are unchanged.
+
+## Update (2027-01-02): separate action and toggle controls
+
+This decision is superseded by [ADR 0037](0037-toggle-controls.md), accepted
+2027-01-02. Button and ButtonGroup are grouping-only; Toggle and ToggleGroup
+own pressed and selection semantics. Remove the former Button pressed props
+and toggled variant and the ButtonGroup value/toggleMode API. Migrate standalone
+pressed buttons to Toggle and managed groups to ToggleGroup with array values.
+Native Button value remains a form attribute. The original contract above is
+kept as historical context only.

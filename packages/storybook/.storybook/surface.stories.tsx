@@ -1,6 +1,6 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite'
 
-import { Surface } from '@macrox-pro/minis'
+import { Stack, Surface } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const meta: Meta<typeof Surface> = {
@@ -12,7 +12,7 @@ const meta: Meta<typeof Surface> = {
       },
     },
   },
-  title: 'Display/Surface',
+  title: 'Layout/Surface',
   component: Surface,
   argTypes: {
     variant: { control: 'inline-radio', options: ['surface', 'outlined', 'elevated', 'subtle'] },
@@ -32,14 +32,14 @@ export const Default: Story = {
 }
 
 const VariantsCanvas: Decorator = (Story) => (
-  <div className="flex flex-col gap-space-4">
+  <Stack gap="lg">
     <div className="flex flex-wrap gap-space-4 rounded-surface bg-background p-space-4">
       <Story />
     </div>
     <div className="flex flex-wrap gap-space-4 rounded-surface bg-secondary p-space-4">
       <Story />
     </div>
-  </div>
+  </Stack>
 )
 
 export const Variants: Story = {

@@ -24,6 +24,8 @@ type PopoverProps = Omit<ComponentProps<'div'>, 'content' | 'role' | 'style'> & 
   dismissible?: boolean
   /** Floating UI placement, default `bottom-start`. */
   placement?: Placement
+  /** Per-instance float enter and exit durations in milliseconds; zero disables a motion. */
+  motion?: { enter?: number; exit?: number }
 }
 
 /** The popover of the Overlays group; `placement` defaults to `bottom-start`. */

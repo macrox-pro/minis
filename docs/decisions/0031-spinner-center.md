@@ -1,6 +1,6 @@
 # ADR 0031: Spinner centered content
 
-Status: accepted (2026-12-31)
+Status: superseded by ADR 0040 (2027-01-02)
 
 Owner approval: 2026-12-31 (RC8345B63, T10 v2.2; independent reviews T11 #83 PASS, T12 #86 PASS).
 
@@ -113,3 +113,13 @@ This update supersedes earlier Loading-only label and stop/cancel demo wording
 where it conflicts with the state-aware accessible name and button-driven
 loading/success/error flow. It does not change the earlier centered-ring
 geometry or custom-children replacement contracts.
+
+## Update (2027-01-02): Spinner uses one persistent content slot
+
+This decision is superseded by [ADR 0040](0040-spinner-states.md), accepted
+2027-01-02. Spinner keeps its caller-controlled loading, success and error
+states but removes center, stateIcon and built-in completion glyphs. Children
+are now the sole stationary content slot and do not replace the semantic ring.
+The former center geometry and custom-children replacement clauses above are
+historical. The separate determinate CircularProgress contract remains in
+[ADR 0032](0032-circular-progress.md).

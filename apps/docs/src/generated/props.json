@@ -101,27 +101,6 @@
         "required": false,
         "description": "Decorative CSS-only animation. `flow` requires `variant=\"gradient\"`.",
         "kind": "prop"
-      },
-      {
-        "name": "pressed",
-        "type": "boolean",
-        "required": false,
-        "description": "Controlled pressed state for a standalone native toggle button. Passing any of `pressed`, `defaultPressed` or `onPressedChange` opts a native button into toggle mode with `aria-pressed`; anchors and custom roots stay ordinary. Inside a managed ButtonGroup the group owns the state and these props are ignored.",
-        "kind": "prop"
-      },
-      {
-        "name": "defaultPressed",
-        "type": "boolean",
-        "required": false,
-        "description": "Initial pressed state for an uncontrolled native toggle button; defaults to `false`.",
-        "kind": "prop"
-      },
-      {
-        "name": "onPressedChange",
-        "type": "(pressed: boolean) => void",
-        "required": false,
-        "description": "Called with the next pressed state after `onClick` when the toggle succeeds.",
-        "kind": "prop"
       }
     ]
   },
@@ -148,43 +127,117 @@
         "kind": "variant"
       },
       {
-        "name": "toggleMode",
-        "type": "'single' | 'multiple' | undefined",
+        "name": "data-slot",
+        "type": "string",
         "required": false,
-        "description": "Enables group-managed pressed state for child Buttons; omit for layout-only grouping.",
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "Toggle": {
+    "component": "Toggle",
+    "propsType": "ToggleProps",
+    "inherits": "Omit<ComponentProps<'button'>, 'type' | 'value' | 'defaultValue' | 'aria-pressed'>",
+    "sourceFile": "packages/minis/src/components/ui/toggle.tsx",
+    "props": [
+      {
+        "name": "pressed",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "defaultPressed",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "onPressedChange",
+        "type": "(pressed: boolean) => void",
+        "required": false,
+        "description": "",
         "kind": "prop"
       },
       {
         "name": "value",
-        "type": "string | null | readonly string[]",
+        "type": "string",
+        "required": false,
+        "description": "Nonempty sibling identity when this Toggle belongs to a ToggleGroup.",
+        "kind": "prop"
+      },
+      {
+        "name": "variant",
+        "type": "ToggleVariant",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "size",
+        "type": "ToggleSize",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      }
+    ]
+  },
+  "ToggleGroup": {
+    "component": "ToggleGroup",
+    "propsType": "ToggleGroupProps",
+    "inherits": "ButtonGroupProps",
+    "sourceFile": "packages/minis/src/components/ui/toggle-group.tsx",
+    "props": [
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "value",
+        "type": "readonly string[]",
         "required": false,
         "description": "",
         "kind": "prop"
       },
       {
         "name": "defaultValue",
-        "type": "string | null | readonly string[]",
+        "type": "readonly string[]",
         "required": false,
         "description": "",
         "kind": "prop"
       },
       {
         "name": "onValueChange",
-        "type": "((value: string | null) => void) | ((value: readonly string[]) => void)",
+        "type": "(value: readonly string[]) => void",
         "required": false,
         "description": "",
         "kind": "prop"
       },
       {
         "name": "disabled",
-        "type": "boolean | never",
+        "type": "boolean",
+        "required": false,
+        "description": "",
+        "defaultValue": "false",
+        "kind": "prop"
+      },
+      {
+        "name": "size",
+        "type": "ToggleProps['size']",
         "required": false,
         "description": "",
         "kind": "prop"
       },
       {
-        "name": "children",
-        "type": "ReactNode",
+        "name": "variant",
+        "type": "ToggleProps['variant']",
         "required": false,
         "description": "",
         "kind": "prop"
@@ -312,6 +365,22 @@
         "required": false,
         "description": "Recipe variant ('sm' | 'md' | 'lg').",
         "defaultValue": "'md'",
+        "kind": "variant"
+      },
+      {
+        "name": "shape",
+        "type": "'square' | 'circle'",
+        "required": false,
+        "description": "Recipe variant ('square' | 'circle').",
+        "defaultValue": "'square'",
+        "kind": "variant"
+      },
+      {
+        "name": "variant",
+        "type": "'secondary' | 'ghost'",
+        "required": false,
+        "description": "Recipe variant ('secondary' | 'ghost').",
+        "defaultValue": "'secondary'",
         "kind": "variant"
       },
       {
@@ -892,6 +961,20 @@
         "kind": "prop"
       },
       {
+        "name": "typeaheadDelay",
+        "type": "number",
+        "required": false,
+        "description": "Typeahead buffer reset in milliseconds; zero makes each key a fresh search.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "virtual",
         "type": "boolean",
         "required": false,
@@ -1089,6 +1172,20 @@
         "kind": "prop"
       },
       {
+        "name": "typeaheadDelay",
+        "type": "number",
+        "required": false,
+        "description": "Typeahead buffer reset in milliseconds; zero makes each key a fresh search.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "virtual",
         "type": "boolean",
         "required": false,
@@ -1206,6 +1303,13 @@
         "type": "(open: boolean) => void",
         "required": false,
         "description": "Called when the overlay requests opening or closing.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
         "kind": "prop"
       },
       {
@@ -1517,6 +1621,13 @@
         "type": "(value: string | null) => void",
         "required": false,
         "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "typeaheadDelay",
+        "type": "number",
+        "required": false,
+        "description": "Typeahead buffer reset in milliseconds; zero makes each key a fresh search.",
         "kind": "prop"
       }
     ]
@@ -1956,7 +2067,7 @@
         "type": "number",
         "required": false,
         "description": "Auto-close delay in milliseconds; `0` disables it. Default `4000`.",
-        "defaultValue": "4000",
+        "defaultValue": "SNACKBAR_DEFAULT_DURATION",
         "kind": "prop"
       },
       {
@@ -1978,6 +2089,49 @@
         "type": "string",
         "required": false,
         "description": "Accessible name for the close button.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "SnackbarMotion",
+        "required": false,
+        "description": "Per-surface enter, exit and restack durations in milliseconds; `0` disables a motion.",
+        "kind": "prop"
+      }
+    ]
+  },
+  "SnackbarProvider": {
+    "component": "SnackbarProvider",
+    "propsType": "SnackbarProviderProps",
+    "inherits": "",
+    "sourceFile": "packages/minis/src/components/ui/snackbar-provider.tsx",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number exit?: number restack?: number }",
+        "required": false,
+        "description": "",
         "kind": "prop"
       }
     ]
@@ -2009,21 +2163,13 @@
         "type": "'loading' | 'success' | 'error'",
         "required": false,
         "description": "The caller-controlled presentation state. Defaults to `loading`.",
-        "defaultValue": "'loading'",
         "kind": "prop"
       },
       {
-        "name": "stateIcon",
+        "name": "children",
         "type": "ReactNode",
         "required": false,
-        "description": "Decorative glyph for success or error, rendered in an `aria-hidden` 16/24/24px wrapper. Size it with `size-full` and inherit `currentColor`; it is ignored while loading.",
-        "kind": "prop"
-      },
-      {
-        "name": "center",
-        "type": "ReactNode",
-        "required": false,
-        "description": "Decorative content centered over the default ring (for example an icon or glyph). It is shown only while loading. `children` replace built-in content and take precedence over the ring, center, or state icon.",
+        "description": "Decorative content centered above the ring in every state.",
         "kind": "prop"
       }
     ]
@@ -2060,6 +2206,13 @@
         "type": "boolean",
         "required": false,
         "description": "Blocks implicit close requests while preserving explicit close controls.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "",
         "kind": "prop"
       },
       {
@@ -2103,6 +2256,13 @@
         "type": "boolean",
         "required": false,
         "description": "Blocks implicit close requests while preserving explicit close controls.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "",
         "kind": "prop"
       },
       {
@@ -2162,6 +2322,13 @@
         "description": "Floating UI placement, default `bottom-start`.",
         "defaultValue": "'bottom-start'",
         "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-instance float enter and exit durations in milliseconds; zero disables a motion.",
+        "kind": "prop"
       }
     ]
   },
@@ -2182,14 +2349,14 @@
         "name": "items",
         "type": "readonly DropdownItem[]",
         "required": true,
-        "description": "Flat command items. Disabled items remain keyboard-focusable.",
+        "description": "Commands can contain nested branches. Disabled items stay focusable but inert.",
         "kind": "prop"
       },
       {
         "name": "onAction",
         "type": "(id: string) => void",
         "required": true,
-        "description": "Runs once for an enabled command.",
+        "description": "Runs once for an enabled leaf command.",
         "kind": "prop"
       },
       {
@@ -2229,6 +2396,28 @@
         "description": "",
         "defaultValue": "'bottom-start'",
         "kind": "prop"
+      },
+      {
+        "name": "backLabel",
+        "type": "string",
+        "required": false,
+        "description": "Visible mobile drill-down Back label.",
+        "defaultValue": "DEFAULT_LABELS.back",
+        "kind": "prop"
+      },
+      {
+        "name": "typeaheadDelay",
+        "type": "number",
+        "required": false,
+        "description": "Typeahead buffer reset in milliseconds; defaults to Floating UI's 750ms.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number } | undefined",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
       }
     ]
   },
@@ -2264,6 +2453,13 @@
         "type": "boolean",
         "required": false,
         "description": "Blocks implicit close requests while preserving explicit close controls.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "",
         "kind": "prop"
       },
       {
@@ -2330,6 +2526,13 @@
         "required": false,
         "description": "Hover delay in milliseconds; a number or `{ open, close }`, default `0`.",
         "defaultValue": "0",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-tooltip enter and exit durations in milliseconds; `0` disables a motion.",
         "kind": "prop"
       }
     ]
@@ -2413,9 +2616,16 @@
   "Pagination": {
     "component": "Pagination",
     "propsType": "PaginationProps",
-    "inherits": "Omit<ComponentProps<'nav'>, 'defaultValue' | 'onChange'>",
+    "inherits": "Omit<ComponentProps<'nav'>, 'children' | 'defaultValue' | 'onChange'>",
     "sourceFile": "packages/minis/src/components/ui/pagination.tsx",
     "props": [
+      {
+        "name": "pageCount",
+        "type": "number",
+        "required": true,
+        "description": "",
+        "kind": "prop"
+      },
       {
         "name": "page",
         "type": "number",
@@ -2429,13 +2639,6 @@
         "required": false,
         "description": "",
         "defaultValue": "1",
-        "kind": "prop"
-      },
-      {
-        "name": "pageCount",
-        "type": "number",
-        "required": false,
-        "description": "",
         "kind": "prop"
       },
       {
@@ -2467,6 +2670,20 @@
         "required": false,
         "description": "",
         "defaultValue": "DEFAULT_LABELS.next",
+        "kind": "prop"
+      },
+      {
+        "name": "previousIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Replaces the visible Previous label with caller icon content while keeping the accessible name.",
+        "kind": "prop"
+      },
+      {
+        "name": "nextIcon",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Replaces the visible Next label with caller icon content while keeping the accessible name.",
         "kind": "prop"
       }
     ]
@@ -3182,6 +3399,13 @@
         "kind": "prop"
       },
       {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "dialogTitle",
         "type": "string",
         "required": false,
@@ -3288,6 +3512,13 @@
         "kind": "prop"
       },
       {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "today",
         "type": "Date",
         "required": false,
@@ -3373,6 +3604,20 @@
         "kind": "prop"
       },
       {
+        "name": "scrollEndDelay",
+        "type": "number",
+        "required": false,
+        "description": "Quiet fallback for hosts without native scrollend; zero commits immediately.",
+        "kind": "prop"
+      },
+      {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "openLabel",
         "type": "string",
         "required": false,
@@ -3441,6 +3686,13 @@
         "type": "number",
         "required": false,
         "description": "Minute column step, an integer 1-60; defaults to `1`.",
+        "kind": "prop"
+      },
+      {
+        "name": "scrollEndDelay",
+        "type": "number",
+        "required": false,
+        "description": "Quiet fallback for hosts without native scrollend; zero commits immediately.",
         "kind": "prop"
       },
       {
@@ -3657,6 +3909,13 @@
     "sourceFile": "packages/minis/src/components/ui/table-head.tsx",
     "props": [
       {
+        "name": "motion",
+        "type": "{ enter?: number; exit?: number }",
+        "required": false,
+        "description": "Per-surface enter and exit durations in milliseconds.",
+        "kind": "prop"
+      },
+      {
         "name": "sortDirection",
         "type": "SortDirection",
         "required": false,
@@ -3729,6 +3988,13 @@
         "required": false,
         "description": "Recipe variant ('start' | 'center' | 'end' | 'stretch').",
         "defaultValue": "'stretch'",
+        "kind": "variant"
+      },
+      {
+        "name": "justify",
+        "type": "'between'",
+        "required": false,
+        "description": "Recipe variant ('between').",
         "kind": "variant"
       }
     ]

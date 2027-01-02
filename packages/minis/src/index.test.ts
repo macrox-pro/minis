@@ -21,6 +21,10 @@ type UiPublicTypes = [
   ui.ButtonEffect,
   ui.ButtonEffectKind,
   ui.ButtonEffectTrigger,
+  ui.ToggleProps,
+  ui.ToggleGroupProps,
+  ui.SnackbarOptions,
+  ui.SnackbarProviderProps,
   ui.SortDirection,
   ui.Pin,
   ui.DayTypeStyle,
@@ -44,6 +48,10 @@ type RootPublicTypes = [
   root.ButtonEffect,
   root.ButtonEffectKind,
   root.ButtonEffectTrigger,
+  root.ToggleProps,
+  root.ToggleGroupProps,
+  root.SnackbarOptions,
+  root.SnackbarProviderProps,
   root.SortDirection,
   root.Pin,
   root.DayTypeStyle,
@@ -59,6 +67,15 @@ describe('public UI barrel exports', () => {
   it('exports the Breadcrumbs separator recipe through both barrels', () => {
     expect(typeof ui.breadcrumbsSeparatorVariants).toBe('function')
     expect(root.breadcrumbsSeparatorVariants).toBe(ui.breadcrumbsSeparatorVariants)
+  })
+
+  it('exports Toggle, ToggleGroup and SnackbarProvider through both UI barrels', () => {
+    expect(root.Toggle).toBe(ui.Toggle)
+    expect(root.toggleVariants).toBe(ui.toggleVariants)
+    expect(root.ToggleGroup).toBe(ui.ToggleGroup)
+    expect(root.toggleGroupVariants).toBe(ui.toggleGroupVariants)
+    expect(root.SnackbarProvider).toBe(ui.SnackbarProvider)
+    expect(typeof root.useSnackbar).toBe('function')
   })
 
   it('exports the referenced helper types through both barrels', () => {

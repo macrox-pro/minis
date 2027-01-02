@@ -1,225 +1,95 @@
 import { fireEvent, render } from '@testing-library/react'
+import { createRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { Button } from './button'
 import { ButtonGroup } from './button-group'
+import type { ButtonGroupProps } from './button-group'
 
 describe('ButtonGroup', () => {
-  it('keeps ordinary groups layout-only and isolates descendants from a managed ancestor', () => {
-    const onValueChange = vi.fn()
-    const nestedClick = vi.fn()
-    const actionClick = vi.fn()
-    const { container, getByRole } = render(
-      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Outer">
-        <Button value="a">A</Button>
-        <ButtonGroup aria-label="Inner">
-          <Button value="a" onClick={nestedClick}>
-            Nested
-          </Button>
-          <Button onClick={actionClick}>Action</Button>
+  it('groups native actions without adding selection state or arrow-key behavior', () => {
+    const ref = createRef<HTMLDivElement>()
+    const onClick = vi.fn()
+    const { getByRole } = render(
+      <ButtonGroup ref={ref} orientation="vertical" stretched aria-label="Actions">
+        <Button value="cancel" onClick={onClick}>
+          Cancel
+        </Button>
+        <Button value="save">Save</Button>
+      </ButtonGroup>,
+    )
+
+    const group = getByRole('group', { name: 'Actions' })
+    const cancel = getByRole('button', { name: 'Cancel' })
+    const save = getByRole('button', { name: 'Save' })
+    expect(ref.current).toBe(group)
+    expect(group).toHaveAttribute('data-slot', 'button-group')
+    expect(group).toHaveClass('flex-col', 'w-full')
+    expect(cancel).toHaveAttribute('value', 'cancel')
+    expect(cancel).not.toHaveAttribute('aria-pressed')
+    expect(cancel.tabIndex).toBe(0)
+    expect(save.tabIndex).toBe(0)
+
+    cancel.focus()
+    fireEvent.keyDown(cancel, { key: 'ArrowDown' })
+    expect(cancel).toHaveFocus()
+    expect(save).not.toHaveFocus()
+    fireEvent.click(cancel)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(cancel).not.toHaveAttribute('aria-pressed')
+  })
+
+  it('keeps nested groups independent and joins only each group’s direct buttons', () => {
+    const onUndo = vi.fn()
+    const onPaste = vi.fn()
+    const { getByRole } = render(
+      <ButtonGroup aria-label="Editor commands" className="gap-space-2">
+        <ButtonGroup aria-label="History">
+          <Button onClick={onUndo}>Undo</Button>
+          <Button>Redo</Button>
+        </ButtonGroup>
+        <ButtonGroup aria-label="Clipboard" orientation="vertical">
+          <Button>Copy</Button>
+          <Button onClick={onPaste}>Paste</Button>
         </ButtonGroup>
       </ButtonGroup>,
     )
-    expect(getByRole('button', { name: 'A' })).toHaveAttribute('aria-pressed', 'true')
-    const nested = getByRole('button', { name: 'Nested' })
-    expect(nested).not.toHaveAttribute('aria-pressed')
-    fireEvent.click(nested)
-    expect(nestedClick).toHaveBeenCalledTimes(1)
-    expect(onValueChange).not.toHaveBeenCalled()
 
-    const action = getByRole('button', { name: 'Action' })
-    expect(action).not.toHaveAttribute('aria-pressed')
-    fireEvent.click(action)
-    expect(actionClick).toHaveBeenCalledTimes(1)
-    expect(container.querySelectorAll('[data-slot="button-group"][role="group"]')).toHaveLength(2)
+    expect(getByRole('group', { name: 'Editor commands' })).toHaveClass('gap-space-2')
+    expect(getByRole('group', { name: 'History' })).toHaveAttribute('data-slot', 'button-group')
+    expect(getByRole('group', { name: 'Clipboard' })).toHaveClass('flex-col')
+    for (const name of ['Undo', 'Redo', 'Copy', 'Paste']) {
+      const button = getByRole('button', { name })
+      expect(button).not.toHaveAttribute('aria-pressed')
+      expect(button.tabIndex).toBe(0)
+    }
+    fireEvent.click(getByRole('button', { name: 'Undo' }))
+    fireEvent.click(getByRole('button', { name: 'Paste' }))
+    expect(onUndo).toHaveBeenCalledTimes(1)
+    expect(onPaste).toHaveBeenCalledTimes(1)
   })
 
-  it('manages single selection, clears on reselect, and respects controlled refusal', () => {
-    const onValueChange = vi.fn()
-    const { getByRole, rerender } = render(
-      <ButtonGroup toggleMode="single" defaultValue="left" onValueChange={onValueChange} aria-label="Align">
-        <Button value="left">Left</Button>
-        <Button value="center">Center</Button>
-      </ButtonGroup>,
-    )
-    const left = getByRole('button', { name: 'Left' })
-    const center = getByRole('button', { name: 'Center' })
-    expect(left).toHaveAttribute('aria-pressed', 'true')
-    expect(left).toHaveClass('ring-inset', 'ring-current')
-    expect(center).toHaveAttribute('aria-pressed', 'false')
-    expect(center).not.toHaveClass('ring-inset')
-
-    fireEvent.click(center)
-    expect(center).toHaveAttribute('aria-pressed', 'true')
-    expect(left).toHaveAttribute('aria-pressed', 'false')
-    expect(onValueChange).toHaveBeenLastCalledWith('center')
-    expect(onValueChange).toHaveBeenCalledTimes(1)
-
-    fireEvent.click(center)
-    expect(center).toHaveAttribute('aria-pressed', 'false')
-    expect(onValueChange).toHaveBeenLastCalledWith(null)
-    expect(onValueChange).toHaveBeenCalledTimes(2)
-
-    const controlledChange = vi.fn()
-    rerender(
-      <ButtonGroup toggleMode="single" value="left" onValueChange={controlledChange} aria-label="Align">
-        <Button value="left">Left</Button>
-        <Button value="center">Center</Button>
-      </ButtonGroup>,
-    )
-    const controlledCenter = getByRole('button', { name: 'Center' })
-    fireEvent.click(controlledCenter)
-    expect(controlledCenter).toHaveAttribute('aria-pressed', 'false')
-    expect(getByRole('button', { name: 'Left' })).toHaveAttribute('aria-pressed', 'true')
-    expect(controlledChange).toHaveBeenLastCalledWith('center')
-    fireEvent.click(getByRole('button', { name: 'Left' }))
-    expect(controlledChange).toHaveBeenLastCalledWith(null)
-    expect(controlledChange).toHaveBeenCalledTimes(2)
-  })
-
-  it('manages multiple selection in insertion order and honors controlled arrays', () => {
-    const onValueChange = vi.fn()
-    const { getByRole, rerender } = render(
-      <ButtonGroup toggleMode="multiple" onValueChange={onValueChange} aria-label="Format">
-        <Button value="bold">Bold</Button>
-        <Button value="italic">Italic</Button>
-        <Button value="underline">Underline</Button>
-      </ButtonGroup>,
-    )
-    fireEvent.click(getByRole('button', { name: 'Italic' }))
-    fireEvent.click(getByRole('button', { name: 'Bold' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(['italic', 'bold'])
-    expect(getByRole('button', { name: 'Italic' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(getByRole('button', { name: 'Italic' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(['bold'])
-    expect(onValueChange).toHaveBeenCalledTimes(3)
-
-    rerender(
-      <ButtonGroup
-        toggleMode="multiple"
-        value={['bold', 'underline']}
-        onValueChange={onValueChange}
-        aria-label="Format"
-      >
-        <Button value="bold">Bold</Button>
-        <Button value="italic">Italic</Button>
-        <Button value="underline">Underline</Button>
-      </ButtonGroup>,
-    )
-    expect(getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true')
-    expect(getByRole('button', { name: 'Italic' })).toHaveAttribute('aria-pressed', 'false')
-    expect(getByRole('button', { name: 'Underline' })).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(getByRole('button', { name: 'Italic' }))
-    expect(onValueChange).toHaveBeenLastCalledWith(['bold', 'underline', 'italic'])
-  })
-
-  it('runs onClick before toggling, honors preventDefault, and guards disabled, loading and aria-disabled', () => {
-    const order: string[] = []
-    const onValueChange = vi.fn(() => {
-      order.push('change')
-    })
-    const { getByRole } = render(
-      <ButtonGroup toggleMode="single" onValueChange={onValueChange} aria-label="Guards">
-        <Button
-          value="click"
-          onClick={() => {
-            order.push('click')
-          }}
-        >
-          Click
-        </Button>
-        <Button
-          value="prevent"
-          onClick={(event) => {
-            order.push('prevent')
-            event.preventDefault()
-          }}
-        >
-          Prevent
-        </Button>
-        <Button value="disabled" disabled>
-          Disabled
-        </Button>
-        <Button value="loading" loading>
-          Loading
-        </Button>
-        <Button value="aria" aria-disabled="true">
-          Aria
-        </Button>
-      </ButtonGroup>,
-    )
-    fireEvent.click(getByRole('button', { name: 'Click' }))
-    expect(order).toEqual(['click', 'change'])
-    fireEvent.click(getByRole('button', { name: 'Prevent' }))
-    expect(order).toEqual(['click', 'change', 'prevent'])
-    expect(getByRole('button', { name: 'Prevent' })).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(getByRole('button', { name: 'Disabled' }))
-    fireEvent.click(getByRole('button', { name: 'Loading' }))
-    fireEvent.click(getByRole('button', { name: 'Aria' }))
-    expect(onValueChange).toHaveBeenCalledTimes(1)
-    expect(getByRole('button', { name: 'Disabled' })).toBeDisabled()
-    expect(getByRole('button', { name: 'Loading' })).toBeDisabled()
-    expect(getByRole('button', { name: 'Aria' })).toHaveAttribute('aria-pressed', 'false')
-
-    const disabledChange = vi.fn()
-    const { getByRole: getDisabledGroupButton } = render(
-      <ButtonGroup toggleMode="single" disabled onValueChange={disabledChange} aria-label="Disabled group">
-        <Button value="a">A</Button>
-      </ButtonGroup>,
-    )
-    const groupButton = getDisabledGroupButton('button', { name: 'A' })
-    expect(groupButton).toBeDisabled()
-    expect(groupButton).toHaveAttribute('aria-disabled', 'true')
-    fireEvent.click(groupButton)
-    expect(disabledChange).not.toHaveBeenCalled()
-  })
-
-  it('manages only value-bearing native Buttons and ignores standalone pressed props in the group', () => {
-    const onValueChange = vi.fn()
-    const onPressedChange = vi.fn()
-    const actionClick = vi.fn()
-    const { getByRole } = render(
-      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Mixed">
-        <Button value="a" pressed={false} onPressedChange={onPressedChange}>
-          A
-        </Button>
-        <Button onClick={actionClick}>Action</Button>
-        <Button Component="a" href="#link" value="link" onClick={(event) => event.preventDefault()}>
-          Link
-        </Button>
-      </ButtonGroup>,
-    )
-    const a = getByRole('button', { name: 'A' })
-    expect(a).toHaveAttribute('aria-pressed', 'true')
-    fireEvent.click(a)
-    expect(onValueChange).toHaveBeenLastCalledWith(null)
-    expect(onPressedChange).not.toHaveBeenCalled()
-
-    const action = getByRole('button', { name: 'Action' })
-    expect(action).not.toHaveAttribute('aria-pressed')
-    fireEvent.click(action)
-    expect(actionClick).toHaveBeenCalledTimes(1)
-
-    const link = getByRole('link', { name: 'Link' })
-    expect(link).not.toHaveAttribute('aria-pressed')
-  })
-
-  it('keeps labelled group role and native button semantics without radio or arrow behavior', () => {
-    const onValueChange = vi.fn()
-    const { getByRole, queryByRole } = render(
-      <ButtonGroup toggleMode="single" defaultValue="a" onValueChange={onValueChange} aria-label="Semantics">
-        <Button value="a">A</Button>
-        <Button value="b">B</Button>
-      </ButtonGroup>,
-    )
-    const group = getByRole('group', { name: 'Semantics' })
-    expect(group).toHaveAttribute('data-slot', 'button-group')
-    expect(queryByRole('radiogroup')).toBeNull()
-    expect(queryByRole('radio')).toBeNull()
-    const b = getByRole('button', { name: 'B' })
-    expect(b).toHaveClass('min-h-control-md')
-    fireEvent.keyDown(b, { key: 'ArrowRight' })
-    expect(onValueChange).not.toHaveBeenCalled()
-    expect(getByRole('button', { name: 'A' })).toHaveAttribute('aria-pressed', 'true')
+  it('rejects the removed selection API at the type boundary', () => {
+    const removedToggleMode: ButtonGroupProps = {
+      // @ts-expect-error ButtonGroup only owns grouping and layout.
+      toggleMode: 'single',
+    }
+    const removedValue: ButtonGroupProps = {
+      // @ts-expect-error ButtonGroup does not own selection values.
+      value: 'save',
+    }
+    const removedDefaultValue: ButtonGroupProps = {
+      // @ts-expect-error ButtonGroup does not own selection values.
+      defaultValue: ['save'],
+    }
+    const removedChange: ButtonGroupProps = {
+      // @ts-expect-error ButtonGroup does not own selection callbacks.
+      onValueChange: () => {},
+    }
+    const removedDisabled: ButtonGroupProps = {
+      // @ts-expect-error ButtonGroup does not propagate disabled state.
+      disabled: true,
+    }
+    expect([removedToggleMode, removedValue, removedDefaultValue, removedChange, removedDisabled]).toHaveLength(5)
   })
 })

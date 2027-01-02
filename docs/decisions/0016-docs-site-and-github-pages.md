@@ -28,8 +28,8 @@ Decision:
   `content/index.ts`; no language switcher is added yet.
 - `apps/docs/src/content/en/catalog.ts` names every public component from
   `packages/minis/src/components/ui/index.ts` (including part-like exports such
-  as `BreadcrumbsSeparator`) and assigns each one to one of the nine locked
-  groups in `docs/components/README.md`.
+  as `BreadcrumbsSeparator`) and originally assigned each one to one of the
+  nine catalog groups in `docs/components/README.md`.
 - `apps/docs/scripts/content-lib.ts` is the single-source pipeline:
   - examples and descriptions come from `packages/storybook/.storybook/*.stories.tsx`,
     with copyable TSX extracted through the existing `storyExamples` helper
@@ -71,3 +71,10 @@ in sync; `yarn check:docs` and `yarn verify` catch neglected updates. Storybook
 remains the interactive workbench and every component page links to its story.
 The published site is `/minis/` (docs), `/minis/playground/` (Playground) and
 `/minis/storybook/` (Storybook), all built from one tag or manual dispatch.
+
+## Update (2027-01-02)
+
+[ADR 0046](0046-catalog.md) supersedes this ADR's original nine-group catalog
+assignment. The catalog now uses the approved ordered taxonomy of ten groups
+and 80 component rows; this ADR continues to govern the Docs application and
+its generated-content pipeline.

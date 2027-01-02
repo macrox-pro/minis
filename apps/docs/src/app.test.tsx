@@ -51,6 +51,27 @@ afterEach(() => {
 })
 
 describe('docs app shell', () => {
+  it('renders the development notice once on each route', () => {
+    for (const path of [
+      '/',
+      '/getting-started/',
+      '/theming/',
+      '/foundations/',
+      '/guides/',
+      '/components/',
+      '/components/button/',
+    ]) {
+      cleanup()
+      visit(path)
+      render(<App />)
+      const notices = document.querySelectorAll('[data-slot="development-notice"]')
+      expect(notices, path).toHaveLength(1)
+      expect(notices[0]?.tagName).toBe('BLOCKQUOTE')
+      expect(notices[0]).toHaveAttribute('role', 'note')
+      expect(notices[0]).toHaveTextContent(content.ui.developmentNotice)
+    }
+  })
+
   it('renders the exact package version once, in the NavBar only', () => {
     render(<App />)
     expect(MINIS_VERSION).toBe(minisPackage.version)

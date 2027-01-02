@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { IconInfoCircle, IconTruck } from '@tabler/icons-react'
 import { useState } from 'react'
 
-import { Accordion } from '@macrox-pro/minis'
+import { Accordion, Stack } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 import type { AccordionItem } from '@macrox-pro/minis'
 
@@ -97,10 +97,10 @@ export const Controlled: Story = {
   render: function ControlledAccordion() {
     const [value, setValue] = useState('details')
     return (
-      <div className="flex max-w-md flex-col gap-space-2">
+      <Stack gap="sm" className="max-w-md">
         <Accordion items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {JSON.stringify(value)}</p>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(
@@ -112,10 +112,10 @@ export const MultipleControlled: Story = {
   render: function ControlledMultipleAccordion() {
     const [value, setValue] = useState<string[]>(['details'])
     return (
-      <div className="flex max-w-md flex-col gap-space-2">
+      <Stack gap="sm" className="max-w-md">
         <Accordion type="multiple" items={items} value={value} onValueChange={setValue} />
         <p className="m-0 text-muted-foreground">Value: {JSON.stringify(value)}</p>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(

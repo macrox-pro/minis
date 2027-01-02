@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Button, DateInput, Field, Form, Text } from '@macrox-pro/minis'
+import { Button, DateInput, Field, Form, Stack, Text } from '@macrox-pro/minis'
 
 type DateInputValues = {
   startDate: Date | null
@@ -15,7 +15,7 @@ export default function FormDateInput() {
   const [startDate, setStartDate] = useState<Date | null>(initialDate)
 
   return (
-    <div className="flex max-w-sm flex-col gap-space-4">
+    <Stack gap="lg" className="max-w-sm">
       <Form onSubmit={handleSubmit(() => undefined)}>
         <Controller
           name="startDate"
@@ -44,6 +44,6 @@ export default function FormDateInput() {
           ? 'No date selected'
           : new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(startDate)}
       </Text>
-    </div>
+    </Stack>
   )
 }

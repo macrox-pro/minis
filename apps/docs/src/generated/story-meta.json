@@ -373,13 +373,8 @@
         "hidden": false
       },
       {
-        "name": "IconOnly",
-        "description": "Controlled single-selection icon-only toolbar segments with literal `size-control-md p-0` square hit targets and one caller icon each. Label each button with `aria-label` and the group with `aria-label`; the pressed segment reports `aria-pressed` and clicking it again clears the selection.",
-        "hidden": false
-      },
-      {
-        "name": "Multiple",
-        "description": "Controlled `toggleMode=\"multiple\"`: each value toggles independently and preserves insertion order; a disabled member keeps its place and does not toggle. Buttons remain separate native Tab stops with Space and Enter activation and no radio semantics.",
+        "name": "Nested",
+        "description": "A parent group can contain independently labelled horizontal and vertical groups. Each child joins only its direct action Buttons, while the parent gap separates the group blocks.",
         "hidden": false
       },
       {
@@ -506,16 +501,11 @@
         "name": "GradientAnchor",
         "description": "`variant=\"gradient\"`, contrasting `gradient` stops, `gradient.hover`, `hover`, `foreground`, `autoContrast`, and `effect` all work on `Component=\"a\"`: explicit stops keep the gradient and the `flow` animation (with its derived highlight middle stop) visible in the default light theme, hover swaps to the custom hover stops, and the anchor keeps the same label, before/after slots, radius, pointer cursor, and disabled contract with the content above decorative layers. The demo `onClick` calls `event.preventDefault()` so clicking the link does not change the Storybook URL hash.",
         "hidden": false
-      },
-      {
-        "name": "Toggle",
-        "description": "A standalone native toggle: supplying `onPressedChange` opts a Button into toggle mode with `aria-pressed` and a persistent selected inset outline plus fill shift that stay distinct from the focus ring. The label stays constant; the state is carried by pressed styling and `aria-pressed`. Anchors and custom roots remain ordinary actions; a managed ButtonGroup owns the state inside its group.",
-        "hidden": false
       }
     ]
   },
   "calendar-range": {
-    "title": "Forms/CalendarRange",
+    "title": "Date and Time/CalendarRange",
     "stories": [
       {
         "name": "Default",
@@ -605,7 +595,7 @@
     ]
   },
   "calendar-strip": {
-    "title": "Forms/CalendarStrip",
+    "title": "Date and Time/CalendarStrip",
     "stories": [
       {
         "name": "Default",
@@ -645,7 +635,7 @@
     ]
   },
   "calendar": {
-    "title": "Forms/Calendar",
+    "title": "Date and Time/Calendar",
     "stories": [
       {
         "name": "Default",
@@ -760,7 +750,7 @@
     ]
   },
   "card": {
-    "title": "Display/Card",
+    "title": "Layout/Card",
     "stories": [
       {
         "name": "Default",
@@ -955,7 +945,7 @@
     ]
   },
   "date-input": {
-    "title": "Forms/DateInput",
+    "title": "Date and Time/DateInput",
     "stories": [
       {
         "name": "Default",
@@ -1035,7 +1025,7 @@
     ]
   },
   "date-picker": {
-    "title": "Forms/DatePicker",
+    "title": "Date and Time/DatePicker",
     "stories": [
       {
         "name": "Default",
@@ -1100,7 +1090,7 @@
     ]
   },
   "divider": {
-    "title": "Display/Divider",
+    "title": "Layout/Divider",
     "stories": [
       {
         "name": "Default",
@@ -1135,6 +1125,16 @@
       {
         "name": "Blocked",
         "description": "A disabled Dropdown keeps its trigger visibly disabled and ignores requests to open.",
+        "hidden": false
+      },
+      {
+        "name": "Nested",
+        "description": "Desktop menus cascade on hover or click. Use ArrowDown/ArrowUp, Enter/Space or the forward arrow to open a branch; the reverse arrow, Escape and host Back return one level. Disabled and empty branches stay inert.",
+        "hidden": false
+      },
+      {
+        "name": "MobileDrilldown",
+        "description": "Below 48rem, touch and pen input use one menu panel with drill-down. Each level is named, and Back, Escape or host Back returns focus to the branch that opened it. Resize the preview below 48rem to inspect the touch-sized layout.",
         "hidden": false
       }
     ]
@@ -1343,13 +1343,18 @@
         "hidden": false
       },
       {
+        "name": "ShapesAndVariants",
+        "description": "Shape and fill are independent choices. The default is the square secondary control; circle rounds the control and ghost removes the fill while keeping its secondary hover treatment.",
+        "hidden": false
+      },
+      {
         "name": "Disabled",
         "description": "A disabled icon button uses the disabled opacity token and ignores clicks.",
         "hidden": false
       },
       {
         "name": "Link",
-        "description": "`href` renders an anchor instead of a button, so icon links need no nested button. `Component=\"a\"` selects the same anchor root explicitly; a disabled anchor is marked `aria-disabled` and still blocks activation.",
+        "description": "These two native icon links are preview controls: their local fragment hrefs stay in this story, ordinary activation including Enter is prevented, and middle-button activation is blocked. The persistent status below reports the destination and activation count without moving focus or changing the URL. The story does not open external pages.",
         "hidden": false
       }
     ]
@@ -1859,22 +1864,32 @@
       },
       {
         "name": "Siblings",
-        "description": "`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one.",
+        "description": "`siblingCount` sets how many pages show on each side of the current page: two here instead of the default one. The story uses the full available width, so the controls stay on one line whenever the canvas can fit them.",
         "hidden": false
       },
       {
+        "name": "WithIcons",
+        "description": "`previousIcon` and `nextIcon` replace the visible direction labels with decorative caller icons. The accessible names remain Previous and Next unless the labels are overridden.",
+        "hidden": true
+      },
+      {
         "name": "CustomNavigationLabels",
-        "description": "The Previous and Next button names can be overridden independently per pagination control.",
+        "description": "The Previous and Next control names can be overridden independently per pagination control; long localized labels wrap inside the control instead of forcing horizontal page overflow.",
         "hidden": false
+      },
+      {
+        "name": "LongLocalizedLabels",
+        "description": "Long translated direction labels keep their full accessible names and wrap inside the flex-wrap navigator on narrow screens while fitting on one line when space permits.",
+        "hidden": true
+      },
+      {
+        "name": "MixedDirections",
+        "description": "An icon can replace one direction while the other keeps its visible label; the navigator still groups each ellipsis with its following page.",
+        "hidden": true
       },
       {
         "name": "Uncontrolled",
         "description": "Without `page` the navigator owns its state and starts at `defaultPage`.",
-        "hidden": false
-      },
-      {
-        "name": "WithoutPageCount",
-        "description": "Without `pageCount` the nav renders the caller children, so another navigator can take its place.",
         "hidden": false
       }
     ]
@@ -2140,7 +2155,7 @@
     ]
   },
   "section": {
-    "title": "Collections/Section",
+    "title": "Layout/Section",
     "stories": [
       {
         "name": "Default",
@@ -2434,8 +2449,53 @@
       }
     ]
   },
+  "snackbar-provider": {
+    "title": "Overlays/SnackbarProvider",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "Call `add({ content })` from `useSnackbar()`. The provider-owned snackbar auto-closes after the shared four-second default and exits through its own animation before release.",
+        "hidden": false
+      },
+      {
+        "name": "WithAction",
+        "description": "The action slot takes a caller control before the Close button. The Undo action dismisses its own card and adds a confirmation; the alert icon is decorative and aria-hidden.",
+        "hidden": true
+      },
+      {
+        "name": "Persistent",
+        "description": "`duration: 0` disables auto-close for a provider-owned card. The close label can be overridden per add and the Close button remains the only dismissal control.",
+        "hidden": true
+      },
+      {
+        "name": "Stacked",
+        "description": "Three additions in one call order form a batch with the newest card in front and up to two inert, visually collapsed previews behind it.",
+        "hidden": true
+      },
+      {
+        "name": "Burst",
+        "description": "Five additions in one burst fill the three-slot batch and keep the fourth and fifth queued without portal nodes. Only the open front counts down; after the first batch releases, the next FIFO items are admitted in order.",
+        "hidden": true
+      },
+      {
+        "name": "DismissAndClear",
+        "description": "`dismiss(id)` closes one card from the calling provider and `clear()` closes every open card and drops queued cards owned by that provider. Unknown or stale ids are no-ops.",
+        "hidden": true
+      },
+      {
+        "name": "NestedProviders",
+        "description": "Nested providers keep independent command scopes while sharing one physical stack on the portal target. Clearing the inner provider leaves outer cards untouched, and all cards still follow one FIFO batch order.",
+        "hidden": true
+      },
+      {
+        "name": "Motion",
+        "description": "`motion` on the provider sets enter, exit and restack durations for its cards and can be refined per add. Values are finite non-negative milliseconds; `0` disables a motion, and reduced motion overrides both.",
+        "hidden": true
+      }
+    ]
+  },
   "snackbar": {
-    "title": "Feedback/Snackbar",
+    "title": "Overlays/Snackbar",
     "stories": [
       {
         "name": "Default",
@@ -2469,7 +2529,12 @@
       },
       {
         "name": "Stacked",
-        "description": "Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front.",
+        "description": "Three separate `Snackbar` mounts stay open together. The newest message is in front. The older cards peek above it, scaled down, with their content hidden. Close the front snackbar and the next one moves to the front. A fourth mount would wait queued without rendering until this batch releases.",
+        "hidden": true
+      },
+      {
+        "name": "CustomMotion",
+        "description": "The `motion` prop sets per-instance enter, exit and restack durations in milliseconds; `0` disables a motion and omitted or invalid values fall back to the shared CSS defaults. The card remains attached to the stack through a slower exit, and `prefers-reduced-motion: reduce` still disables every animation.",
         "hidden": true
       }
     ]
@@ -2479,42 +2544,42 @@
     "stories": [
       {
         "name": "Default",
-        "description": "The default loading state uses the accent color, a reduced-motion-safe ring, and a polite Loading status. State changes stay caller-owned.",
+        "description": "The default loading state uses the accent quarter arc over a subtle track and announces Loading. The state remains caller-controlled.",
         "hidden": false
       },
       {
         "name": "Sizes",
-        "description": "Three sizes: `sm`, `md` (default), and `lg`. The control boxes are 32/40/48px; no-center rings are 16/24/24px, while rings with `center` fill their control boxes.",
+        "description": "The control boxes are 32/40/48px at `sm`, `md`, and `lg`. Each state uses the same 24px ring, so the ring geometry stays consistent across sizes.",
         "hidden": false
       },
       {
         "name": "SizeSm",
-        "description": "The small size fits inside compact rows and captions.",
+        "description": "The small control fits inside compact rows and captions.",
         "hidden": false
       },
       {
         "name": "SizeLg",
-        "description": "The large size suits a full-area loading state.",
+        "description": "The large control suits a full-area loading state.",
         "hidden": false
       },
       {
         "name": "Colors",
-        "description": "Five semantic colors: `accent`, `primary`, `muted`, `destructive`, and `success`. State defaults are accent for loading, success for success, and destructive for error; an explicit color wins.",
+        "description": "Loading accepts the semantic `accent`, `primary`, `muted`, `destructive`, and `success` colors. Terminal success and error states always use their semantic success and destructive colors.",
         "hidden": false
       },
       {
         "name": "CustomContent",
-        "description": "Children replace all built-in content and the automatic state label. Pass `aria-label` for custom content.",
+        "description": "Children add stationary decorative content above the ring in every state. They do not replace the ring or generated state name; this example supplies its own accessible label.",
         "hidden": false
       },
       {
-        "name": "CenterContent",
-        "description": "The top three centered Upload size samples are decorative and hidden from the accessibility tree. Each icon keeps its 16/20/24px size while the loading ring fills its 32/40/48px control. The lower flow starts idle with no Spinner, then Start shows loading, Succeed or Fail shows a static semantic completion state, and Retry returns to idle. The transition is local, the flow exposes exactly one polite status while active, and keyboard focus follows the primary sibling Button.",
+        "name": "StateFlow",
+        "description": "Start enters loading, Succeed and Fail exercise both terminal circles, and Retry returns to idle. The Upload content stays in one centered slot while the ring layer changes. A visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.",
         "hidden": false
       },
       {
-        "name": "StateIconOverride",
-        "description": "A caller-provided decorative `stateIcon` replaces the private completion glyph. It fills the fixed wrapper and inherits the success color; the accessible Success label stays automatic.",
+        "name": "TerminalContent",
+        "description": "Caller content can remain centered with a complete semantic success circle. The adjacent text makes the result visible without relying on color.",
         "hidden": false
       }
     ]
@@ -2565,6 +2630,11 @@
       {
         "name": "Alignments",
         "description": "Cross-axis alignment: `start`, `center`, and `end` place the children along the other axis, and `stretch` (the default) lets a child without its own cross size fill the stack. In the default column that means full-width children.",
+        "hidden": false
+      },
+      {
+        "name": "Between",
+        "description": "`justify=\"between\"` distributes children to opposite ends of the main axis: left and right in a row, top and bottom in a column. It has no effect until the stack has spare space and leaves semantics and focus order unchanged.",
         "hidden": false
       },
       {
@@ -2680,7 +2750,7 @@
     ]
   },
   "surface": {
-    "title": "Display/Surface",
+    "title": "Layout/Surface",
     "stories": [
       {
         "name": "Default",
@@ -3050,7 +3120,7 @@
     ]
   },
   "time-input": {
-    "title": "Forms/TimeInput",
+    "title": "Date and Time/TimeInput",
     "stories": [
       {
         "name": "Default",
@@ -3120,7 +3190,7 @@
     ]
   },
   "time-picker": {
-    "title": "Forms/TimePicker",
+    "title": "Date and Time/TimePicker",
     "stories": [
       {
         "name": "Default",
@@ -3289,6 +3359,61 @@
       }
     ]
   },
+  "toggle-group": {
+    "title": "Actions/ToggleGroup",
+    "stories": [
+      {
+        "name": "Single",
+        "description": "Single selection accepts zero or one value. Selecting the active item clears it. The group moves focus with the arrow keys and activation changes selection.",
+        "hidden": false
+      },
+      {
+        "name": "Multiple",
+        "description": "Multiple selection keeps selected values in insertion order; disabled items do not activate.",
+        "hidden": false
+      },
+      {
+        "name": "Vertical",
+        "description": "Vertical groups use ArrowUp and ArrowDown; Home and End move to the first and last enabled item.",
+        "hidden": false
+      },
+      {
+        "name": "Nested",
+        "description": "Nested labelled groups keep independent selection and keyboard scopes. The outer group is a labelled container; each inner group owns its item selection and roving Tab stop.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "A disabled group disables all descendant toggles and has no item Tab stop.",
+        "hidden": false
+      }
+    ]
+  },
+  "toggle": {
+    "title": "Actions/Toggle",
+    "stories": [
+      {
+        "name": "Default",
+        "description": "A labelled native toggle. Space and Enter activate it, and the label stays stable as pressed changes.",
+        "hidden": false
+      },
+      {
+        "name": "Controlled",
+        "description": "The owner receives the requested pressed value and controls the rendered state.",
+        "hidden": false
+      },
+      {
+        "name": "VariantsAndSizes",
+        "description": "Ghost and outline variants use the Button size and focus treatment. The pressed ring does not change layout.",
+        "hidden": false
+      },
+      {
+        "name": "Disabled",
+        "description": "Disabled off and on states remain distinguishable and do not respond to activation.",
+        "hidden": false
+      }
+    ]
+  },
   "tooltip": {
     "title": "Overlays/Tooltip",
     "stories": [
@@ -3306,6 +3431,11 @@
         "name": "Delay",
         "description": "`delay` takes a number or `{ open, close }` in milliseconds. Here the tooltip opens after 400 ms of hover and closes immediately.",
         "hidden": false
+      },
+      {
+        "name": "CustomMotion",
+        "description": "`motion` sets per-tooltip enter and exit durations in milliseconds; `0` disables a motion and invalid values fall back to the shared defaults. The arrow stays attached to the bubble because both live in the same animated content wrapper, and reduced motion disables both together.",
+        "hidden": true
       },
       {
         "name": "Controlled",

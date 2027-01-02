@@ -1,0 +1,38 @@
+/* CSS motion defaults live here so callers can override them on :root or on a
+ * real DOM ancestor, including an actual portal target. Keep the matching JS
+ * behavior defaults in src/lib/timing.ts. */
+:root {
+  --minis-backdrop-in-duration: 200ms;
+  --minis-backdrop-out-duration: 160ms;
+  --minis-dialog-in-duration: 200ms;
+  --minis-dialog-out-duration: 160ms;
+  --minis-sheet-in-duration: 220ms;
+  --minis-sheet-out-duration: 180ms;
+  --minis-float-in-duration: 160ms;
+  --minis-float-out-duration: 120ms;
+  --minis-snackbar-in-duration: 200ms;
+  --minis-snackbar-out-duration: 160ms;
+  --minis-snackbar-restack-duration: 200ms;
+  --minis-checkbox-duration: 160ms;
+  --minis-radio-duration: 180ms;
+  --minis-accordion-duration: 200ms;
+  --minis-progress-duration: 200ms;
+  --minis-switch-duration: 180ms;
+  --minis-switch-track-duration: 150ms;
+  --minis-skeleton-duration: 2000ms;
+  --minis-tabbar-press-duration: 120ms;
+  --minis-route-slide-duration: 220ms;
+  --minis-route-fade-duration: 150ms;
+  --minis-spinner-spin-duration: 1000ms;
+  --minis-spinner-state-duration: 200ms;
+  --minis-button-sheen-duration: 2000ms;
+  --minis-button-flow-duration: 3000ms;
+  --minis-button-border-duration: 2500ms;
+  --minis-button-effect-fade-duration: 150ms;
+  --minis-button-glow-duration: 334ms;
+  --minis-button-glow-enter-delay: 0ms;
+  --minis-button-glow-exit-delay: 0ms;
+  --minis-indicator-duration: 0ms;
+  --minis-navigation-color-duration: 150ms;
+  --minis-navigation-panel-duration: 200ms;
+}

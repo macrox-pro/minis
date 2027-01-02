@@ -295,6 +295,7 @@ describe('playground sandbox', () => {
     expect(starting).toHaveTextContent('Details')
     expect(screen.getByTestId('form-state')).toHaveTextContent('screen details')
     const filters = await openSelect('Showcase filters')
+    expect(within(filters).getByRole('option', { name: /Date and Time/ })).toBeInTheDocument()
     fireEvent.click(within(filters).getByRole('option', { name: /Navigation/ }))
     await waitFor(() =>
       expect(screen.getByTestId('form-state')).toHaveTextContent('sections forms,overlays,navigation'),

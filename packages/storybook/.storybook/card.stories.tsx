@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Button, Card, Image } from '@macrox-pro/minis'
+import { Button, Card, Image, Stack } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 
 const PHOTO =
@@ -14,11 +14,11 @@ const meta: Meta<typeof Card> = {
     docs: {
       description: {
         component:
-          'Card is the Display block with four variants that carry distinct looks: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Card nests Surface and passes the same variant through. Four padding steps set the inner gap and padding, and the `media`, `header`, `body`, and `footer` slots render in that order.',
+          'Card is the Layout block with four variants that carry distinct looks: `surface` is the bordered fill, `outlined` a border without fill, `elevated` a fill with the elevated shadow and no border, `subtle` a secondary fill without a border. Card nests Surface and passes the same variant through. Four padding steps set the inner gap and padding, and the `media`, `header`, `body`, and `footer` slots render in that order.',
       },
     },
   },
-  title: 'Display/Card',
+  title: 'Layout/Card',
   component: Card,
   argTypes: {
     variant: { control: 'inline-radio', options: ['surface', 'outlined', 'elevated', 'subtle'] },
@@ -78,10 +78,10 @@ function VariantRow({ canvas }: { canvas: string }) {
 
 export const OnSurface: Story = {
   render: () => (
-    <div className="flex flex-col gap-space-4">
+    <Stack gap="lg">
       <VariantRow canvas="rounded-surface bg-background p-space-4" />
       <VariantRow canvas="rounded-surface bg-secondary p-space-4" />
-    </div>
+    </Stack>
   ),
   parameters: desc(
     'The four variants against the two page canvases: `outlined` keeps a border without fill, `elevated` keeps a fill with the elevated shadow, and `subtle` fills with the secondary color without a border.',

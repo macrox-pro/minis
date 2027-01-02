@@ -4,10 +4,11 @@ export const groups: CatalogGroup[] = [
   { id: 'typography', title: 'Typography', purpose: 'Text hierarchy and article rhythm' },
   { id: 'actions', title: 'Actions', purpose: 'Trigger actions' },
   { id: 'forms', title: 'Forms', purpose: 'Enter and choose values' },
+  { id: 'date-time', title: 'Date and Time', purpose: 'Choose or enter dates and times' },
   { id: 'collections', title: 'Collections', purpose: 'Browse and pick rows' },
-  { id: 'display', title: 'Display', purpose: 'Media, metadata and surfaces' },
-  { id: 'feedback', title: 'Feedback', purpose: 'State and progress' },
-  { id: 'overlays', title: 'Overlays', purpose: 'Temporary floating surfaces' },
+  { id: 'display', title: 'Display', purpose: 'Media, metadata and authored content' },
+  { id: 'feedback', title: 'Feedback', purpose: 'Show activity, completion and empty states' },
+  { id: 'overlays', title: 'Overlays', purpose: 'Present temporary surfaces and notifications' },
   { id: 'navigation', title: 'Navigation', purpose: 'Move within the app' },
   { id: 'layout', title: 'Layout', purpose: 'Structure space' },
 ]
@@ -84,7 +85,6 @@ export const components: ComponentContent[] = [
     summary: 'Inline code snippet styled on the code element.',
     accessibility: 'Renders a native code element so assistive technology reads it verbatim.',
   },
-
   // Actions
   {
     name: 'Button',
@@ -98,18 +98,56 @@ export const components: ComponentContent[] = [
     name: 'IconButton',
     group: 'actions',
     storyFile: 'icon-button',
-    summary: 'Square icon-only button or link available in three sizes.',
+    summary: 'Square or circular icon-only button or link with filled or no-fill variants in three sizes.',
     accessibility: 'Always provide aria-label because the control has no visible text; href renders an anchor root.',
   },
   {
     name: 'ButtonGroup',
     group: 'actions',
     storyFile: 'button-group',
-    summary: 'Joins related buttons with shared corners in a row or column.',
-    accessibility: 'Renders a group role; give the group an aria-label when it needs a name.',
+    summary:
+      'Groups related buttons with shared corners; supports horizontal or vertical orientation and nested groups.',
+    accessibility: 'Renders a group role without owning selection; give each meaningful group an accessible name.',
   },
-
+  {
+    name: 'Toggle',
+    group: 'actions',
+    storyFile: 'toggle',
+    summary: 'Controlled or uncontrolled pressed action button with ghost or outline variants.',
+    accessibility:
+      'Native button with aria-pressed. Press toggles only when enabled; provide an accessible label for icon-only content.',
+  },
+  {
+    name: 'ToggleGroup',
+    group: 'actions',
+    storyFile: 'toggle-group',
+    summary: 'Single or multiple pressed selection with roving keyboard focus.',
+    accessibility:
+      'Name the group. Arrow keys move focus, Home and End reach the first and last enabled item, and Enter or Space activates the focused item.',
+  },
   // Forms
+  {
+    name: 'Form',
+    group: 'forms',
+    storyFile: 'form',
+    summary: 'Native form wrapping children in a vertical Stack.',
+    accessibility: 'Native form semantics; submit and validation behavior follow native forms.',
+  },
+  {
+    name: 'Field',
+    group: 'forms',
+    storyFile: 'field',
+    summary: 'Groups a label, control, description and error state.',
+    accessibility:
+      'Merges aria-describedby and aria-invalid onto the control; use explicit htmlFor for custom controls.',
+  },
+  {
+    name: 'Label',
+    group: 'forms',
+    storyFile: 'label',
+    summary: 'Native label with three typography weights.',
+    accessibility: 'Connect with htmlFor or place beside one control inside Field.',
+  },
   {
     name: 'Input',
     group: 'forms',
@@ -123,6 +161,14 @@ export const components: ComponentContent[] = [
     storyFile: 'textarea',
     summary: 'Native multi-line text field sharing the kit field styling.',
     accessibility: 'Native textarea owns id, ref, name and aria attributes; pair it with Label or Field.',
+  },
+  {
+    name: 'PinInput',
+    group: 'forms',
+    storyFile: 'pin-input',
+    summary: 'Segmented one-time-code input with paste and masking support.',
+    accessibility:
+      'One group with cell inputs; the hidden value input submits under name. Label the group with Field or override each accessible digit name with getDigitLabel(index, count); indices start at zero.',
   },
   {
     name: 'Checkbox',
@@ -187,46 +233,17 @@ export const components: ComponentContent[] = [
     accessibility:
       'Native range inputs provide keyboard and screen reader support; range getAriaLabel names thumb 0 as the lower thumb and thumb 1 as the upper thumb, taking precedence over aria-labelledby. Otherwise explicit or Field labelling reaches both thumbs with unique Minimum/Maximum suffixes.',
   },
-  {
-    name: 'Field',
-    group: 'forms',
-    storyFile: 'field',
-    summary: 'Groups a label, control, description and error state.',
-    accessibility:
-      'Merges aria-describedby and aria-invalid onto the control; use explicit htmlFor for custom controls.',
-  },
-  {
-    name: 'Label',
-    group: 'forms',
-    storyFile: 'label',
-    summary: 'Native label with three typography weights.',
-    accessibility: 'Connect with htmlFor or place beside one control inside Field.',
-  },
-  {
-    name: 'Form',
-    group: 'forms',
-    storyFile: 'form',
-    summary: 'Native form wrapping children in a vertical Stack.',
-    accessibility: 'Native form semantics; submit and validation behavior follow native forms.',
-  },
-  {
-    name: 'PinInput',
-    group: 'forms',
-    storyFile: 'pin-input',
-    summary: 'Segmented one-time-code input with paste and masking support.',
-    accessibility:
-      'One group with cell inputs; the hidden value input submits under name. Label the group with Field or override each accessible digit name with getDigitLabel(index, count); indices start at zero.',
-  },
+  // Date and Time
   {
     name: 'CalendarStrip',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'calendar-strip',
     summary: 'Controlled horizontal date strip with pins and smooth centering.',
     accessibility: 'Single Tab stop with arrow-key date movement; pin dots are decorative.',
   },
   {
     name: 'Calendar',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'calendar',
     summary: 'Month-grid single-date selector with bounded days and typed day styling.',
     accessibility:
@@ -234,7 +251,7 @@ export const components: ComponentContent[] = [
   },
   {
     name: 'CalendarRange',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'calendar-range',
     summary: 'Month-grid range selector with a continuous band and endpoint highlights.',
     accessibility:
@@ -242,7 +259,7 @@ export const components: ComponentContent[] = [
   },
   {
     name: 'DatePicker',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'date-picker',
     summary: 'Field trigger presenting a Calendar in a Popover or bottom Sheet.',
     accessibility:
@@ -250,7 +267,7 @@ export const components: ComponentContent[] = [
   },
   {
     name: 'DateInput',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'date-input',
     summary: 'Masked date field following the locale format with an optional calendar picker.',
     accessibility:
@@ -258,7 +275,7 @@ export const components: ComponentContent[] = [
   },
   {
     name: 'TimeInput',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'time-input',
     summary: 'Masked 24-hour time field with an optional wheel picker.',
     accessibility:
@@ -266,13 +283,12 @@ export const components: ComponentContent[] = [
   },
   {
     name: 'TimePicker',
-    group: 'forms',
+    group: 'date-time',
     storyFile: 'time-picker',
     summary: 'Two-column 24-hour time wheel with keyboard and scroll selection.',
     accessibility:
       'Each column is a listbox with one roving tab stop; hoursLabel and minutesLabel override its names; arrows, Home/End and PageUp/PageDown move the centered value and Enter/Space commits.',
   },
-
   // Collections
   {
     name: 'List',
@@ -298,13 +314,6 @@ export const components: ComponentContent[] = [
       'Uses tree, treeitem and group semantics with roving focus, Arrow keys, Home/End and typeahead; disabled branches stay collapsed and out of keyboard navigation.',
   },
   {
-    name: 'Section',
-    group: 'collections',
-    storyFile: 'section',
-    summary: 'Titled container grouping related rows or content.',
-    accessibility: 'Renders a native section and names it from a text header via aria-labelledby.',
-  },
-  {
     name: 'Accordion',
     group: 'collections',
     storyFile: 'accordion',
@@ -326,7 +335,6 @@ export const components: ComponentContent[] = [
     summary: 'Vertical stage list with all, one and progress display modes.',
     accessibility: 'Renders an ordered list; marker state is visual and stage titles carry the meaning.',
   },
-
   // Display
   {
     name: 'Avatar',
@@ -371,28 +379,6 @@ export const components: ComponentContent[] = [
     accessibility: 'Use button semantics only when interactive; remove controls need an accessible name.',
   },
   {
-    name: 'Surface',
-    group: 'display',
-    storyFile: 'surface',
-    summary: 'Themed surface panel supporting a typed native element.',
-    accessibility: 'Layout-only container; choose a semantic element with Component for articles or regions.',
-  },
-  {
-    name: 'Card',
-    group: 'display',
-    storyFile: 'card',
-    summary: 'Surface card with four padding steps and media, header, body and footer slots.',
-    accessibility:
-      'Renders a non-interactive surface; choose its Surface variant for decoration and compose interactive controls in the slots.',
-  },
-  {
-    name: 'Divider',
-    group: 'display',
-    storyFile: 'divider',
-    summary: 'Horizontal or vertical rule separating content groups.',
-    accessibility: 'Renders a decorative separator; orientation comes from the surrounding layout.',
-  },
-  {
     name: 'Banner',
     group: 'display',
     storyFile: 'banner',
@@ -424,16 +410,14 @@ export const components: ComponentContent[] = [
     summary: 'Styled native table footer for totals and summary rows.',
     accessibility: 'Compose native th scope="row" and td cells inside the tfoot.',
   },
-
   // Feedback
   {
     name: 'Spinner',
     group: 'feedback',
     storyFile: 'spinner',
-    summary:
-      'Caller-controlled loading, success, and error feedback in three sizes and five semantic colors. Loading rings are 16/24/24px without center content and fill the 32/40/48px control with it; completion glyphs are static and caller-overridable.',
+    summary: 'Caller-controlled loading, success and error states with a persistent decorative children slot.',
     accessibility:
-      'Announces a polite Loading, Success, or Error status when children are absent. Center content appears only during loading; completion glyphs are decorative. Children replace built-in content and require a caller-provided accessible name.',
+      'Announces Loading, Success or Error through a polite status region. Children are decorative and hidden from assistive technology; use aria-label or aria-labelledby to provide a task-specific name.',
   },
   {
     name: 'Progress',
@@ -459,21 +443,12 @@ export const components: ComponentContent[] = [
     accessibility: 'Hidden from assistive technology with aria-hidden.',
   },
   {
-    name: 'Snackbar',
-    group: 'feedback',
-    storyFile: 'snackbar',
-    summary: 'Transient status toast rendered through the portal with a peek stack.',
-    accessibility:
-      'Status region with a Close icon button named by closeLabel; duration={0} keeps it open until dismissed.',
-  },
-  {
     name: 'Placeholder',
     group: 'feedback',
     storyFile: 'placeholder',
     summary: 'Generic placeholder block with visual, header, description and action slots.',
     accessibility: 'Provide header text that names the missing content state.',
   },
-
   // Overlays
   {
     name: 'Modal',
@@ -518,11 +493,26 @@ export const components: ComponentContent[] = [
     name: 'Dropdown',
     group: 'overlays',
     storyFile: 'dropdown',
-    summary: 'Anchored action menu for commands, separate from value selection.',
+    summary: 'Anchored action menu with nested desktop cascades and touch drill-down, separate from value selection.',
     accessibility:
-      'Menu button and menuitem semantics support arrows, Home/End, typeahead, Escape and normal Tab exit; disabled commands remain focusable and inert.',
+      'Menu and submenu semantics support arrows, Home/End, typeahead, Escape and normal Tab exit; touch users can drill in and return to the parent. Disabled commands remain focusable and inert.',
   },
-
+  {
+    name: 'Snackbar',
+    group: 'overlays',
+    storyFile: 'snackbar',
+    summary: 'Transient status toast rendered through the portal with a peek stack.',
+    accessibility:
+      'Status region with a Close icon button named by closeLabel; duration={0} keeps it open until dismissed. Use SnackbarProvider and useSnackbar for coordinated instances.',
+  },
+  {
+    name: 'SnackbarProvider',
+    group: 'overlays',
+    storyFile: 'snackbar-provider',
+    summary: 'Provider-owned portal and queue for animated Snackbar notifications.',
+    accessibility:
+      'Call useSnackbar inside the provider. Notifications use status semantics and expose a named close button.',
+  },
   // Navigation
   {
     name: 'Tabs',
@@ -566,9 +556,10 @@ export const components: ComponentContent[] = [
     name: 'Pagination',
     group: 'navigation',
     storyFile: 'pagination',
-    summary: 'Page navigation with previous, next and numbered page buttons.',
+    summary:
+      'Page navigation with a required pageCount, optional previous/next icons and a responsive one-line control when space permits.',
     accessibility:
-      'Navigation landmark named Pagination by default; previousLabel and nextLabel override the page-control names, and the current page state is announced.',
+      'Navigation landmark named Pagination by default; previousLabel and nextLabel name the controls, and before/after icon slots decorate previous and next actions.',
   },
   {
     name: 'Link',
@@ -577,14 +568,42 @@ export const components: ComponentContent[] = [
     summary: 'Text anchor with optional leading and trailing adornments.',
     accessibility: 'Renders a native anchor; provide discernible link text.',
   },
-
   // Layout
   {
     name: 'Stack',
     group: 'layout',
     storyFile: 'stack',
-    summary: 'Vertical or horizontal layout applying the kit spacing scale.',
+    summary: 'Vertical or horizontal layout applying the kit spacing scale with optional between justification.',
     accessibility: 'Layout-only wrapper; no extra semantics.',
+  },
+  {
+    name: 'Surface',
+    group: 'layout',
+    storyFile: 'surface',
+    summary: 'Themed surface panel supporting a typed native element.',
+    accessibility: 'Layout-only container; choose a semantic element with Component for articles or regions.',
+  },
+  {
+    name: 'Card',
+    group: 'layout',
+    storyFile: 'card',
+    summary: 'Surface card with four padding steps and media, header, body and footer slots.',
+    accessibility:
+      'Renders a non-interactive surface; choose its Surface variant for decoration and compose interactive controls in the slots.',
+  },
+  {
+    name: 'Section',
+    group: 'layout',
+    storyFile: 'section',
+    summary: 'Surface-based titled container for related content.',
+    accessibility: 'Renders a native section and names it from a text header via aria-labelledby.',
+  },
+  {
+    name: 'Divider',
+    group: 'layout',
+    storyFile: 'divider',
+    summary: 'Horizontal or vertical rule separating content groups.',
+    accessibility: 'Renders a decorative separator; orientation comes from the surrounding layout.',
   },
   {
     name: 'FixedBar',

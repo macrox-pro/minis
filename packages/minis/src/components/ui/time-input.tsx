@@ -39,6 +39,10 @@ type TimeInputProps = Omit<ComponentProps<'input'>, 'value' | 'defaultValue' | '
     picker?: boolean
     /** Minute step for the picker column, an integer 1-60; defaults to `1`. */
     minuteStep?: number
+    /** Quiet fallback for hosts without native scrollend; zero commits immediately. */
+    scrollEndDelay?: number
+    /** Per-surface enter and exit durations in milliseconds. */
+    motion?: { enter?: number; exit?: number }
     /** Accessible name of the trailing clock trigger. Defaults to `"Open time picker"`. */
     openLabel?: string
     /** Visible title in the narrow Sheet and accessible name of the overlay dialog. */
@@ -55,6 +59,8 @@ type TimeInputPickerProps = {
   disabled: boolean
   value: string | null
   minuteStep: number
+  scrollEndDelay?: number
+  motion?: { enter?: number; exit?: number }
   mask?: string
   openLabel?: string
   dialogTitle?: string
@@ -73,6 +79,8 @@ function TimeInputPicker({
   disabled,
   value,
   minuteStep,
+  scrollEndDelay,
+  motion,
   mask,
   openLabel = DEFAULT_LABELS.openTimePicker,
   dialogTitle = DEFAULT_LABELS.chooseTime,
@@ -89,12 +97,14 @@ function TimeInputPicker({
       disabled={disabled}
       focusSelector='[data-slot="time-picker-option"][tabindex="0"]'
       icon={<ClockIcon />}
+      motion={motion}
     >
       {({ close }) => (
         <div data-slot="time-input-picker-content" className="flex flex-col gap-space-3">
           <TimePicker
             value={value}
             minuteStep={minuteStep}
+            scrollEndDelay={scrollEndDelay}
             mask={mask}
             disabled={disabled}
             hoursLabel={hoursLabel}
@@ -134,6 +144,8 @@ function TimeInput(controlProps: TimeInputProps) {
     mask,
     picker = false,
     minuteStep,
+    scrollEndDelay,
+    motion,
     openLabel,
     dialogTitle,
     doneLabel,
@@ -174,6 +186,8 @@ function TimeInput(controlProps: TimeInputProps) {
       disabled={disabled}
       value={committed}
       minuteStep={step}
+      scrollEndDelay={scrollEndDelay}
+      motion={motion}
       mask={mask}
       openLabel={openLabel}
       dialogTitle={dialogTitle}

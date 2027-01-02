@@ -3,7 +3,7 @@ import { IconHome, IconInbox, IconSettings, IconUser } from '@tabler/icons-react
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { Badge, FixedBar, Tabbar, Text, Title } from '@macrox-pro/minis'
+import { Badge, FixedBar, Stack, Tabbar, Text, Title } from '@macrox-pro/minis'
 import { desc } from '../src/story'
 import type { TabbarItem } from '@macrox-pro/minis'
 
@@ -25,17 +25,17 @@ const items: TabbarItem[] = [
 /** A phone-width frame so the bar sits at the bottom of a realistic column. */
 function Frame({ title, pinned, children }: { title: ReactNode; pinned?: boolean; children: ReactNode }) {
   const body = (
-    <div className="flex flex-1 flex-col gap-space-2 p-space-4">
+    <Stack gap="sm" className="flex-1 p-space-4">
       <Title>{title}</Title>
       <Text>Switch the top-level section from the bottom tabs.</Text>
-    </div>
+    </Stack>
   )
   const bar = children
   return (
-    <div className="mx-auto flex h-80 w-full max-w-sm flex-col overflow-hidden rounded-surface border border-border">
+    <Stack gap="none" className="mx-auto h-80 w-full max-w-sm overflow-hidden rounded-surface border border-border">
       {body}
       {pinned ? <FixedBar filled={false}>{bar}</FixedBar> : bar}
-    </div>
+    </Stack>
   )
 }
 
@@ -102,14 +102,14 @@ export const PressAnimation: Story = {
     const [down, setDown] = useState('home')
     const [up, setUp] = useState('home')
     return (
-      <div className="flex flex-col gap-space-4">
+      <Stack gap="lg">
         <Frame title="Scale down">
           <Tabbar items={items} value={down} onValueChange={setDown} pressAnimation="scale-down" />
         </Frame>
         <Frame title="Scale up">
           <Tabbar items={items} value={up} onValueChange={setUp} pressAnimation="scale-up" />
         </Frame>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(
@@ -159,7 +159,7 @@ export const HiddenLabels: Story = {
     const [value, setValue] = useState('home')
     const [plain, setPlain] = useState('home')
     return (
-      <div className="flex flex-col gap-space-4">
+      <Stack gap="lg">
         <Frame title="Icons only">
           <Tabbar items={items} value={value} onValueChange={setValue} showLabels={false} />
         </Frame>
@@ -175,7 +175,7 @@ export const HiddenLabels: Story = {
             showLabels={false}
           />
         </Frame>
-      </div>
+      </Stack>
     )
   },
   parameters: desc(

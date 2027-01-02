@@ -252,7 +252,7 @@ function ActiveFilter({ value, onChange }: { value: readonly boolean[]; onChange
     onChange(next)
   }
   return (
-    <div className="flex flex-col gap-space-2">
+    <Stack gap="sm">
       <label className="flex items-center gap-space-2">
         <Checkbox checked={value.includes(true)} onChange={(event) => toggle(true, event.target.checked)} />
         Active
@@ -261,7 +261,7 @@ function ActiveFilter({ value, onChange }: { value: readonly boolean[]; onChange
         <Checkbox checked={value.includes(false)} onChange={(event) => toggle(false, event.target.checked)} />
         Inactive
       </label>
-    </div>
+    </Stack>
   )
 }
 
@@ -351,10 +351,10 @@ function SortingAndFilteringDemo() {
             {loading ? (
               <tr>
                 <td colSpan={3}>
-                  <div role="status" aria-label="Loading rows" className="flex flex-col gap-space-2">
+                  <Stack gap="sm" role="status" aria-label="Loading rows">
                     <Skeleton className="h-control-md w-full" />
                     <Skeleton className="h-control-md w-full" />
-                  </div>
+                  </Stack>
                 </td>
               </tr>
             ) : rows.length === 0 ? (

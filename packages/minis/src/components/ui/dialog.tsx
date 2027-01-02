@@ -6,14 +6,15 @@ import {
   useInteractions,
   useMergeRefs,
 } from '@floating-ui/react'
-import type { ComponentProps, ReactNode } from 'react'
-import { useId } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { useHostBackButton } from '../../hooks/use-host-back-button'
 import { cn, defineVariants, tv } from '../../lib/cn'
 import { useControllableState } from '../../lib/controllable-state'
-import { usePresence } from '../../lib/presence'
-import { MinisFloatingPortal } from '../../primitives/portal'
+import { awaitOwnedExit } from '../../lib/exit-animation'
+import { motionStyle } from '../../lib/timing'
+import { MinisFloatingPortal, usePortalTarget } from '../../primitives/portal'
 
 const backdropVariants = tv({
   base: 'minis-motion-backdrop fixed inset-0 z-40 bg-black/50 backdrop-blur-sm',
@@ -56,6 +57,7 @@ interface DialogSurfaceProps extends Omit<ComponentProps<'div'>, 'title'> {
   onOpenChange?: (open: boolean) => void
   dismissible?: boolean
   title?: ReactNode
+  motion?: { enter?: number; exit?: number }
   /** `center` renders the centered dialog, `bottom` the full-width sheet. */
   placement: 'center' | 'bottom'
   surfaceClassName: string
@@ -68,12 +70,14 @@ function DialogSurface({
   onOpenChange,
   dismissible = true,
   title,
+  motion,
   placement,
   surfaceClassName,
   slot,
   className,
   children,
   ref,
+  style,
   onKeyDown,
   ...props
 }: DialogSurfaceProps) {
@@ -82,7 +86,38 @@ function DialogSurface({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   })
-  const { mounted, state } = usePresence(isOpen)
+  const [mounted, setMounted] = useState(isOpen)
+  const portalTarget = usePortalTarget()
+  const exitGenerationRef = useRef(0)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const surfaceRef = useRef<HTMLDivElement>(null)
+  if (isOpen && !mounted) setMounted(true)
+  const state = isOpen ? ('open' as const) : ('closed' as const)
+  const motionVariables = motionStyle(motion, {
+    enter: placement === 'center' ? '--minis-dialog-in-duration' : '--minis-sheet-in-duration',
+    exit: placement === 'center' ? '--minis-dialog-out-duration' : '--minis-sheet-out-duration',
+  })
+  const backdropMotionVariables = motionStyle(motion, {
+    enter: '--minis-backdrop-in-duration',
+    exit: '--minis-backdrop-out-duration',
+  })
+  const ownedMotionStyle = { ...backdropMotionVariables, ...motionVariables }
+  useLayoutEffect(() => {
+    if (isOpen || !mounted || !portalTarget) return undefined
+    const generation = (exitGenerationRef.current += 1)
+    let remaining = 2
+    const isCurrent = () => exitGenerationRef.current === generation
+    const finishLayer = () => {
+      remaining -= 1
+      if (remaining === 0 && isCurrent()) setMounted(false)
+    }
+    const exitName = placement === 'center' ? 'minis-dialog-out' : 'minis-sheet-out'
+    awaitOwnedExit(backdropRef.current, 'minis-fade-out', isCurrent, finishLayer)
+    awaitOwnedExit(surfaceRef.current, exitName, isCurrent, finishLayer)
+    return () => {
+      exitGenerationRef.current += 1
+    }
+  }, [isOpen, mounted, placement, portalTarget])
   const backButton = useHostBackButton(() => {
     if (dismissible) setIsOpen(false)
   }, isOpen)
@@ -95,7 +130,7 @@ function DialogSurface({
   })
   const dismiss = useDismiss(context, { escapeKey: dismissible, outsidePress: false })
   const { getFloatingProps } = useInteractions([dismiss])
-  const dialogRef = useMergeRefs([refs.setFloating, ref])
+  const dialogRef = useMergeRefs([refs.setFloating, ref, surfaceRef])
   const slots = dialogSlotVariants({ placement })
 
   if (!mounted) return null
@@ -105,10 +140,12 @@ function DialogSurface({
       {backButton}
       <MinisFloatingPortal>
         <FloatingOverlay
+          ref={backdropRef}
           lockScroll
           data-slot={`${slot}-backdrop`}
           data-state={state}
           className={cn(backdropVariants(), slots.backdrop())}
+          style={ownedMotionStyle as CSSProperties}
           onMouseDown={(event) => {
             if (dismissible && event.target === event.currentTarget) setIsOpen(false)
           }}
@@ -122,7 +159,7 @@ function DialogSurface({
               data-slot={slot}
               data-state={state}
               tabIndex={-1}
-              {...getFloatingProps(props as ComponentProps<'div'>)}
+              {...getFloatingProps({ ...props, style: { ...style, ...ownedMotionStyle } } as ComponentProps<'div'>)}
               onKeyDown={onKeyDown}
               className={cn(slots.surface(), surfaceClassName, className)}
             >

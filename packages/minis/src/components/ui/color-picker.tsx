@@ -42,6 +42,8 @@ type ColorPickerProps = Omit<
   defaultOpen?: boolean
   /** Called when the overlay requests opening or closing. */
   onOpenChange?: (open: boolean) => void
+  /** Per-surface enter and exit durations in milliseconds. */
+  motion?: { enter?: number; exit?: number }
   /** Disables the trigger, closes an open editor and excludes the hidden input from submission. */
   disabled?: boolean
   /** Hidden input name submitting the canonical uppercase value unless disabled. */
@@ -69,6 +71,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
     open,
     defaultOpen,
     onOpenChange,
+    motion,
     disabled = false,
     name,
     dialogTitle = DEFAULT_LABELS.chooseColor,
@@ -251,6 +254,7 @@ function ColorPicker(controlProps: ColorPickerProps) {
       overlayRef={overlayRef}
       label={dialogTitle}
       trigger={trigger}
+      motion={motion}
     >
       {editor}
     </FieldPopup>

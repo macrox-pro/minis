@@ -34,7 +34,7 @@ All copy lives under `apps/docs/src/content/`:
 - `en/site.ts` — locale metadata, navigation, external URLs and UI chrome.
 - `en/pages.ts` — Getting started, Theming and tokens, Foundations, Guides,
   Catalog intro and home page as structured content blocks.
-- `en/catalog.ts` — the nine locked group records and one English record per
+- `en/catalog.ts` — the ten locked group records and one English record per
   public component (name, group, story module, summary, accessibility note,
   optional `partOf`).
 
@@ -79,7 +79,7 @@ fails on:
 - generated files out of sync with their sources;
 - a public component missing from the catalog, or a catalog entry that is not
   exported;
-- catalog groups not matching the nine locked groups in `docs/components/README.md`;
+- catalog groups not matching the ten locked groups in `docs/components/README.md`;
 - a missing story module, mismatched Storybook title, no visible story, an
   empty copyable source, or an orphan component story module;
 - a component without a TypeScript props declaration or inherited attributes.

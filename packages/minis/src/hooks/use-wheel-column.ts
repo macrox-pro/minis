@@ -2,13 +2,8 @@ import type { KeyboardEvent, PointerEvent, RefObject, UIEvent } from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { prefersReducedMotion } from '../lib/reduced-motion'
-import {
-  nextWheelIndex,
-  TIME_PICKER_SCROLL_END_FALLBACK_DELAY,
-  wheelIndexForScrollTop,
-  wheelRowHeight,
-  wheelScrollTopForIndex,
-} from '../lib/time-picker'
+import { DEFAULT_TIMING, normalizeTimingMs } from '../lib/timing'
+import { nextWheelIndex, wheelIndexForScrollTop, wheelRowHeight, wheelScrollTopForIndex } from '../lib/time-picker'
 
 type ProgrammaticScrollRef = { current: number | null }
 
@@ -37,6 +32,8 @@ type UseWheelColumnOptions = {
   activeIndex: number
   /** Blocks selection, keyboard handling and drag. */
   disabled: boolean
+  /** Quiet fallback for hosts without native scrollend; zero commits immediately. */
+  scrollEndDelay?: number
   /** Emits a centered/activated option index; callers ignore unchanged values. */
   onCommitIndex: (index: number) => void
 }
@@ -63,7 +60,7 @@ function clampIndex(index: number, count: number): number {
  * too. Programmatic centering (mount, external value changes, keyboard moves)
  * never double-commits through a settle.
  */
-function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: UseWheelColumnOptions) {
+function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex, scrollEndDelay }: UseWheelColumnOptions) {
   const scrollerRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null)
   const [focusState, setFocusState] = useState<FocusState>({ activeIndex, index: activeIndex })
   const programmaticScrollRef = useRef<number | null>(null)
@@ -74,6 +71,8 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
   const commitRef = useRef(onCommitIndex)
   const disabledRef = useRef(disabled)
   const activeIndexRef = useRef(activeIndex)
+  const settleDelay = normalizeTimingMs(scrollEndDelay, DEFAULT_TIMING.timePicker.scrollEndDelay)
+  const previousSettleDelayRef = useRef(settleDelay)
 
   useLayoutEffect(() => {
     commitRef.current = onCommitIndex
@@ -126,6 +125,17 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
     commitRef.current(index)
   }, [clearFallback, optionCount])
 
+  const scheduleFallback = useCallback(() => {
+    if (settleDelay === 0) {
+      settle()
+      return
+    }
+    fallbackTimerRef.current = setTimeout(() => {
+      fallbackTimerRef.current = null
+      settle()
+    }, settleDelay)
+  }, [settle, settleDelay])
+
   // Native scrollend commits the snapped row once; a quiet fallback runs only
   // when the element genuinely lacks the scrollend event.
   useEffect(() => {
@@ -139,6 +149,14 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
   useEffect(() => () => clearFallback(), [clearFallback])
 
   useEffect(() => {
+    if (previousSettleDelayRef.current === settleDelay) return
+    previousSettleDelayRef.current = settleDelay
+    if (fallbackTimerRef.current == null) return
+    clearFallback()
+    scheduleFallback()
+  }, [clearFallback, scheduleFallback, settleDelay])
+
+  useEffect(() => {
     if (!disabled) return
     programmaticScrollRef.current = null
     clearFallback()
@@ -148,12 +166,9 @@ function useWheelColumn({ optionCount, activeIndex, disabled, onCommitIndex }: U
     (event: UIEvent<HTMLDivElement>) => {
       clearFallback()
       if ('onscrollend' in event.currentTarget) return
-      fallbackTimerRef.current = setTimeout(() => {
-        fallbackTimerRef.current = null
-        settle()
-      }, TIME_PICKER_SCROLL_END_FALLBACK_DELAY)
+      scheduleFallback()
     },
-    [clearFallback, settle],
+    [clearFallback, scheduleFallback],
   )
 
   /** Focus and center an option (keyboard navigation handles the commit). */

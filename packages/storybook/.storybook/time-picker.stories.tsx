@@ -29,7 +29,7 @@ const meta: Meta<typeof TimePicker> = {
       },
     },
   },
-  title: 'Forms/TimePicker',
+  title: 'Date and Time/TimePicker',
   component: TimePicker,
   args: { 'aria-label': 'Start time' },
 }

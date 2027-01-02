@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Button, Field, Form, Text, TimeInput } from '@macrox-pro/minis'
+import { Button, Field, Form, Stack, Text, TimeInput } from '@macrox-pro/minis'
 
 type TimeInputValues = {
   startTime: string | null
@@ -14,7 +14,7 @@ export default function FormTimeInput() {
   const [startTime, setStartTime] = useState<string | null>(() => '09:30')
 
   return (
-    <div className="flex max-w-sm flex-col gap-space-4">
+    <Stack gap="lg" className="max-w-sm">
       <Form onSubmit={handleSubmit(() => undefined)}>
         <Controller
           name="startTime"
@@ -39,6 +39,6 @@ export default function FormTimeInput() {
         <Button type="submit">Submit</Button>
       </Form>
       <Text>{startTime == null ? 'No time selected' : `Selected ${startTime}`}</Text>
-    </div>
+    </Stack>
   )
 }

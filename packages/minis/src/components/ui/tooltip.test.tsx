@@ -4,6 +4,36 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithHostBack } from '../../testing/host-back'
 import { Tooltip } from './tooltip'
 
+type Deferred<T> = {
+  promise: Promise<T>
+  resolve: (value: T) => void
+  reject: (reason?: unknown) => void
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+function floatExitAnimation(node: HTMLElement, finished: Promise<unknown>) {
+  return {
+    effect: {
+      target: node,
+      pseudoElement: null,
+      getComputedTiming: () => ({ duration: 120, iterations: 1, endTime: 120 }),
+    },
+    animationName: 'minis-float-out',
+    playState: 'running',
+    finished,
+    cancel: vi.fn(),
+  } as unknown as Animation
+}
+
 function renderTooltip(overrides: Partial<Parameters<typeof Tooltip>[0]> = {}) {
   return render(
     <Tooltip
@@ -108,15 +138,125 @@ describe('Tooltip', () => {
     expect(tooltip).toHaveAttribute('data-placement', 'bottom')
   })
 
-  it('renders a decorative arrow hidden from assistive technology', async () => {
+  it('renders the decorative arrow inside the animated content surface', async () => {
     const { getByTestId } = renderTooltip({ placement: 'bottom' })
     const tooltip = await openTooltip(getByTestId('trigger'))
     const arrow = tooltip.querySelector('[data-slot="tooltip-arrow"]')
+    const content = tooltip.querySelector('[data-slot="tooltip-content"]')
 
     expect(arrow).toBeInTheDocument()
     expect(arrow).toHaveAttribute('aria-hidden', 'true')
     expect(arrow).toHaveAttribute('data-slot', 'tooltip-arrow')
+    expect(arrow).toHaveAttribute('fill', 'currentColor')
+    expect(arrow).toHaveClass('text-foreground')
+    expect(arrow?.parentElement).toBe(content)
+    expect(arrow?.parentElement).not.toBe(tooltip)
+    expect(content).toHaveClass('minis-motion-float', 'relative', 'overflow-visible')
+    expect(content).toHaveClass('rounded-control')
+    expect(content).not.toHaveClass('rounded-surface')
+    expect(content).not.toBe(tooltip)
     expect(tooltip).toHaveAttribute('data-placement', 'bottom')
+    expect(tooltip.style.transform).toMatch(/translate/)
+  })
+
+  it('keeps the arrow and bubble mounted together until the float-out animation settles', async () => {
+    const { getByTestId, queryByRole } = renderTooltip()
+    const trigger = getByTestId('trigger')
+    const tooltip = await openTooltip(trigger)
+    const content = tooltip.querySelector('[data-slot="tooltip-content"]') as HTMLElement
+    const exit = deferred<Animation>()
+    const animation = floatExitAnimation(content, exit.promise)
+    Object.defineProperty(content, 'getAnimations', { configurable: true, value: () => [animation] })
+
+    fireEvent.mouseLeave(trigger)
+    expect(screen.getByRole('tooltip')).toBe(tooltip)
+    expect(tooltip).toHaveAttribute('data-state', 'closed')
+    expect(content).toHaveAttribute('data-state', 'closed')
+    expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')?.parentElement).toBe(content)
+
+    await act(async () => {
+      exit.resolve(animation)
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(queryByRole('tooltip')).toBeNull()
+  })
+
+  it('invalidates a pending exit when reopened before the float-out animation settles', async () => {
+    const { getByTestId } = renderTooltip()
+    const trigger = getByTestId('trigger')
+    const tooltip = await openTooltip(trigger)
+    const content = tooltip.querySelector('[data-slot="tooltip-content"]') as HTMLElement
+    const exit = deferred<Animation>()
+    const animation = floatExitAnimation(content, exit.promise)
+    Object.defineProperty(content, 'getAnimations', { configurable: true, value: () => [animation] })
+
+    fireEvent.mouseLeave(trigger)
+    expect(tooltip).toHaveAttribute('data-state', 'closed')
+    fireEvent.mouseEnter(trigger)
+    expect(screen.getByRole('tooltip')).toBe(tooltip)
+    expect(tooltip).toHaveAttribute('data-state', 'open')
+
+    await act(async () => {
+      exit.resolve(animation)
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(screen.getByRole('tooltip')).toBe(tooltip)
+    expect(tooltip).toHaveAttribute('data-state', 'open')
+    expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')?.parentElement).toBe(content)
+  })
+
+  it('applies valid float motion variables on the outer positioning node and ignores invalid values', async () => {
+    const { getByTestId, rerender } = renderTooltip({ motion: { enter: 0, exit: 310 } })
+    const trigger = getByTestId('trigger')
+    const tooltip = await openTooltip(trigger)
+    expect(tooltip.style.getPropertyValue('--minis-float-in-duration')).toBe('0ms')
+    expect(tooltip.style.getPropertyValue('--minis-float-out-duration')).toBe('310ms')
+    expect(tooltip.style.transform).toMatch(/translate/)
+    fireEvent.mouseLeave(trigger)
+    await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+
+    rerender(
+      <Tooltip
+        trigger={
+          <button type="button" data-testid="trigger">
+            Info
+          </button>
+        }
+        content="Hint"
+        motion={{ enter: -1, exit: Number.POSITIVE_INFINITY }}
+      />,
+    )
+    const reopened = await openTooltip(getByTestId('trigger'))
+    expect(reopened.style.getPropertyValue('--minis-float-in-duration')).toBe('')
+    expect(reopened.style.getPropertyValue('--minis-float-out-duration')).toBe('')
+  })
+
+  it('cancels a paused owned exit and settles when its finished promise rejects', async () => {
+    const { getByTestId, queryByRole } = renderTooltip()
+    const trigger = getByTestId('trigger')
+    const tooltip = await openTooltip(trigger)
+    const content = tooltip.querySelector('[data-slot="tooltip-content"]') as HTMLElement
+    const exit = deferred<Animation>()
+    const animation = floatExitAnimation(content, exit.promise)
+    Object.defineProperty(animation, 'playState', { configurable: true, value: 'paused' })
+    const cancel = vi.fn(() => {
+      exit.reject(new Error('cancelled'))
+    })
+    Object.assign(animation, { cancel })
+    Object.defineProperty(content, 'getAnimations', { configurable: true, value: () => [animation] })
+
+    fireEvent.mouseLeave(trigger)
+    expect(cancel).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    expect(queryByRole('tooltip')).toBeNull()
   })
 
   it('links the tooltip with aria-describedby while preserving an existing description', async () => {

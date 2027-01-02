@@ -3,14 +3,15 @@ import { MinisProvider } from '@macrox-pro/minis'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { content } from '../content'
+import { DOCS_TIMING } from '../timing'
 import { CodeBlock } from './code-block'
 
 const source = "import { Button } from '@macrox-pro/minis'\n\n<Button>Continue</Button>"
 
-function renderCodeBlock(scheme: 'light' | 'dark' = 'light') {
+function renderCodeBlock(scheme: 'light' | 'dark' = 'light', copyFeedbackDuration?: number) {
   const ui = (colorScheme: 'light' | 'dark') => (
     <MinisProvider colorScheme={colorScheme}>
-      <CodeBlock code={source} title="Quick example" language="tsx" />
+      <CodeBlock code={source} title="Quick example" language="tsx" copyFeedbackDuration={copyFeedbackDuration} />
     </MinisProvider>
   )
   const result = render(ui(scheme))
@@ -71,8 +72,21 @@ describe('CodeBlock', () => {
     })
     expect(copy).toHaveTextContent(content.ui.copied)
     act(() => {
-      vi.advanceTimersByTime(2000)
+      vi.advanceTimersByTime(DOCS_TIMING.copyFeedback)
     })
+    expect(copy).toHaveTextContent(content.ui.copy)
+  })
+
+  it('allows the caller to override the copy confirmation duration', async () => {
+    vi.useFakeTimers()
+    renderCodeBlock('light', 350)
+    const copy = screen.getByRole('button', { name: content.ui.copyLabel })
+    await act(async () => {
+      fireEvent.click(copy)
+      await Promise.resolve()
+    })
+    expect(copy).toHaveTextContent(content.ui.copied)
+    act(() => vi.advanceTimersByTime(350))
     expect(copy).toHaveTextContent(content.ui.copy)
   })
 

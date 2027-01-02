@@ -69,7 +69,7 @@ const meta: Meta<typeof CalendarRangeDemo> = {
       },
     },
   },
-  title: 'Forms/CalendarRange',
+  title: 'Date and Time/CalendarRange',
   component: CalendarRangeDemo,
 }
 

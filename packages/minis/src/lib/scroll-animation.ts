@@ -6,6 +6,7 @@
 
 import { resolveEasing } from './easing'
 import { resolveMotionConfig } from './motion-config'
+import { DEFAULT_TIMING } from './timing'
 
 interface ScrollAnimation {
   /** Resolved duration in ms; `null` means instant (no animation). */
@@ -14,7 +15,7 @@ interface ScrollAnimation {
 }
 
 /** The default smooth animation for the date strip. */
-const defaultAnimation: ScrollAnimation = { duration: 360, easing: 'ease-in-out' }
+const defaultAnimation: ScrollAnimation = { ...DEFAULT_TIMING.calendarStrip }
 
 /**
  * The resolved strip animation for an `animation` prop value: omitted or

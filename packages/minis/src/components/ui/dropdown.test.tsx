@@ -16,6 +16,25 @@ const items: readonly DropdownItem[] = [
   { id: 'delete', label: 'Delete' },
 ]
 
+const nestedItems: readonly DropdownItem[] = [
+  {
+    id: 'file',
+    label: 'File',
+    items: [
+      {
+        id: 'export',
+        label: 'Export',
+        items: [
+          { id: 'download-pdf', label: 'Download PDF' },
+          { id: 'download-csv', label: 'Download CSV' },
+        ],
+      },
+      { id: 'rename', label: 'Rename' },
+    ],
+  },
+  { id: 'help', label: 'Help' },
+]
+
 function renderDropdown(overrides: Partial<DropdownProps> = {}) {
   return render(
     <Dropdown trigger={<button type="button">Actions</button>} items={items} onAction={vi.fn()} {...overrides} />,
@@ -55,6 +74,17 @@ describe('Dropdown', () => {
     expect(menu).not.toHaveAttribute('aria-modal')
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(menu.querySelector('[data-slot="dropdown-item-icon"]')).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('keeps the shared floating surface arrowless and positioned on the outer node', async () => {
+    renderDropdown({ defaultOpen: true })
+    const menu = await screen.findByRole('menu')
+    await act(async () => {})
+    const content = menu.querySelector('[data-slot="dropdown-content"]')
+    expect(menu.querySelector('[data-slot="dropdown-arrow"]')).toBeNull()
+    expect(content).toHaveClass('minis-motion-float')
+    expect(content).not.toHaveClass('relative')
+    expect(menu.style.transform).toMatch(/translate/)
   })
 
   it('generates a trigger id and lets caller prevent opening', async () => {
@@ -130,6 +160,21 @@ describe('Dropdown', () => {
     await waitFor(() => expect(archive()).toHaveFocus())
     expect(archive()).toHaveAttribute('aria-disabled', 'true')
     expect(archive()).not.toBeDisabled()
+  })
+
+  it('opens the root on ArrowUp at the last item and ArrowDown at the first item', async () => {
+    const { getByRole } = renderDropdown()
+    const trigger = getByRole('button', { name: 'Actions' })
+
+    fireEvent.keyDown(trigger, { key: 'ArrowUp' })
+    const deleteItem = await screen.findByRole('menuitem', { name: 'Delete' })
+    await waitFor(() => expect(deleteItem).toHaveFocus())
+    fireEvent.keyDown(deleteItem, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    const edit = await screen.findByRole('menuitem', { name: 'Edit' })
+    await waitFor(() => expect(edit).toHaveFocus())
   })
 
   it('keeps disabled and all-disabled commands focusable but inert', async () => {
@@ -462,5 +507,267 @@ describe('Dropdown', () => {
     expect(firstChange).toHaveBeenCalledExactlyOnceWith(false)
     expect(counts.releases).toBe(2)
     expect(routerBack).not.toHaveBeenCalled()
+  })
+
+  it('opens three desktop levels with branch semantics, keyboard focus and one leaf action', async () => {
+    const onAction = vi.fn()
+    const { getByRole } = render(
+      <Dropdown trigger={<button type="button">Actions</button>} items={nestedItems} onAction={onAction} />,
+    )
+    const trigger = getByRole('button', { name: 'Actions' })
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+
+    const rootMenu = await screen.findByRole('menu')
+    const file = screen.getByRole('menuitem', { name: 'File' })
+    expect(rootMenu).toHaveAttribute('aria-labelledby', trigger.id)
+    expect(file).toHaveAttribute('aria-haspopup', 'menu')
+
+    fireEvent.keyDown(file, { key: 'ArrowRight' })
+    const exportItem = await screen.findByRole('menuitem', { name: 'Export' })
+    await waitFor(() => expect(exportItem).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(2)
+    expect(file).toHaveAttribute('aria-expanded', 'true')
+    expect(document.getElementById(file.getAttribute('aria-controls') ?? '')).toHaveAttribute(
+      'aria-labelledby',
+      file.id,
+    )
+
+    fireEvent.keyDown(exportItem, { key: 'r' })
+    const rename = await screen.findByRole('menuitem', { name: 'Rename' })
+    await waitFor(() => expect(rename).toHaveFocus())
+
+    exportItem.focus()
+    fireEvent.keyDown(exportItem, { key: 'ArrowRight' })
+    const pdf = await screen.findByRole('menuitem', { name: 'Download PDF' })
+    await waitFor(() => expect(pdf).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(3)
+
+    fireEvent.keyDown(pdf, { key: 'ArrowLeft' })
+    await waitFor(() => expect(exportItem).toHaveFocus())
+    fireEvent.keyDown(exportItem, { key: 'ArrowLeft' })
+    await waitFor(() => expect(file).toHaveFocus())
+
+    fireEvent.click(file)
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Download CSV' }))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(onAction).toHaveBeenCalledExactlyOnceWith('download-csv')
+  })
+
+  it('opens desktop branches on mouse hover without moving keyboard focus', async () => {
+    const { getByRole } = render(
+      <Dropdown trigger={<button type="button">Actions</button>} items={nestedItems} defaultOpen onAction={() => {}} />,
+    )
+    const file = await screen.findByRole('menuitem', { name: 'File' })
+    await waitFor(() => expect(file).toHaveFocus())
+
+    fireEvent.mouseEnter(file)
+
+    await screen.findByRole('menuitem', { name: 'Export' })
+    expect(screen.getAllByRole('menu')).toHaveLength(2)
+    expect(file).toHaveFocus()
+    expect(getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('opens and closes desktop branches with RTL horizontal arrows', async () => {
+    const { getByRole } = render(
+      <div dir="rtl">
+        <Dropdown trigger={<button type="button">Actions</button>} items={nestedItems} onAction={() => {}} />
+      </div>,
+    )
+    const trigger = getByRole('button', { name: 'Actions' })
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    const file = await screen.findByRole('menuitem', { name: 'File' })
+    await waitFor(() => expect(file).toHaveFocus())
+
+    fireEvent.keyDown(file, { key: 'ArrowLeft' })
+    const exportItem = await screen.findByRole('menuitem', { name: 'Export' })
+    await waitFor(() => expect(exportItem).toHaveFocus())
+    fireEvent.keyDown(exportItem, { key: 'ArrowRight' })
+    await waitFor(() => expect(file).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+  })
+
+  it('prunes a removed nested branch and restores focus to the nearest surviving parent', async () => {
+    let replaceItems: ((next: readonly DropdownItem[]) => void) | undefined
+    function DynamicDropdown() {
+      const [currentItems, setItems] = useState(nestedItems)
+      replaceItems = setItems
+      return <Dropdown trigger={<button type="button">Actions</button>} items={currentItems} onAction={() => {}} />
+    }
+
+    render(<DynamicDropdown />)
+    fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    const file = await screen.findByRole('menuitem', { name: 'File' })
+    fireEvent.click(file)
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }))
+    await screen.findByRole('menuitem', { name: 'Download PDF' })
+
+    act(() =>
+      replaceItems?.([
+        { id: 'file', label: 'File', items: [{ id: 'rename-file', label: 'Rename file' }] },
+        { id: 'help', label: 'Help' },
+      ]),
+    )
+
+    await waitFor(() => expect(screen.queryByRole('menuitem', { name: 'Export' })).toBeNull())
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'File' })).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(2)
+  })
+
+  it('uses one touch drill-down panel, names each level and restores the branch on Back', async () => {
+    const { getByRole } = render(
+      <Dropdown trigger={<button type="button">Actions</button>} items={nestedItems} onAction={() => {}} />,
+    )
+    const trigger = getByRole('button', { name: 'Actions' })
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' })
+    fireEvent.click(trigger)
+
+    const menu = await screen.findByRole('menu', { name: 'Actions' })
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'File' }))
+    await waitFor(() => expect(menu).toHaveAccessibleName('File'))
+    expect(screen.getByRole('menu', { name: 'File' })).toBe(menu)
+    const exportItem = screen.getByRole('menuitem', { name: 'Export' })
+    await waitFor(() => expect(exportItem).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+    expect(screen.getByRole('menuitem', { name: 'Back (File)' })).toHaveTextContent('Back')
+
+    fireEvent.click(exportItem)
+    await waitFor(() => expect(menu).toHaveAccessibleName('Export'))
+    expect(screen.getByRole('menu', { name: 'Export' })).toBe(menu)
+    expect(screen.getByRole('menuitem', { name: 'Back (Export)' })).toBeInTheDocument()
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Back (Export)' }))
+    await waitFor(() => expect(menu).toHaveAccessibleName('File'))
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Export' })).toHaveFocus())
+    expect(screen.getByRole('menuitem', { name: 'Back (File)' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Back (File)' }))
+    await waitFor(() => expect(menu).toHaveAccessibleName('Actions'))
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'File' })).toHaveFocus())
+  })
+
+  it.each([
+    { direction: 'ltr' as const, reverseKey: 'ArrowLeft' },
+    { direction: 'rtl' as const, reverseKey: 'ArrowRight' },
+  ])('uses Home and $reverseKey to return from a $direction mobile submenu', async ({ direction, reverseKey }) => {
+    render(
+      <Dropdown
+        trigger={
+          <button type="button" style={{ direction }}>
+            Actions
+          </button>
+        }
+        items={nestedItems}
+        backLabel="Return"
+        onAction={() => {}}
+      />,
+    )
+    const trigger = screen.getByRole('button', { name: 'Actions' })
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' })
+    fireEvent.click(trigger)
+    const menu = await screen.findByRole('menu', { name: 'Actions' })
+
+    fireEvent.click(screen.getByRole('menuitem', { name: 'File' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }))
+    await waitFor(() => expect(menu).toHaveAccessibleName('Export'))
+
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Download PDF' }), { key: 'Home' })
+    const exportBack = screen.getByRole('menuitem', { name: 'Return (Export)' })
+    await waitFor(() => expect(exportBack).toHaveFocus())
+    expect(exportBack).toHaveTextContent('Return')
+    fireEvent.keyDown(exportBack, { key: reverseKey })
+    await waitFor(() => expect(menu).toHaveAccessibleName('File'))
+    const exportItem = screen.getByRole('menuitem', { name: 'Export' })
+    await waitFor(() => expect(exportItem).toHaveFocus())
+
+    fireEvent.keyDown(exportItem, { key: 'Home' })
+    const fileBack = screen.getByRole('menuitem', { name: 'Return (File)' })
+    await waitFor(() => expect(fileBack).toHaveFocus())
+    fireEvent.keyDown(fileBack, { key: reverseKey })
+    await waitFor(() => expect(menu).toHaveAccessibleName('Actions'))
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'File' })).toHaveFocus())
+  })
+
+  it('pops a mobile submenu on Escape and keeps root Escape for the root menu', async () => {
+    const { getByRole } = render(
+      <Dropdown trigger={<button type="button">Actions</button>} items={nestedItems} onAction={() => {}} />,
+    )
+    const trigger = getByRole('button', { name: 'Actions' })
+    fireEvent.pointerDown(trigger, { pointerType: 'touch' })
+    fireEvent.click(trigger)
+    const menu = await screen.findByRole('menu')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'File' }))
+    const exportItem = screen.getByRole('menuitem', { name: 'Export' })
+    fireEvent.click(exportItem)
+    await waitFor(() => expect(menu).toHaveAttribute('aria-label', 'Export'))
+
+    fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Download PDF' }), { key: 'Escape' })
+    await waitFor(() => expect(menu).toHaveAttribute('aria-label', 'File'))
+    const restoredExport = screen.getByRole('menuitem', { name: 'Export' })
+    await waitFor(() => expect(restoredExport).toHaveFocus())
+    fireEvent.keyDown(restoredExport, { key: 'Escape' })
+    await waitFor(() => expect(menu).toHaveAccessibleName('Actions'))
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('keeps disabled and empty branches inert and rejects duplicate ids across levels', async () => {
+    const onAction = vi.fn()
+    const branches: readonly DropdownItem[] = [
+      { id: 'disabled', label: 'Unavailable', disabled: true, items: [{ id: 'child', label: 'Child' }] },
+      { id: 'empty', label: 'Empty', items: [] },
+    ]
+    const { getByRole } = render(
+      <Dropdown trigger={<button type="button">Actions</button>} items={branches} onAction={onAction} />,
+    )
+    fireEvent.click(getByRole('button', { name: 'Actions' }))
+    const unavailable = await screen.findByRole('menuitem', { name: 'Unavailable' })
+    const empty = screen.getByRole('menuitem', { name: 'Empty' })
+    expect(unavailable).toHaveAttribute('aria-disabled', 'true')
+    expect(empty).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(unavailable)
+    fireEvent.click(empty)
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+    expect(onAction).not.toHaveBeenCalled()
+
+    expect(() =>
+      render(
+        <Dropdown
+          trigger={<button type="button">Duplicate ids</button>}
+          items={[{ id: 'same', label: 'Parent', items: [{ id: 'same', label: 'Child' }] }]}
+          onAction={() => {}}
+        />,
+      ),
+    ).toThrow('Dropdown item ids must be unique')
+  })
+
+  it('uses one root host Back owner for all nested levels', async () => {
+    const onOpenChange = vi.fn()
+    const { counts, connect } = renderWithHostBack(
+      <Dropdown
+        trigger={<button type="button">Actions</button>}
+        items={nestedItems}
+        defaultOpen
+        onOpenChange={onOpenChange}
+        onAction={() => {}}
+      />,
+    )
+    await connect()
+    const file = await screen.findByRole('menuitem', { name: 'File' })
+    fireEvent.click(file)
+    await screen.findByRole('menuitem', { name: 'Export' })
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(screen.getByTestId('host-back'))
+    await waitFor(() => expect(file).toHaveFocus())
+    expect(screen.getAllByRole('menu')).toHaveLength(1)
+    expect(counts).toEqual({ acquisitions: 1, releases: 0 })
+
+    fireEvent.click(screen.getByTestId('host-back'))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false)
+    expect(counts).toEqual({ acquisitions: 1, releases: 1 })
   })
 })
