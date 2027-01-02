@@ -2660,30 +2660,28 @@
         "name": "previousLabel",
         "type": "string",
         "required": false,
-        "description": "",
-        "defaultValue": "DEFAULT_LABELS.previous",
+        "description": "Accessible name and explicit visible label for the previous control; omitted shows the built-in chevron icon.",
         "kind": "prop"
       },
       {
         "name": "nextLabel",
         "type": "string",
         "required": false,
-        "description": "",
-        "defaultValue": "DEFAULT_LABELS.next",
+        "description": "Accessible name and explicit visible label for the next control; omitted shows the built-in chevron icon.",
         "kind": "prop"
       },
       {
         "name": "previousIcon",
         "type": "ReactNode",
         "required": false,
-        "description": "Replaces the visible Previous label with caller icon content while keeping the accessible name.",
+        "description": "Replaces the visible icon/label with caller icon content while keeping the accessible name.",
         "kind": "prop"
       },
       {
         "name": "nextIcon",
         "type": "ReactNode",
         "required": false,
-        "description": "Replaces the visible Next label with caller icon content while keeping the accessible name.",
+        "description": "Replaces the visible icon/label with caller icon content while keeping the accessible name.",
         "kind": "prop"
       }
     ]

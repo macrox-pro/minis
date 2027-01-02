@@ -39,3 +39,7 @@ The count is the only source of page identity and boundaries. The responsive exa
 
 - [shadcn Base Pagination](https://ui.shadcn.com/docs/components/base/pagination) and pinned [source](https://github.com/shadcn-ui/ui/blob/9e3d25c63d68a5ea920675164d574a1a7b495029/apps/v4/registry/bases/base/ui/pagination.tsx), accessed 2027-01-02.
 - [WAI-ARIA Navigation Landmark Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/examples/navigation.html) and [ADR 0036](0036-ui-api-audit-additions.md) for shared component-owned labels.
+
+## Update (2027-01-02)
+
+Owner correction: built-in chevron icons are the default Previous/Next visual; private component-owned affordance icons are allowed by ADR 0022. `previousIcon`/`nextIcon` replace those chevrons, while explicit `previousLabel`/`nextLabel` render visible text controls and keep their accessible names. This supersedes the rejected built-in-arrows and intrinsic-wrap decisions above: the nav is a full-width `flex-nowrap` row, page groups and text direction controls stretch with `flex-1 min-w-0`, page buttons use `px-0` and `flex-1`, and icon-only direction buttons stay square `IconButton`s. Responsive labels shrink/wrap inside their stretched controls instead of wrapping the row.
