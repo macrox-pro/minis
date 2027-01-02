@@ -31,7 +31,7 @@ The 15 sized components default to `md`. The step selects a value within a famil
 - `IconButton` and `PinInput` cells keep square control sizes and do not shrink inside flex layouts. `MultiSelect` chip Remove actions use a 32px square `IconButton` with a 16px glyph at every field size. `Checkbox` and `Radio` use the icon scale. `Switch` has separate track and thumb geometry.
 - `Avatar` and `AvatarStack` use the avatar scale. The stack overlap is one fifth of the avatar size.
 - `Tag` uses control height, small control padding and Caption level 1; standalone Tag content has no built-in remove action. `Badge` counts use icon heights, while dots have their own diameters.
-- `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` keeps its `sm`/`md`/`lg` square control box (32/40/48px) with one fixed 24px ring in every loading, success and error state; `children` is a stable decorative centered content slot, and Spinner does not size caller content. `CircularProgress` uses the control scale for its ring box.
+- `Slider` scales the row and optional icons. The thumb stays at the medium icon size. `Spinner` scales its ring SVG with the `sm`/`md`/`lg` square control box (32/40/48px) in every loading, success and error state. `children` stays centered in an inset circular slot that clips and constrains oversized content. `CircularProgress` uses the control scale for its ring box.
 - `Cell` uses a 16px `gap-space-4` between the leading content, copy and trailing content. Its subtitle uses Caption 1 at 13px with a 20px line height; the copy stays grouped when the leading icon or media wraps.
 - `Textarea` uses native `rows`, a minimum height of one large control, medium horizontal padding and small vertical padding.
 

@@ -108,6 +108,19 @@ describe('Button', () => {
     expect(loadingClick).not.toHaveBeenCalled()
   })
 
+  it.each(['sm', 'md', 'lg'] as const)('keeps the loading Spinner in the shared icon slot for %s Buttons', (size) => {
+    const button = renderButton({ size, loading: true }).el as HTMLButtonElement
+    const spinner = button.querySelector('[data-slot="spinner"]') as HTMLElement
+    const ring = spinner.querySelector('[data-slot="spinner-ring"]') as SVGElement
+
+    expect(button).toHaveClass(`min-h-control-${size}`)
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(spinner).toHaveAttribute('aria-hidden', 'true')
+    expect(spinner).toHaveClass('absolute', 'size-icon-md', 'text-current', '[&_svg]:size-icon-md')
+    expect(spinner).not.toHaveClass('size-control-sm', 'size-control-md', 'size-control-lg')
+    expect(ring).toHaveClass('size-full')
+  })
+
   it('keeps disabled anchors on their href and blocks click navigation', () => {
     window.location.hash = ''
     const onClick = vi.fn()

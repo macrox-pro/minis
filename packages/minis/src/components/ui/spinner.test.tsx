@@ -15,8 +15,12 @@ function compileTimeSpinnerRejections() {
 }
 
 describe('Spinner', () => {
-  it('renders a 24px loading ring and a polite atomic status', () => {
-    const { container, getByRole } = render(<Spinner size="sm" />)
+  it.each([
+    { size: 'sm' as const, rootClass: 'size-control-sm' },
+    { size: 'md' as const, rootClass: 'size-control-md' },
+    { size: 'lg' as const, rootClass: 'size-control-lg' },
+  ])('scales the $size ring with its control box and keeps a polite atomic status', ({ size, rootClass }) => {
+    const { container, getByRole } = render(<Spinner size={size} />)
     const status = getByRole('status', { name: 'Loading' })
     const ring = container.querySelector('[data-slot="spinner-ring"]') as SVGElement
     const track = ring.querySelector('[data-slot="spinner-track"]') as SVGCircleElement
@@ -25,9 +29,10 @@ describe('Spinner', () => {
     expect(status).toHaveAttribute('aria-live', 'polite')
     expect(status).toHaveAttribute('aria-atomic', 'true')
     expect(status).toHaveAttribute('data-state', 'loading')
-    expect(status).toHaveClass('size-control-sm', 'text-accent')
+    expect(status).toHaveClass(rootClass, 'text-accent')
     expect(ring).toHaveAttribute('viewBox', '0 0 24 24')
-    expect(ring).toHaveClass('minis-motion-spinner-ring', 'size-icon-lg')
+    expect(ring).toHaveClass('minis-motion-spinner-ring', 'size-full')
+    expect(ring).not.toHaveClass('size-icon-lg')
     expect(track).toHaveAttribute('r', '10')
     expect(track).toHaveAttribute('stroke-width', '2')
     expect(track).toHaveAttribute('opacity', '0.25')
@@ -69,7 +74,18 @@ describe('Spinner', () => {
     const labels = { loading: 'Loading', success: 'Success', error: 'Error' } as const
 
     expect(content).toHaveAttribute('aria-hidden', 'true')
-    expect(content).toHaveClass('pointer-events-none', 'absolute', 'inset-0', 'flex', 'items-center', 'justify-center')
+    expect(content).toHaveClass(
+      'pointer-events-none',
+      'absolute',
+      'inset-[20%]',
+      'flex',
+      'items-center',
+      'justify-center',
+      'overflow-hidden',
+      'rounded-full',
+      '[&>*]:max-h-full',
+      '[&>*]:max-w-full',
+    )
     expect(getByRole('status', { name: 'Loading' }).contains(childNode)).toBe(true)
 
     for (const from of states) {
@@ -85,6 +101,26 @@ describe('Spinner', () => {
         expect(getByRole('status', { name: labels[to] }).contains(childNode)).toBe(true)
       }
     }
+  })
+
+  it('clips oversized children inside the padded circle without replacing the ring', () => {
+    const { container } = render(
+      <Spinner size="md">
+        <span data-testid="oversized-content" style={{ width: 128, height: 128 }} />
+      </Spinner>,
+    )
+    const content = container.querySelector<HTMLElement>('[data-slot="spinner-content"]')
+    const child = container.querySelector<HTMLElement>('[data-testid="oversized-content"]')
+
+    expect(content).toContainElement(child)
+    expect(content).toHaveClass(
+      'inset-[20%]',
+      'overflow-hidden',
+      'rounded-full',
+      '[&>*]:max-h-full',
+      '[&>*]:max-w-full',
+    )
+    expect(container.querySelector('[data-slot="spinner-ring"]')).toBeInTheDocument()
   })
 
   it('uses aria-labelledby before aria-label and keeps the state name when children are present', () => {

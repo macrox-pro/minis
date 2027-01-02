@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useEffect, useRef, useState } from 'react'
-import { IconLoader2, IconUpload } from '@tabler/icons-react'
+import { IconCheck, IconLoader2, IconUpload, IconX } from '@tabler/icons-react'
 
 import { Button, Spinner, Stack } from '@macrox-pro/minis'
 import { desc, sizeControl } from '../src/story'
@@ -10,7 +10,7 @@ const meta: Meta<typeof Spinner> = {
     docs: {
       description: {
         component:
-          'Spinner presents caller-controlled loading, success, or error states. Its 24px ring remains visible in every state. `children` is the only centered decorative content slot and stays mounted while the ring changes. Success and error use semantic full circles, with an accessible state name and reduced-motion-safe transitions.',
+          'Spinner presents caller-controlled loading, success, or error states. Its ring scales with the 32/40/48px control box. `children` stays centered in a padded circular content slot while the ring changes. Success and error use semantic full circles, with an accessible state name and reduced-motion-safe transitions.',
       },
     },
   },
@@ -42,7 +42,7 @@ export const Sizes: Story = {
     </Stack>
   ),
   parameters: desc(
-    'The control boxes are 32/40/48px at `sm`, `md`, and `lg`. Each state uses the same 24px ring, so the ring geometry stays consistent across sizes.',
+    'The control boxes and ring SVG scale together at 32/40/48px for `sm`, `md`, and `lg`. The 24-unit viewBox keeps the same ring proportions across sizes.',
   ),
 }
 
@@ -99,6 +99,8 @@ export const StateFlow: Story = {
       setFlow(next)
     }
 
+    const StateIcon = flow === 'success' ? IconCheck : flow === 'error' ? IconX : IconUpload
+
     return (
       <Stack direction="column" gap="lg">
         <Stack direction="row" align="center" gap="lg" aria-hidden="true">
@@ -116,7 +118,7 @@ export const StateFlow: Story = {
           {flow !== 'idle' ? (
             <>
               <Spinner size="md" state={flow}>
-                <IconUpload aria-hidden="true" className="size-icon-md" />
+                <StateIcon aria-hidden="true" className="size-icon-md" />
               </Spinner>
               <span aria-live="off">Status: {flow}.</span>
             </>
@@ -148,7 +150,7 @@ export const StateFlow: Story = {
     )
   },
   parameters: desc(
-    'Start enters loading, Succeed and Fail exercise both terminal circles, and Retry returns to idle. The Upload content stays in one centered slot while the ring layer changes. A visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.',
+    'Start enters loading with Upload content, Succeed changes the content to Check, and Fail changes it to X. Retry returns to idle. Each icon stays centered in the same padded circular slot while the ring layer changes. Visible status text provides a non-color cue without creating a second live region. The flow has at most two sibling actions, no action inside the ring, and restores keyboard focus to the next primary action after each change.',
   ),
 }
 
